@@ -4050,7 +4050,833 @@
       "channel": "freeCodeCamp.org / Scrimba",
       "basis": "published chapter timestamps"
     },
-    "CSE326_VIDEOS": {},
+    "CSE326_VIDEOS": {
+      "Introduction to Internet and Web Technologies": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:01:32",
+          "end": "00:04:12",
+          "focus": "Course introduction and HTML/CSS development context",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Client-Server Architecture": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:01:32",
+          "end": "00:04:12",
+          "focus": "Course introduction and HTML/CSS development context",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "HTML5 Fundamentals": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:39:43",
+          "end": "01:01:30",
+          "focus": "HTML document structure, semantic elements and first-site recap",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "HTML Document Structure": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:39:43",
+          "end": "01:01:30",
+          "focus": "HTML document structure, semantic elements and first-site recap",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "HTML Elements and Attributes": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:04:12",
+          "end": "00:14:43",
+          "focus": "HTML tags, text content and image element",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Text Formatting": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:04:12",
+          "end": "00:14:43",
+          "focus": "HTML tags, text content and image element",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Lists": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:29",
+          "end": "00:49:27",
+          "focus": "HTML list elements",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Hyperlinks and Images": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:09:43",
+          "end": "00:14:43",
+          "focus": "Image element; hyperlink lesson begins at 00:33:28",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "SVG Graphics": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:04",
+          "end": "01:01:30",
+          "focus": "Supplementary HTML page-building lessons. This course segment does not cover every listed syllabus subtopic.",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Multimedia Elements: Audio, Video and Iframes": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:04",
+          "end": "01:01:30",
+          "focus": "Supplementary HTML page-building lessons. This course segment does not cover every listed syllabus subtopic.",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "SEO Fundamentals": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:04",
+          "end": "01:01:30",
+          "focus": "Supplementary HTML page-building lessons. This course segment does not cover every listed syllabus subtopic.",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "HTML Best Practices": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:04",
+          "end": "01:01:30",
+          "focus": "Supplementary HTML page-building lessons. This course segment does not cover every listed syllabus subtopic.",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Semantic HTML Elements": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:39:43",
+          "end": "01:01:30",
+          "focus": "Semantic document structure and building a personal webpage",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Page Structure and Layout": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:39:43",
+          "end": "01:01:30",
+          "focus": "Semantic document structure and building a personal webpage",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Accessibility Fundamentals": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:23:56",
+          "end": "02:29:40",
+          "focus": "Accessible image alternative text and content semantics; consult the linked MDN accessibility guide for full coverage.",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Accessibility Standards": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:23:56",
+          "end": "02:29:40",
+          "focus": "Accessible image alternative text and content semantics; consult the linked MDN accessibility guide for full coverage.",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Forms and Form Controls": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:22:34",
+          "end": "00:29:37",
+          "focus": "Interactive elements, buttons and HTML input controls",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Input Types and Attributes": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:22:34",
+          "end": "00:29:37",
+          "focus": "Interactive elements, buttons and HTML input controls",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Form Validation Basics": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:22:34",
+          "end": "00:29:37",
+          "focus": "Interactive elements, buttons and HTML input controls",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Tables and Data Representation": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:04",
+          "end": "01:01:30",
+          "focus": "HTML document structure and responsive content practice",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Responsive Content Structuring": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:04",
+          "end": "01:01:30",
+          "focus": "HTML document structure and responsive content practice",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Introduction to CSS": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:01:08",
+          "end": "00:14:50",
+          "focus": "CSS introduction and first styles",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "CSS Selectors and Specificity": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:14:50",
+          "end": "00:34:41",
+          "focus": "Selectors and selector matching",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Colors and Backgrounds": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:34:41",
+          "end": "00:51:13",
+          "focus": "CSS colors and backgrounds",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Units and Measurements": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:51:13",
+          "end": "01:11:56",
+          "focus": "CSS units, sizes and measurements",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Typography and Text Styling": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:37:08",
+          "end": "02:00:29",
+          "focus": "Typography and text styling",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Box Model": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:11:56",
+          "end": "01:37:08",
+          "focus": "CSS box model: content, padding, border and margin",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Positioning Techniques": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:34:30",
+          "end": "03:57:53",
+          "focus": "CSS positioning techniques",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Flexbox Layout": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:57:53",
+          "end": "04:21:39",
+          "focus": "Flexbox layout",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "CSS Grid Layout": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "04:21:39",
+          "end": "04:46:33",
+          "focus": "CSS Grid layout",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Pseudo Classes": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "06:33:21",
+          "end": "06:52:56",
+          "focus": "CSS pseudo selectors; verify pseudo-elements and attribute selectors in the linked reference",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Pseudo Elements": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "06:33:21",
+          "end": "06:52:56",
+          "focus": "CSS pseudo selectors; verify pseudo-elements and attribute selectors in the linked reference",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Attribute Selectors": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "06:33:21",
+          "end": "06:52:56",
+          "focus": "CSS pseudo selectors; verify pseudo-elements and attribute selectors in the linked reference",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Form Styling": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:11:56",
+          "end": "02:00:29",
+          "focus": "Box model and typography techniques applied to form controls",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "CSS Variables": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "06:52:56",
+          "end": "07:20:28",
+          "focus": "CSS custom properties and variables",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Responsive Web Design": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "05:32:40",
+          "end": "05:58:59",
+          "focus": "Responsive design and media queries",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "CSS Animations and Transitions": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "07:50:05",
+          "end": "08:37:33",
+          "focus": "CSS animations; transitions are introduced across styling examples",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Introduction to JavaScript": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:07:42",
+          "end": "00:19:23",
+          "focus": "JavaScript setup, variables, primitive values and reassignment",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Variables and Constants": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:07:42",
+          "end": "00:19:23",
+          "focus": "JavaScript setup, variables, primitive values and reassignment",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Data Types": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:07:42",
+          "end": "00:19:23",
+          "focus": "JavaScript setup, variables, primitive values and reassignment",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Operators and Expressions": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:12:27",
+          "end": "00:19:23",
+          "focus": "Mathematical operations, assignment and incrementing",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Strings and String Methods": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:46:40",
+          "end": "00:53:18",
+          "focus": "Strings, string variables and string/number distinctions",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Numbers and Boolean Values": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "01:47:32",
+          "end": "01:54:55",
+          "focus": "Boolean values and conditional state in the Blackjack project",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Conditional Statements": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "01:33:23",
+          "end": "01:58:20",
+          "focus": "if/else conditions and boolean decisions",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Functions": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:25:10",
+          "end": "00:36:35",
+          "focus": "Function declarations, return values and click handlers",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Scope": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:25:10",
+          "end": "00:36:35",
+          "focus": "Function behaviour and variable scope; closures are not fully covered in this segment",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Arrays and Array Operations": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "02:30:52",
+          "end": "02:57:10",
+          "focus": "Arrays, indexes, array methods and loops",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Objects and Object Manipulation": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "03:42:54",
+          "end": "04:15:00",
+          "focus": "Logical operators and object-oriented data examples",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Loops and Iterative Programming": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "02:57:10",
+          "end": "03:12:51",
+          "focus": "Loops, arrays and iteration",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Higher Order Functions": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "04:48:49",
+          "end": "05:24:37",
+          "focus": "Event callbacks, addEventListener and reusable rendering functions",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Callback Functions": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "04:48:49",
+          "end": "05:24:37",
+          "focus": "Event callbacks, addEventListener and reusable rendering functions",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "DOM Fundamentals": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:41:53",
+          "end": "00:46:40",
+          "focus": "Document Object Model, selecting elements and updating text",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "DOM Selection and Manipulation": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:41:53",
+          "end": "00:46:40",
+          "focus": "Document Object Model, selecting elements and updating text",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Event Handling": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "04:47:28",
+          "end": "04:54:25",
+          "focus": "Click handling and addEventListener",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Dynamic Content Generation": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "05:05:38",
+          "end": "05:24:37",
+          "focus": "Create list elements, render content and use createElement/append",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "JavaScript Accessibility Practices": [
+        {
+          "id": "krfUjg0S2uI",
+          "title": "Build a Simple Website with HTML, CSS, JavaScript",
+          "channel": "freeCodeCamp.org",
+          "start": "00:11:31",
+          "end": "00:23:39",
+          "focus": "Accessible form controls and screen-reader-only text",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Form Validation": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:24:37",
+          "end": "00:29:37",
+          "focus": "HTML input types and browser-native validation; JavaScript regular-expression validation requires additional practice",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Regular Expressions": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:24:37",
+          "end": "00:29:37",
+          "focus": "HTML input types and browser-native validation; JavaScript regular-expression validation requires additional practice",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Date and Time Handling": [
+        {
+          "id": "moRFcW7xayc",
+          "title": "JavaScript Full Course 2025",
+          "channel": "Mohit Decodes",
+          "start": "04:36:01",
+          "end": "04:50:38",
+          "focus": "JavaScript Date and Time methods; supplementary lesson",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Audio and Video Events": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:41:53",
+          "end": "00:46:40",
+          "focus": "DOM fundamentals are relevant; dedicated media events are not covered in this segment",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Browser Storage: Local Storage and Session Storage": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "05:46:13",
+          "end": "06:24:31",
+          "focus": "Local storage and persistent browser data; segment boundary is an approximate chapter window",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Fetch API and JSON Processing": [
+        {
+          "id": "moRFcW7xayc",
+          "title": "JavaScript Full Course 2025",
+          "channel": "Mohit Decodes",
+          "start": "06:33:55",
+          "end": "07:21:51",
+          "focus": "Promises, async/await and Fetch API with JSON processing",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Geolocation API": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:41:53",
+          "end": "00:46:40",
+          "focus": "Related DOM foundations only; the specific Geolocation and Drag and Drop APIs need the linked MDN guides",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Drag and Drop API": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:41:53",
+          "end": "00:46:40",
+          "focus": "Related DOM foundations only; the specific Geolocation and Drag and Drop APIs need the linked MDN guides",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Debugging Techniques": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:04:39",
+          "end": "00:07:42",
+          "focus": "Development setup and browser console debugging",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Browser Developer Tools": [
+        {
+          "id": "jS4aFq5-91M",
+          "title": "JavaScript Programming – Full Course",
+          "channel": "freeCodeCamp.org / Scrimba",
+          "start": "00:04:39",
+          "end": "00:07:42",
+          "focus": "Development setup and browser console debugging",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Error Handling": [
+        {
+          "id": "moRFcW7xayc",
+          "title": "JavaScript Full Course 2025",
+          "channel": "Mohit Decodes",
+          "start": "08:14:31",
+          "end": "08:25:12",
+          "focus": "JavaScript error handling",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Interactive User Interface Development": [
+        {
+          "id": "krfUjg0S2uI",
+          "title": "Build a Simple Website with HTML, CSS, JavaScript",
+          "channel": "freeCodeCamp.org",
+          "start": "01:31:24",
+          "end": "02:23:26",
+          "focus": "Building a responsive client-side dashboard with accessible markup",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Client-Side Application Design": [
+        {
+          "id": "krfUjg0S2uI",
+          "title": "Build a Simple Website with HTML, CSS, JavaScript",
+          "channel": "freeCodeCamp.org",
+          "start": "01:31:24",
+          "end": "02:23:26",
+          "focus": "Building a responsive client-side dashboard with accessible markup",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Code Organization": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:39:43",
+          "end": "01:01:30",
+          "focus": "Organizing HTML document structure and separating page sections",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Website Performance Fundamentals": [
+        {
+          "id": "OXGznpKZ_sA",
+          "title": "CSS Tutorial – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "08:37:33",
+          "end": "08:57:23",
+          "focus": "CSS organization and final project; performance fundamentals require additional study",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "GitHub Repository Management": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:58:15",
+          "end": "01:01:30",
+          "focus": "Publishing a website walkthrough; source demonstrates deployment, not specifically GitHub Pages",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Website Hosting using GitHub Pages": [
+        {
+          "id": "a_iQb1lnAEQ",
+          "title": "Learn HTML & CSS – Full Course for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:58:15",
+          "end": "01:01:30",
+          "focus": "Publishing a website walkthrough; source demonstrates deployment, not specifically GitHub Pages",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Web Development Best Practices": [
+        {
+          "id": "krfUjg0S2uI",
+          "title": "Build a Simple Website with HTML, CSS, JavaScript",
+          "channel": "freeCodeCamp.org",
+          "start": "00:29:10",
+          "end": "00:34:33",
+          "focus": "Repository creation and project setup; GitHub Copilot itself is not covered",
+          "basis": "published chapter timestamps"
+        }
+      ],
+      "Improving Web Applications using GitHub Copilot": [
+        {
+          "id": "krfUjg0S2uI",
+          "title": "Build a Simple Website with HTML, CSS, JavaScript",
+          "channel": "freeCodeCamp.org",
+          "start": "00:29:10",
+          "end": "00:34:33",
+          "focus": "Repository creation and project setup; GitHub Copilot itself is not covered",
+          "basis": "published chapter timestamps"
+        }
+      ]
+    },
     "CSE326_DATA": {
       "units": [
         [
@@ -4417,7 +5243,580 @@
       "phishing": "from collections import Counter\nimport re\n\nemails = [\n    \"urgent account verification required\",\n    \"verify your account to avoid suspension\",\n    \"urgent payment update required\",\n    \"click link to verify account details\",\n    \"account security alert verify now\",\n    \"payment failed update billing details\",\n    \"urgent password reset required\",\n    \"verify identity to restore account\",\n    \"account alert click link now\",\n    \"payment verification required immediately\",\n]\nwords = re.findall(r\"[a-z]+\", \" \".join(emails).lower())\nfor word, count in Counter(words).most_common(10):\n    print(word, count)\n",
       "hash-words": "file_name = input(\"Enter file name: \")\ntry:\n    with open(file_name, \"r\", encoding=\"utf-8\") as file:\n        for line in file:\n            words = line.split()\n            print(\"#\".join(words))\nexcept FileNotFoundError:\n    print(\"File not found\")"
     },
-    "INT108_VIDEOS": {},
+    "INT108_VIDEOS": {
+      "Python Versions and Installation": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "00:43:52",
+          "end": "00:48:45",
+          "focus": "Install Python locally, open a Python REPL and run your first program",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Python on Windows": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "00:43:52",
+          "end": "00:48:45",
+          "focus": "Install Python locally, open a Python REPL and run your first program",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Running a Hello World Program": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "00:43:52",
+          "end": "00:48:45",
+          "focus": "Install Python locally, open a Python REPL and run your first program",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Variables and Naming Rules": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "00:48:45",
+          "end": "01:00:16",
+          "focus": "Variables, expressions, statements, comments and data types",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Values and Types": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "00:48:45",
+          "end": "01:00:16",
+          "focus": "Variables, expressions, statements, comments and data types",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Statements, Operators and Operands": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:00:16",
+          "end": "01:09:40",
+          "focus": "Arithmetic, comparison, Boolean and other operators",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Order of Operations": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:00:16",
+          "end": "01:09:40",
+          "focus": "Arithmetic, comparison, Boolean and other operators",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "String Operations, Composition and Comments": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:09:40",
+          "end": "01:21:45",
+          "focus": "String values, methods, escaping, indexing and slicing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Modulus Operator and Random Numbers": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:00:44",
+          "end": "01:03:52",
+          "focus": "Arithmetic operators including remainder; random module is introduced in the opening project at 00:16:55",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Boolean Expressions and Logical Operators": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:34:39",
+          "end": "01:36:48",
+          "focus": "if, elif, else and nested conditional control flow",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Conditional Statements": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:34:39",
+          "end": "01:36:48",
+          "focus": "if, elif, else and nested conditional control flow",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Nested Conditionals": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:34:39",
+          "end": "01:36:48",
+          "focus": "if, elif, else and nested conditional control flow",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "While Statements": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:26:27",
+          "end": "02:33:02",
+          "focus": "Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "For Loop Statements": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:26:27",
+          "end": "02:33:02",
+          "focus": "Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Nested For and While Loops": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:26:27",
+          "end": "02:33:02",
+          "focus": "Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Random Numbers in Loops": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:26:27",
+          "end": "02:33:02",
+          "focus": "Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Encapsulation and Generalization": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:26:27",
+          "end": "02:33:02",
+          "focus": "Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Strings as a Compound Data Type": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:09:40",
+          "end": "01:21:45",
+          "focus": "Strings, string methods, indexing and slicing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "String Length and Traversal": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:09:40",
+          "end": "01:21:45",
+          "focus": "Strings, string methods, indexing and slicing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "String Slices and Comparison": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:09:40",
+          "end": "01:21:45",
+          "focus": "Strings, string methods, indexing and slicing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Find Function, Looping and Counting": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:09:40",
+          "end": "01:21:45",
+          "focus": "Strings, string methods, indexing and slicing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "List Values, Length and Membership": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:48",
+          "end": "01:49:57",
+          "focus": "Lists, indexing, methods, sorting and iteration",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "List Operations, Slices and Deletion": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:48",
+          "end": "01:49:57",
+          "focus": "Lists, indexing, methods, sorting and iteration",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Accessing Elements and List Loops": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:48",
+          "end": "01:49:57",
+          "focus": "Lists, indexing, methods, sorting and iteration",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "List Parameters and Nested Lists": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:48",
+          "end": "01:49:57",
+          "focus": "Lists, indexing, methods, sorting and iteration",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Mutability and Tuples": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:49:57",
+          "end": "01:53:49",
+          "focus": "Tuple creation, immutability and tuple operations",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Tuple Assignment and Return Values": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:49:57",
+          "end": "01:53:49",
+          "focus": "Tuple creation, immutability and tuple operations",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Dictionary Operations and Methods": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:53:49",
+          "end": "02:06:10",
+          "focus": "Dictionaries and sets; sparse matrices and aliasing need additional instructor examples",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Sparse Matrices, Aliasing and Copying": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:53:49",
+          "end": "02:06:10",
+          "focus": "Dictionaries and sets; sparse matrices and aliasing need additional instructor examples",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Function Calls and Return Values": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:06:10",
+          "end": "02:16:57",
+          "focus": "Function definitions, calls, parameters and return values",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Defining and Calling New Functions": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:06:10",
+          "end": "02:16:57",
+          "focus": "Function definitions, calls, parameters and return values",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Parameters and Arguments": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:06:10",
+          "end": "02:16:57",
+          "focus": "Function definitions, calls, parameters and return values",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Type Conversion and Coercion": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:07",
+          "end": "01:34:39",
+          "focus": "Numbers, built-in functions, input and type conversion",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Math Functions": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:07",
+          "end": "01:34:39",
+          "focus": "Numbers, built-in functions, input and type conversion",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Recursion and Its Use": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:02:41",
+          "end": "03:04:42",
+          "focus": "Recursive function calls and base cases",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Creating Classes and Instance Objects": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:33:02",
+          "end": "02:39:12",
+          "focus": "Classes, instances and object-oriented concepts",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Accessing Attributes": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:33:02",
+          "end": "02:39:12",
+          "focus": "Classes, instances and object-oriented concepts",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Object-Oriented Programming Terminology": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "02:33:02",
+          "end": "02:39:12",
+          "focus": "Classes, instances and object-oriented concepts",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Class Inheritance": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:23:09",
+          "end": "03:26:58",
+          "focus": "Polymorphism and related class behaviour; inheritance also has a dedicated earlier course segment in Python for Everybody",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Overriding Methods": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:23:09",
+          "end": "03:26:58",
+          "focus": "Polymorphism and related class behaviour; inheritance also has a dedicated earlier course segment in Python for Everybody",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Data Hiding": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:23:09",
+          "end": "03:26:58",
+          "focus": "Polymorphism and operator overloading. Python does not support Java-style signature-based function overloading directly; use defaults or dispatch patterns.",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Function Overloading": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:23:09",
+          "end": "03:26:58",
+          "focus": "Polymorphism and operator overloading. Python does not support Java-style signature-based function overloading directly; use defaults or dispatch patterns.",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Text Files and File Paths": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "03:27:33",
+          "end": "03:48:42",
+          "focus": "Opening and reading text files, line iteration and file processing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Reading from a File": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "03:27:33",
+          "end": "03:48:42",
+          "focus": "Opening and reading text files, line iteration and file processing",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Writing Variables and Writing to a File": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "03:27:33",
+          "end": "03:48:42",
+          "focus": "File input/output foundations; pickling and directories need a supplementary practical",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Directories and Pickling": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "03:27:33",
+          "end": "03:48:42",
+          "focus": "File input/output foundations; pickling and directories need a supplementary practical",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Zero Division Error and Exceptions": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:11:30",
+          "end": "03:17:09",
+          "focus": "Exceptions and try/except error handling",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Try-Except and Else Blocks": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:11:30",
+          "end": "03:17:09",
+          "focus": "Exceptions and try/except error handling",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "File Not Found Exception": [
+        {
+          "id": "eWRfhZUzrAc",
+          "title": "Python for Beginners – Full Course [Programming Tutorial]",
+          "channel": "freeCodeCamp.org",
+          "start": "03:11:30",
+          "end": "03:17:09",
+          "focus": "Exceptions and try/except error handling",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Regular Expression Concepts and Patterns": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "05:54:56",
+          "end": "06:05:21",
+          "focus": "Regular-expression patterns and matching; further extraction and parsing at 06:05:21–06:22:17",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Using the Match Function": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "05:54:56",
+          "end": "06:05:21",
+          "focus": "Regular-expression patterns and matching; further extraction and parsing at 06:05:21–06:22:17",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ],
+      "Web Scraping with Regular Expressions": [
+        {
+          "id": "8DvywoWv6fI",
+          "title": "Python for Everybody – Full University Python Course",
+          "channel": "freeCodeCamp.org",
+          "start": "05:54:56",
+          "end": "06:05:21",
+          "focus": "Regular-expression patterns and matching; further extraction and parsing at 06:05:21–06:22:17",
+          "basis": "timestamps listed in the published video chapter description"
+        }
+      ]
+    },
     "INT108_DATA": {
       "units": [
         [
@@ -5001,7 +6400,657 @@
         ]
       ]
     ],
-    "CSE101_VIDEOS": {},
+    "CSE101_VIDEOS": {
+      "The C Character Set": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:20:56",
+          "end": "00:38:32",
+          "focus": "Variables, constants, identifiers and C data types",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Identifiers and Keywords": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:20:56",
+          "end": "00:38:32",
+          "focus": "Variables, constants, identifiers and C data types",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Data Types": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:20:56",
+          "end": "00:38:32",
+          "focus": "Variables, constants, identifiers and C data types",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Constants and Variables": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:20:56",
+          "end": "00:38:32",
+          "focus": "Variables, constants, identifiers and C data types",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Expressions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "01:00:13",
+          "focus": "Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Arithmetic Operators": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "01:00:13",
+          "focus": "Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Unary Operators": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "01:00:13",
+          "focus": "Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Relational Operators": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "01:00:13",
+          "focus": "Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Logical Operators": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "01:00:13",
+          "focus": "Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Assignment and Conditional Operators": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "01:00:13",
+          "focus": "Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "If Statements": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:53:21",
+          "end": "02:21:27",
+          "focus": "If, switch and decision-making constructs",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "If-Else Statements": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:53:21",
+          "end": "02:21:27",
+          "focus": "If, switch and decision-making constructs",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Switch-Case Statements": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:53:21",
+          "end": "02:21:27",
+          "focus": "If, switch and decision-making constructs",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "While Loops": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:29:43",
+          "end": "02:59:05",
+          "focus": "While, do-while, for loops, break and continue",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "For Loops": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:29:43",
+          "end": "02:59:05",
+          "focus": "While, do-while, for loops, break and continue",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Do-While Loops": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:29:43",
+          "end": "02:59:05",
+          "focus": "While, do-while, for loops, break and continue",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Break and Continue": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:29:43",
+          "end": "02:59:05",
+          "focus": "While, do-while, for loops, break and continue",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Goto and Return": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:45:37",
+          "end": "01:53:21",
+          "focus": "Function return statement; goto requires supplementary explanation",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Type Conversion and Type Modifiers": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:32:25",
+          "end": "00:45:22",
+          "focus": "C data types and program structure; explicit type-conversion chapter not listed",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Designing Structured Programs in C": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:32:25",
+          "end": "00:45:22",
+          "focus": "C data types and program structure; explicit type-conversion chapter not listed",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Formatted Input/Output: printf() and scanf()": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:32",
+          "end": "01:12:08",
+          "focus": "printf, format specifiers and user input with scanf",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Unformatted Input/Output: puts() and gets()": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:38:32",
+          "end": "01:12:08",
+          "focus": "Output/input overview; gets is unsafe and removed from modern C standards; prefer fgets",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Function Prototypes": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:44",
+          "end": "01:53:21",
+          "focus": "Functions, declarations and return statements",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Function Definition and Function Calls": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:44",
+          "end": "01:53:21",
+          "focus": "Functions, declarations and return statements",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Passing Arguments by Value": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:17:20",
+          "end": "03:27:41",
+          "focus": "Pointers and address-based argument passing; compare with call by value",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Passing Arguments by Reference / Address": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:17:20",
+          "end": "03:27:41",
+          "focus": "Pointers and address-based argument passing; compare with call by value",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Math Library Functions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:45:22",
+          "end": "00:52:20",
+          "focus": "Numeric expressions and calculations; math.h functions require supplementary practice",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Recursive Functions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:36:44",
+          "end": "01:53:21",
+          "focus": "Function concepts; recursion needs a dedicated supplemental lesson",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Local and Global Scope": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:52:20",
+          "end": "01:00:13",
+          "focus": "Variables and scope foundation; auto, extern, register and static need a dedicated storage-class lesson",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "auto Storage Class": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:52:20",
+          "end": "01:00:13",
+          "focus": "Variables and scope foundation; auto, extern, register and static need a dedicated storage-class lesson",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "extern Storage Class": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:52:20",
+          "end": "01:00:13",
+          "focus": "Variables and scope foundation; auto, extern, register and static need a dedicated storage-class lesson",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "register Storage Class": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:52:20",
+          "end": "01:00:13",
+          "focus": "Variables and scope foundation; auto, extern, register and static need a dedicated storage-class lesson",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "static Storage Class": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "00:52:20",
+          "end": "01:00:13",
+          "focus": "Variables and scope foundation; auto, extern, register and static need a dedicated storage-class lesson",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Pointer Declaration and Initialization": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:09:10",
+          "end": "03:32:37",
+          "focus": "Memory addresses, pointers, dereferencing and pointer operations",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Pointer Operators and Expressions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:09:10",
+          "end": "03:32:37",
+          "focus": "Memory addresses, pointers, dereferencing and pointer operations",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Pointer Arithmetic and Operations": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:09:10",
+          "end": "03:32:37",
+          "focus": "Memory addresses, pointers, dereferencing and pointer operations",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Passing Pointers to Functions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:09:10",
+          "end": "03:32:37",
+          "focus": "Memory addresses, pointers, dereferencing and pointer operations",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Pointers and One-Dimensional Arrays": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:17:20",
+          "end": "03:32:37",
+          "focus": "Pointer and array relationships; void, dangling and wild pointer types need additional study",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Pointers to One-Dimensional Arrays": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:17:20",
+          "end": "03:32:37",
+          "focus": "Pointer and array relationships; void, dangling and wild pointer types need additional study",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Array of Pointers": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:17:20",
+          "end": "03:32:37",
+          "focus": "Pointer and array relationships; void, dangling and wild pointer types need additional study",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Dangling, Wild, Null and void Pointers": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:17:20",
+          "end": "03:32:37",
+          "focus": "Pointer and array relationships; void, dangling and wild pointer types need additional study",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "One-Dimensional Arrays": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Arrays and array processing",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Two-Dimensional Arrays": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Arrays and array processing",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Array Applications": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Arrays and array processing",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Passing Arrays to Functions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Arrays and array processing",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Insertion and Deletion in Arrays": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Arrays and array processing",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Linear Search": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Array foundations; search and bubble-sort algorithms require worked examples",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Binary Search": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Array foundations; search and bubble-sort algorithms require worked examples",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Bubble Sort": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "01:26:29",
+          "end": "01:36:44",
+          "focus": "Array foundations; search and bubble-sort algorithms require worked examples",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "FILE Structure and File Pointers": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:32:37",
+          "end": "03:41:52",
+          "focus": "Writing files, file pointers and file operations; reading follows in next chapter",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Opening and Closing Files": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:32:37",
+          "end": "03:41:52",
+          "focus": "Writing files, file pointers and file operations; reading follows in next chapter",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Text and Binary Files": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:32:37",
+          "end": "03:41:52",
+          "focus": "Writing files, file pointers and file operations; reading follows in next chapter",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Reading, Writing and Appending Files": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:32:37",
+          "end": "03:41:52",
+          "focus": "Writing files, file pointers and file operations; reading follows in next chapter",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Random Access of Files": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "03:32:37",
+          "end": "03:41:52",
+          "focus": "Writing files, file pointers and file operations; reading follows in next chapter",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Declaration and Definition of Structures": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:21:27",
+          "end": "02:29:43",
+          "focus": "Structures and member access; nested structures and unions need supplementary lessons",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Structure Initialization and Member Access": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:21:27",
+          "end": "02:29:43",
+          "focus": "Structures and member access; nested structures and unions need supplementary lessons",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Structures and Pointers": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:21:27",
+          "end": "02:29:43",
+          "focus": "Structures and member access; nested structures and unions need supplementary lessons",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Nested Structures": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:21:27",
+          "end": "02:29:43",
+          "focus": "Structures and member access; nested structures and unions need supplementary lessons",
+          "basis": "Published chapter timestamps"
+        }
+      ],
+      "Declaration and Use of Unions": [
+        {
+          "id": "KJgsSFOSQv0",
+          "title": "C Programming Tutorial for Beginners",
+          "channel": "freeCodeCamp.org",
+          "start": "02:21:27",
+          "end": "02:29:43",
+          "focus": "Structures and member access; nested structures and unions need supplementary lessons",
+          "basis": "Published chapter timestamps"
+        }
+      ]
+    },
     "CSE101_DATA": {
       "units": [
         [
