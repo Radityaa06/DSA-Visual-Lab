@@ -158,6 +158,8 @@ The Access application, policy, and identity provider were read back successfull
 - Website controls: persist test-only site title, banner text, and maintenance-mode settings; create and activate/deactivate announcements by audience. These settings are not yet consumed by the production GitHub Pages frontend.
 - Student management is deliberately marked pending because only admin identity is configured. No student accounts or progress are created, and local student progress remains in the existing website.
 - Additional D1 tables: `site_settings`, `announcements`; `subjects.is_active` supports archival. These schema changes were applied only to `tracelab-course-test`.
-- Latest deployment ID: `2af5b4c8a6544ac4b05c5fbc81820e17`.
+- Latest deployment ID: `59d044372a2d4a4ba85ee434be5f00b0`.
 - Post-deployment read-back: DB binding still points to test D1; 7 subjects, 7 versions, 0 published, 0 settings, 0 announcements, 0 audit events. No course data was altered during deployment.
 - The new browser workflows and their POST/PATCH routes still need real browser interaction tests. The production site is not connected to this API.
+
+- Final deployment includes the protected `PUT /admin/settings` and `PATCH /admin/announcements/{id}` methods; handler method allowlist was updated accordingly.
