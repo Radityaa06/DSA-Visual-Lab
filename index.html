@@ -6343,12 +6343,22 @@ print("Stack after pop:", stack)`,
 phishing:`from collections import Counter
 import re
 
-with open("phishing_emails.txt", "r", encoding="utf-8") as file:
-    text = file.read().lower()
-
-words = re.findall(r"[a-z]+", text)
+emails = [
+    "urgent account verification required",
+    "verify your account to avoid suspension",
+    "urgent payment update required",
+    "click link to verify account details",
+    "account security alert verify now",
+    "payment failed update billing details",
+    "urgent password reset required",
+    "verify identity to restore account",
+    "account alert click link now",
+    "payment verification required immediately",
+]
+words = re.findall(r"[a-z]+", " ".join(emails).lower())
 for word, count in Counter(words).most_common(10):
-    print(word, count)`,
+    print(word, count)
+`,
 "hash-words":`file_name = input("Enter file name: ")
 try:
     with open(file_name, "r", encoding="utf-8") as file:
