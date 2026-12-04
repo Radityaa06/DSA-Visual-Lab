@@ -4376,7 +4376,7 @@ complexity=function(host){
  ["Array indexed access","O(1)","Bounds must be valid."],
  ["Full array / container traversal","O(N)","N is the number of elements."],
  ["Comparison sorting","O(N log N)","Typical STL sort complexity; list::sort is also O(N log N)."]
- ].map(x=>'<tr>'+x.map(y=>'<td>'+esc(y)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="muted">These are representative costs, not a claim that every CSE202 topic has the same complexity. Use the topic's actual operation and input size in exam answers.</p></div>';
+ ].map(x=>'<tr>'+x.map(y=>'<td>'+esc(y)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="muted">These are representative costs, not a claim that every CSE202 topic has the same complexity. Use the selected operation and input size in exam answers.</p></div>';
 };
 practice=function(host){
  if(activeSubjectCode!=="CSE202")return originalPractice(host);
