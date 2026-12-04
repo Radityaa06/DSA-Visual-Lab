@@ -4404,6 +4404,118 @@ header.top>.brand{grid-column:1!important;grid-row:1!important}header.top>.searc
 @media(max-width:720px){.compiler-overlay{padding:0}.compiler-window{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.compiler-workspace{grid-template-columns:1fr;grid-template-rows:minmax(260px,1fr) minmax(190px,.75fr)}.compiler-editor-pane{border-right:0;border-bottom:1px solid var(--line)}.compiler-input-wrap{min-height:78px}.compiler-toolbar .compiler-run{margin-left:0}.compiler-toolbar{gap:7px;padding:9px}.compiler-toolbar label{font-size:9px}.compiler-toolbar select{min-width:90px}.compiler-head{padding:11px 13px}}
 @media(max-width:620px){header.top{grid-template-columns:minmax(0,1fr) auto auto!important;gap:9px 7px!important;padding:9px 10px!important}header.top>.brand{grid-column:1!important;grid-row:1!important}header.top>.subject-switch-wrap{grid-column:2!important;grid-row:1!important}header.top>.compiler-wrap{grid-column:3!important;grid-row:1!important}header.top>.search-wrap{grid-column:1/-1!important;grid-row:2!important}header.top>.topActions{grid-column:1/-1!important;grid-row:3!important}.compiler-switch{height:38px!important;padding:0 9px!important;gap:5px!important;font-size:10px!important}.compiler-switch>span:first-child{font-size:14px}}
 </style>
+<style id="tracelab-header-spacing-fix">
+/* Final header layout: fixed brand footprint, flexible search, evenly spaced controls */
+header.top{
+ display:grid!important;
+ grid-template-columns:minmax(210px,245px) minmax(240px,1fr) auto auto auto!important;
+ align-items:center!important;
+ column-gap:clamp(12px,1.35vw,20px)!important;
+ row-gap:10px!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:82px!important;
+ padding:12px clamp(18px,2.6vw,36px)!important;
+}
+header.top>.brand{
+ grid-column:1!important;grid-row:1!important;
+ display:flex!important;align-items:center!important;
+ gap:14px!important;width:100%!important;min-width:0!important;
+ overflow:hidden!important;
+}
+header.top>.brand .brand-mark{
+ display:block!important;
+ width:52px!important;height:52px!important;
+ min-width:52px!important;max-width:52px!important;
+ flex:0 0 52px!important;object-fit:contain!important;
+ padding:5px!important;border-radius:15px!important;
+}
+header.top>.brand .brand-copy{
+ display:flex!important;flex:1 1 auto!important;
+ flex-direction:column!important;gap:4px!important;
+ min-width:0!important;overflow:hidden!important;
+}
+header.top>.brand .brand-copy strong{
+ display:block!important;font-size:19px!important;
+ line-height:1.15!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+}
+header.top>.brand .brand-copy small{
+ display:block!important;max-width:100%!important;
+ font-size:11px!important;line-height:1.35!important;
+ white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+header.top>.search-wrap{
+ grid-column:2!important;grid-row:1!important;
+ display:flex!important;align-items:center!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ height:50px!important;margin:0!important;padding:0 14px 0 17px!important;
+ gap:12px!important;overflow:hidden!important;
+}
+header.top>.search-wrap input#search{
+ display:block!important;flex:1 1 0!important;
+ width:0!important;min-width:0!important;max-width:100%!important;
+ height:46px!important;margin:0!important;padding:0!important;
+ font-size:15px!important;
+}
+header.top>.search-wrap .search-shortcut{flex:0 0 auto!important}
+header.top>.subject-switch-wrap{
+ grid-column:3!important;grid-row:1!important;
+ justify-self:center!important;min-width:0!important;
+}
+header.top>.compiler-wrap{
+ grid-column:4!important;grid-row:1!important;
+ justify-self:center!important;min-width:0!important;
+}
+header.top>.topActions{
+ grid-column:5!important;grid-row:1!important;
+ display:flex!important;align-items:center!important;
+ justify-content:flex-end!important;gap:9px!important;
+ min-width:0!important;margin:0!important;white-space:nowrap!important;
+}
+header.top .top-progress{width:94px!important;min-width:94px!important;padding:0 9px!important}
+header.top #labs{min-width:124px!important;padding:0 12px!important}
+header.top #theme{flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important}
+@media(max-width:1120px){
+ header.top{
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  grid-template-rows:auto auto auto!important;
+  column-gap:14px!important;row-gap:10px!important;
+  padding:12px 18px!important;
+ }
+ header.top>.brand{grid-column:1!important;grid-row:1!important;max-width:100%!important}
+ header.top>.brand .brand-mark{width:46px!important;height:46px!important;min-width:46px!important;max-width:46px!important;flex-basis:46px!important}
+ header.top>.brand .brand-copy strong{font-size:17px!important}
+ header.top>.subject-switch-wrap{grid-column:2!important;grid-row:1!important}
+ header.top>.compiler-wrap{grid-column:3!important;grid-row:1!important}
+ header.top>.search-wrap{grid-column:1/-1!important;grid-row:2!important}
+ header.top>.topActions{
+  grid-column:1/-1!important;grid-row:3!important;
+  justify-content:flex-end!important;width:100%!important;
+ }
+}
+@media(max-width:620px){
+ header.top{
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  column-gap:7px!important;row-gap:9px!important;
+  padding:10px 12px!important;min-height:0!important;
+ }
+ header.top>.brand{grid-column:1!important;grid-row:1!important;gap:9px!important}
+ header.top>.brand .brand-mark{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;flex-basis:38px!important;padding:4px!important}
+ header.top>.brand .brand-copy strong{font-size:15px!important}
+ header.top>.brand .brand-copy small{font-size:8px!important}
+ header.top>.subject-switch-wrap{grid-column:2!important;grid-row:1!important}
+ header.top>.compiler-wrap{grid-column:3!important;grid-row:1!important}
+ header.top>.search-wrap{grid-column:1/-1!important;grid-row:2!important;height:44px!important}
+ header.top>.search-wrap input#search{font-size:13px!important}
+ header.top>.search-wrap .search-shortcut{display:none!important}
+ header.top>.topActions{grid-column:1/-1!important;grid-row:3!important;gap:8px!important;justify-content:space-between!important}
+ header.top .top-progress{flex:1 1 70px!important;width:auto!important;min-width:70px!important;max-width:140px!important}
+ header.top #labs{flex:1 1 auto!important;min-width:0!important}
+ header.top #theme{flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:38px!important}
+}
+</style>
 <div class="compiler-overlay" id="tracelabCompiler" role="dialog" aria-modal="true" aria-labelledby="compilerTitle">
  <section class="compiler-window">
   <header class="compiler-head">
