@@ -2346,7 +2346,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=7" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
- <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button></div></div>
+ <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button></div></div>
  <div class="compiler-wrap"><button type="button" id="compilerSwitch" class="compiler-switch compiler-locked" disabled aria-disabled="true" title="The inbuilt compiler is not released yet"><span aria-hidden="true">⌘</span><span>Compiler · Coming soon</span><span class="compiler-lock" aria-hidden="true">🔒</span></button></div>
  <div class="topActions">
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
@@ -4408,12 +4408,12 @@ function switchSubject(code){
  if(code===activeSubjectCode)return;
  try{localStorage.setItem("tracelab-progress-"+activeSubjectCode,JSON.stringify([...done]));}catch(_e){}
  stop();destroyTopicVideo();activeSubjectCode=code;
- currentData=code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
+ currentData=code==="CSE310"?CSE310_DATA:code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
  units=currentData.units;labs=currentData.labs;videoResources=currentData.videoResources;cppExamples=currentData.cppExamples;
  topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j})));
  try{done=new Set(JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]"));}catch(_e){done=new Set();}
  cur=topics[0];tab="Learn";steps=[];idx=0;a=[5,1,4,2,8];delay=650;key=4;
- activeSubjectTitle=code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
+ activeSubjectTitle=code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
  $("#subjectSwitchCode").textContent=code;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
  $("#subjectMenu").hidden=true;$("#subjectSwitch").setAttribute("aria-expanded","false");$("#search").value="";
  $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent=activeSubjectCode+" practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent="";};
@@ -4431,6 +4431,270 @@ $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title"
 
 
 
+
+<script id="tracelab-multisubject-cse310">
+const CSE310_UNITS=[
+["Unit I · Java Platform and Program Foundations",["Java Platform Overview","What Is a Java Program?","Creating a Java Main Class","Data In the Cart","Managing Multiple Items"]],
+["Unit II · Data, Arrays, Objects and Methods",["Manipulating and Formatting the Data in Your Program","More on Conditionals","More on Arrays and Loops","Describing Objects and Classes","Creating and Using Methods"]],
+["Unit III · Encapsulation, Inheritance and Polymorphism",["Using Encapsulation","Using Inheritance","Overriding Methods, Polymorphism, and Static Classes"]],
+["Unit IV · Abstract Classes, Interfaces and Lambdas",["Abstract and Nested Classes","Using Interfaces","Interfaces and Lambda Expressions"]],
+["Unit V · Exceptions and Input/Output",["Exceptions and Assertions","I/O Fundamentals"]],
+["Unit VI · Collections and Generics",["Collections and Generics"]]
+];
+const CSE310_CODES={
+main:`public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}`,
+variables:`public class Main {
+    public static void main(String[] args) {
+        String item = "Notebook";
+        int quantity = 3;
+        double price = 49.50;
+        System.out.printf("%s: %d · Total: %.2f%n", item, quantity, quantity * price);
+    }
+}`,
+conditionals:`import java.util.ArrayList;
+import java.util.List;
+public class Main {
+    public static void main(String[] args) {
+        int[] quantities = {2, 0, 5, 1};
+        List<Integer> available = new ArrayList<>();
+        for (int q : quantities) if (q > 0) available.add(q);
+        System.out.println(available);
+    }
+}`,
+strings:`public class Main {
+    public static void main(String[] args) {
+        StringBuilder text = new StringBuilder("Learning ");
+        text.append("Java").insert(0, "TraceLab: ");
+        System.out.println(text);
+        System.out.printf("Length: %d%n", text.length());
+    }
+}`,
+arrays:`import java.util.ArrayList;
+import java.util.List;
+public class Main {
+    public static void main(String[] args) {
+        int[][] marks = {{80, 90}, {75, 85}};
+        for (int[] row : marks) {
+            for (int mark : row) System.out.print(mark + " ");
+            System.out.println();
+        }
+        List<String> names = new ArrayList<>();
+        names.add("Asha"); names.add("Ravi");
+        System.out.println(names);
+    }
+}`,
+classes:`class Product {
+    String name;
+    double price;
+    Product(String name, double price) {
+        this.name = name; this.price = price;
+    }
+    void display() { System.out.println(name + " : " + price); }
+}
+public class Main {
+    public static void main(String[] args) {
+        new Product("Book", 199.0).display();
+    }
+}`,
+methods:`public class Main {
+    static double total(double price, int count) { return price * count; }
+    static double total(double price, int count, double discount) {
+        return price * count * (1 - discount);
+    }
+    public static void main(String[] args) {
+        System.out.println(total(100, 2));
+        System.out.println(total(100, 2, 0.10));
+    }
+}`,
+encapsulation:`class BankAccount {
+    private double balance;
+    public void deposit(double amount) {
+        if (amount > 0) balance += amount;
+    }
+    public double getBalance() { return balance; }
+}
+public class Main {
+    public static void main(String[] args) {
+        BankAccount account = new BankAccount();
+        account.deposit(500);
+        System.out.println(account.getBalance());
+    }
+}`,
+inheritance:`class Person {
+    protected String name;
+    Person(String name) { this.name = name; }
+    void introduce() { System.out.println("I am " + name); }
+}
+class Student extends Person {
+    private String course;
+    Student(String name, String course) { super(name); this.course = course; }
+    @Override void introduce() { System.out.println(name + " studies " + course); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Person person = new Student("Mira", "Java");
+        person.introduce();
+    }
+}`,
+polymorphism:`class Shape { double area() { return 0; } }
+class Circle extends Shape {
+    private final double radius;
+    Circle(double radius) { this.radius = radius; }
+    @Override double area() { return Math.PI * radius * radius; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Shape shape = new Circle(3);
+        System.out.printf("Area: %.2f%n", shape.area());
+    }
+}`,
+abstract:`abstract class Appliance {
+    abstract void turnOn();
+    void plugIn() { System.out.println("Power connected"); }
+}
+class Fan extends Appliance {
+    @Override void turnOn() { System.out.println("Fan is running"); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Appliance item = new Fan(); item.plugIn(); item.turnOn();
+    }
+}`,
+interfaces:`interface Greeting { void sayHello(String name); }
+public class Main {
+    public static void main(String[] args) {
+        Greeting greeting = name -> System.out.println("Hello, " + name);
+        greeting.sayHello("Java");
+    }
+}`,
+exceptions:`public class Main {
+    public static void main(String[] args) {
+        try {
+            int divisor = 0;
+            if (divisor == 0) throw new IllegalArgumentException("Divisor cannot be zero");
+            System.out.println(10 / divisor);
+        } catch (IllegalArgumentException error) {
+            System.out.println("Handled: " + error.getMessage());
+        } finally {
+            System.out.println("Execution finished");
+        }
+        assert 2 + 2 == 4 : "Unexpected result";
+    }
+}`,
+io:`import java.io.*;
+public class Main {
+    public static void main(String[] args) {
+        try (FileWriter writer = new FileWriter("notes.txt")) {
+            writer.write("TraceLab Java I/O");
+        } catch (IOException error) { System.out.println(error.getMessage()); }
+        try (BufferedReader reader = new BufferedReader(new FileReader("notes.txt"))) {
+            System.out.println(reader.readLine());
+        } catch (IOException error) { System.out.println(error.getMessage()); }
+    }
+}`,
+generics:`import java.util.*;
+class Box<T> {
+    private final T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Box<String> box = new Box<>("Java");
+        List<Integer> values = new ArrayList<>(Arrays.asList(3, 1, 2));
+        Set<Integer> ordered = new TreeSet<>(values);
+        Map<String, Integer> scores = new HashMap<>();
+        scores.put("Asha", 95);
+        Deque<Integer> deque = new ArrayDeque<>(values);
+        System.out.println(box.get());
+        System.out.println(ordered); System.out.println(scores); System.out.println(deque);
+    }
+}`
+};
+const CSE310_LABS=[
+["Creating a Java Main Class","Create a Java class with the main method.","main","Hello, Java!"],
+["Managing Multiple Items","Use conditions and a collection to process available quantities.","conditionals","[2, 5, 1]"],
+["Manipulating and Formatting the Data in Your Program","Demonstrate StringBuilder and formatted output.","strings","TraceLab: Learning Java"],
+["Describing Objects and Classes","Create an object, initialize fields and call a method.","classes","Book : 199.0"],
+["Creating and Using Methods","Demonstrate arguments, return values, static methods and overloading.","methods","200.0 and 180.0"],
+["Using Encapsulation","Use private state and public methods to control account balance.","encapsulation","500.0"],
+["Using Inheritance","Create a subclass and override a superclass method.","inheritance","Mira studies Java"],
+["Overriding Methods, Polymorphism, and Static Classes","Demonstrate superclass references and dynamic dispatch.","polymorphism","Circle area approximately 28.27"],
+["Abstract and Nested Classes","Create an abstract superclass and implement its abstract method.","abstract","Power connected; Fan is running"],
+["Interfaces and Lambda Expressions","Implement a functional interface with a lambda expression.","interfaces","Hello, Java"],
+["Exceptions and Assertions","Throw and catch an exception and use finally and assert.","exceptions","Handled exception and finally message"],
+["I/O Fundamentals","Write text to a file and read it back with try-with-resources.","io","TraceLab Java I/O"],
+["Generics","Define a generic class and instantiate it with a type argument.","generics","Java"],
+["Collections","Demonstrate ArrayList, TreeSet, HashMap and Deque.","generics","Collection contents"]
+];
+const CSE310_DATA={units:CSE310_UNITS,labs:CSE310_LABS,videoResources:{},cppExamples:{}};
+const c310Learn0=learn,c310Code0=codeView,c310Complexity0=complexity,c310Practice0=practice,c310Lab0=labView;
+function c310Key(name){
+ const n=name.toLowerCase();
+ if(/platform|what is a java|main class/.test(n))return "main";
+ if(/data in the cart/.test(n))return "variables";
+ if(/managing multiple|conditionals/.test(n))return "conditionals";
+ if(/manipulating|formatting|string/.test(n))return "strings";
+ if(/arrays|loops/.test(n))return "arrays";
+ if(/objects and classes/.test(n))return "classes";
+ if(/methods/.test(n))return "methods";
+ if(/encapsulation/.test(n))return "encapsulation";
+ if(/inheritance/.test(n))return "inheritance";
+ if(/polymorphism|overriding|static classes/.test(n))return "polymorphism";
+ if(/abstract|nested/.test(n))return "abstract";
+ if(/interface|lambda/.test(n))return "interfaces";
+ if(/exception|assertion/.test(n))return "exceptions";
+ if(/i\/o|input\/output/.test(n))return "io";
+ if(/collection|generic/.test(n))return "generics";
+ return "main";
+}
+function c310Code(host){
+ const src=CSE310_CODES[c310Key(cur.name)]||CSE310_CODES.main;
+ host.innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><div><h3>Java example</h3><p class="muted">CSE310 · '+esc(cur.name)+'</p></div><span class="pill">Java</span></div><pre class="code-block">'+src.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">Topic-linked Java example. Review the code and trace its output.</p></div>';
+}
+function c310Learn(host){
+ const n=cur.name.toLowerCase();
+ let intro="This topic belongs to the CSE310 Java syllabus.",points=["Study its definition, syntax and runtime behaviour.","Use the matching Java example in the Code tab.","Test normal and boundary cases."],steps=["Read the topic notes.","Trace the Java example statement by statement.","Modify an input and predict the result."],mistakes=["Do not assume C++ syntax or libraries apply to Java."];
+ if(/platform|what is a java|main class/.test(n)){intro="Java source is compiled to bytecode and executed by the Java Virtual Machine (JVM).";points=["JDK provides development tools including the compiler.","javac compiles .java source into .class bytecode.","The JVM executes bytecode across supported platforms.","A Java application commonly starts in public static void main(String[] args)."];steps=["Create a class matching the public class filename.","Declare the standard main method.","Compile with javac Main.java and run with java Main."];mistakes=["JDK, JRE and JVM are related but not interchangeable."];}
+ else if(/string|formatting/.test(n)){intro="String is immutable; StringBuilder supports mutable text construction.";points=["append adds text to the end.","insert adds text at an index.","replace changes a selected range.","printf and format support formatted output."];mistakes=["String operations return values; immutable String methods do not change the original object."];}
+ else if(/array|loop/.test(n)){intro="Arrays have fixed length; loops traverse arrays and collections.";points=["Use array.length for the number of elements.","Enhanced for loops visit values.","Nested loops traverse two-dimensional arrays.","ArrayList is resizable."];mistakes=["Array indexes begin at zero.","Array and ArrayList are different types."];}
+ else if(/objects and classes/.test(n)){intro="A class defines fields and methods; an object is an instance of that class.";points=["Fields represent object state.","Constructors initialize new objects.","new creates an object and returns a reference.","Multiple references may refer to one object."];}
+ else if(/methods/.test(n)){intro="Methods package operations and may receive arguments and return values.";points=["Parameters declare input types.","void means no value is returned.","static methods belong to the class.","Overloading uses different parameter lists."];mistakes=["Return type alone cannot distinguish overloaded methods.","Java passes argument values; object references are passed by value."];}
+ else if(/encapsulation/.test(n)){intro="Encapsulation protects object state by controlling access through a public API.";points=["private restricts access to the declaring class.","Public methods can validate updates.","Getters expose selected information.","Setters can enforce invariants."];}
+ else if(/inheritance/.test(n)){intro="Inheritance lets a subclass extend a superclass using extends.";points=["A subclass inherits accessible members.","super refers to superclass members and constructors.","Java classes have one direct superclass.","Constructors are not inherited."];mistakes=["Java does not support multiple inheritance of classes; interfaces provide multiple type inheritance."];}
+ else if(/polymorphism|overriding|static/.test(n)){intro="A superclass or interface reference can refer to a subtype object.";points=["Overriding replaces an inherited instance method.","Runtime dispatch selects the implementation from the actual object.","static members belong to the class.","instanceof tests runtime type compatibility."];mistakes=["Static methods are hidden, not overridden.","Use @Override to verify signatures."];}
+ else if(/abstract|nested/.test(n)){intro="Abstract classes provide shared structure and may declare methods subclasses must implement.";points=["An abstract class cannot be instantiated directly.","A concrete subclass implements abstract methods.","Nested classes are declared inside another class.","final restricts extension or overriding."];}
+ else if(/interface|lambda/.test(n)){intro="Interfaces define contracts; functional interfaces can be implemented using lambda expressions.";points=["A class can implement multiple interfaces.","Interfaces can contain abstract, default and static methods.","A functional interface has one abstract method.","A lambda implements that functional method."];}
+ else if(/exception|assertion/.test(n)){intro="Exceptions represent abnormal conditions and transfer control to a matching handler.";points=["try encloses code that may throw.","catch handles a matching exception.","finally is used for cleanup.","try-with-resources closes AutoCloseable resources.","assert checks a condition when enabled."];mistakes=["Assertions are normally disabled unless enabled at runtime.","Do not catch exceptions merely to hide errors."];}
+ else if(/i\/o|input\/output/.test(n)){intro="Java I/O uses streams, readers and writers to transfer data.";points=["Byte streams handle raw bytes.","Character streams handle text.","BufferedReader provides convenient text reading.","try-with-resources closes resources automatically."];}
+ else if(/collection|generic/.test(n)){intro="Generics provide compile-time type safety; the Collections Framework provides reusable data structures.";points=["ArrayList is a resizable list.","TreeSet stores unique sorted elements.","HashMap stores key-value pairs without guaranteed iteration order.","Deque supports insertion and removal at both ends.","The diamond operator can infer generic type arguments."];mistakes=["HashMap does not promise sorted iteration.","TreeSet relies on a valid ordering."];}
+ host.innerHTML='<div class="card"><span class="pill">LPU CSE310 · UNIT '+(cur.i+1)+' · JAVA</span><h3>'+esc(cur.name)+'</h3><p>'+esc(intro)+'</p><h4>Key concepts</h4><ul class="study-list">'+points.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h4>Study steps</h4><ol class="study-list">'+steps.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol><h4>Common mistakes</h4><ul class="study-list">'+mistakes.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+}
+function c310Practice(host){
+ const qs=["Explain the concept and purpose of "+cur.name+".","Write a Java program demonstrating "+cur.name+" and explain its statements.","Trace the related Java example, state its output and justify it.","Discuss common errors, edge cases and best practices for "+cur.name+"."];
+ host.innerHTML='<div class="card"><h3>CSE310 · Java topic practice</h3><p class="muted">Questions are based on the selected syllabus topic.</p>'+qs.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"10 marks":"5 marks")+'</span> &nbsp;Q'+(i+1)+'. '+esc(q)+'</summary><p>Structure the answer with a definition, Java syntax, a short program, output and explanation.</p></details>').join("")+'</div>';
+}
+function c310Complexity(host){
+ const n=cur.name.toLowerCase();let rows;
+ if(/array/.test(n))rows=[["Array index access","O(1)"],["Array traversal","O(n)"],["ArrayList indexed access","O(1)"],["ArrayList insertion/removal in middle","O(n)"]];
+ else if(/collection|generic/.test(n))rows=[["ArrayList get(index)","O(1)"],["TreeSet search/insert/remove","O(log n)"],["HashMap get/put","O(1) average; O(n) worst"],["Deque add/remove at ends","Typically O(1)"]];
+ else if(/string|format/.test(n))rows=[["String length()","O(1)"],["String concatenation","Depends on result length"],["StringBuilder append","O(1) amortized"]];
+ else rows=[["Object field access","O(1)"],["Method dispatch","Generally O(1) overhead"],["Collection operation","Depends on the selected API and data structure"]];
+ host.innerHTML='<div class="card"><h3>Java operation costs</h3><p class="muted">Typical references only. Actual behaviour depends on the API and implementation.</p><table class="data-table"><thead><tr><th>Operation</th><th>Typical time</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>';
+}
+function c310Labs(host){
+ host.innerHTML='<div class="card"><span class="pill">CSE310 · JAVA PRACTICALS</span><h3>Programming in Java · Lab Practicals</h3><p class="muted">Java source examples are provided below. The inbuilt compiler remains locked until its planned release.</p>'+CSE310_LABS.map((lab,i)=>'<details class="exam-q"><summary><span class="exam-tag">Practical '+(i+1)+'</span> &nbsp;'+esc(lab[0])+'</summary><p><b>Aim:</b> '+esc(lab[1])+'</p><p><b>Expected result:</b> '+esc(lab[3])+'</p><pre class="code-block">'+(CSE310_CODES[lab[2]]||"").split("\n").map((line,j)=>'<span class="code-line"><span class="line-no">'+String(j+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></details>').join("")+'</div>';
+}
+learn=function(host){return activeSubjectCode==="CSE310"?c310Learn(host):c310Learn0(host);};
+codeView=function(host){return activeSubjectCode==="CSE310"?c310Code(host):c310Code0(host);};
+complexity=function(host){return activeSubjectCode==="CSE310"?c310Complexity(host):c310Complexity0(host);};
+practice=function(host){return activeSubjectCode==="CSE310"?c310Practice(host):c310Practice0(host);};
+labView=function(host){return activeSubjectCode==="CSE310"?c310Labs(host):c310Lab0(host);};
+</script>
 <style id="tracelab-inbuilt-compiler-v2">
 header.top{grid-template-columns:minmax(185px,225px) minmax(190px,1fr) auto auto auto!important;gap:clamp(9px,1.25vw,18px)!important}
 header.top>.brand{grid-column:1!important;grid-row:1!important}header.top>.search-wrap{grid-column:2!important;grid-row:1!important}header.top>.subject-switch-wrap{grid-column:3!important;grid-row:1!important}header.top>.compiler-wrap{grid-column:4!important;grid-row:1!important;position:relative;justify-self:end}header.top>.topActions{grid-column:5!important;grid-row:1!important;justify-self:end!important}
