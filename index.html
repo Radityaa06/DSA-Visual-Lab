@@ -4340,7 +4340,7 @@ header.top>.brand{grid-column:1!important;grid-row:1!important}header.top>.searc
    <label>Language <select id="compilerLanguage"><option value="C++">C++</option><option value="C">C</option><option value="Python">Python</option><option value="Java">Java</option></select></label>
    <label>Standard <select id="compilerStandard"><option value="c++17">C++17</option><option value="c++20">C++20</option><option value="c++14">C++14</option><option value="c++11">C++11</option></select></label>
    <label>Compiler <select id="compilerVersion"><option value="">Loading compilers…</option></select></label>
-   <button type="button" id="compilerReset" class="compiler-secondary">Reset</button><button type="button" id="compilerCopy" class="compiler-secondary">Copy</button><button type="button" id="compilerRun" class="compiler-run">▶ Run code</button>
+   <button type="button" id="compilerRefresh" class="compiler-secondary" title="Refresh available compiler versions">Refresh versions</button><button type="button" id="compilerReset" class="compiler-secondary">Reset</button><button type="button" id="compilerCopy" class="compiler-secondary">Copy</button><button type="button" id="compilerRun" class="compiler-run">▶ Run code</button>
   </div>
   <div class="compiler-workspace">
    <div class="compiler-editor-pane">
@@ -4417,20 +4417,35 @@ int main() {
   runtime.textContent=language+(language==="C++"?" · "+standard.value.toUpperCase():"")+" · "+(currentCompiler.version||"");
  }
 
- async function loadCompilers(){
-  version.innerHTML='<option value="">Fetching compiler list…</option>';
+ async function loadCompilers(forceRefresh=false){
+  const cacheKey="tracelab-wandbox-compilers-v1";
+  const timeKey=cacheKey+"-fetched-at";
+  let cachedAvailable=false;
   try{
-   const cached=localStorage.getItem("tracelab-wandbox-compilers-v1");
-   if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length)compilers=parsed;}
-   if(!compilers.length){
+   const cached=localStorage.getItem(cacheKey);
+   if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length){compilers=parsed;cachedAvailable=true;}}
+  }catch(_e){compilers=[];}
+  const fetchedAt=Number(localStorage.getItem(timeKey)||0);
+  const needsRefresh=forceRefresh||!cachedAvailable||!fetchedAt||(Date.now()-fetchedAt>86400000);
+  if(needsRefresh){
+   version.innerHTML='<option value="">Fetching compiler list…</option>';
+   try{
     const res=await fetch("https://wandbox.org/api/list.json",{headers:{Accept:"application/json"}});
     if(!res.ok)throw new Error("Compiler catalogue request failed ("+res.status+").");
-    compilers=await res.json();
-    try{localStorage.setItem("tracelab-wandbox-compilers-v1",JSON.stringify(compilers));}catch(_e){}
+    const fresh=await res.json();
+    if(!Array.isArray(fresh)||!fresh.length)throw new Error("Compiler catalogue returned no compiler entries.");
+    compilers=fresh;
+    try{localStorage.setItem(cacheKey,JSON.stringify(compilers));localStorage.setItem(timeKey,String(Date.now()));}catch(_e){}
+    setStatus("Compiler catalogue refreshed","ok");
+   }catch(e){
+    if(!cachedAvailable)throw e;
+    setStatus("Using cached compiler list","busy");
+    output.textContent="The compiler catalogue could not refresh. Using the previously cached versions.\\n"+e.message;
    }
-   chooseCompiler();setStatus("Compiler catalogue loaded","ok");
-  }catch(e){version.innerHTML='<option value="">Compiler list unavailable</option>';setStatus("Compiler service unavailable","err");output.textContent="Could not load compiler versions. Check your connection and reopen the compiler.\n"+e.message;}
+  }
+  chooseCompiler();
  }
+
  function selectedCompilerOptions(){
   if(!currentCompiler)return [];
   const switches=currentCompiler.switches||[];
@@ -4475,6 +4490,7 @@ int main() {
  version.addEventListener("change",()=>{chooseCompiler(version.value);});
  standard.addEventListener("change",()=>{runtime.textContent="C++ · "+standard.value.toUpperCase()+" · "+(currentCompiler?.version||"");});
  $("compilerLoadLesson").addEventListener("click",()=>{const lesson=renderCodeFromLesson();if(!lesson.trim()){output.textContent="No code example is available for this topic yet. Open a topic's Code tab first.";return;}lastLessonCode=lesson;lang.value=activeSubjectCode==="CSE202"?"C++":"C++";code.value=lesson;$("compilerFileName").textContent=fileNames[lang.value];chooseCompiler();setStatus("Lesson code loaded","ok");});
+ $("compilerRefresh").addEventListener("click",async()=>{compilers=[];try{localStorage.removeItem("tracelab-wandbox-compilers-v1");localStorage.removeItem("tracelab-wandbox-compilers-v1-fetched-at");}catch(_e){}try{await loadCompilers(true);}catch(e){setStatus("Compiler catalogue unavailable","err");output.textContent=e.message;}});
  $("compilerReset").addEventListener("click",()=>{code.value=starters[lang.value];stdin.value="";output.textContent="Editor reset to the "+lang.value+" starter template.";setStatus("Ready");});
  $("compilerCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code.value);setStatus("Code copied","ok");}catch(_e){setStatus("Clipboard unavailable","err");}});
  code.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const a=code.selectionStart,b=code.selectionEnd;code.setRangeText("    ",a,b,"end");}});
