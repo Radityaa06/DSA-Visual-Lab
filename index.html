@@ -137,7 +137,39 @@ h1{font-size:clamp(26px,3vw,36px);line-height:1.15}
 .tab.active{box-shadow:inset 0 0 0 1px rgba(99,91,219,.12)}
 @media(max-width:800px){.top{grid-template-columns:1fr auto;gap:8px}.top .search{grid-column:1/-1;grid-row:2}.topActions{min-width:100px}.layout{grid-template-columns:1fr}aside{top:0;height:auto;max-height:42vh;padding:10px}.topic-group{min-width:0}main{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style></head><body data-theme="light">
+</style>
+<style id="course-map-v5">
+/* Course map refresh: clean navigation, no reorder affordances */
+#tree{display:flex;flex-direction:column;gap:14px}
+#tree .unit{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 5px 20px rgba(24,35,66,.045);margin:0}
+#tree .unithead{padding:15px 16px 12px;background:linear-gradient(110deg,var(--soft),var(--panel));font-size:13px;font-weight:850;letter-spacing:-.015em}
+#tree .unit>.progress{height:4px;margin:0;background:var(--line);border-radius:0}
+#tree .unit>.progress i{background:linear-gradient(90deg,var(--accent),var(--green))}
+#tree .topic-groups{padding:10px;display:flex;flex-direction:column;gap:8px}
+#tree .topic-group{border:1px solid var(--line);border-radius:14px;padding:0;margin:0;background:var(--panel);overflow:hidden;transition:border-color .18s,box-shadow .18s}
+#tree .topic-group[open]{border-color:color-mix(in srgb,var(--accent) 38%,var(--line));box-shadow:0 5px 16px rgba(40,45,90,.045)}
+#tree .topic-group>summary{display:flex;align-items:center;gap:10px;padding:13px 14px;min-height:48px;background:var(--bg);color:var(--ink);font:800 11px/1.35 "Avenir Next","Segoe UI",sans-serif;letter-spacing:.075em;text-transform:uppercase;list-style:none}
+#tree .topic-group>summary::-webkit-details-marker{display:none}
+#tree .topic-group>summary span{margin-left:auto;min-width:25px;text-align:center;padding:3px 7px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:10px;letter-spacing:0}
+#tree .topic-group>summary:after{content:"＋";font-size:15px;font-weight:500;color:var(--accent);margin-left:2px}
+#tree .topic-group[open]>summary:after{content:"−"}
+#tree .topic-group>.topic{position:relative;display:flex;align-items:center;gap:10px;margin:3px 7px;padding:11px 12px;min-height:42px;border:0;border-radius:10px;border-left:3px solid transparent;background:transparent;color:var(--muted);font-size:12px;line-height:1.4;font-weight:550;cursor:pointer;text-align:left}
+#tree .topic-group>.topic:before,#tree .topic-group>.topic:after{content:none!important;display:none!important}
+#tree .topic-group>.topic span:first-child{display:block;flex:1;text-align:left}
+#tree .topic-group>.topic span[aria-label="Completed"]{flex:0 0 auto;color:var(--green);font-weight:900}
+#tree .topic-group>.topic:hover{background:var(--bg);color:var(--ink);border-left-color:var(--line)}
+#tree .topic-group>.topic.active{background:var(--soft);color:var(--accent);border-left-color:var(--accent);font-weight:800}
+#tree .topic-group>.topic:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:720px){
+ #tree{gap:11px}
+ #tree .unit{border-radius:16px}
+ #tree .unithead{padding:13px 14px 10px;font-size:12px}
+ #tree .topic-groups{padding:8px;gap:7px}
+ #tree .topic-group>summary{padding:12px 11px;font-size:10px}
+ #tree .topic-group>.topic{padding:10px 10px;min-height:40px;font-size:12px}
+}
+</style>
+</head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
 <main><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
