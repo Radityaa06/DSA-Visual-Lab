@@ -38,20 +38,50 @@ const pseudo={"Bubble sort":["for each pass i","for j = 0 to n-i-2","compare A[j
 function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,mark=[],done=[]){s.push({a:A.slice(),line,msg,mark,done,cmp,sw})}put(0,"Initial state is captured.");if(name==="Bubble sort"||name==="Insertion sort"||name==="Selection sort"){if(name==="Bubble sort"){for(let i=0;i<A.length;i++){for(let j=0;j<A.length-i-1;j++){cmp++;put(2,`Compare ${A[j]} and ${A[j+1]}.`,[j,j+1]);if(A[j]>A[j+1]){[A[j],A[j+1]]=[A[j+1],A[j]];sw++;put(4,"Swap adjacent values.",[j,j+1])}}put(6,"One value is now fixed.",[],[A.length-i-1])}}else if(name==="Insertion sort"){for(let i=1;i<A.length;i++){let k=A[i],j=i-1;put(1,`Select key ${k}.`,[i]);while(j>=0){cmp++;put(3,`Compare ${k} with ${A[j]}.`,[j,i]);if(A[j]>k){A[j+1]=A[j];sw++;put(4,"Shift larger value right.",[j,j+1]);j--}else break}A[j+1]=k;put(6,"Insert key into sorted prefix.",[j+1])}}else{for(let i=0;i<A.length-1;i++){let m=i;for(let j=i+1;j<A.length;j++){cmp++;put(2,`Compare ${A[m]} and ${A[j]}.`,[m,j]);if(A[j]<A[m])m=j}if(m!==i){[A[i],A[m]]=[A[m],A[i]];sw++;put(4,"Move minimum into place.",[i,m])}put(6,"Fix this position.",[],[i])}}}else if(name==="Linear search"||name==="Binary search"){if(name==="Binary search")A.sort((x,y)=>x-y);let l=0,r=A.length-1;while(l<=r){let m=name==="Binary search"?Math.floor((l+r)/2):l;cmp++;put(2,`Inspect index ${m}, value ${A[m]}.`,[l,m,r]);if(A[m]===key){put(4,`Found ${key} at index ${m}.`,[m],[m]);break}if(name==="Binary search"){if(A[m]<key)l=m+1;else r=m-1}else l++}}put(99,"Trace complete.",[],A.map((_,i)=>i));return s}
 function stop(){if(timer)clearInterval(timer);timer=null}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
-  const n=cur.name.toLowerCase();
-  // Match specific structures and algorithms before generic words like "array" or "traversal".
-  if(n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd")||n.includes("graph")||n.includes("breadth-first")||n.includes("depth-first")){renderGraphModule(c,n);return}
-  if(n.includes("hash")||n.includes("probing")||n.includes("separate chaining")){renderHashModule(c,n);return}
-  if(n.includes("heap")){renderHeapModule(c,n);return}
-  if(n.includes("tower of hanoi")||n==="recursion"){renderRecursionModule(c,n);return}
-  if(n.includes("binary tree")||n.includes("binary search tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder")||n.includes("tree traversal")){renderTreeModule(c,n);return}
-  if(n.includes("doubly")||n.includes("two-way")||n.includes("linked list")||n.includes("header linked")){renderListModule(c,n);return}
-  if(n.includes("stack")||n.includes("polish notation")||n.includes("expression evaluation")||n.includes("expression transformation")){renderLinearModule(c,"stack",n);return}
-  if(n.includes("queue")||n.includes("deque")||n.includes("priority queue")){renderLinearModule(c,"queue",n);return}
-  if(n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("merge sort")||n.includes("quick sort")||n.includes("heap sort")){renderArrayModule(c,n);return}
-  if(n.includes("binary search")||n.includes("linear search")||n.includes("searching")){renderArrayModule(c,n);return}
-  if(n.includes("array")||n.includes("complexity")||n.includes("notation")||n.includes("basic data structure")){renderArrayModule(c,n);return}
-  renderConceptModule(c,n);
+ const n=cur.name.toLowerCase();
+ // Every official syllabus subtopic is routed to a structure- or algorithm-specific model.
+ if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("trade-off")||n.includes("notations")){renderComplexityModel(c,n);return}
+ if(n.includes("basic concepts")||n.includes("basic data structures")){renderFoundationsModel(c,n);return}
+ if(n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search")){renderArrayModule(c,n);return}
+ if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")){renderListModule(c,n);return}
+ if(n.includes("polish")||n.includes("expression")){renderExpressionModel(c,n);return}
+ if(n.includes("stack")){renderLinearModule(c,"stack",n);return}
+ if(n.includes("queue")||n.includes("deque")){renderQueueModel(c,n);return}
+ if(n.includes("recursion")||n.includes("hanoi")){renderRecursionModule(c,n);return}
+ if(n.includes("binary tree")||n.includes("tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder")){renderTreeModule(c,n);return}
+ if(n.includes("heap")){renderHeapModule(c,n);return}
+ if(n.includes("hash")){renderHashModule(c,n);return}
+ if(n.includes("graph")||n.includes("bfs")||n.includes("dfs")||n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd")){renderGraphModule(c,n);return}
+ renderFoundationsModel(c,n);
+}
+function renderFoundationsModel(c,n){
+ const concepts=[["Data","A value stored by a structure"],["Operation","An action such as insert, search or delete"],["Invariant","A condition that remains true after operations"],["Cost","Time and extra memory used"]];
+ c.innerHTML=visualShell(cur.name,"Core DSA concepts · select a concept to inspect its role.",'<div class="grid">'+concepts.map((x,i)=>'<button class="card" data-concept="'+i+'"><b>'+x[0]+'</b><p>'+x[1]+'</p></button>').join("")+'</div><div class="explain" id="foundationStatus">A data structure organizes data so operations can be performed correctly and efficiently.</div>',"");
+ c.querySelectorAll("[data-concept]").forEach(b=>b.onclick=()=>$("#foundationStatus").textContent=concepts[+b.dataset.concept][1]+". Example: arrays use contiguous indexed storage; linked lists connect separately allocated nodes.");
+}
+function renderComplexityModel(c,n){
+ const labels=["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"],heights=[12,32,65,110,175];
+ c.innerHTML=visualShell(cur.name,"Compare asymptotic growth as input size increases.",'<div class="row" style="height:220px;align-items:end;gap:12px">'+labels.map((x,i)=>'<div style="flex:1;text-align:center"><div style="height:'+heights[i]+'px;background:var(--accent);border-radius:7px 7px 0 0"></div><b>'+x+'</b></div>').join("")+'</div><div class="explain" id="complexityInfo">Choose a notation to see what it guarantees.</div>',moduleButtons(labels.map((x,i)=>'<button data-growth="'+i+'">'+x+'</button>').join("")));
+ const meanings=["Constant: growth does not depend on n.","Logarithmic: each step reduces the remaining problem by a constant factor.","Linear: work grows proportionally to n.","Linearithmic: n items are processed across about log n levels.","Quadratic: nested work over pairs of input elements."];
+ c.querySelectorAll("[data-growth]").forEach(b=>b.onclick=()=>$("#complexityInfo").textContent=meanings[+b.dataset.growth]+" Big-O is an asymptotic upper bound; Omega is a lower bound; Theta is a tight bound.");
+}
+function renderExpressionModel(c,n){
+ const [expr,setExpr]=[ "3 + 4 * 2", null ];
+ c.innerHTML=visualShell(cur.name,"Expression notation and evaluation using an operator stack.",'<div class="row"><input id="exprInput" value="'+expr+'" aria-label="Infix expression"><button id="exprRun" class="primary">Evaluate</button><button id="exprConvert">Convert to postfix</button></div><div class="row" id="exprTokens" style="margin:16px 0"></div><div class="explain" id="exprStatus">Operator precedence: parentheses, then multiplication/division, then addition/subtraction.</div>',"");
+ function run(convert){let s=$("#exprInput").value.replace(/\s+/g,""),out=[],ops=[],prec={"+":1,"-":1,"*":2,"/":2};for(let ch of s){if(/[0-9]/.test(ch))out.push(ch);else if(ch==="(")ops.push(ch);else if(ch===")"){while(ops.length&&ops.at(-1)!=="(")out.push(ops.pop());ops.pop()}else if(prec[ch]){while(ops.length&&prec[ops.at(-1)]>=prec[ch])out.push(ops.pop());ops.push(ch)}}while(ops.length)out.push(ops.pop());$("#exprTokens").innerHTML=out.map(x=>'<span class="node">'+x+'</span>').join("");if(convert){$("#exprStatus").textContent="Postfix: "+out.join(" ");return}let st=[];for(let x of out){if(/^\d+$/.test(x))st.push(+x);else{let b=st.pop(),a=st.pop();st.push(x==="+"?a+b:x==="-"?a-b:x==="*"?a*b:a/b)}}$("#exprStatus").textContent="Postfix: "+out.join(" ")+" · Result: "+st[0]}
+ $("#exprRun").onclick=()=>run(false);$("#exprConvert").onclick=()=>run(true);
+}
+function renderQueueModel(c,n){
+ let type=n.includes("priority")?"priority":n.includes("deque")?"deque":n.includes("list")?"linked":"array";
+ if(!window.__queueModel)window.__queueModel=[12,25,7];
+ let a=window.__queueModel.slice();
+ const sorted=type==="priority"?a.slice().sort((x,y)=>y-x):a;
+ c.innerHTML=visualShell(type==="priority"?"Priority queue":type==="deque"?"Double-ended queue": "Queue · "+type+" representation",type==="priority"?"Highest priority is removed first in this max-priority example.":type==="deque"?"Insertion and deletion are allowed at both ends.":"FIFO: enqueue at rear, dequeue at front.",'<div class="row" style="justify-content:center;margin:18px 0">'+sorted.map((v,i)=>'<div class="stat"><b>'+v+'</b><small>'+(i===0?"FRONT":i===sorted.length-1?"REAR":"")+'</small></div>').join("")+'</div><div class="explain" id="queueStatus">Queue content: '+sorted.join(", ")+'</div>',moduleButtons('<input id="queueValue" type="number" placeholder="Value"><button id="queueIn" class="primary">Enqueue / insert</button><button id="queueOut">Dequeue / remove</button><button id="queueFront">Insert front</button><button id="queueRear">Remove rear</button><button id="queueReset">Reset</button>'));
+ $("#queueIn").onclick=()=>{let v=Number($("#queueValue").value);if(!Number.isFinite(v))return alert("Enter a number.");a.push(v);window.__queueModel=a;renderQueueModel(c,n)};
+ $("#queueOut").onclick=()=>{if(!a.length)return $("#queueStatus").textContent="Underflow: queue is empty.";let v=type==="priority"?a.splice(a.indexOf(Math.max(...a)),1)[0]:a.shift();window.__queueModel=a;renderQueueModel(c,n);$("#queueStatus").textContent="Removed "+v};
+ $("#queueFront").onclick=()=>{let v=Number($("#queueValue").value);if(!Number.isFinite(v))return alert("Enter a number.");a.unshift(v);window.__queueModel=a;renderQueueModel(c,n)};
+ $("#queueRear").onclick=()=>{if(!a.length)return alert("Queue is empty.");let v=a.pop();window.__queueModel=a;renderQueueModel(c,n);$("#queueStatus").textContent="Removed rear value "+v};
+ $("#queueReset").onclick=()=>{window.__queueModel=[12,25,7];renderQueueModel(c,n)};
 }
 function visualShell(title,description,body,controls){
   return '<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+title+'</b><div class="muted">'+description+'</div></div><span class="pill">Interactive model</span></div>'+body+controls+'</div>';
