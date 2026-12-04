@@ -112,9 +112,8 @@ Before cutover, rollback is simply to leave GitHub Pages unchanged and disable t
 ## Work deliberately not performed
 
 - No production source changes.
-- No Cloudflare account resources or D1 database created.
-- No Worker or Pages deployment.
-- No DNS or domain changes.
+- No production Cloudflare resources, production Worker, Pages deployment, DNS, or domain changes.
+- One isolated test D1 database (`tracelab-course-test`) and one test-only read-only Worker (`tracelab-course-api-test`) exist; neither is connected to the production frontend.
 - No content import, timestamp edits, or visualizer/compiler changes.
 - No student progress sync until student identity is designed and approved.
 
@@ -123,4 +122,4 @@ Before cutover, rollback is simply to leave GitHub Pages unchanged and disable t
 
 Completed the isolated test import. Created `tracelab-course-test` in the APAC region and applied `migrations/0001_initial.sql`. Imported seven draft subject versions and verified exact JSON equality, JSON validity and SHA-256 read-back checksums for every row. No existing Cloudflare database or production website was changed. See `docs/test-d1-import.md` for the database ID and verification record.
 
-Next implementation stage: build a read-only Worker API against this test database, then add Cloudflare Access protection for admin writes. Keep student progress in localStorage until student identity/authentication is introduced.
+Completed the read-only Worker API deployment against the test database. It exposes only health and published-content GET routes; it has no write routes and does not expose drafts. Worker binding and D1 draft/unpublished state were read back and verified. See `docs/test-worker-api.md`. Next stage: design and configure Cloudflare Access identity validation before adding any admin write endpoints. Keep student progress in localStorage until student identity/authentication is introduced.
