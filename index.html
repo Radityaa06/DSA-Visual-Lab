@@ -4887,4 +4887,192 @@ int main() {
  });
 })();
 </script>
+
+<script id="tracelab-cse202-oop-visualizer-v1">
+(function(){
+"use strict";
+const escV = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const models = {
+ classes: {
+  title:"Classes and objects",summary:"Follow object construction, member access and object state.",
+  code:["#include <iostream>","using namespace std;","class Student {","public:","  int id;","  void show() { cout << id; }","};","int main() {","  Student s;","  s.id = 101;","  s.show();","}"],
+  frames:[
+   ["START","Program begins. The class declaration describes a type; it does not create a Student object.",[],[],[],""],
+   ["CLASS DEFINED","Student is now a type blueprint with an integer member id and a member function show().",[],[],[],""],
+   ["OBJECT CREATED","The statement Student s; creates one object named s with storage for its id member.",["s : Student"],[],["s.id = (uninitialized)"],""],
+   ["MEMBER ASSIGNED","The assignment s.id = 101 stores 101 in this object's id field.",["s : Student"],[],["s.id = 101"],""],
+   ["MEMBER CALLED","s.show() invokes the member function on s. The function reads s.id and writes it to cout.",["s : Student"],[],["s.id = 101"],"101"]
+  ]
+ },
+ pointers: {
+  title:"Pointers and references",summary:"Trace addresses, dereferencing and pointer-to-pointer access.",
+  code:["int value = 10;","int* ptr = &value;","int** pptr = &ptr;","*ptr = 25;","cout << **pptr;"],
+  frames:[
+   ["VALUE CREATED","value is an integer object containing 10 at a conceptual memory address.",["value = 10"],[],["0x1000 · value = 10"],""],
+   ["POINTER CREATED","ptr stores the address of value. A pointer stores an address, not the pointed-to integer itself.",["value = 10","ptr = 0x1000"],[],["0x1000 · value = 10","0x2000 · ptr = 0x1000"],""],
+   ["POINTER TO POINTER","pptr stores the address of ptr. Dereferencing twice reaches value.",["value = 10","ptr = 0x1000","pptr = 0x2000"],[],["0x1000 · value = 10","0x2000 · ptr = 0x1000","0x3000 · pptr = 0x2000"],""],
+   ["DEREFERENCE WRITE","*ptr = 25 follows ptr to value and changes the original integer.",["value = 25","ptr = 0x1000","pptr = 0x2000"],[],["0x1000 · value = 25","0x2000 · ptr = 0x1000","0x3000 · pptr = 0x2000"],""],
+   ["DOUBLE DEREFERENCE","**pptr follows pptr to ptr, then ptr to value. The output is 25.",["value = 25","ptr = 0x1000","pptr = 0x2000"],[],["0x1000 · value = 25"],"25"]
+  ]
+ },
+ constructors: {
+  title:"Constructors and destructors",summary:"See construction, copy construction and reverse destruction order.",
+  code:["class Record {","public:","  Record(int n) { cout << "construct " << n; }","  Record(const Record& r) { cout << "copy"; }","  ~Record() { cout << "destroy"; }","};","int main() {","  Record a(10);","  Record b = a;","}"],
+  frames:[
+   ["ENTER MAIN","Execution enters main. No Record objects exist yet.",[],[],[],""],
+   ["CONSTRUCT a","Record a(10) calls the parameterized constructor. Object a is now alive.",["a : Record"],[],["a · alive"],"construct 10"],
+   ["COPY CONSTRUCT b","Record b = a invokes the copy constructor. b is a distinct object initialized from a.",["a : Record","b : Record"],[],["a · alive","b · alive"],"construct 10copy"],
+   ["LEAVE SCOPE","Local objects are destroyed in reverse order of construction: b first, then a.",["a : Record","b : Record"],[],["a · destroying","b · destroying"],"construct 10copydestroydestroy"],
+   ["END","Both objects have completed destruction. Resource-owning classes should release resources in their destructor.",[],[],[],"construct 10copydestroydestroy"]
+  ]
+ },
+ inheritance: {
+  title:"Inheritance and base/derived objects",summary:"Follow base construction, derived construction and inherited member access.",
+  code:["class Person {","public:","  Person() { cout << "Person "; }","};","class Student : public Person {","public:","  Student() { cout << "Student"; }","};","int main() {","  Student s;","}"],
+  frames:[
+   ["TYPE DECLARATIONS","Person is the base class. Student publicly derives from Person.",[],[],[],""],
+   ["CREATE Student","Student s begins construction. Its base subobject must be constructed first.",["s : Student"],["Person base subobject · pending"],[],""],
+   ["CONSTRUCT BASE","The Person constructor runs before the Student constructor body.",["s : Student"],["Person base subobject · constructed"],[],"Person "],
+   ["CONSTRUCT DERIVED","The Student constructor body runs after the base subobject is ready.",["s : Student"],["Person base subobject · constructed","Student part · constructed"],[],"Person Student"],
+   ["OBJECT READY","The complete Student object contains its Person base subobject and Student part.",["s : Student"],["Person base subobject","Student part"],[],"Person Student"]
+  ]
+ },
+ polymorphism: {
+  title:"Runtime polymorphism",summary:"See how a virtual call resolves to the derived override through a base pointer.",
+  code:["class Shape {","public:","  virtual void draw() { cout << "Shape"; }","};","class Circle : public Shape {","public:","  void draw() override { cout << "Circle"; }","};","int main() {","  Circle c;","  Shape* p = &c;","  p->draw();","}"],
+  frames:[
+   ["CLASSES DEFINED","Shape declares draw() as virtual. Circle overrides the same virtual function.",[],[],[],""],
+   ["DERIVED OBJECT","Circle c creates a Circle object. Its dynamic type is Circle.",["c : Circle"],["Circle object"],[],""],
+   ["BASE POINTER","Shape* p = &c stores the address of c in a base-class pointer. The pointed-to object's dynamic type remains Circle.",["c : Circle","p : Shape* → c"],["Circle object"],[],""],
+   ["VIRTUAL DISPATCH","p->draw() uses the object's dynamic type. The Circle override is selected at runtime.",["c : Circle","p : Shape* → c"],["Circle object · vtable conceptually selects Circle::draw"],[],""],
+   ["OUTPUT","Circle::draw() executes and writes Circle.",["c : Circle","p : Shape* → c"],["Circle object"],[],"Circle"]
+  ]
+ },
+ memory: {
+  title:"Dynamic memory · new and delete",summary:"Track heap allocation, pointer ownership and deallocation.",
+  code:["int* ptr = new int(42);","cout << *ptr;","delete ptr;","ptr = nullptr;"],
+  frames:[
+   ["BEFORE ALLOCATION","No dynamically allocated integer exists. ptr has not yet been initialized.",[],[],[],""],
+   ["ALLOCATE","new int(42) allocates an integer on the free store and returns its address.",["ptr = 0x5000"],["0x5000 · int = 42"],[],""],
+   ["DEREFERENCE","*ptr reads the value stored at the allocated address. Output is 42.",["ptr = 0x5000"],["0x5000 · int = 42"],[],"42"],
+   ["DELETE","delete ptr ends the allocated integer's lifetime and releases its storage.",["ptr = 0x5000 · dangling"],[],[],"42"],
+   ["NULL THE POINTER","ptr = nullptr makes ptr explicitly hold no address. This does not perform the delete; it follows it.",["ptr = nullptr"],[],[],"42"]
+  ]
+ },
+ exceptions: {
+  title:"Exception handling",summary:"Trace throw, stack unwinding and catch handling.",
+  code:["try {","  cout << "start ";","  throw runtime_error("problem");","  cout << "unreachable";","} catch (const exception& e) {","  cout << e.what();","}"],
+  frames:[
+   ["ENTER TRY","Execution enters the try block.",["main()","try block"],[],[],""],
+   ["NORMAL STATEMENT","The first output statement executes.",["main()","try block"],[],[],"start "],
+   ["THROW","throw creates an exception. Normal execution of the try block stops immediately.",["main()","exception in flight"],[],[],"start "],
+   ["STACK UNWINDING","The runtime searches for a matching handler while unwinding intervening scopes. The next statement in try is skipped.",["main()","matching handler search"],[],[],"start "],
+   ["CATCH","The catch(const exception& e) handler matches the runtime_error through its base class.",["main()","catch handler"],[],[],"start problem"],
+   ["CONTINUE","After the handler completes, execution continues after the try/catch statement.",["main()"],[],[],"start problem"]
+  ]
+ },
+ templates: {
+  title:"Templates and STL",summary:"See template type deduction and how a vector stores and grows values.",
+  code:["template<class T>","T larger(T a, T b) {","  return a > b ? a : b;","}","int main() {","  cout << larger(8, 5);","  vector<int> v{4, 1};","  v.push_back(3);","}"],
+  frames:[
+   ["TEMPLATE DEFINED","The function template is a pattern. No concrete function needs to be generated until it is used.",[],[],[],""],
+   ["TYPE DEDUCTION","larger(8, 5) deduces T as int from both arguments.",["main()"],[],[],""],
+   ["INSTANTIATION","The compiler instantiates an int specialization conceptually equivalent to larger<int>(int, int).",["main()","larger<int>(8, 5)"],[],[],""],
+   ["RETURN","The conditional expression selects 8 and returns it to main.",["main()"],[],[],"8"],
+   ["VECTOR INITIALIZED","vector<int> v{4, 1} manages a contiguous sequence containing two integers.",["main() · v = [4, 1]"],["vector buffer · [4, 1]"],[],"8"],
+   ["PUSH BACK","push_back(3) appends 3. The vector may reallocate if capacity is insufficient; capacity is implementation-dependent.",["main() · v = [4, 1, 3]"],["vector buffer · [4, 1, 3]"],[],"8"]
+  ]
+ },
+ files: {
+  title:"File streams",summary:"Follow opening, writing, closing and reading a text file.",
+  code:["ofstream out("notes.txt");","out << "TraceLab";","out.close();","ifstream in("notes.txt");","string text;","getline(in, text);","cout << text;"],
+  frames:[
+   ["OPEN OUTPUT","ofstream opens notes.txt for output (truncating an existing file by default).",["out · open"],["notes.txt · empty"],[],""],
+   ["WRITE","The insertion operator writes TraceLab to the output stream's file buffer.",["out · open"],["notes.txt · TraceLab (buffered/write)"],[],""],
+   ["CLOSE OUTPUT","close flushes and closes the output stream. The file content is persisted by the stream operation.",["out · closed"],["notes.txt · TraceLab"],[],""],
+   ["OPEN INPUT","ifstream opens notes.txt for reading.",["in · open"],["notes.txt · TraceLab"],[],""],
+   ["READ LINE","getline reads the line into text.",["in · open","text = TraceLab"],["notes.txt · TraceLab"],[],""],
+   ["OUTPUT","cout writes the text that was read.",["in · open","text = TraceLab"],["notes.txt · TraceLab"],[],"TraceLab"]
+  ]
+ },
+ recursion: {
+  title:"Recursive function calls",summary:"Visualize call-stack growth and return order.",
+  code:["int factorial(int n) {","  if (n <= 1) return 1;","  return n * factorial(n - 1);","}","int main() {","  cout << factorial(4);","}"],
+  frames:[
+   ["CALL factorial(4)","main calls factorial(4). A new stack frame is created.",["main()","factorial(4)"],[],[],""],
+   ["CALL factorial(3)","4 is greater than 1, so factorial(4) waits for factorial(3).",["main()","factorial(4)","factorial(3)"],[],[],""],
+   ["CALL factorial(2)","factorial(3) calls factorial(2).",["main()","factorial(4)","factorial(3)","factorial(2)"],[],[],""],
+   ["BASE CASE","factorial(2) calls factorial(1), which meets n <= 1 and returns 1.",["main()","factorial(4)","factorial(3)","factorial(2)","factorial(1)"],[],[],""],
+   ["UNWIND","factorial(2) returns 2 × 1 = 2; factorial(3) returns 3 × 2 = 6.",["main()","factorial(4)"],[],[],""],
+   ["FINAL RETURN","factorial(4) returns 4 × 6 = 24. The result is printed.",["main()"],[],[],"24"]
+  ]
+ }
+};
+function modelForTopic(name){
+ const n=String(name||"").toLowerCase();
+ if(/pointer|reference|void pointer|dangling|wild|this pointer/.test(n))return "pointers";
+ if(/constructor|destructor|initializer list/.test(n))return "constructors";
+ if(/inherit|base and derived|aggregation|composition|ambigu/.test(n))return "inheritance";
+ if(/polymorph|virtual function|abstract|pure virtual|binding|overrid/.test(n))return "polymorphism";
+ if(/dynamic memory|new and delete|memory leak|allocation failure|dynamic constructor/.test(n))return "memory";
+ if(/exception|throw|catch|rethrow/.test(n))return "exceptions";
+ if(/template|stl|vector|list container|iterator|algorithm/.test(n))return "templates";
+ if(/file|stream|sequential|random access|binary file|reading and writing/.test(n))return "files";
+ if(/recursion/.test(n))return "recursion";
+ return "classes";
+}
+function render(host){
+ const topic=(typeof cur!=="undefined"&&cur&&cur.name)?cur.name:"C++ concept";
+ let selected=modelForTopic(topic),frame=0,timer=null,playing=false,speed=850;
+ host.innerHTML='<section class="card cse202-viz"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="pill">CSE202 · C++17</span><h2 style="margin:8px 0 4px">C++ execution visualizer</h2><p class="muted" id="c2vSummary"></p></div><label class="muted">Model <select id="c2vModel" aria-label="Choose C++ concept"></select></label></div><div class="visual-hint"><b>Execution trace:</b> each step explains one conceptual operation and updates the stack, memory and output. This is a teaching trace of the sample program, not execution of arbitrary source code.</div><div class="c2v-grid"><div class="viz-panel"><div class="row" style="justify-content:space-between"><h3>Source code</h3><span class="pill" id="c2vPhase">START</span></div><pre id="c2vCode" class="c2v-code"></pre></div><div class="c2v-right"><div class="viz-panel"><h3>Call stack / variables</h3><div id="c2vStack"></div></div><div class="viz-panel"><h3>Heap / object memory</h3><div id="c2vHeap"></div></div><div class="viz-panel"><h3>Program output</h3><pre id="c2vOutput" class="c2v-output"></pre></div></div></div><div class="viz-message" id="c2vExplain"></div><div class="viz-timeline"><div class="viz-control-row"><button type="button" id="c2vPrev">← Back</button><button type="button" id="c2vPlay" class="primary">▶ Play</button><button type="button" id="c2vNext">Next →</button><button type="button" id="c2vReset">Reset</button><span class="viz-step-label" id="c2vCount" style="margin-left:auto"></span><select id="c2vSpeed" aria-label="Playback speed"><option value="1400">0.5×</option><option value="850" selected>1×</option><option value="420">2×</option><option value="180">4×</option></select></div><input id="c2vScrub" type="range" min="0" max="1" value="0" aria-label="Trace step"></div></section>';
+ const select=host.querySelector("#c2vModel");
+ Object.keys(models).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=models[k].title;select.appendChild(o)});
+ select.value=selected;
+ const stop=()=>{if(timer)clearInterval(timer);timer=null;playing=false};
+ function draw(){
+  const m=models[selected],f=m.frames[frame];
+  host.querySelector("#c2vSummary").textContent=m.summary;
+  host.querySelector("#c2vPhase").textContent=f[0];
+  host.querySelector("#c2vCode").innerHTML=m.code.map((line,i)=>'<span class="c2v-line '+(lineNoFor(selected,frame)===i?'is-current':'')+'"><span class="c2v-ln">'+(i+1)+'</span>'+escV(line)+'</span>').join("");
+  host.querySelector("#c2vStack").innerHTML=f[1].length?f[1].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No active stack frames</span>';
+  host.querySelector("#c2vHeap").innerHTML=f[2].length?f[2].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No heap allocation in this step</span>';
+  host.querySelector("#c2vOutput").textContent=f[5]||"(no output yet)";
+  host.querySelector("#c2vExplain").textContent=f[1]&&f[1].length?f[0].replace(/_/g," ")+": "+explainFor(selected,frame):explainFor(selected,frame);
+  host.querySelector("#c2vCount").textContent="Step "+(frame+1)+" / "+m.frames.length;
+  const scrub=host.querySelector("#c2vScrub");scrub.max=String(m.frames.length-1);scrub.value=String(frame);
+  host.querySelector("#c2vPlay").textContent=playing?"Pause":"▶ Play";
+ }
+ function lineNoFor(k,i){const maps={classes:[0,2,8,9,10],pointers:[0,1,2,3,4],constructors:[6,7,8,8,9],inheritance:[0,4,9,9,9],polymorphism:[0,4,9,10,11],memory:[0,0,1,2,3],exceptions:[0,1,2,3,4,5],templates:[0,5,5,5,6,7],files:[0,1,2,3,5,6],recursion:[5,2,2,1,2,2]};return (maps[k]||[])[i]??0}
+ function explainFor(k,i){const text={
+ classes:["Program starts; no instance exists yet.","The compiler knows the Student type and its members.","A concrete Student instance is created.","The id member receives the value 101.","The member function reads the current object's id."],
+ pointers:["An integer object is initialized.","ptr stores value's address.","pptr stores ptr's address.","Dereferencing ptr modifies the original integer.","Two dereferences reach the original integer."],
+ constructors:["main begins with no Record objects.","The parameterized constructor initializes a.","The copy constructor initializes b from a.","Automatic objects are destroyed in reverse construction order.","The local objects are gone."],
+ inheritance:["Base and derived types are declared.","Construction of a derived object begins.","The base subobject is initialized first.","The derived constructor body executes second.","The complete derived object is ready."],
+ polymorphism:["A virtual function is declared and overridden.","A Circle object is created.","A base pointer refers to the Circle object.","Virtual dispatch selects the override using the dynamic type.","Circle::draw runs."],
+ memory:["No allocated integer exists yet.","new allocates an integer and returns its address.","Dereferencing reads the allocated value.","delete releases the allocated object's lifetime and storage.","The pointer is set to nullptr."],
+ exceptions:["Execution enters the try block.","The first output statement runs.","throw transfers control toward a handler.","The runtime unwinds scopes and skips later try statements.","The matching catch handler runs.","Execution continues after the handler."],
+ templates:["The template is a generic pattern.","The call arguments allow T to be deduced as int.","The compiler instantiates an int specialization.","The function returns the larger argument.","The vector owns two elements.","push_back appends a third element; capacity is implementation-dependent."],
+ files:["The output stream opens the file.","The stream writes text.","The output stream closes and flushes.","The input stream opens the file.","getline reads the stored line.","The text is printed."],
+ recursion:["factorial(4) creates a stack frame.","factorial(4) calls factorial(3).","factorial(3) calls factorial(2).","factorial(1) reaches the base case.","Pending calls resume and return values.","The final result 24 returns to main."]
+ };return (text[k]||[])[i]||"Advance through the program's conceptual execution."}
+ function move(n){frame=Math.max(0,Math.min(models[selected].frames.length-1,n));draw()}
+ host.querySelector("#c2vPrev").onclick=()=>{stop();move(frame-1)};
+ host.querySelector("#c2vNext").onclick=()=>{stop();move(frame+1)};
+ host.querySelector("#c2vReset").onclick=()=>{stop();move(0)};
+ host.querySelector("#c2vPlay").onclick=()=>{if(playing){stop();draw();return}if(frame>=models[selected].frames.length-1)frame=0;playing=true;speed=Number(host.querySelector("#c2vSpeed").value);draw();timer=setInterval(()=>{if(frame>=models[selected].frames.length-1){stop();draw();return}frame++;draw()},speed)};
+ host.querySelector("#c2vScrub").oninput=e=>{stop();move(Number(e.target.value))};
+ select.onchange=()=>{stop();selected=select.value;frame=0;draw()};
+ host.querySelector("#c2vSpeed").onchange=e=>{speed=Number(e.target.value);if(playing){stop();host.querySelector("#c2vPlay").click()}};
+ draw();
+}
+const style=document.createElement("style");
+style.textContent=".cse202-viz h2{font-size:1.35rem}.cse202-viz h3{font-size:1rem;margin:0 0 10px}.c2v-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:14px;margin-top:14px}.c2v-right{display:grid;gap:12px;align-content:start}.c2v-code,.c2v-output{white-space:pre-wrap;overflow:auto;margin:0;font: .88rem/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}.c2v-line{display:block;padding:1px 8px;border-left:3px solid transparent}.c2v-line.is-current{background:var(--accent-soft,rgba(180,154,112,.16));border-left-color:var(--accent)}.c2v-ln{display:inline-block;width:28px;margin-right:10px;color:var(--muted);user-select:none}.c2v-cell{padding:8px 10px;margin:5px 0;border:1px solid var(--border);border-radius:8px;background:var(--surface-2,transparent);font: .86rem ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}.c2v-output{min-height:42px;padding:10px;border-radius:8px;background:var(--surface-2,rgba(0,0,0,.04))}.cse202-viz .viz-message{margin:12px 0}.cse202-viz select{max-width:220px}@media(max-width:760px){.c2v-grid{grid-template-columns:1fr}.cse202-viz .row{flex-wrap:wrap}}";
+document.head.appendChild(style);
+if(typeof visual==="function"&&typeof activeSubjectCode!=="undefined"){
+ const previousVisual=visual;
+ visual=function(c){if(activeSubjectCode==="CSE202")return render(c);return previousVisual(c)};
+}
+})();
+</script>
+
 </body></html>
