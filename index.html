@@ -5714,349 +5714,7 @@ html:`<!doctype html>
   </main>
   <footer><small>HTML5 example</small></footer>
 
-<script id="tracelab-int108-python-programming">
-const INT108_UNITS=[
-["Unit I · Setting up your Programming Environment",[
-"Python Versions and Installation","Python on Windows","Running a Hello World Program","Variables and Naming Rules","Values and Types","Statements, Operators and Operands","Order of Operations","String Operations, Composition and Comments"]],
-["Unit II · Conditional and Iterative Statements",[
-"Modulus Operator and Random Numbers","Boolean Expressions and Logical Operators","Conditional Statements","Nested Conditionals","While Statements","For Loop Statements","Nested For and While Loops","Random Numbers in Loops","Encapsulation and Generalization"]],
-["Unit III · Strings, Lists, Tuples and Dictionaries",[
-"Strings as a Compound Data Type","String Length and Traversal","String Slices and Comparison","Find Function, Looping and Counting","List Values, Length and Membership","List Operations, Slices and Deletion","Accessing Elements and List Loops","List Parameters and Nested Lists","Mutability and Tuples","Tuple Assignment and Return Values","Dictionary Operations and Methods","Sparse Matrices, Aliasing and Copying"]],
-["Unit IV · Functions and Recursion",[
-"Function Calls and Return Values","Type Conversion and Coercion","Math Functions","Defining and Calling New Functions","Parameters and Arguments","Recursion and Its Use"]],
-["Unit V · Classes and Objects",[
-"Creating Classes and Instance Objects","Accessing Attributes","Object-Oriented Programming Terminology","Class Inheritance","Overriding Methods","Data Hiding","Function Overloading"]],
-["Unit VI · Files, Exceptions and Regular Expressions",[
-"Text Files and File Paths","Reading from a File","Writing Variables and Writing to a File","Directories and Pickling","Zero Division Error and Exceptions","Try-Except and Else Blocks","File Not Found Exception","Regular Expression Concepts and Patterns","Using the Match Function","Web Scraping with Regular Expressions"]]
-];
-const INT108_LABS=[
-["Arithmetic Operations","Enter two numbers and print +, -, *, /, // and %.","arithmetic","Show all six operations with clear handling of division by zero."],
-["Perfect Number","Check whether an input number is perfect.","perfect","A perfect number equals the sum of its positive proper divisors, e.g. 6 = 1+2+3."],
-["Armstrong Number","Check whether an entered number is an Armstrong number.","armstrong","For a non-negative integer, sum each digit raised to the number of digits and compare with the original."],
-["Factorial using a Loop","Find the factorial of the entered number.","factorial","Compute n! for a non-negative integer; 0! = 1."],
-["Fibonacci Series","Enter the number of terms and print the Fibonacci series.","fibonacci","Print the requested number of terms beginning 0, 1."],
-["String Palindrome using a Loop","Enter a string and check whether it is a palindrome using a loop.","palindrome","Compare characters from both ends; this basic version is case-sensitive."],
-["Recursive Factorial","Find the factorial of a natural number recursively.","recursive-factorial","Use a base case n <= 1 and recursive case n * factorial(n-1)."],
-["Read a File Line by Line","Read a text file line by line and print it.","read-file","Each line is read and displayed without adding an extra newline."],
-["Remove Lines Containing Character a","Remove all lines containing the character a and write the remaining lines into another file.","filter-file","Only lines without lowercase 'a' are copied, following the exact case-sensitive brief."],
-["Count Character Categories","Count vowels, consonants, uppercase and lowercase characters in a text file.","count-file","Display the four counts; spaces, digits and punctuation are not vowels or consonants."],
-["Binary File Search by Roll Number","Create a binary file with name and roll number; search by roll number and display the name or a not-found message.","binary-file","Use pickle to store records and search the saved records."],
-["Dice Random Number Generator","Generate random numbers from 1 to 6 to simulate a dice.","dice","Each roll returns an integer from 1 through 6."],
-["Stack using a List","Implement a stack using a Python list.","stack","Demonstrate push, pop, peek and empty-stack handling."],
-["Most Common Phishing Email Term","Take a sample of ten phishing emails and find the most common item.","phishing","Tokenize the supplied text and report frequent terms; this is a simple frequency exercise, not a phishing detector."],
-["Words Separated by #","Read a text file line by line and display each word separated by #.","hash-words","Each line's whitespace-separated words are joined using #."]
-];
-const INT108_CODE={
-arithmetic:`a = float(input("Enter first number: "))
-b = float(input("Enter second number: "))
 
-print("Addition:", a + b)
-print("Subtraction:", a - b)
-print("Multiplication:", a * b)
-if b != 0:
-    print("Division:", a / b)
-    print("Floor division:", a // b)
-    print("Modulus:", a % b)
-else:
-    print("Division, floor division and modulus are undefined for zero divisor.")`,
-perfect:`n = int(input("Enter a positive integer: "))
-if n <= 0:
-    print("Enter a positive integer")
-else:
-    total = 0
-    for divisor in range(1, n):
-        if n % divisor == 0:
-            total += divisor
-    print("Perfect number" if total == n else "Not a perfect number")`,
-armstrong:`n = int(input("Enter a non-negative integer: "))
-if n < 0:
-    print("Enter a non-negative integer")
-else:
-    digits = str(n)
-    power = len(digits)
-    total = sum(int(digit) ** power for digit in digits)
-    print("Armstrong number" if total == n else "Not an Armstrong number")`,
-factorial:`n = int(input("Enter a non-negative integer: "))
-if n < 0:
-    print("Factorial is not defined for negative integers")
-else:
-    result = 1
-    for value in range(2, n + 1):
-        result *= value
-    print("Factorial:", result)`,
-fibonacci:`terms = int(input("Number of terms: "))
-a, b = 0, 1
-if terms < 0:
-    print("Enter a non-negative count")
-else:
-    for _ in range(terms):
-        print(a, end=" ")
-        a, b = b, a + b
-    print()`,
-palindrome:`text = input("Enter a string: ")
-left, right = 0, len(text) - 1
-is_palindrome = True
-
-while left < right:
-    if text[left] != text[right]:
-        is_palindrome = False
-        break
-    left += 1
-    right -= 1
-
-print("Palindrome" if is_palindrome else "Not a palindrome")`,
-"recursive-factorial":`def factorial(n):
-    if n < 0:
-        raise ValueError("n must be non-negative")
-    if n <= 1:
-        return 1
-    return n * factorial(n - 1)
-
-number = int(input("Enter a non-negative integer: "))
-print(factorial(number))`,
-"read-file":`file_name = input("Enter file name: ")
-try:
-    with open(file_name, "r", encoding="utf-8") as file:
-        for line in file:
-            print(line, end="")
-except FileNotFoundError:
-    print("File not found:", file_name)`,
-"filter-file":`source = input("Source file: ")
-destination = input("Destination file: ")
-
-try:
-    with open(source, "r", encoding="utf-8") as src:
-        with open(destination, "w", encoding="utf-8") as dst:
-            for line in src:
-                if "a" not in line:
-                    dst.write(line)
-except FileNotFoundError:
-    print("Source file not found")`,
-"count-file":`vowels = set("aeiouAEIOU")
-upper = lower = vowel_count = consonant_count = 0
-
-try:
-    with open(input("File name: "), "r", encoding="utf-8") as file:
-        for char in file.read():
-            if char.isupper():
-                upper += 1
-            if char.islower():
-                lower += 1
-            if char.isalpha():
-                if char in vowels:
-                    vowel_count += 1
-                else:
-                    consonant_count += 1
-    print("Vowels:", vowel_count)
-    print("Consonants:", consonant_count)
-    print("Uppercase:", upper)
-    print("Lowercase:", lower)
-except FileNotFoundError:
-    print("File not found")`,
-"binary-file":`import pickle
-
-records = [
-    {"name": "Asha", "roll": 101},
-    {"name": "Ravi", "roll": 102},
-]
-with open("students.dat", "wb") as file:
-    pickle.dump(records, file)
-
-target = int(input("Enter roll number to search: "))
-with open("students.dat", "rb") as file:
-    saved_records = pickle.load(file)
-
-match = next((r for r in saved_records if r["roll"] == target), None)
-if match:
-    print("Student:", match["name"])
-else:
-    print("Roll number not found")`,
-dice:`import random
-
-roll = random.randint(1, 6)
-print("Dice result:", roll)`,
-stack:`stack = []
-
-stack.append(10)  # push
-stack.append(20)
-print("Stack:", stack)
-
-if stack:
-    print("Top:", stack[-1])  # peek
-    print("Popped:", stack.pop())
-else:
-    print("Stack is empty")
-
-print("Stack after pop:", stack)`,
-phishing:`from collections import Counter
-import re
-
-with open("phishing_emails.txt", "r", encoding="utf-8") as file:
-    text = file.read().lower()
-
-words = re.findall(r"[a-z]+", text)
-for word, count in Counter(words).most_common(10):
-    print(word, count)`,
-"hash-words":`file_name = input("Enter file name: ")
-try:
-    with open(file_name, "r", encoding="utf-8") as file:
-        for line in file:
-            words = line.split()
-            print("#".join(words))
-except FileNotFoundError:
-    print("File not found")`
-};
-const INT108_VIDEOS={};
-function int108Video(name,start,end,focus,id="eWRfhZUzrAc",title="Python for Beginners – Full Course [Programming Tutorial]",channel="freeCodeCamp.org"){
- INT108_VIDEOS[name]=[{id,title,channel,start,end,focus,basis:"timestamps listed in the published video chapter description"}];
-}
-const int108Map=(names,start,end,focus)=>names.forEach(name=>int108Video(name,start,end,focus));
-int108Map(INT108_UNITS[0][1].slice(0,3),"00:43:52","00:48:45","Install Python locally, open a Python REPL and run your first program");
-int108Map(["Variables and Naming Rules","Values and Types"],"00:48:45","01:00:16","Variables, expressions, statements, comments and data types");
-int108Map(["Statements, Operators and Operands","Order of Operations"],"01:00:16","01:09:40","Arithmetic, comparison, Boolean and other operators");
-int108Map(["String Operations, Composition and Comments"],"01:09:40","01:21:45","String values, methods, escaping, indexing and slicing");
-int108Map(["Modulus Operator and Random Numbers"],"01:00:44","01:03:52","Arithmetic operators including remainder; random module is introduced in the opening project at 00:16:55");
-int108Map(["Boolean Expressions and Logical Operators","Conditional Statements","Nested Conditionals"],"01:34:39","01:36:48","if, elif, else and nested conditional control flow");
-int108Map(["While Statements","For Loop Statements","Nested For and While Loops","Random Numbers in Loops","Encapsulation and Generalization"],"02:26:27","02:33:02","Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55");
-int108Map(["Strings as a Compound Data Type","String Length and Traversal","String Slices and Comparison","Find Function, Looping and Counting"],"01:09:40","01:21:45","Strings, string methods, indexing and slicing");
-int108Map(["List Values, Length and Membership","List Operations, Slices and Deletion","Accessing Elements and List Loops","List Parameters and Nested Lists"],"01:36:48","01:49:57","Lists, indexing, methods, sorting and iteration");
-int108Map(["Mutability and Tuples","Tuple Assignment and Return Values"],"01:49:57","01:53:49","Tuple creation, immutability and tuple operations");
-int108Map(["Dictionary Operations and Methods","Sparse Matrices, Aliasing and Copying"],"01:53:49","02:06:10","Dictionaries and sets; sparse matrices and aliasing need additional instructor examples");
-int108Map(["Function Calls and Return Values","Defining and Calling New Functions","Parameters and Arguments"],"02:06:10","02:16:57","Function definitions, calls, parameters and return values");
-int108Map(["Type Conversion and Coercion","Math Functions"],"01:26:07","01:34:39","Numbers, built-in functions, input and type conversion");
-int108Map(["Recursion and Its Use"],"03:02:41","03:04:42","Recursive function calls and base cases");
-int108Map(["Creating Classes and Instance Objects","Accessing Attributes","Object-Oriented Programming Terminology"],"02:33:02","02:39:12","Classes, instances and object-oriented concepts");
-int108Map(["Class Inheritance","Overriding Methods"],"03:23:09","03:26:58","Polymorphism and related class behaviour; inheritance also has a dedicated earlier course segment in Python for Everybody");
-int108Map(["Data Hiding","Function Overloading"],"03:23:09","03:26:58","Polymorphism and operator overloading. Python does not support Java-style signature-based function overloading directly; use defaults or dispatch patterns.");
-int108Map(["Text Files and File Paths","Reading from a File"],"03:27:33","03:48:42","Opening and reading text files, line iteration and file processing","8DvywoWv6fI","Python for Everybody – Full University Python Course","freeCodeCamp.org");
-int108Map(["Writing Variables and Writing to a File","Directories and Pickling"],"03:27:33","03:48:42","File input/output foundations; pickling and directories need a supplementary practical","8DvywoWv6fI","Python for Everybody – Full University Python Course","freeCodeCamp.org");
-int108Map(["Zero Division Error and Exceptions","Try-Except and Else Blocks","File Not Found Exception"],"03:11:30","03:17:09","Exceptions and try/except error handling");
-int108Map(["Regular Expression Concepts and Patterns","Using the Match Function","Web Scraping with Regular Expressions"],"05:54:56","06:05:21","Regular-expression patterns and matching; further extraction and parsing at 06:05:21–06:22:17","8DvywoWv6fI","Python for Everybody – Full University Python Course","freeCodeCamp.org");
-const INT108_DATA={units:INT108_UNITS,labs:INT108_LABS,videoResources:INT108_VIDEOS,cppExamples:{}};
-function int108CodeForTopic(){
- const n=cur.name.toLowerCase();
- if(n.includes("perfect"))return INT108_CODE.perfect;
- if(n.includes("armstrong"))return INT108_CODE.armstrong;
- if(n.includes("factorial"))return n.includes("recurs")?INT108_CODE["recursive-factorial"]:INT108_CODE.factorial;
- if(n.includes("fibonacci"))return INT108_CODE.fibonacci;
- if(n.includes("palindrome"))return INT108_CODE.palindrome;
- if(n.includes("random")||n.includes("dice"))return INT108_CODE.dice;
- if(n.includes("stack"))return INT108_CODE.stack;
- if(n.includes("file")||n.includes("directory")||n.includes("pickl"))return INT108_CODE["read-file"];
- if(n.includes("regular expression")||n.includes("match function")||n.includes("scraping"))return INT108_CODE.phishing;
- if(n.includes("tuple")||n.includes("dictionary")||n.includes("list")||n.includes("sparse")||n.includes("alias"))return `values = [4, 2, 9, 2]\nprint("Length:", len(values))\nprint("Contains 9:", 9 in values)\nvalues.append(7)\nprint("Sorted:", sorted(values))\n\npoint = (10, 20)  # tuple is immutable\nstudent = {"name": "Asha", "roll": 101}\nprint(student.get("name"))`;
- if(n.includes("class")||n.includes("object")||n.includes("inherit")||n.includes("overrid")||n.includes("hiding")||n.includes("overload"))return `class Person:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f"My name is {self.name}"\n\nclass Student(Person):\n    def introduce(self):\n        return f"Student: {self.name}"\n\nperson = Person("Asha")\nstudent = Student("Ravi")\nprint(person.introduce())\nprint(student.introduce())`;
- if(n.includes("function")||n.includes("recursion")||n.includes("parameter")||n.includes("argument"))return `def factorial(n):\n    if n < 0:\n        raise ValueError("Use a non-negative integer")\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))`;
- if(n.includes("string")||n.includes("find")||n.includes("traversal"))return `text = "Python Programming"\nprint("Length:", len(text))\nprint("First five:", text[:5])\nprint("Find 'gram':", text.find("gram"))\nfor character in text:\n    print(character)`;
- if(n.includes("while")||n.includes("for")||n.includes("loop")||n.includes("conditional")||n.includes("boolean")||n.includes("modulus"))return `for number in range(1, 11):\n    if number % 2 == 0:\n        print(number, "is even")\n    else:\n        print(number, "is odd")`;
- if(n.includes("operator")||n.includes("order of"))return INT108_CODE.arithmetic;
- return `name = input("Enter your name: ")\nprint("Hello,", name)\n\n# Python uses indentation to define code blocks.\nscore = 85\nif score >= 40:\n    print("Pass")\nelse:\n    print("Try again")`;
-}
-function int108Learn(host){
- const unit=cur.i+1,n=cur.name.toLowerCase();
- const detail={
- "python versions and installation":"Python is available in multiple maintained versions. Install a Python 3 release, verify it from the terminal with python --version or python3 --version, and use the matching command to run a script.",
- "python on windows":"On Windows, install Python 3 from the official Python distribution, enable the launcher/PATH option when appropriate, and verify with py --version or python --version.",
- "running a hello world program":"Create a file named hello.py containing print('Hello, World!') and run it from a terminal with python hello.py or py hello.py.",
- "variables and naming rules":"A variable name refers to a value. Use descriptive snake_case identifiers; names cannot begin with a digit or use Python keywords.",
- "values and types":"Python values have types such as int, float, str and bool. Use type(value) to inspect a value's type.",
- "modulus operator and random numbers":"The % operator returns a remainder. The random module supplies pseudo-random choices, including randint(a, b) with both endpoints included.",
- "boolean expressions and logical operators":"Comparisons produce True or False. Combine conditions using and, or and not.",
- "conditional statements":"if, elif and else choose a branch based on Boolean expressions. Indentation defines each suite.",
- "while statements":"A while loop repeats while its condition remains true. Update loop state to avoid an unintended infinite loop.",
- "for loop statements":"A for loop iterates over items in an iterable such as range(), a string or a list.",
- "strings as a compound data type":"Strings are immutable sequences of Unicode characters. Indexing and slicing create access to parts of the sequence.",
- "list values, length and membership":"Lists are ordered, mutable collections. Use len(list), value in list, indexing and slicing to inspect elements.",
- "mutability and tuples":"Tuples are ordered, immutable sequences. They are useful for fixed collections and multiple-value returns.",
- "dictionary operations and methods":"Dictionaries store key/value pairs. Use keys, values, items, get, update and pop to work with entries.",
- "recursion and its use":"A recursive function calls itself. Every valid recursive design needs a base case and progress toward that case.",
- "class inheritance":"A child class inherits accessible behaviour from a parent class and can add or override methods.",
- "overriding methods":"A subclass overrides an inherited method by defining a method with the same name and compatible call behaviour.",
- "data hiding":"Python uses naming conventions and name mangling for encapsulation; a leading underscore signals non-public implementation detail rather than strict access control.",
- "function overloading":"Python does not provide traditional compile-time overloads by signature. Default arguments, *args, or functools.singledispatch can support related patterns.",
- "pickling":"The pickle module serializes Python objects to binary streams. Never unpickle data from untrusted sources because it can execute arbitrary code.",
- "regular expression concepts and patterns":"The re module matches text patterns. Raw string literals such as r'\\d+' make regex backslashes easier to read.",
- "web scraping with regular expressions":"Regular expressions can extract simple patterns from text, but HTML is nested markup; use an HTML parser for robust web scraping."
- };
- const description=detail[n]||"Study "+cur.name+" using the Unit "+unit+" context in the INT108 syllabus. Understand the definition, trace the example and test normal and boundary inputs.";
- const key=cur.i===0?["Set up Python 3 and run a script","Recognize variables, values, types and expressions","Use operators and string operations correctly"]:cur.i===1?["Evaluate Boolean expressions","Select the correct conditional branch","Trace loops and update iteration state"]:cur.i===2?["Choose an appropriate sequence or mapping","Use indexing, slicing and collection methods","Understand mutability, aliasing and copying"]:cur.i===3?["Define functions with parameters and return values","Distinguish conversion from coercion","Trace recursive calls and base cases"]:cur.i===4?["Create classes and instances","Access attributes and methods","Explain inheritance, overriding and encapsulation"]:["Open and process files safely","Handle expected exceptions","Match text patterns using the re module"];
- host.innerHTML='<div class="card"><span class="pill">LPU INT108 · UNIT '+unit+' · PYTHON 3</span><h3>'+esc(cur.name)+'</h3><p>'+esc(description)+'</p><h4>Learning checkpoints</h4><ul class="study-list">'+key.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h4>Study sequence</h4><ol class="study-list"><li>Read the explanation and note the syntax.</li><li>Open Code and run the example in Python 3.</li><li>Use Visualize to trace the program state step by step.</li><li>Change the input and test an edge case.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Python uses indentation to delimit code blocks.</li><li>input() returns a string; convert it before numeric arithmetic.</li><li>Check zero divisors, empty collections, invalid paths and recursion base cases.</li></ul><p class="muted">Syllabus mapping: '+esc(INT108_UNITS[cur.i][0])+' · Course outcome alignment is indicative, not an official LPU unit-to-CO mapping.</p></div>';
-}
-function int108Code(host){
- const code=int108CodeForTopic();
- host.innerHTML='<div class="card"><span class="pill">PYTHON 3 · INT108</span><h3>'+esc(cur.name)+'</h3><p class="muted">Topic-linked Python example. Run in Python 3; use the prescribed practical section for the full experiment tasks.</p><pre class="code-block">'+code.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">The site's inbuilt compiler remains locked; examples are provided as source code.</p></div>';
-}
-function int108Pseudo(host){
- const n=cur.name.toLowerCase();let lines;
- if(n.includes("factorial"))lines=["FACTORIAL(n)"," IF n < 0: report invalid input"," IF n <= 1: RETURN 1"," RETURN n × FACTORIAL(n − 1)"];
- else if(n.includes("fibonacci"))lines=["READ number_of_terms","a ← 0; b ← 1","REPEAT number_of_terms times"," PRINT a"," next ← a + b"," a ← b; b ← next"];
- else if(n.includes("perfect"))lines=["READ n","sum ← 0","FOR divisor ← 1 TO n−1"," IF n MOD divisor = 0: sum ← sum + divisor","IF sum = n: PRINT PERFECT ELSE PRINT NOT PERFECT"];
- else if(n.includes("armstrong"))lines=["READ n","digits ← number of decimal digits in n","sum ← 0","FOR each digit d in n"," sum ← sum + d raised to digits","IF sum = n: PRINT ARMSTRONG"];
- else if(n.includes("palindrome"))lines=["READ text","left ← 0; right ← length(text)−1","WHILE left < right"," IF text[left] ≠ text[right]: return NOT PALINDROME"," left ← left+1; right ← right−1","RETURN PALINDROME"];
- else if(n.includes("stack"))lines=["CREATE empty stack","PUSH(value): append value","POP(): IF empty report underflow"," OTHERWISE remove and return last item","PEEK(): return last item without removing"];
- else if(n.includes("file"))lines=["OPEN source file in read mode","OPEN destination file in write mode if required","FOR each line in source"," APPLY requested filter or transformation"," WRITE resulting line","CLOSE files / handle file errors"];
- else if(n.includes("random")||n.includes("dice"))lines=["IMPORT random module","roll ← random integer from 1 through 6","DISPLAY roll"];
- else if(n.includes("string")||n.includes("find"))lines=["READ text","FOR each character position"," CHECK character or substring condition"," UPDATE count / position","DISPLAY result"];
- else if(n.includes("class")||n.includes("object")||n.includes("inherit")||n.includes("overrid"))lines=["DEFINE parent class and attributes","DEFINE shared method in parent","DEFINE child class inheriting parent","OVERRIDE method where required","CREATE instances and call methods"];
- else if(n.includes("regular expression")||n.includes("match")||n.includes("scraping"))lines=["READ source text","COMPILE regular expression pattern","SEARCH or MATCH the text","IF match exists: extract groups","OTHERWISE: report no match"];
- else if(n.includes("loop")||n.includes("conditional")||n.includes("modulus"))lines=["READ input values","EVALUATE Boolean condition","SELECT matching branch","REPEAT while loop condition holds OR iterate over sequence","UPDATE state and DISPLAY result"];
- else lines=["READ input","VALIDATE input and convert to required type","PERFORM the operation described by the topic","HANDLE invalid or boundary cases","DISPLAY the result"];
- host.innerHTML='<div class="card"><span class="pill">INT108 · ALGORITHM / PSEUDOCODE</span><h3>'+esc(cur.name)+'</h3><pre class="code-block">'+lines.map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></div>';
-}
-function int108Visual(host){
- const n=cur.name.toLowerCase();let desc="Follow the program's data through the main execution steps.",nodes=["Input","Process","Decision","Output"],kind="";
- if(n.includes("factorial")){desc="Factorial accumulates a product from n down to 1. Recursive factorial reduces n until the base case.";nodes=["factorial(5)","5 × factorial(4)","4 × factorial(3)","…","factorial(1) = 1","Result = 120"];}
- else if(n.includes("fibonacci")){desc="Each next Fibonacci term is the sum of the two previous terms.";nodes=["a=0, b=1","Output a=0","Next=0+1","a=1, b=1","Output 1, next=2","Continue…"];}
- else if(n.includes("perfect")){desc="Check every proper divisor and add it to a running total. Example n=6.";nodes=["n = 6","1 divides 6 → sum 1","2 divides 6 → sum 3","3 divides 6 → sum 6","sum = n → PERFECT"];}
- else if(n.includes("armstrong")){desc="For 153, there are three digits: 1³ + 5³ + 3³ = 153.";nodes=["n = 153","Digits = 1, 5, 3","1³ = 1","5³ = 125","3³ = 27","Sum 153 → ARMSTRONG"];}
- else if(n.includes("palindrome")){desc="Compare characters from the two ends and move inward.";nodes=["racecar","r = r ✓","a = a ✓","c = c ✓","Pointers meet → PALINDROME"];}
- else if(n.includes("stack")){desc="A stack follows Last In, First Out (LIFO). Push and pop operate at the top.";nodes=["Empty stack","PUSH 10","PUSH 20","POP → 20","Top is 10"];}
- else if(n.includes("conditional")||n.includes("boolean")){desc="Boolean expressions choose exactly the branch whose condition evaluates true.";nodes=["Evaluate condition","True?","Run if branch","False?","Run else branch"];}
- else if(n.includes("while")||n.includes("for")||n.includes("loop")){desc="A loop repeats a body while iterating over values or while a condition remains true.";nodes=["Initialize","Check condition","Execute body","Update state","Repeat or exit"];}
- else if(n.includes("dictionary")){desc="A dictionary maps unique keys to values. Looking up a key retrieves its associated value.";nodes=["Create {}","Set key → value","Access by key","Update value","Iterate items()"];}
- else if(n.includes("list")||n.includes("tuple")){desc="Sequences store ordered items. Lists are mutable; tuples are immutable.";nodes=["Create sequence","Index / slice","Read item","Update list (not tuple)","Iterate elements"];}
- else if(n.includes("file")){desc="File processing opens a path, reads or writes data and closes the resource safely.";nodes=["Open file","Read line","Process line","Write result","Close file"];}
- else if(n.includes("regular expression")||n.includes("match")){desc="A regex pattern is applied to a string to find a match or capture groups.";nodes=["Input text","Compile pattern","Match / search","Extract groups","No match / result"];}
- else if(n.includes("class")||n.includes("object")||n.includes("inherit")||n.includes("overrid")){desc="An instance is created from a class. A subclass inherits attributes and can override methods.";nodes=["Parent class","Child inherits","Create instance","Call method","Overridden method runs"];}
- else if(n.includes("recursion")){desc="Recursive calls build a call stack until a base case returns, then results unwind.";nodes=["Call f(4)","Call f(3)","Call f(2)","Base case f(1)","Return / unwind"];}
- const nodeHtml=nodes.map((x,i)=>'<div class="int108-node" data-step="'+i+'"><b>'+(i+1)+'</b><span>'+esc(x)+'</span></div>').join("");
- host.innerHTML='<div class="card int108-visual"><span class="pill">INT108 · PYTHON VISUALIZER</span><h3>'+esc(cur.name)+'</h3><p>'+esc(desc)+'</p><div class="int108-flow">'+nodeHtml+'</div><div class="int108-controls"><button type="button" id="int108Prev">Previous</button><button type="button" id="int108Next">Next step</button><span class="muted" id="int108StepLabel"></span></div><div class="int108-detail" id="int108Detail"></div></div>';
- let active=0;
- const draw=()=>{host.querySelectorAll(".int108-node").forEach((el,i)=>el.classList.toggle("active",i===active));host.querySelector("#int108StepLabel").textContent="Step "+(active+1)+" of "+nodes.length;host.querySelector("#int108Detail").textContent=nodes[active];};
- host.querySelector("#int108Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});
- host.querySelector("#int108Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
-}
-function int108Practice(host){
- const questions=["Explain "+cur.name+" with suitable syntax and an example.","Write a Python 3 program that demonstrates "+cur.name+".","Trace the execution of a short example and show the intermediate values.","Identify two common errors related to "+cur.name+" and explain how to handle them."];
- host.innerHTML='<div class="card"><span class="pill">INT108 · TOPIC PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+questions.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"Programming":"Theory")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Include the definition, syntax, a correct Python 3 example, output and an explanation of the logic.</p></details>').join("")+'</div>';
-}
-function int108Labs(host){
- host.innerHTML='<div class="card"><span class="pill">LPU INT108 · 15 PRESCRIBED PRACTICALS</span><h3>Python Programming Experiments</h3><p class="muted">Experiment titles and aims follow the uploaded 2026–27 syllabus. The provided programs are illustrative implementations; the phishing-email practical is a simple frequency-count task, not a security classifier.</p>'+INT108_LABS.map((lab,i)=>'<details class="exam-q"><summary><span class="exam-tag">Practical '+(i+1)+'</span> '+esc(lab[0])+'</summary><p><b>Aim:</b> '+esc(lab[1])+'</p><p><b>Expected result:</b> '+esc(lab[3])+'</p><pre class="code-block">'+INT108_CODE[lab[2]].split("\n").map((line,j)=>'<span class="code-line"><span class="line-no">'+String(j+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></details>').join("")+'</div>';
-}
-const int108LearnPrevious=learn,int108CodePrevious=codeView,int108VisualPrevious=visual,int108ComplexityPrevious=complexity,int108PracticePrevious=practice,int108LabsPrevious=labView,int108PseudoPrevious=pseudoView,int108HasPseudoPrevious=hasPseudocode;
-learn=function(host){return activeSubjectCode==="INT108"?int108Learn(host):int108LearnPrevious(host)};
-codeView=function(host){return activeSubjectCode==="INT108"?int108Code(host):int108CodePrevious(host)};
-visual=function(host){return activeSubjectCode==="INT108"?int108Visual(host):int108VisualPrevious(host)};
-complexity=function(host){return activeSubjectCode==="INT108"?int108ComplexityPrevious(host):int108ComplexityPrevious(host)};
-practice=function(host){return activeSubjectCode==="INT108"?int108Practice(host):int108PracticePrevious(host)};
-labView=function(host){return activeSubjectCode==="INT108"?int108Labs(host):int108LabsPrevious(host)};
-hasPseudocode=function(name){return activeSubjectCode==="INT108"?true:int108HasPseudoPrevious(name)};
-pseudoView=function(host){return activeSubjectCode==="INT108"?int108Pseudo(host):int108PseudoPrevious(host)};
-(function addINT108Styles(){
- const style=document.createElement("style");style.id="int108-python-visual-styles";
- style.textContent=`
- .int108-flow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
- .int108-node{display:flex;align-items:center;gap:9px;min-height:54px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:transform .18s,border-color .18s}
- .int108-node b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:11px}
- .int108-node.active{border-color:var(--accent-strong);transform:translateY(-2px);box-shadow:0 5px 18px rgba(70,60,40,.08)}
- .int108-node.active b{background:var(--accent-strong);color:white}
- .int108-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
- .int108-detail{margin-top:12px;padding:14px;border-radius:10px;background:var(--soft);font-weight:600}
- @media(max-width:600px){.int108-node{width:100%}}
- `;
- document.head.append(style);
-})();
-</script>
 </body>
 </html>`,
 form:`<form id="registration" action="#" method="post">
@@ -6492,6 +6150,349 @@ pseudoView=function(host){return activeSubjectCode==="CSE326"?c326Pseudo(host):c
  .c326-visual-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  .c326-visual-detail{margin-top:12px;padding:14px;border-radius:10px;background:var(--soft);font-weight:600}
  @media(max-width:600px){.c326-flow.grid-flow{grid-template-columns:1fr}.c326-node{width:100%}}
+ `;
+ document.head.append(style);
+})();
+</script>
+<script id="tracelab-int108-python-programming">
+const INT108_UNITS=[
+["Unit I · Setting up your Programming Environment",[
+"Python Versions and Installation","Python on Windows","Running a Hello World Program","Variables and Naming Rules","Values and Types","Statements, Operators and Operands","Order of Operations","String Operations, Composition and Comments"]],
+["Unit II · Conditional and Iterative Statements",[
+"Modulus Operator and Random Numbers","Boolean Expressions and Logical Operators","Conditional Statements","Nested Conditionals","While Statements","For Loop Statements","Nested For and While Loops","Random Numbers in Loops","Encapsulation and Generalization"]],
+["Unit III · Strings, Lists, Tuples and Dictionaries",[
+"Strings as a Compound Data Type","String Length and Traversal","String Slices and Comparison","Find Function, Looping and Counting","List Values, Length and Membership","List Operations, Slices and Deletion","Accessing Elements and List Loops","List Parameters and Nested Lists","Mutability and Tuples","Tuple Assignment and Return Values","Dictionary Operations and Methods","Sparse Matrices, Aliasing and Copying"]],
+["Unit IV · Functions and Recursion",[
+"Function Calls and Return Values","Type Conversion and Coercion","Math Functions","Defining and Calling New Functions","Parameters and Arguments","Recursion and Its Use"]],
+["Unit V · Classes and Objects",[
+"Creating Classes and Instance Objects","Accessing Attributes","Object-Oriented Programming Terminology","Class Inheritance","Overriding Methods","Data Hiding","Function Overloading"]],
+["Unit VI · Files, Exceptions and Regular Expressions",[
+"Text Files and File Paths","Reading from a File","Writing Variables and Writing to a File","Directories and Pickling","Zero Division Error and Exceptions","Try-Except and Else Blocks","File Not Found Exception","Regular Expression Concepts and Patterns","Using the Match Function","Web Scraping with Regular Expressions"]]
+];
+const INT108_LABS=[
+["Arithmetic Operations","Enter two numbers and print +, -, *, /, // and %.","arithmetic","Show all six operations with clear handling of division by zero."],
+["Perfect Number","Check whether an input number is perfect.","perfect","A perfect number equals the sum of its positive proper divisors, e.g. 6 = 1+2+3."],
+["Armstrong Number","Check whether an entered number is an Armstrong number.","armstrong","For a non-negative integer, sum each digit raised to the number of digits and compare with the original."],
+["Factorial using a Loop","Find the factorial of the entered number.","factorial","Compute n! for a non-negative integer; 0! = 1."],
+["Fibonacci Series","Enter the number of terms and print the Fibonacci series.","fibonacci","Print the requested number of terms beginning 0, 1."],
+["String Palindrome using a Loop","Enter a string and check whether it is a palindrome using a loop.","palindrome","Compare characters from both ends; this basic version is case-sensitive."],
+["Recursive Factorial","Find the factorial of a natural number recursively.","recursive-factorial","Use a base case n <= 1 and recursive case n * factorial(n-1)."],
+["Read a File Line by Line","Read a text file line by line and print it.","read-file","Each line is read and displayed without adding an extra newline."],
+["Remove Lines Containing Character a","Remove all lines containing the character a and write the remaining lines into another file.","filter-file","Only lines without lowercase 'a' are copied, following the exact case-sensitive brief."],
+["Count Character Categories","Count vowels, consonants, uppercase and lowercase characters in a text file.","count-file","Display the four counts; spaces, digits and punctuation are not vowels or consonants."],
+["Binary File Search by Roll Number","Create a binary file with name and roll number; search by roll number and display the name or a not-found message.","binary-file","Use pickle to store records and search the saved records."],
+["Dice Random Number Generator","Generate random numbers from 1 to 6 to simulate a dice.","dice","Each roll returns an integer from 1 through 6."],
+["Stack using a List","Implement a stack using a Python list.","stack","Demonstrate push, pop, peek and empty-stack handling."],
+["Most Common Phishing Email Term","Take a sample of ten phishing emails and find the most common item.","phishing","Tokenize the supplied text and report frequent terms; this is a simple frequency exercise, not a phishing detector."],
+["Words Separated by #","Read a text file line by line and display each word separated by #.","hash-words","Each line's whitespace-separated words are joined using #."]
+];
+const INT108_CODE={
+arithmetic:`a = float(input("Enter first number: "))
+b = float(input("Enter second number: "))
+
+print("Addition:", a + b)
+print("Subtraction:", a - b)
+print("Multiplication:", a * b)
+if b != 0:
+    print("Division:", a / b)
+    print("Floor division:", a // b)
+    print("Modulus:", a % b)
+else:
+    print("Division, floor division and modulus are undefined for zero divisor.")`,
+perfect:`n = int(input("Enter a positive integer: "))
+if n <= 0:
+    print("Enter a positive integer")
+else:
+    total = 0
+    for divisor in range(1, n):
+        if n % divisor == 0:
+            total += divisor
+    print("Perfect number" if total == n else "Not a perfect number")`,
+armstrong:`n = int(input("Enter a non-negative integer: "))
+if n < 0:
+    print("Enter a non-negative integer")
+else:
+    digits = str(n)
+    power = len(digits)
+    total = sum(int(digit) ** power for digit in digits)
+    print("Armstrong number" if total == n else "Not an Armstrong number")`,
+factorial:`n = int(input("Enter a non-negative integer: "))
+if n < 0:
+    print("Factorial is not defined for negative integers")
+else:
+    result = 1
+    for value in range(2, n + 1):
+        result *= value
+    print("Factorial:", result)`,
+fibonacci:`terms = int(input("Number of terms: "))
+a, b = 0, 1
+if terms < 0:
+    print("Enter a non-negative count")
+else:
+    for _ in range(terms):
+        print(a, end=" ")
+        a, b = b, a + b
+    print()`,
+palindrome:`text = input("Enter a string: ")
+left, right = 0, len(text) - 1
+is_palindrome = True
+
+while left < right:
+    if text[left] != text[right]:
+        is_palindrome = False
+        break
+    left += 1
+    right -= 1
+
+print("Palindrome" if is_palindrome else "Not a palindrome")`,
+"recursive-factorial":`def factorial(n):
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+number = int(input("Enter a non-negative integer: "))
+print(factorial(number))`,
+"read-file":`file_name = input("Enter file name: ")
+try:
+    with open(file_name, "r", encoding="utf-8") as file:
+        for line in file:
+            print(line, end="")
+except FileNotFoundError:
+    print("File not found:", file_name)`,
+"filter-file":`source = input("Source file: ")
+destination = input("Destination file: ")
+
+try:
+    with open(source, "r", encoding="utf-8") as src:
+        with open(destination, "w", encoding="utf-8") as dst:
+            for line in src:
+                if "a" not in line:
+                    dst.write(line)
+except FileNotFoundError:
+    print("Source file not found")`,
+"count-file":`vowels = set("aeiouAEIOU")
+upper = lower = vowel_count = consonant_count = 0
+
+try:
+    with open(input("File name: "), "r", encoding="utf-8") as file:
+        for char in file.read():
+            if char.isupper():
+                upper += 1
+            if char.islower():
+                lower += 1
+            if char.isalpha():
+                if char in vowels:
+                    vowel_count += 1
+                else:
+                    consonant_count += 1
+    print("Vowels:", vowel_count)
+    print("Consonants:", consonant_count)
+    print("Uppercase:", upper)
+    print("Lowercase:", lower)
+except FileNotFoundError:
+    print("File not found")`,
+"binary-file":`import pickle
+
+records = [
+    {"name": "Asha", "roll": 101},
+    {"name": "Ravi", "roll": 102},
+]
+with open("students.dat", "wb") as file:
+    pickle.dump(records, file)
+
+target = int(input("Enter roll number to search: "))
+with open("students.dat", "rb") as file:
+    saved_records = pickle.load(file)
+
+match = next((r for r in saved_records if r["roll"] == target), None)
+if match:
+    print("Student:", match["name"])
+else:
+    print("Roll number not found")`,
+dice:`import random
+
+roll = random.randint(1, 6)
+print("Dice result:", roll)`,
+stack:`stack = []
+
+stack.append(10)  # push
+stack.append(20)
+print("Stack:", stack)
+
+if stack:
+    print("Top:", stack[-1])  # peek
+    print("Popped:", stack.pop())
+else:
+    print("Stack is empty")
+
+print("Stack after pop:", stack)`,
+phishing:`from collections import Counter
+import re
+
+with open("phishing_emails.txt", "r", encoding="utf-8") as file:
+    text = file.read().lower()
+
+words = re.findall(r"[a-z]+", text)
+for word, count in Counter(words).most_common(10):
+    print(word, count)`,
+"hash-words":`file_name = input("Enter file name: ")
+try:
+    with open(file_name, "r", encoding="utf-8") as file:
+        for line in file:
+            words = line.split()
+            print("#".join(words))
+except FileNotFoundError:
+    print("File not found")`
+};
+const INT108_VIDEOS={};
+function int108Video(name,start,end,focus,id="eWRfhZUzrAc",title="Python for Beginners – Full Course [Programming Tutorial]",channel="freeCodeCamp.org"){
+ INT108_VIDEOS[name]=[{id,title,channel,start,end,focus,basis:"timestamps listed in the published video chapter description"}];
+}
+const int108Map=(names,start,end,focus)=>names.forEach(name=>int108Video(name,start,end,focus));
+int108Map(INT108_UNITS[0][1].slice(0,3),"00:43:52","00:48:45","Install Python locally, open a Python REPL and run your first program");
+int108Map(["Variables and Naming Rules","Values and Types"],"00:48:45","01:00:16","Variables, expressions, statements, comments and data types");
+int108Map(["Statements, Operators and Operands","Order of Operations"],"01:00:16","01:09:40","Arithmetic, comparison, Boolean and other operators");
+int108Map(["String Operations, Composition and Comments"],"01:09:40","01:21:45","String values, methods, escaping, indexing and slicing");
+int108Map(["Modulus Operator and Random Numbers"],"01:00:44","01:03:52","Arithmetic operators including remainder; random module is introduced in the opening project at 00:16:55");
+int108Map(["Boolean Expressions and Logical Operators","Conditional Statements","Nested Conditionals"],"01:34:39","01:36:48","if, elif, else and nested conditional control flow");
+int108Map(["While Statements","For Loop Statements","Nested For and While Loops","Random Numbers in Loops","Encapsulation and Generalization"],"02:26:27","02:33:02","Loop constructs, iteration, break and continue; random library use is introduced at 00:16:55");
+int108Map(["Strings as a Compound Data Type","String Length and Traversal","String Slices and Comparison","Find Function, Looping and Counting"],"01:09:40","01:21:45","Strings, string methods, indexing and slicing");
+int108Map(["List Values, Length and Membership","List Operations, Slices and Deletion","Accessing Elements and List Loops","List Parameters and Nested Lists"],"01:36:48","01:49:57","Lists, indexing, methods, sorting and iteration");
+int108Map(["Mutability and Tuples","Tuple Assignment and Return Values"],"01:49:57","01:53:49","Tuple creation, immutability and tuple operations");
+int108Map(["Dictionary Operations and Methods","Sparse Matrices, Aliasing and Copying"],"01:53:49","02:06:10","Dictionaries and sets; sparse matrices and aliasing need additional instructor examples");
+int108Map(["Function Calls and Return Values","Defining and Calling New Functions","Parameters and Arguments"],"02:06:10","02:16:57","Function definitions, calls, parameters and return values");
+int108Map(["Type Conversion and Coercion","Math Functions"],"01:26:07","01:34:39","Numbers, built-in functions, input and type conversion");
+int108Map(["Recursion and Its Use"],"03:02:41","03:04:42","Recursive function calls and base cases");
+int108Map(["Creating Classes and Instance Objects","Accessing Attributes","Object-Oriented Programming Terminology"],"02:33:02","02:39:12","Classes, instances and object-oriented concepts");
+int108Map(["Class Inheritance","Overriding Methods"],"03:23:09","03:26:58","Polymorphism and related class behaviour; inheritance also has a dedicated earlier course segment in Python for Everybody");
+int108Map(["Data Hiding","Function Overloading"],"03:23:09","03:26:58","Polymorphism and operator overloading. Python does not support Java-style signature-based function overloading directly; use defaults or dispatch patterns.");
+int108Map(["Text Files and File Paths","Reading from a File"],"03:27:33","03:48:42","Opening and reading text files, line iteration and file processing","8DvywoWv6fI","Python for Everybody – Full University Python Course","freeCodeCamp.org");
+int108Map(["Writing Variables and Writing to a File","Directories and Pickling"],"03:27:33","03:48:42","File input/output foundations; pickling and directories need a supplementary practical","8DvywoWv6fI","Python for Everybody – Full University Python Course","freeCodeCamp.org");
+int108Map(["Zero Division Error and Exceptions","Try-Except and Else Blocks","File Not Found Exception"],"03:11:30","03:17:09","Exceptions and try/except error handling");
+int108Map(["Regular Expression Concepts and Patterns","Using the Match Function","Web Scraping with Regular Expressions"],"05:54:56","06:05:21","Regular-expression patterns and matching; further extraction and parsing at 06:05:21–06:22:17","8DvywoWv6fI","Python for Everybody – Full University Python Course","freeCodeCamp.org");
+const INT108_DATA={units:INT108_UNITS,labs:INT108_LABS,videoResources:INT108_VIDEOS,cppExamples:{}};
+function int108CodeForTopic(){
+ const n=cur.name.toLowerCase();
+ if(n.includes("perfect"))return INT108_CODE.perfect;
+ if(n.includes("armstrong"))return INT108_CODE.armstrong;
+ if(n.includes("factorial"))return n.includes("recurs")?INT108_CODE["recursive-factorial"]:INT108_CODE.factorial;
+ if(n.includes("fibonacci"))return INT108_CODE.fibonacci;
+ if(n.includes("palindrome"))return INT108_CODE.palindrome;
+ if(n.includes("random")||n.includes("dice"))return INT108_CODE.dice;
+ if(n.includes("stack"))return INT108_CODE.stack;
+ if(n.includes("file")||n.includes("directory")||n.includes("pickl"))return INT108_CODE["read-file"];
+ if(n.includes("regular expression")||n.includes("match function")||n.includes("scraping"))return INT108_CODE.phishing;
+ if(n.includes("tuple")||n.includes("dictionary")||n.includes("list")||n.includes("sparse")||n.includes("alias"))return `values = [4, 2, 9, 2]\nprint("Length:", len(values))\nprint("Contains 9:", 9 in values)\nvalues.append(7)\nprint("Sorted:", sorted(values))\n\npoint = (10, 20)  # tuple is immutable\nstudent = {"name": "Asha", "roll": 101}\nprint(student.get("name"))`;
+ if(n.includes("class")||n.includes("object")||n.includes("inherit")||n.includes("overrid")||n.includes("hiding")||n.includes("overload"))return `class Person:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f"My name is {self.name}"\n\nclass Student(Person):\n    def introduce(self):\n        return f"Student: {self.name}"\n\nperson = Person("Asha")\nstudent = Student("Ravi")\nprint(person.introduce())\nprint(student.introduce())`;
+ if(n.includes("function")||n.includes("recursion")||n.includes("parameter")||n.includes("argument"))return `def factorial(n):\n    if n < 0:\n        raise ValueError("Use a non-negative integer")\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))`;
+ if(n.includes("string")||n.includes("find")||n.includes("traversal"))return `text = "Python Programming"\nprint("Length:", len(text))\nprint("First five:", text[:5])\nprint("Find 'gram':", text.find("gram"))\nfor character in text:\n    print(character)`;
+ if(n.includes("while")||n.includes("for")||n.includes("loop")||n.includes("conditional")||n.includes("boolean")||n.includes("modulus"))return `for number in range(1, 11):\n    if number % 2 == 0:\n        print(number, "is even")\n    else:\n        print(number, "is odd")`;
+ if(n.includes("operator")||n.includes("order of"))return INT108_CODE.arithmetic;
+ return `name = input("Enter your name: ")\nprint("Hello,", name)\n\n# Python uses indentation to define code blocks.\nscore = 85\nif score >= 40:\n    print("Pass")\nelse:\n    print("Try again")`;
+}
+function int108Learn(host){
+ const unit=cur.i+1,n=cur.name.toLowerCase();
+ const detail={
+ "python versions and installation":"Python is available in multiple maintained versions. Install a Python 3 release, verify it from the terminal with python --version or python3 --version, and use the matching command to run a script.",
+ "python on windows":"On Windows, install Python 3 from the official Python distribution, enable the launcher/PATH option when appropriate, and verify with py --version or python --version.",
+ "running a hello world program":"Create a file named hello.py containing print('Hello, World!') and run it from a terminal with python hello.py or py hello.py.",
+ "variables and naming rules":"A variable name refers to a value. Use descriptive snake_case identifiers; names cannot begin with a digit or use Python keywords.",
+ "values and types":"Python values have types such as int, float, str and bool. Use type(value) to inspect a value's type.",
+ "modulus operator and random numbers":"The % operator returns a remainder. The random module supplies pseudo-random choices, including randint(a, b) with both endpoints included.",
+ "boolean expressions and logical operators":"Comparisons produce True or False. Combine conditions using and, or and not.",
+ "conditional statements":"if, elif and else choose a branch based on Boolean expressions. Indentation defines each suite.",
+ "while statements":"A while loop repeats while its condition remains true. Update loop state to avoid an unintended infinite loop.",
+ "for loop statements":"A for loop iterates over items in an iterable such as range(), a string or a list.",
+ "strings as a compound data type":"Strings are immutable sequences of Unicode characters. Indexing and slicing create access to parts of the sequence.",
+ "list values, length and membership":"Lists are ordered, mutable collections. Use len(list), value in list, indexing and slicing to inspect elements.",
+ "mutability and tuples":"Tuples are ordered, immutable sequences. They are useful for fixed collections and multiple-value returns.",
+ "dictionary operations and methods":"Dictionaries store key/value pairs. Use keys, values, items, get, update and pop to work with entries.",
+ "recursion and its use":"A recursive function calls itself. Every valid recursive design needs a base case and progress toward that case.",
+ "class inheritance":"A child class inherits accessible behaviour from a parent class and can add or override methods.",
+ "overriding methods":"A subclass overrides an inherited method by defining a method with the same name and compatible call behaviour.",
+ "data hiding":"Python uses naming conventions and name mangling for encapsulation; a leading underscore signals non-public implementation detail rather than strict access control.",
+ "function overloading":"Python does not provide traditional compile-time overloads by signature. Default arguments, *args, or functools.singledispatch can support related patterns.",
+ "pickling":"The pickle module serializes Python objects to binary streams. Never unpickle data from untrusted sources because it can execute arbitrary code.",
+ "regular expression concepts and patterns":"The re module matches text patterns. Raw string literals such as r'\\d+' make regex backslashes easier to read.",
+ "web scraping with regular expressions":"Regular expressions can extract simple patterns from text, but HTML is nested markup; use an HTML parser for robust web scraping."
+ };
+ const description=detail[n]||"Study "+cur.name+" using the Unit "+unit+" context in the INT108 syllabus. Understand the definition, trace the example and test normal and boundary inputs.";
+ const key=cur.i===0?["Set up Python 3 and run a script","Recognize variables, values, types and expressions","Use operators and string operations correctly"]:cur.i===1?["Evaluate Boolean expressions","Select the correct conditional branch","Trace loops and update iteration state"]:cur.i===2?["Choose an appropriate sequence or mapping","Use indexing, slicing and collection methods","Understand mutability, aliasing and copying"]:cur.i===3?["Define functions with parameters and return values","Distinguish conversion from coercion","Trace recursive calls and base cases"]:cur.i===4?["Create classes and instances","Access attributes and methods","Explain inheritance, overriding and encapsulation"]:["Open and process files safely","Handle expected exceptions","Match text patterns using the re module"];
+ host.innerHTML='<div class="card"><span class="pill">LPU INT108 · UNIT '+unit+' · PYTHON 3</span><h3>'+esc(cur.name)+'</h3><p>'+esc(description)+'</p><h4>Learning checkpoints</h4><ul class="study-list">'+key.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h4>Study sequence</h4><ol class="study-list"><li>Read the explanation and note the syntax.</li><li>Open Code and run the example in Python 3.</li><li>Use Visualize to trace the program state step by step.</li><li>Change the input and test an edge case.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Python uses indentation to delimit code blocks.</li><li>input() returns a string; convert it before numeric arithmetic.</li><li>Check zero divisors, empty collections, invalid paths and recursion base cases.</li></ul><p class="muted">Syllabus mapping: '+esc(INT108_UNITS[cur.i][0])+' · Course outcome alignment is indicative, not an official LPU unit-to-CO mapping.</p></div>';
+}
+function int108Code(host){
+ const code=int108CodeForTopic();
+ host.innerHTML='<div class="card"><span class="pill">PYTHON 3 · INT108</span><h3>'+esc(cur.name)+'</h3><p class="muted">Topic-linked Python example. Run in Python 3; use the prescribed practical section for the full experiment tasks.</p><pre class="code-block">'+code.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">The site's inbuilt compiler remains locked; examples are provided as source code.</p></div>';
+}
+function int108Pseudo(host){
+ const n=cur.name.toLowerCase();let lines;
+ if(n.includes("factorial"))lines=["FACTORIAL(n)"," IF n < 0: report invalid input"," IF n <= 1: RETURN 1"," RETURN n × FACTORIAL(n − 1)"];
+ else if(n.includes("fibonacci"))lines=["READ number_of_terms","a ← 0; b ← 1","REPEAT number_of_terms times"," PRINT a"," next ← a + b"," a ← b; b ← next"];
+ else if(n.includes("perfect"))lines=["READ n","sum ← 0","FOR divisor ← 1 TO n−1"," IF n MOD divisor = 0: sum ← sum + divisor","IF sum = n: PRINT PERFECT ELSE PRINT NOT PERFECT"];
+ else if(n.includes("armstrong"))lines=["READ n","digits ← number of decimal digits in n","sum ← 0","FOR each digit d in n"," sum ← sum + d raised to digits","IF sum = n: PRINT ARMSTRONG"];
+ else if(n.includes("palindrome"))lines=["READ text","left ← 0; right ← length(text)−1","WHILE left < right"," IF text[left] ≠ text[right]: return NOT PALINDROME"," left ← left+1; right ← right−1","RETURN PALINDROME"];
+ else if(n.includes("stack"))lines=["CREATE empty stack","PUSH(value): append value","POP(): IF empty report underflow"," OTHERWISE remove and return last item","PEEK(): return last item without removing"];
+ else if(n.includes("file"))lines=["OPEN source file in read mode","OPEN destination file in write mode if required","FOR each line in source"," APPLY requested filter or transformation"," WRITE resulting line","CLOSE files / handle file errors"];
+ else if(n.includes("random")||n.includes("dice"))lines=["IMPORT random module","roll ← random integer from 1 through 6","DISPLAY roll"];
+ else if(n.includes("string")||n.includes("find"))lines=["READ text","FOR each character position"," CHECK character or substring condition"," UPDATE count / position","DISPLAY result"];
+ else if(n.includes("class")||n.includes("object")||n.includes("inherit")||n.includes("overrid"))lines=["DEFINE parent class and attributes","DEFINE shared method in parent","DEFINE child class inheriting parent","OVERRIDE method where required","CREATE instances and call methods"];
+ else if(n.includes("regular expression")||n.includes("match")||n.includes("scraping"))lines=["READ source text","COMPILE regular expression pattern","SEARCH or MATCH the text","IF match exists: extract groups","OTHERWISE: report no match"];
+ else if(n.includes("loop")||n.includes("conditional")||n.includes("modulus"))lines=["READ input values","EVALUATE Boolean condition","SELECT matching branch","REPEAT while loop condition holds OR iterate over sequence","UPDATE state and DISPLAY result"];
+ else lines=["READ input","VALIDATE input and convert to required type","PERFORM the operation described by the topic","HANDLE invalid or boundary cases","DISPLAY the result"];
+ host.innerHTML='<div class="card"><span class="pill">INT108 · ALGORITHM / PSEUDOCODE</span><h3>'+esc(cur.name)+'</h3><pre class="code-block">'+lines.map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></div>';
+}
+function int108Visual(host){
+ const n=cur.name.toLowerCase();let desc="Follow the program's data through the main execution steps.",nodes=["Input","Process","Decision","Output"],kind="";
+ if(n.includes("factorial")){desc="Factorial accumulates a product from n down to 1. Recursive factorial reduces n until the base case.";nodes=["factorial(5)","5 × factorial(4)","4 × factorial(3)","…","factorial(1) = 1","Result = 120"];}
+ else if(n.includes("fibonacci")){desc="Each next Fibonacci term is the sum of the two previous terms.";nodes=["a=0, b=1","Output a=0","Next=0+1","a=1, b=1","Output 1, next=2","Continue…"];}
+ else if(n.includes("perfect")){desc="Check every proper divisor and add it to a running total. Example n=6.";nodes=["n = 6","1 divides 6 → sum 1","2 divides 6 → sum 3","3 divides 6 → sum 6","sum = n → PERFECT"];}
+ else if(n.includes("armstrong")){desc="For 153, there are three digits: 1³ + 5³ + 3³ = 153.";nodes=["n = 153","Digits = 1, 5, 3","1³ = 1","5³ = 125","3³ = 27","Sum 153 → ARMSTRONG"];}
+ else if(n.includes("palindrome")){desc="Compare characters from the two ends and move inward.";nodes=["racecar","r = r ✓","a = a ✓","c = c ✓","Pointers meet → PALINDROME"];}
+ else if(n.includes("stack")){desc="A stack follows Last In, First Out (LIFO). Push and pop operate at the top.";nodes=["Empty stack","PUSH 10","PUSH 20","POP → 20","Top is 10"];}
+ else if(n.includes("conditional")||n.includes("boolean")){desc="Boolean expressions choose exactly the branch whose condition evaluates true.";nodes=["Evaluate condition","True?","Run if branch","False?","Run else branch"];}
+ else if(n.includes("while")||n.includes("for")||n.includes("loop")){desc="A loop repeats a body while iterating over values or while a condition remains true.";nodes=["Initialize","Check condition","Execute body","Update state","Repeat or exit"];}
+ else if(n.includes("dictionary")){desc="A dictionary maps unique keys to values. Looking up a key retrieves its associated value.";nodes=["Create {}","Set key → value","Access by key","Update value","Iterate items()"];}
+ else if(n.includes("list")||n.includes("tuple")){desc="Sequences store ordered items. Lists are mutable; tuples are immutable.";nodes=["Create sequence","Index / slice","Read item","Update list (not tuple)","Iterate elements"];}
+ else if(n.includes("file")){desc="File processing opens a path, reads or writes data and closes the resource safely.";nodes=["Open file","Read line","Process line","Write result","Close file"];}
+ else if(n.includes("regular expression")||n.includes("match")){desc="A regex pattern is applied to a string to find a match or capture groups.";nodes=["Input text","Compile pattern","Match / search","Extract groups","No match / result"];}
+ else if(n.includes("class")||n.includes("object")||n.includes("inherit")||n.includes("overrid")){desc="An instance is created from a class. A subclass inherits attributes and can override methods.";nodes=["Parent class","Child inherits","Create instance","Call method","Overridden method runs"];}
+ else if(n.includes("recursion")){desc="Recursive calls build a call stack until a base case returns, then results unwind.";nodes=["Call f(4)","Call f(3)","Call f(2)","Base case f(1)","Return / unwind"];}
+ const nodeHtml=nodes.map((x,i)=>'<div class="int108-node" data-step="'+i+'"><b>'+(i+1)+'</b><span>'+esc(x)+'</span></div>').join("");
+ host.innerHTML='<div class="card int108-visual"><span class="pill">INT108 · PYTHON VISUALIZER</span><h3>'+esc(cur.name)+'</h3><p>'+esc(desc)+'</p><div class="int108-flow">'+nodeHtml+'</div><div class="int108-controls"><button type="button" id="int108Prev">Previous</button><button type="button" id="int108Next">Next step</button><span class="muted" id="int108StepLabel"></span></div><div class="int108-detail" id="int108Detail"></div></div>';
+ let active=0;
+ const draw=()=>{host.querySelectorAll(".int108-node").forEach((el,i)=>el.classList.toggle("active",i===active));host.querySelector("#int108StepLabel").textContent="Step "+(active+1)+" of "+nodes.length;host.querySelector("#int108Detail").textContent=nodes[active];};
+ host.querySelector("#int108Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});
+ host.querySelector("#int108Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
+}
+function int108Practice(host){
+ const questions=["Explain "+cur.name+" with suitable syntax and an example.","Write a Python 3 program that demonstrates "+cur.name+".","Trace the execution of a short example and show the intermediate values.","Identify two common errors related to "+cur.name+" and explain how to handle them."];
+ host.innerHTML='<div class="card"><span class="pill">INT108 · TOPIC PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+questions.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"Programming":"Theory")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Include the definition, syntax, a correct Python 3 example, output and an explanation of the logic.</p></details>').join("")+'</div>';
+}
+function int108Labs(host){
+ host.innerHTML='<div class="card"><span class="pill">LPU INT108 · 15 PRESCRIBED PRACTICALS</span><h3>Python Programming Experiments</h3><p class="muted">Experiment titles and aims follow the uploaded 2026–27 syllabus. The provided programs are illustrative implementations; the phishing-email practical is a simple frequency-count task, not a security classifier.</p>'+INT108_LABS.map((lab,i)=>'<details class="exam-q"><summary><span class="exam-tag">Practical '+(i+1)+'</span> '+esc(lab[0])+'</summary><p><b>Aim:</b> '+esc(lab[1])+'</p><p><b>Expected result:</b> '+esc(lab[3])+'</p><pre class="code-block">'+INT108_CODE[lab[2]].split("\n").map((line,j)=>'<span class="code-line"><span class="line-no">'+String(j+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></details>').join("")+'</div>';
+}
+const int108LearnPrevious=learn,int108CodePrevious=codeView,int108VisualPrevious=visual,int108ComplexityPrevious=complexity,int108PracticePrevious=practice,int108LabsPrevious=labView,int108PseudoPrevious=pseudoView,int108HasPseudoPrevious=hasPseudocode;
+learn=function(host){return activeSubjectCode==="INT108"?int108Learn(host):int108LearnPrevious(host)};
+codeView=function(host){return activeSubjectCode==="INT108"?int108Code(host):int108CodePrevious(host)};
+visual=function(host){return activeSubjectCode==="INT108"?int108Visual(host):int108VisualPrevious(host)};
+complexity=function(host){return activeSubjectCode==="INT108"?int108ComplexityPrevious(host):int108ComplexityPrevious(host)};
+practice=function(host){return activeSubjectCode==="INT108"?int108Practice(host):int108PracticePrevious(host)};
+labView=function(host){return activeSubjectCode==="INT108"?int108Labs(host):int108LabsPrevious(host)};
+hasPseudocode=function(name){return activeSubjectCode==="INT108"?true:int108HasPseudoPrevious(name)};
+pseudoView=function(host){return activeSubjectCode==="INT108"?int108Pseudo(host):int108PseudoPrevious(host)};
+(function addINT108Styles(){
+ const style=document.createElement("style");style.id="int108-python-visual-styles";
+ style.textContent=`
+ .int108-flow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+ .int108-node{display:flex;align-items:center;gap:9px;min-height:54px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:transform .18s,border-color .18s}
+ .int108-node b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:11px}
+ .int108-node.active{border-color:var(--accent-strong);transform:translateY(-2px);box-shadow:0 5px 18px rgba(70,60,40,.08)}
+ .int108-node.active b{background:var(--accent-strong);color:white}
+ .int108-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .int108-detail{margin-top:12px;padding:14px;border-radius:10px;background:var(--soft);font-weight:600}
+ @media(max-width:600px){.int108-node{width:100%}}
  `;
  document.head.append(style);
 })();
