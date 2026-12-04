@@ -5007,9 +5007,9 @@ function modelForTopic(name){
  if(/operator overloading|unary operator|binary operator|type conversion|conversion/.test(n))return "operators";
  if(/structure|union|enumeration/.test(n))return "structures";
  if(/manipulator|cin and cout|input\/output/.test(n))return "io";
+ if(/pointer|void pointer|dangling|wild|this pointer|pointers versus reference/.test(n))return "pointers";
  if(/function|friend|default argument|inline|scope rule|call by value|call by address|call by reference|reference variable/.test(n))return "functions";
  if(/array|multidimensional|string class|std::string/.test(n))return "arrays";
- if(/pointer|reference|void pointer|dangling|wild|this pointer/.test(n))return "pointers";
  if(/constructor|destructor|initializer list/.test(n))return "constructors";
  if(/inherit|base and derived|aggregation|composition|ambigu/.test(n))return "inheritance";
  if(/polymorph|virtual function|abstract|pure virtual|binding|overrid/.test(n))return "polymorphism";
