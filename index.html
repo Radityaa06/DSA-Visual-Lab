@@ -458,17 +458,17 @@ function renderExpressionModel(c,n){
 function renderQueueModel(c,n){
  const isDeque=n.includes("deque"),isPriority=n.includes("priority"),isLinked=n.includes("list"),capacity=8;
  if(!Array.isArray(window.__queueModel))window.__queueModel=[12,25,7];
- const base=window.__queueModel.slice();
+ let working=window.__queueModel.slice();
  c.innerHTML=visualShell(isPriority?"Priority queue":isDeque?"Deque":isLinked?"Linked queue":"Circular queue","Inspect FRONT / REAR movement, wrap-around and the queue's internal state.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+(isPriority?"PRIORITY ORDER":isDeque?"DOUBLE ENDED":isLinked?"LINKED QUEUE":"CIRCULAR ARRAY · "+capacity+" SLOTS")+'</span><span class="muted">FRONT → REAR</span></div><div id="queueTrace"></div><div class="viz-panel"><h4>Queue operations</h4><div class="row"><input id="queueValue" type="number" placeholder="Value"><button id="queueIn" class="primary">'+(isDeque?"Insert rear":"Enqueue / insert")+'</button><button id="queueOut">'+(isPriority?"Remove highest":isDeque?"Delete front":"Dequeue")+'</button>'+(isDeque?'<button id="queueFront">Insert front</button><button id="queueRear">Delete rear</button>':'')+'<button id="queueReset">Reset</button></div></div></div>',"");
  const draw=f=>{
   const cells=isLinked?f.values.map((v,i)=>'<span class="viz-node '+(i===f.active?'is-active':'')+'">'+esc(String(v))+'<span class="viz-node-index">'+(i===0?"FRONT":i===f.values.length-1?"REAR":"")+'</span></span>').join('<span class="viz-arrow">→</span>'):Array.from({length:capacity},(_,i)=>'<div class="viz-cell '+(i===f.active?'probe':'')+'"><small>'+i+'</small><b>'+(f.slots[i]===null?'—':esc(String(f.slots[i])))+'</b><small>'+(i===f.front&&f.count?'FRONT':i===f.rear&&f.count?'REAR':'')+'</small></div>').join("");
   return '<div class="viz-stage" style="display:block;min-height:155px"><div class="'+(isLinked?'row':'viz-table')+'" style="align-items:center;justify-content:center;padding:28px 3px">'+(f.count?cells:'<span class="muted">Queue is empty</span>')+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Items",f.values.length],["FRONT",f.count?f.front:"—"],["REAR",f.count?f.rear:"—"],["Capacity",capacity]]) ;
  };
- const slots0=Array(capacity).fill(null);let front=0,rear=-1,count=0;const initial=base.slice(0,capacity);initial.forEach((v,i)=>{slots0[i]=v;rear=i;count++});
+ const slots0=Array(capacity).fill(null);let front=0,rear=-1,count=0;const initial=working.slice(0,capacity);initial.forEach((v,i)=>{slots0[i]=v;rear=i;count++});
  const frames0=[{values:initial,slots:slots0,front,count,rear,active:-1,message:"Initial state. FRONT points to the oldest queued item."}];
  timelinePanel($("#queueTrace"),frames0,draw);
  function operation(kind){
-  let val=Number($("#queueValue").value),values=base.slice(),slots=slots0.slice(),f=front,r=rear,cnt=count,frames=frames0.slice();
+  let val=Number($("#queueValue").value),values=working.slice(),f=Number(window.__queueHead||0),cnt=values.length,slots=Array(capacity).fill(null),r=cnt?(f+cnt-1)%capacity:-1,frames=[];values.forEach((x,i)=>slots[(f+i)%capacity]=x);frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active:-1,message:"Current queue state."});
   const snap=(message,active=-1)=>frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active,message});
   if(kind==="enqueue"||kind==="front"){
    if(!Number.isFinite(val))return alert("Enter a numeric value.");
@@ -479,7 +479,7 @@ function renderQueueModel(c,n){
    if(kind==="rear"){val=slots[r];slots[r]=null;r=(r-1+capacity)%capacity;values.pop()}else if(isPriority){values.sort((a,b)=>b-a);val=values.shift();slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1}else{val=slots[f];slots[f]=null;f=(f+1)%capacity;values.shift()}
    cnt--;if(!cnt){f=0;r=-1}snap("Remove "+val+". Update the selected end and preserve queue order.",kind==="rear"?r:f);
   }
-  window.__queueModel=values;timelinePanel($("#queueTrace"),frames,draw);
+  working=values.slice();window.__queueModel=values;window.__queueHead=cnt?f:0;timelinePanel($("#queueTrace"),frames,draw);
  }
  $("#queueIn").onclick=()=>operation(isDeque?"enqueue":"enqueue");
  $("#queueOut").onclick=()=>operation("dequeue");
@@ -572,7 +572,7 @@ function vizStats(items){return '<div class="viz-stat-grid">'+items.map(x=>'<div
 
 function renderListModule(c,n){
  if(!Array.isArray(window.__listModel))window.__listModel=[10,20,30];
- const initial=window.__listModel.slice(),doubly=n.includes("doubly")||n.includes("two-way")||n.includes("two way");
+ let working=window.__listModel.slice();const initial=working.slice(),doubly=n.includes("doubly")||n.includes("two-way")||n.includes("two way");
  c.innerHTML=visualShell(doubly?"Doubly linked list":"Singly linked list","Explore node allocation, pointer updates, traversal and boundary cases.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+(doubly?"PREV · DATA · NEXT":"DATA · NEXT")+'</span><span class="muted">HEAD → TAIL</span></div><div id="listTrace"></div><div class="viz-panel"><h4>Operation console</h4><div class="row"><select id="listOp"><option value="insert">Insert at index</option><option value="delete">Delete at index</option><option value="search">Search value</option><option value="traverse">Traverse list</option></select><input id="listValue" type="number" placeholder="Node value / key"><input id="listIndex" type="number" min="0" placeholder="Index"><button id="listRun" class="primary">Run operation</button><button id="listReset">Reset</button></div></div></div>',"");
  const renderer=(f,i,total)=>{
   const nodes=f.values.map((v,j)=>'<div class="viz-node '+(f.active===j?'is-active':f.visited.includes(j)?'is-done':'')+'"><span>'+esc(String(v))+'</span><span class="viz-node-index">'+j+'</span></div>').join('<span class="viz-arrow">→</span>');
@@ -581,7 +581,7 @@ function renderListModule(c,n){
  };
  timelinePanel($("#listTrace"),[{values:initial,active:-1,visited:[],phase:"READY",message:"HEAD points to the first node. Each node is separately allocated and connected by a pointer."}],renderer);
  $("#listRun").onclick=()=>{
-  const op=$("#listOp").value,val=Number($("#listValue").value),at=Number($("#listIndex").value),a=initial.slice(),frames=[];
+  const op=$("#listOp").value,val=Number($("#listValue").value),at=Number($("#listIndex").value),a=working.slice(),frames=[];
   const snap=(values,active,visited,phase,message)=>frames.push({values:values.slice(),active,visited:visited.slice(),phase,message});
   snap(a,-1,[],"START","Begin with HEAD pointing to the first node.");
   if(op==="insert"){
@@ -590,7 +590,7 @@ function renderListModule(c,n){
    snap(a,at,[],"ALLOCATE","Allocate a new node containing "+val+".");
    const result=a.slice();result.splice(at,0,val);
    snap(result,at,[],"RELINK","Set the new node's NEXT pointer, then update the predecessor link. Update PREV links for a doubly linked list.");
-   snap(result,at,[],"COMPLETE","Insertion is complete. The list now contains "+result.length+" nodes.");window.__listModel=result;
+   snap(result,at,[],"COMPLETE","Insertion is complete. The list now contains "+result.length+" nodes.");working=result;window.__listModel=result;
   }else if(op==="delete"){
    if(!Number.isInteger(at)||at<0||at>=a.length)return alert("Choose an existing index from 0 through "+(a.length-1)+".");
    for(let j=0;j<=at;j++)snap(a,j,Array.from({length:j},(_,k)=>k),"LOCATE","Walk the list until the target node at index "+at+" is reached.");
@@ -610,14 +610,14 @@ function renderListModule(c,n){
 
 function renderLinearModule(c,type,n){
  if(!Array.isArray(window.__linearModel))window.__linearModel=[10,20];
- const base=window.__linearModel.slice(),capacity=8;
+ let working=window.__linearModel.slice();const capacity=8;
  c.innerHTML=visualShell("Stack · LIFO","Push adds at TOP; pop removes the most recently added item. Follow every pointer change.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">ARRAY STACK · CAPACITY '+capacity+'</span><span class="muted">TOP ↕</span></div><div id="stackTrace"></div><div class="viz-panel"><h4>Stack operations</h4><div class="row"><input id="linearValue" type="number" placeholder="Value to push"><button id="linearAdd" class="primary">Push</button><button id="linearRemove">Pop</button><button id="linearPeek">Peek</button><button id="linearReset">Reset</button></div></div></div>',"");
  const draw=f=>'<div class="viz-stage" style="min-height:245px;align-items:center;display:flex;flex-direction:column;justify-content:flex-end"><div class="muted" style="font-size:10px;margin-bottom:8px">TOP POINTER ↓</div><div style="display:flex;flex-direction:column-reverse;gap:5px;width:min(260px,90%)">'+Array.from({length:capacity},(_,i)=>{const v=f.values[i];return '<div style="height:28px;border:1px solid '+(i===f.active?'var(--accent)':'var(--line)')+';border-radius:7px;background:'+(i===f.active?'var(--soft)':v!==undefined?'var(--panel)':'transparent')+';display:flex;align-items:center;justify-content:center;font-size:11px">'+(v===undefined?'—':esc(String(v)))+'</div>'}).join("")+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Items",f.values.length],["Capacity",capacity],["TOP",f.values.length?f.values.length-1:"−1"],["Phase",f.phase]]) ;
- const ready={values:base,active:base.length-1,phase:"READY",message:"TOP = "+(base.length-1)+". The top value is "+(base.length?base[base.length-1]:"empty")+". An empty stack has TOP = −1."};
+ const ready={values:working,active:working.length-1,phase:"READY",message:"TOP = "+(working.length-1)+". The top value is "+(working.length?working[working.length-1]:"empty")+". An empty stack has TOP = −1."};
  timelinePanel($("#stackTrace"),[ready],draw);
- $("#linearAdd").onclick=()=>{const val=Number($("#linearValue").value);if(!Number.isFinite(val))return alert("Enter a numeric value.");if(base.length>=capacity)return $("#stackTrace").innerHTML='<div class="viz-message">Overflow: stack capacity is '+capacity+'.</div>';const next=base.concat(val),frames=[{values:base,active:base.length-1,phase:"START",message:"Prepare to push "+val+"."},{values:next,active:next.length-1,phase:"WRITE TOP",message:"Increment TOP to "+(next.length-1)+" and store "+val+" at that index."},{values:next,active:next.length-1,phase:"COMPLETE",message:"PUSH complete. "+val+" is now the top element."}];window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
- $("#linearRemove").onclick=()=>{if(!base.length)return $("#stackTrace").innerHTML='<div class="viz-message">Underflow: cannot pop from an empty stack.</div>';const removed=base[base.length-1],next=base.slice(0,-1),frames=[{values:base,active:base.length-1,phase:"READ TOP",message:"Read the current top value "+removed+"."},{values:next,active:next.length-1,phase:"DECREMENT TOP",message:"Decrement TOP. The removed slot is no longer in the stack."},{values:next,active:next.length-1,phase:"COMPLETE",message:"POP returns "+removed+". New TOP = "+(next.length-1)+"."}];window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
- $("#linearPeek").onclick=()=>{$("#stackTrace").innerHTML='<div class="viz-message">'+(base.length?"PEEK returns "+base[base.length-1]+" without changing TOP.":"The stack is empty; PEEK is invalid.")+'</div>'};
+ $("#linearAdd").onclick=()=>{const val=Number($("#linearValue").value);if(!Number.isFinite(val))return alert("Enter a numeric value.");if(working.length>=capacity)return $("#stackTrace").innerHTML='<div class="viz-message">Overflow: stack capacity is '+capacity+'.</div>';const current=working.slice(),next=current.concat(val),frames=[{values:current,active:current.length-1,phase:"START",message:"Prepare to push "+val+"."},{values:next,active:next.length-1,phase:"WRITE TOP",message:"Increment TOP to "+(next.length-1)+" and store "+val+" at that index."},{values:next,active:next.length-1,phase:"COMPLETE",message:"PUSH complete. "+val+" is now the top element."}];working=next;working=next;window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
+ $("#linearRemove").onclick=()=>{const current=working.slice();if(!current.length)return $("#stackTrace").innerHTML='<div class="viz-message">Underflow: cannot pop from an empty stack.</div>';const removed=current[current.length-1],next=current.slice(0,-1),frames=[{values:current,active:current.length-1,phase:"READ TOP",message:"Read the current top value "+removed+"."},{values:next,active:next.length-1,phase:"DECREMENT TOP",message:"Decrement TOP. The removed slot is no longer in the stack."},{values:next,active:next.length-1,phase:"COMPLETE",message:"POP returns "+removed+". New TOP = "+(next.length-1)+"."}];window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
+ $("#linearPeek").onclick=()=>{$("#stackTrace").innerHTML='<div class="viz-message">'+(working.length?"PEEK returns "+working[working.length-1]+" without changing TOP.":"The stack is empty; PEEK is invalid.")+'</div>'};
  $("#linearReset").onclick=()=>{window.__linearModel=[10,20];renderLinearModule(c,type,n)};
 }
 
