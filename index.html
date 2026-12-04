@@ -4472,23 +4472,22 @@ int main() {
   version.value=currentCompiler.name;
   const standardSwitch=(currentCompiler.switches||[]).find(sw=>sw.type==="select"&&/std|standard/i.test((sw.name||"")+" "+(sw["display-name"]||"")));
   if(language==="C++"){
-   standard.parentElement.hidden=false;standard.disabled=false;
-   if(standardSwitch&&Array.isArray(standardSwitch.options)){
-    const choices=standardSwitch.options.map(o=>{
-     const raw=[o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ");
-     const match=raw.match(/(?:gnu\+\+|c\+\+|C\+\+)\s*(11|14|17|20|23|26)/i);
-     return match?{value:"c++"+match[1],label:"C++"+match[1],name:o.name}:null;
-    }).filter(Boolean);
-    const unique=[...new Map(choices.map(x=>[x.value,x])).values()];
-    if(unique.length){
-     const previous=standard.value;
-     standard.replaceChildren();
-     unique.forEach(x=>{const option=document.createElement("option");option.value=x.value;option.textContent=x.label;standard.appendChild(option);});
-     standard.value=unique.some(x=>x.value===previous)?previous:unique[0].value;
-    }
-   }
+   const choices=standardSwitch&&Array.isArray(standardSwitch.options)?standardSwitch.options.map(o=>{
+    const raw=[o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ");
+    const match=raw.match(/(?:gnu\+\+|c\+\+|C\+\+)\s*(11|14|17|20|23|26)/i);
+    return match?{value:"c++"+match[1],label:"C++"+match[1],name:o.name}:null;
+   }).filter(Boolean):[];
+   const unique=[...new Map(choices.map(x=>[x.value,x])).values()];
+   if(unique.length){
+    standard.parentElement.hidden=false;standard.disabled=false;
+    const previous=standard.value;
+    standard.replaceChildren();
+    unique.forEach(x=>{const option=document.createElement("option");option.value=x.value;option.textContent=x.label;standard.appendChild(option);});
+    standard.value=unique.some(x=>x.value===previous)?previous:unique[0].value;
+   }else{standard.parentElement.hidden=true;standard.disabled=true;}
   }else{standard.disabled=true;standard.parentElement.hidden=true;}
-  runtime.textContent=language+(language==="C++"?" · "+standard.value.toUpperCase():"")+" · "+(currentCompiler.version||"");
+
+  runtime.textContent=language+(language==="C++"?(standard.parentElement.hidden?" · compiler default":" · "+standard.value.toUpperCase()):"")+" · "+(currentCompiler.version||"");
  }
 
  async function loadCompilers(forceRefresh=false){
