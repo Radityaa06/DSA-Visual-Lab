@@ -450,11 +450,54 @@ function renderComplexityModel(c,n){
  c.querySelectorAll("[data-growth]").forEach(b=>b.onclick=()=>$("#complexityInfo").textContent=meanings[+b.dataset.growth]+" Big-O is an asymptotic upper bound; Omega is a lower bound; Theta is a tight bound.");
 }
 function renderExpressionModel(c,n){
- const [expr,setExpr]=[ "3 + 4 * 2", null ];
- c.innerHTML=visualShell(cur.name,"Expression notation and evaluation using an operator stack.",'<div class="row"><input id="exprInput" value="'+expr+'" aria-label="Infix expression"><button id="exprRun" class="primary">Evaluate</button><button id="exprConvert">Convert to postfix</button></div><div class="row" id="exprTokens" style="margin:16px 0"></div><div class="explain" id="exprStatus">Operator precedence: parentheses, then multiplication/division, then addition/subtraction.</div>',"");
- function run(convert){let s=$("#exprInput").value.replace(/\s+/g,""),out=[],ops=[],prec={"+":1,"-":1,"*":2,"/":2};for(let ch of s){if(/[0-9]/.test(ch))out.push(ch);else if(ch==="(")ops.push(ch);else if(ch===")"){while(ops.length&&ops.at(-1)!=="(")out.push(ops.pop());ops.pop()}else if(prec[ch]){while(ops.length&&prec[ops.at(-1)]>=prec[ch])out.push(ops.pop());ops.push(ch)}}while(ops.length)out.push(ops.pop());$("#exprTokens").innerHTML=out.map(x=>'<span class="node">'+x+'</span>').join("");if(convert){$("#exprStatus").textContent="Postfix: "+out.join(" ");return}let st=[];for(let x of out){if(/^\d+$/.test(x))st.push(+x);else{let b=st.pop(),a=st.pop();st.push(x==="+"?a+b:x==="-"?a-b:x==="*"?a*b:a/b)}}$("#exprStatus").textContent="Postfix: "+out.join(" ")+" · Result: "+st[0]}
- $("#exprRun").onclick=()=>run(false);$("#exprConvert").onclick=()=>run(true);
+ c.innerHTML=visualShell("Expression workbench · stack based","Tokenize a multi-digit infix expression, convert it to postfix and evaluate it without using JavaScript eval.",'<div class="viz-shell"><div class="viz-panel"><h4>Expression input</h4><div class="row"><input id="exprInput" style="min-width:260px" value="12 + 3 * (8 - 2)" aria-label="Infix expression"><input id="exprVars" placeholder="Variables: A=5, B=2"><button id="exprRun" class="primary">Convert & evaluate</button></div><small class="muted">Supports multi-digit numbers, identifiers, parentheses, + − × ÷ and exponentiation (^). Unary minus is supported.</small></div><div id="exprTrace"></div><div class="viz-panel"><h4>Notation guide</h4><div class="row"><span class="viz-cell">Infix · A + B</span><span class="viz-cell">Prefix · + A B</span><span class="viz-cell">Postfix · A B +</span></div></div></div>',"");
+ const render=f=>'<div class="viz-toolbar"><span class="pill">'+f.phase+'</span><span class="muted">Current token: '+esc(f.token||"—")+'</span></div><div class="viz-panel"><h4>Operator stack · top on right</h4><div class="row">'+(f.stack.length?f.stack.map(x=>'<span class="viz-node">'+esc(x)+'</span>').join(""):'<span class="muted">Empty</span>')+'</div><h4 style="margin-top:14px">Postfix output</h4><div class="row">'+(f.output.length?f.output.map(x=>'<span class="viz-node">'+esc(x)+'</span>').join(""):'<span class="muted">No output tokens yet</span>')+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Tokens read",f.read],["Output length",f.output.length],["Stack depth",f.stack.length],["Phase",f.phase]]) ;
+ function tokenize(input){
+  const tokens=input.match(/\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|[()+\-*/^]/g)||[];
+  if(tokens.join("")!==input.replace(/\s+/g,""))throw new Error("Unsupported character or malformed token.");
+  return tokens;
+ }
+ $("#exprRun").onclick=()=>{
+  let tokens;try{tokens=tokenize($("#exprInput").value.trim())}catch(e){return alert(e.message)}
+  if(!tokens.length)return alert("Enter an infix expression.");
+  const precedence={"+":1,"-":1,"*":2,"/":2,"u-":3,"^":4},rightAssoc=new Set(["^","u-"]);
+  const stack=[],output=[],frames=[];let expectsOperand=true;
+  const snap=(token,message,phase)=>frames.push({stack:stack.slice(),output:output.slice(),token,read:frames.length,phase,message});
+  snap("","Start tokenization and initialize the operator stack.","INITIAL");
+  for(const raw of tokens){
+   let t=raw;
+   if(/^(\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*)$/.test(t)){output.push(t);expectsOperand=false;snap(t,"Operand "+t+" goes directly to the postfix output.","OUTPUT");continue}
+   if(t==="("){stack.push(t);expectsOperand=true;snap(t,"Push opening parenthesis onto the operator stack.","PUSH");continue}
+   if(t===")"){while(stack.length&&stack[stack.length-1]!=="(")output.push(stack.pop());if(!stack.length)return alert("Mismatched closing parenthesis.");stack.pop();expectsOperand=false;snap(t,"Pop operators until the matching opening parenthesis is removed.","CLOSE PARENTHESIS");continue}
+   if((t==="-"||t==="+")&&expectsOperand){if(t==="+")continue;t="u-"}
+   if(!precedence[t])return alert("Operator "+raw+" is not supported here.");
+   while(stack.length&&stack[stack.length-1]!=="("&&(precedence[stack[stack.length-1]]>precedence[t]||(precedence[stack[stack.length-1]]===precedence[t]&&!rightAssoc.has(t))))output.push(stack.pop());
+   stack.push(t);expectsOperand=true;snap(raw,"Push operator "+(t==="u-"?"unary minus":t)+" after applying precedence and associativity.","PUSH OPERATOR");
+  }
+  if(expectsOperand)return alert("Expression cannot end with an operator.");
+  while(stack.length){const op=stack.pop();if(op==="(")return alert("Mismatched opening parenthesis.");output.push(op)}
+  snap("","Infix-to-postfix conversion is complete.","CONVERTED");
+  const variables={};$("#exprVars").value.split(",").map(x=>x.trim()).filter(Boolean).forEach(pair=>{const m=pair.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+(?:\.\d+)?)$/);if(m)variables[m[1]]=Number(m[2])});
+  const values=[];
+  try{
+   for(const t of output){
+    if(t==="u-"){if(!values.length)throw new Error("Unary minus has no operand.");values.push(-values.pop());continue}
+    if(/^\d+(?:\.\d+)?$/.test(t)){values.push(Number(t));continue}
+    if(/^[A-Za-z_]/.test(t)){if(!(t in variables))throw new Error("Provide a numeric value for variable "+t+" in the Variables field.");values.push(variables[t]);continue}
+    if(values.length<2)throw new Error("Expression is missing an operand.");
+    const b=values.pop(),a=values.pop();let result;
+    if(t==="+")result=a+b;else if(t==="-")result=a-b;else if(t==="*")result=a*b;else if(t==="/"){if(b===0)throw new Error("Division by zero.");result=a/b}else result=Math.pow(a,b);
+    values.push(result);
+   }
+   if(values.length!==1)throw new Error("Expression does not reduce to one result.");
+   snap("","Postfix evaluation complete. Result = "+values[0]+".","RESULT");
+  }catch(e){snap("",e.message,"EVALUATION ERROR")}
+  timelinePanel($("#exprTrace"),frames,render);
+ };
+ timelinePanel($("#exprTrace"),[{stack:[],output:[],token:"—",read:0,phase:"READY",message:"Enter an expression and choose Convert & evaluate. The operator stack will show each push and pop."}],render);
 }
+
+
 function renderQueueModel(c,n){
  const isDeque=n.includes("deque"),isPriority=n.includes("priority"),isLinked=n.includes("list"),capacity=8;
  if(!Array.isArray(window.__queueModel))window.__queueModel=[12,25,7];
