@@ -2482,7 +2482,7 @@ function visual(c){
  if(n.includes("basic concepts")||n.includes("basic data structures"))return renderFoundationsModel(c,n);
  if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("time and space"))return renderComplexityModel(c,n);
  if(n.includes("binary search tree")||n.includes("bst"))return renderTreeModule(c,n);
- if(n.includes("merge sort")||n.includes("quick sort")||n.includes("heap sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
+ if(n.includes("merge sort")||n.includes("quick sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
  if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")||n.includes("memory representation and allocation"))return renderListModule(c,n);
  if(n.includes("polish")||n.includes("expression"))return renderExpressionModel(c,n);
  if(n.includes("stack")||n.includes("push and pop"))return renderLinearModule(c,"stack",n);
@@ -4893,6 +4893,9 @@ int main() {
 "use strict";
 const escV = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const models = {
+ "functions":{"title":"Functions, overloading and references","summary":"Trace overload selection, default arguments and reference-based mutation.","code":["int add(int a, int b = 0) { return a + b; }","double add(double a, double b) { return a + b; }","void update(int& value) { value = 30; }","int main() {","  int score = 10;","  update(score);","  cout << add(4) << ' ' << add(2.5, 1.5);","}"],"frames":[["FUNCTIONS DECLARED","Two overloads named add have different parameter types/counts. update receives an int reference.",[],[],[],""],["DEFAULT ARGUMENT","add(4) supplies one argument; the default value 0 is used for b.",["main()"],[],[],""],["OVERLOAD RESOLUTION","add(2.5, 1.5) selects the double overload because both arguments are double.",["main()"],[],[],""],["REFERENCE BINDING","update(score) binds value to the original score variable; it is an alias, not a copy.",["main() · score = 10","update(value → score)"],[],[],""],["REFERENCE WRITE","value = 30 changes score itself because value refers to the caller's variable.",["main() · score = 30"],[],[],""],["OUTPUT","The integer overload returns 4, the double overload returns 4, and score now contains 30.",["main() · score = 30"],[],[],"4 4"]]},
+ "arrays":{"title":"Arrays and strings","summary":"Follow multidimensional array access and common std::string modifications.","code":["int matrix[2][3] = {{1,2,3},{4,5,6}};","cout << matrix[1][2];","string name = \"TraceLab\";","name += \" CSE202\";","name.replace(0, 5, \"Code\");","cout << name;"],"frames":[["ARRAY CREATED","A 2×3 integer array reserves six contiguous integer elements.",["matrix · 2 rows × 3 columns"],["matrix[0] = [1, 2, 3]","matrix[1] = [4, 5, 6]"],[],""],["INDEXED ACCESS","matrix[1][2] selects row 1, column 2 using zero-based indexing. Its value is 6.",["matrix[1][2] = 6"],["matrix = [[1,2,3],[4,5,6]]"],[],"6"],["STRING CREATED","The std::string object name contains the text TraceLab.",["name = \"TraceLab\""],["string storage · TraceLab"],[],"6"],["APPEND","The += operator appends CSE202 to the string.",["name = \"TraceLab CSE202\""],["string storage · TraceLab CSE202"],[],"6"],["REPLACE","replace(0, 5, \"Code\") replaces the first five characters with Code.",["name = \"CodeLab CSE202\""],["string storage · CodeLab CSE202"],[],"6"],["OUTPUT","The selected array element and modified string are printed.",["matrix[1][2] = 6","name = \"CodeLab CSE202\""],["string storage · CodeLab CSE202"],[],"6CodeLab CSE202"]]},
+ "operators":{"title":"Operator overloading and type conversion","summary":"Trace unary and binary overloaded operators and conversion between class and basic types.","code":["class Number {","public:","  Number(int v = 0) : value(v) {}","  Number operator+(const Number& rhs) const;","  Number operator-() const;","  operator int() const;","private: int value;","};","Number sum = Number(12) + Number(8);","Number negative = -Number(12);","int basic = static_cast<int>(sum);"],"frames":[["CLASS DEFINED","Number declares overloads for binary addition, unary negation and conversion to int.",[],[],[],""],["BINARY OPERATOR","Number(12) + Number(8) calls operator+ and produces a Number containing 20.",["sum = Number(20)"],["temporary Number objects"],[],""],["UNARY OPERATOR","-Number(12) calls operator- and produces a Number containing -12.",["negative = Number(-12)"],["temporary Number object"],[],""],["CLASS TO BASIC","static_cast<int>(sum) invokes the conversion function and stores 20 in basic.",["basic = 20"],[],[],"20"],["BASIC TO CLASS","A basic int can initialize Number through its non-explicit converting constructor.",["Number converted = basic"],[],[],"20"]]},
  classes: {
   title:"Classes and objects",summary:"Follow object construction, member access and object state.",
   code:["#include <iostream>","using namespace std;","class Student {","public:","  int id;","  void show() { cout << id; }","};","int main() {","  Student s;","  s.id = 101;","  s.show();","}"],
@@ -4917,7 +4920,7 @@ const models = {
  },
  constructors: {
   title:"Constructors and destructors",summary:"See construction, copy construction and reverse destruction order.",
-  code:["class Record {","public:","  Record(int n) { cout << "construct " << n; }","  Record(const Record& r) { cout << "copy"; }","  ~Record() { cout << "destroy"; }","};","int main() {","  Record a(10);","  Record b = a;","}"],
+  code:["class Record {","public:","  Record(int n) { cout << \"construct \" << n; }","  Record(const Record& r) { cout << \"copy\"; }","  ~Record() { cout << \"destroy\"; }","};","int main() {","  Record a(10);","  Record b = a;","}"],
   frames:[
    ["ENTER MAIN","Execution enters main. No Record objects exist yet.",[],[],[],""],
    ["CONSTRUCT a","Record a(10) calls the parameterized constructor. Object a is now alive.",["a : Record"],[],["a · alive"],"construct 10"],
@@ -4928,7 +4931,7 @@ const models = {
  },
  inheritance: {
   title:"Inheritance and base/derived objects",summary:"Follow base construction, derived construction and inherited member access.",
-  code:["class Person {","public:","  Person() { cout << "Person "; }","};","class Student : public Person {","public:","  Student() { cout << "Student"; }","};","int main() {","  Student s;","}"],
+  code:["class Person {","public:","  Person() { cout << \"Person \"; }","};","class Student : public Person {","public:","  Student() { cout << \"Student\"; }","};","int main() {","  Student s;","}"],
   frames:[
    ["TYPE DECLARATIONS","Person is the base class. Student publicly derives from Person.",[],[],[],""],
    ["CREATE Student","Student s begins construction. Its base subobject must be constructed first.",["s : Student"],["Person base subobject · pending"],[],""],
@@ -4939,7 +4942,7 @@ const models = {
  },
  polymorphism: {
   title:"Runtime polymorphism",summary:"See how a virtual call resolves to the derived override through a base pointer.",
-  code:["class Shape {","public:","  virtual void draw() { cout << "Shape"; }","};","class Circle : public Shape {","public:","  void draw() override { cout << "Circle"; }","};","int main() {","  Circle c;","  Shape* p = &c;","  p->draw();","}"],
+  code:["class Shape {","public:","  virtual void draw() { cout << \"Shape\"; }","};","class Circle : public Shape {","public:","  void draw() override { cout << \"Circle\"; }","};","int main() {","  Circle c;","  Shape* p = &c;","  p->draw();","}"],
   frames:[
    ["CLASSES DEFINED","Shape declares draw() as virtual. Circle overrides the same virtual function.",[],[],[],""],
    ["DERIVED OBJECT","Circle c creates a Circle object. Its dynamic type is Circle.",["c : Circle"],["Circle object"],[],""],
@@ -4961,7 +4964,7 @@ const models = {
  },
  exceptions: {
   title:"Exception handling",summary:"Trace throw, stack unwinding and catch handling.",
-  code:["try {","  cout << "start ";","  throw runtime_error("problem");","  cout << "unreachable";","} catch (const exception& e) {","  cout << e.what();","}"],
+  code:["try {","  cout << \"start \";","  throw runtime_error(\"problem\");","  cout << \"unreachable\";","} catch (const exception& e) {","  cout << e.what();","}"],
   frames:[
    ["ENTER TRY","Execution enters the try block.",["main()","try block"],[],[],""],
    ["NORMAL STATEMENT","The first output statement executes.",["main()","try block"],[],[],"start "],
@@ -4985,7 +4988,7 @@ const models = {
  },
  files: {
   title:"File streams",summary:"Follow opening, writing, closing and reading a text file.",
-  code:["ofstream out("notes.txt");","out << "TraceLab";","out.close();","ifstream in("notes.txt");","string text;","getline(in, text);","cout << text;"],
+  code:["ofstream out(\"notes.txt\");","out << \"TraceLab\";","out.close();","ifstream in(\"notes.txt\");","string text;","getline(in, text);","cout << text;"],
   frames:[
    ["OPEN OUTPUT","ofstream opens notes.txt for output (truncating an existing file by default).",["out · open"],["notes.txt · empty"],[],""],
    ["WRITE","The insertion operator writes TraceLab to the output stream's file buffer.",["out · open"],["notes.txt · TraceLab (buffered/write)"],[],""],
@@ -5010,6 +5013,9 @@ const models = {
 };
 function modelForTopic(name){
  const n=String(name||"").toLowerCase();
+ if(/operator overloading|unary operator|binary operator|type conversion|conversion/.test(n))return "operators";
+ if(/function|friend|default argument|inline|scope rule|call by value|call by address|call by reference|reference variable/.test(n))return "functions";
+ if(/array|multidimensional|string class|std::string|manipulator|cin and cout|input\/output/.test(n))return "arrays";
  if(/pointer|reference|void pointer|dangling|wild|this pointer/.test(n))return "pointers";
  if(/constructor|destructor|initializer list/.test(n))return "constructors";
  if(/inherit|base and derived|aggregation|composition|ambigu/.test(n))return "inheritance";
@@ -5034,16 +5040,19 @@ function render(host){
   host.querySelector("#c2vSummary").textContent=m.summary;
   host.querySelector("#c2vPhase").textContent=f[0];
   host.querySelector("#c2vCode").innerHTML=m.code.map((line,i)=>'<span class="c2v-line '+(lineNoFor(selected,frame)===i?'is-current':'')+'"><span class="c2v-ln">'+(i+1)+'</span>'+escV(line)+'</span>').join("");
-  host.querySelector("#c2vStack").innerHTML=f[1].length?f[1].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No active stack frames</span>';
-  host.querySelector("#c2vHeap").innerHTML=f[2].length?f[2].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No heap allocation in this step</span>';
+  host.querySelector("#c2vStack").innerHTML=f[2]&&f[2].length?f[2].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No active stack frames</span>';
+  host.querySelector("#c2vHeap").innerHTML=f[3]&&f[3].length?f[3].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No heap/object memory detail in this step</span>';
   host.querySelector("#c2vOutput").textContent=f[4]||"(no output yet)";
-  host.querySelector("#c2vExplain").textContent=f[1]&&f[1].length?f[0].replace(/_/g," ")+": "+explainFor(selected,frame):explainFor(selected,frame);
+  host.querySelector("#c2vExplain").textContent=f[1]||explainFor(selected,frame);
   host.querySelector("#c2vCount").textContent="Step "+(frame+1)+" / "+m.frames.length;
   const scrub=host.querySelector("#c2vScrub");scrub.max=String(m.frames.length-1);scrub.value=String(frame);
   host.querySelector("#c2vPlay").textContent=playing?"Pause":"▶ Play";
  }
- function lineNoFor(k,i){const maps={classes:[0,2,8,9,10],pointers:[0,1,2,3,4],constructors:[6,7,8,8,9],inheritance:[0,4,9,9,9],polymorphism:[0,4,9,10,11],memory:[0,0,1,2,3],exceptions:[0,1,2,3,4,5],templates:[0,5,5,5,6,7],files:[0,1,2,3,5,6],recursion:[5,2,2,1,2,2]};return (maps[k]||[])[i]??0}
+ function lineNoFor(k,i){const maps={classes:[0,2,8,9,10],pointers:[0,1,2,3,4],constructors:[6,7,8,8,9],inheritance:[0,4,9,9,9],polymorphism:[0,4,9,10,11],memory:[0,0,1,2,3],exceptions:[0,1,2,3,4,5],templates:[0,5,5,5,6,7],files:[0,1,2,3,5,6],recursion:[5,2,2,1,2,2],functions:[0,0,1,5,5,6],arrays:[0,1,2,3,4,5],operators:[0,8,9,10,10]};return (maps[k]||[])[i]??0}
  function explainFor(k,i){const text={
+ functions:["Function declarations establish the available overloads and parameter defaults.","The omitted second argument is supplied by the default value.","The compiler selects the overload whose parameter list matches the argument types.","A reference parameter aliases the caller's original variable.","Writing through the reference updates score in main.","Both overload calls return 4; the referenced score is now 30."],
+ arrays:["The matrix contains two rows and three columns.","Zero-based indexing selects the last element of the second row.","The string object is initialized with TraceLab.","The append operation extends the string.","replace changes the selected character range.","The output contains the array value followed by the modified string."],
+ operators:["The class defines the operations and conversion rules.","The binary + overload combines the two Number values.","The unary - overload returns a negated Number.","The conversion function produces the basic integer 20.","The converting constructor can create a Number from an int."],
  classes:["Program starts; no instance exists yet.","The compiler knows the Student type and its members.","A concrete Student instance is created.","The id member receives the value 101.","The member function reads the current object's id."],
  pointers:["An integer object is initialized.","ptr stores value's address.","pptr stores ptr's address.","Dereferencing ptr modifies the original integer.","Two dereferences reach the original integer."],
  constructors:["main begins with no Record objects.","The parameterized constructor initializes a.","The copy constructor initializes b from a.","Automatic objects are destroyed in reverse construction order.","The local objects are gone."],
