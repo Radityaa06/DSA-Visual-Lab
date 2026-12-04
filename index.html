@@ -108,7 +108,7 @@ function renderLinearModule(c,type,n){
   $("#linearReset").onclick=()=>{window.__linearModel=[10,20];renderLinearModule(c,type,n)};
 }
 function renderRecursionModule(c,n){
-  if(!window.__hanoi)window.____hanoi=0;
+  if(typeof window.__hanoi!=="number")window.__hanoi=0;
   const count=3,all=[];function h(k,from,aux,to){if(!k)return;h(k-1,from,to,aux);all.push({disk:k,from,to});h(k-1,aux,from,to)}
   h(count,"A","B","C");let at=Math.min(window.__hanoi||0,all.length);
   let towers={A:[],B:[],C:[]};for(let d=count;d>=1;d--)towers.A.push(d);for(let i=0;i<at;i++){let m=all[i],p=towers[m.from].indexOf(m.disk);if(p>=0)towers[m.from].splice(p,1);towers[m.to].push(m.disk)}
@@ -121,9 +121,9 @@ function renderRecursionModule(c,n){
 function renderTreeModule(c,n){
   if(!window.__treeModel)window.__treeModel=[50,30,70,20,40,60,80];
   let vals=window.__treeModel.slice();
-  const root={v:50,l:null,r:null};
+  const root=vals.length?{v:vals[0],l:null,r:null}:null;
   function add(node,v){if(v<node.v){if(node.l)add(node.l,v);else node.l={v,l:null,r:null}}else if(v>node.v){if(node.r)add(node.r,v);else node.r={v,l:null,r:null}}}
-  vals.filter(v=>v!==50).forEach(v=>add(root,v));
+  vals.slice(1).forEach(v=>add(root,v));
   const order=n.includes("preorder")?"Preorder":n.includes("postorder")?"Postorder":"Inorder";
   let seq=[];function walk(x){if(!x)return;if(order==="Preorder")seq.push(x.v);walk(x.l);if(order==="Inorder")seq.push(x.v);walk(x.r);if(order==="Postorder")seq.push(x.v)}walk(root);
   let nodes=[],edges=[];function layout(x,depth=0,xpos=50){if(!x)return;nodes.push({v:x.v,d:depth,x:xpos});if(x.l){edges.push([x.v,x.l.v]);layout(x.l,depth+1,xpos-Math.pow(2,3-depth)*7)}if(x.r){edges.push([x.v,x.r.v]);layout(x.r,depth+1,xpos+Math.pow(2,3-depth)*7)}}layout(root);
