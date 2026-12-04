@@ -6424,7 +6424,7 @@ function int108Learn(host){
 }
 function int108Code(host){
  const code=int108CodeForTopic();
- host.innerHTML='<div class="card"><span class="pill">PYTHON 3 · INT108</span><h3>'+esc(cur.name)+'</h3><p class="muted">Topic-linked Python example. Run in Python 3; use the prescribed practical section for the full experiment tasks.</p><pre class="code-block">'+code.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">The site's inbuilt compiler remains locked; examples are provided as source code.</p></div>';
+ host.innerHTML='<div class="card"><span class="pill">PYTHON 3 · INT108</span><h3>'+esc(cur.name)+'</h3><p class="muted">Topic-linked Python example. Run in Python 3; use the prescribed practical section for the full experiment tasks.</p><pre class="code-block">'+code.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">The inbuilt compiler remains locked; examples are provided as source code.</p></div>';
 }
 function int108Pseudo(host){
  const n=cur.name.toLowerCase();let lines;
