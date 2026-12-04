@@ -4022,7 +4022,7 @@ function loadTopicYouTubeAPI(){
 }
 function videoView(c){
  destroyTopicVideo();
- const list=videoResources[cur.name]||[];
+ const list=(activeSubjectCode==="CSE310"&&typeof CSE310_VIDEOS!=="undefined"?(CSE310_VIDEOS[cur.name]||[]):null)||videoResources[cur.name]||[];
  if(!list.length){
   c.innerHTML='<div class="card"><h3>Video clarification</h3><p class="muted">A verified lesson is not mapped to this topic yet.</p></div>';
   return;
@@ -4409,7 +4409,7 @@ function switchSubject(code){
  try{localStorage.setItem("tracelab-progress-"+activeSubjectCode,JSON.stringify([...done]));}catch(_e){}
  stop();destroyTopicVideo();activeSubjectCode=code;
  currentData=code==="CSE310"?CSE310_DATA:code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
- units=currentData.units;labs=currentData.labs;videoResources=currentData.videoResources;cppExamples=currentData.cppExamples;
+ units=currentData.units;labs=currentData.labs;videoResources=code==="CSE310"?CSE310_VIDEOS:currentData.videoResources;cppExamples=currentData.cppExamples;
  topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j})));
  try{done=new Set(JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]"));}catch(_e){done=new Set();}
  cur=topics[0];tab="Learn";steps=[];idx=0;a=[5,1,4,2,8];delay=650;key=4;
@@ -4644,6 +4644,7 @@ const CSE310_VIDEOS={
  "Using Inheritance":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"03:48:10",end:"03:57:33",focus:"Inheritance, method overriding and super keyword.",basis:"chapter"}],
  "Overriding Methods, Polymorphism, and Static Classes":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"03:40:27",end:"04:05:06",focus:"Static members, inheritance, overriding and polymorphism.",basis:"chapter"}],
  "Abstract and Nested Classes":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"04:05:06",end:"04:10:01",focus:"Abstract classes. Nested-class coverage is not included in this segment.",basis:"chapter"}],
+ "Interfaces and Lambda Expressions":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"04:34:03",end:"04:41:19",focus:"Java interface declaration and implementation. Lambda expressions are not covered in this source segment.",basis:"chapter"}],
  "Using Interfaces":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"04:34:03",end:"04:41:19",focus:"Java interfaces and implementation.",basis:"chapter"}],
  "Exceptions and Assertions":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"04:55:13",end:"05:02:31",focus:"Exception handling. Assertions are not covered in this segment.",basis:"chapter"}],
  "I/O Fundamentals":[{id:"xk4_1vDrzzo",title:"Java Full Course for free",channel:"Bro Code",start:"05:02:31",end:"05:17:04",focus:"File class, FileWriter and FileReader.",basis:"chapter"}],
