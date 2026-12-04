@@ -8,11 +8,18 @@ This API is an isolated test service bound only to the D1 database `tracelab-cou
 
 ## Routes
 
+Public routes (no admin identity required):
 - `GET /health` — confirms the D1 binding can be queried and reports the number of subject records.
 - `GET /v1/subjects` — lists only subjects whose subject row is published and whose selected version has status `published`.
 - `GET /v1/subjects/{subjectCode}` — returns content only when the same published-state checks pass.
-- `OPTIONS` — CORS preflight for GET-only access.
-- Other methods return 405; unknown paths return 404.
+- `OPTIONS` — CORS preflight for public GET-only access.
+- Other public methods return 405; unknown paths return 404.
+
+Admin routes (Cloudflare Access path protection plus independent Worker JWT verification):
+- `GET /admin/whoami` — returns the verified allowlisted admin identity and token expiry.
+- `GET /admin/subjects` — lists all subject publication states and version counts.
+- `GET /admin/subjects/{subjectCode}` — returns version metadata and stored JSON for that subject, including drafts.
+- Admin routes accept GET only. Other methods return 405 after authentication; unknown admin paths return 404.
 
 ## Deployment and binding verification
 
@@ -59,6 +66,8 @@ Configured and read-back verified on 2026-12-04:
 - Session duration: 8 hours
 - The application is restricted to the configured email OTP identity provider and automatically redirects to it.
 
-The Access application is path-scoped to `/admin/*`; the existing `/health` and `/v1/*` read-only routes are outside this path scope. No admin API route exists yet. When admin endpoints are implemented, they must be mounted only beneath `/admin/*` and the Worker must independently validate the Cloudflare Access JWT (signature, issuer, audience, expiry) and allowlist the verified identity. Do not rely solely on the Access dashboard policy or a client-supplied email/header.
+The Access application is path-scoped to `/admin/*`; the existing `/health` and `/v1/*` read-only routes are outside this path scope. Admin routes are mounted beneath `/admin/*`. The Worker independently validates the `Cf-Access-Jwt-Assertion` RS256 signature against the team's live JWKS endpoint, checks issuer, application audience, expiry and time claims, and then allowlists the signed JWT email. A client-supplied email or identity header is never trusted. JWKS is fetched from the fixed team URL (not a token-provided URL), allowing signing-key rotation.
+
+The initial admin API is deliberately read-only. It exposes identity, subject metadata, and version snapshots to the allowlisted admin, but has no draft-write, delete, or publish endpoint. All imported versions remain drafts and all subjects remain unpublished. Admin write workflows require a separate review and approval.
 
 The Access application, policy, and identity provider were read back successfully from the Cloudflare API. The login email flow itself has not been exercised with a delivered OTP, so a successful end-user login is not yet claimed.
