@@ -6501,6 +6501,16 @@ function int108Visual(host){
  host.querySelector("#int108Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});
  host.querySelector("#int108Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
 }
+function int108Complexity(host){
+ const n=cur.name.toLowerCase();let rows;
+ if(n.includes("list")||n.includes("tuple"))rows=[["Indexing","O(1)","Direct sequence index."],["Membership test","O(N)","May inspect every element."],["Append to list","O(1) amortized","Occasional resizing can cost O(N)."],["Insert / delete in middle","O(N)","Elements may shift."]];
+ else if(n.includes("dictionary"))rows=[["Dictionary lookup / insert / delete","O(1) average","Hash table behaviour; O(N) worst case."],["Iterate all entries","O(N)","N key/value pairs."]];
+ else if(n.includes("string"))rows=[["Indexing","O(1)","Direct character index."],["Traversal / search","O(N)","N characters."],["Concatenation","O(N)","Depends on result length."]];
+ else if(n.includes("sort")||n.includes("sorting"))rows=[["Comparison sorting","O(N log N)","Typical efficient comparison sort."],["Nested-loop comparison sort","O(N²)","For simple educational algorithms."]];
+ else if(n.includes("recursion")||n.includes("factorial"))rows=[["Recursive factorial time","O(N)","One call per integer down to the base case."],["Call-stack space","O(N)","One frame per recursive call."]];
+ else rows=[["Scalar arithmetic / comparison","O(1)","Fixed-size values."],["Loop over N values","O(N)","One visit per value."],["Nested loops over N values","O(N²)","When both loops scale with N."],["Function call","O(1) overhead","Excludes work performed inside the function."]];
+ host.innerHTML='<div class="card"><h3>Python operation costs · '+esc(cur.name)+'</h3><p class="muted">Typical algorithmic costs. Average-case hash-table costs and amortized list costs are identified explicitly.</p><table class="data-table"><thead><tr><th>Operation</th><th>Typical cost</th><th>Assumption</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
 function int108Practice(host){
  const questions=["Explain "+cur.name+" with suitable syntax and an example.","Write a Python 3 program that demonstrates "+cur.name+".","Trace the execution of a short example and show the intermediate values.","Identify two common errors related to "+cur.name+" and explain how to handle them."];
  host.innerHTML='<div class="card"><span class="pill">INT108 · TOPIC PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+questions.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"Programming":"Theory")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Include the definition, syntax, a correct Python 3 example, output and an explanation of the logic.</p></details>').join("")+'</div>';
@@ -6512,7 +6522,7 @@ const int108LearnPrevious=learn,int108CodePrevious=codeView,int108VisualPrevious
 learn=function(host){return activeSubjectCode==="INT108"?int108Learn(host):int108LearnPrevious(host)};
 codeView=function(host){return activeSubjectCode==="INT108"?int108Code(host):int108CodePrevious(host)};
 visual=function(host){return activeSubjectCode==="INT108"?int108Visual(host):int108VisualPrevious(host)};
-complexity=function(host){return activeSubjectCode==="INT108"?int108ComplexityPrevious(host):int108ComplexityPrevious(host)};
+complexity=function(host){return activeSubjectCode==="INT108"?int108Complexity(host):int108ComplexityPrevious(host)};
 practice=function(host){return activeSubjectCode==="INT108"?int108Practice(host):int108PracticePrevious(host)};
 labView=function(host){return activeSubjectCode==="INT108"?int108Labs(host):int108LabsPrevious(host)};
 hasPseudocode=function(name){return activeSubjectCode==="INT108"?true:int108HasPseudoPrevious(name)};
