@@ -4380,16 +4380,42 @@ int main() {
   const language=lang.value;
   const list=compilers.filter(c=>c.language===language);
   const stable=list.filter(c=>!/head|trunk|snapshot|experimental/i.test(c.name+" "+c.version));
-  const candidates=stable.length?stable:list;
-  if(!candidates.length){currentCompiler=null;version.innerHTML='<option value="">Unavailable</option>';return;}
-  candidates.sort((a,b)=>String(b.version).localeCompare(String(a.version),undefined,{numeric:true}));
-  const previous=version.value;
-  version.innerHTML=candidates.map(c=>'<option value="'+c.name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+(c["display-name"]||c.name)+" · "+c.version+"</option>").join("");
-  if(candidates.some(c=>c.name===previous))version.value=previous;
-  currentCompiler=candidates.find(c=>c.name===version.value)||candidates[0];
-  if(language==="C++"){standard.disabled=false;standard.parentElement.hidden=false;}else{standard.disabled=true;standard.parentElement.hidden=true;}
+  const candidates=(stable.length?stable:list).slice().sort((a,b)=>String(b.version).localeCompare(String(a.version),undefined,{numeric:true}));
+  version.replaceChildren();
+  if(!candidates.length){
+   currentCompiler=null;
+   const unavailable=document.createElement("option");unavailable.value="";unavailable.textContent="Unavailable";version.appendChild(unavailable);
+   if(language!=="C++")standard.parentElement.hidden=true;
+   return;
+  }
+  for(const compiler of candidates){
+   const option=document.createElement("option");
+   option.value=compiler.name;
+   option.textContent=(compiler["display-name"]||compiler.name)+" · "+compiler.version;
+   version.appendChild(option);
+  }
+  currentCompiler=candidates[0];
+  const standardSwitch=(currentCompiler.switches||[]).find(sw=>sw.type==="select"&&/std|standard/i.test((sw.name||"")+" "+(sw["display-name"]||"")));
+  if(language==="C++"){
+   standard.parentElement.hidden=false;standard.disabled=false;
+   if(standardSwitch&&Array.isArray(standardSwitch.options)){
+    const choices=standardSwitch.options.map(o=>{
+     const raw=[o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ");
+     const match=raw.match(/(?:gnu\\+\\+|c\\+\\+|C\\+\\+)\\s*(11|14|17|20|23|26)/i);
+     return match?{value:"c++"+match[1],label:"C++"+match[1],name:o.name}:null;
+    }).filter(Boolean);
+    const unique=[...new Map(choices.map(x=>[x.value,x])).values()];
+    if(unique.length){
+     const previous=standard.value;
+     standard.replaceChildren();
+     unique.forEach(x=>{const option=document.createElement("option");option.value=x.value;option.textContent=x.label;standard.appendChild(option);});
+     standard.value=unique.some(x=>x.value===previous)?previous:unique[0].value;
+    }
+   }
+  }else{standard.disabled=true;standard.parentElement.hidden=true;}
   runtime.textContent=language+(language==="C++"?" · "+standard.value.toUpperCase():"")+" · "+(currentCompiler.version||"");
  }
+
  async function loadCompilers(){
   version.innerHTML='<option value="">Fetching compiler list…</option>';
   try{
