@@ -7467,7 +7467,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   main.innerHTML='<div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">'+escapeHtml(code)+' / COURSE OVERVIEW</small><h1 id="title">'+escapeHtml(name)+'</h1><p class="muted" id="desc">Course overview and learning progress</p></div></div><div class="topic-actions" hidden><button id="markDone" type="button">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs" hidden></nav><div id="content"></div>';
   document.getElementById("content").innerHTML=homeMarkup;
   const start=document.getElementById("tlStartLearning");
-  if(start)start.addEventListener("click",()=>{showCourseHome=false;cur=topics[0];tab="Learn";steps=[];idx=0;topicRender();});
+  if(start)start.addEventListener("click",()=>{showCourseHome=false;const actions=document.querySelector(".topic-actions"),tabs=document.getElementById("tabs");if(actions)actions.hidden=false;if(tabs)tabs.hidden=false;cur=topics[0];tab="Learn";steps=[];idx=0;topicRender();});
   const mark=document.querySelector(".topic-actions");if(mark)mark.hidden=true;
  }
  render=function(){if(showCourseHome){showHome();return;}topicRender();};
@@ -7481,7 +7481,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   $("#subjectSwitchCode").textContent=activeSubjectCode;
  };
  const tree=document.getElementById("tree");
- if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic"))showCourseHome=false;},true);
+ if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;const actions=document.querySelector(".topic-actions"),tabs=document.getElementById("tabs");if(actions)actions.hidden=false;if(tabs)tabs.hidden=false;}},true);
  const style=document.createElement("style");
  style.id="tl-course-home-styles";
  style.textContent=`
