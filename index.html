@@ -4507,12 +4507,11 @@ int main() {
    if(!res.ok){const detail=await res.text().catch(()=> "");throw new Error("Compiler returned HTTP "+res.status+(detail?" · "+detail.slice(0,500):""));}
    const result=await res.json();
    const sections=[];
-   if(result.compiler_message)sections.push("COMPILER\\n"+result.compiler_message);
-   if(result.compiler_output)sections.push("COMPILER OUTPUT\\n"+result.compiler_output);
-   if(result.compiler_error)sections.push("COMPILER ERRORS\\n"+result.compiler_error);
-   if(result.program_message)sections.push("PROGRAM\\n"+result.program_message);
-   if(result.program_output)sections.push("PROGRAM OUTPUT\\n"+result.program_output);
-   if(result.program_error)sections.push("RUNTIME ERRORS\\n"+result.program_error);
+   const compilerText=result.compiler_message||[result.compiler_output,result.compiler_error].filter(Boolean).join("\\n");
+   const programText=result.program_message||[result.program_output,result.program_error].filter(Boolean).join("\\n");
+   if(compilerText)sections.push("COMPILER DIAGNOSTICS\\n"+compilerText);
+   if(programText)sections.push("PROGRAM OUTPUT\\n"+programText);
+   if(result.signal)sections.push("PROCESS SIGNAL\\n"+result.signal);
    if(!sections.length)sections.push(String(result.status)==="0"?"Program finished successfully with no output.":"The compiler returned no output or diagnostic message.");
    output.textContent=sections.join("\\n\\n");
    const ok=String(result.status)==="0"&&!result.compiler_error&&!result.program_error;
