@@ -266,6 +266,7 @@ function renderTracker(){
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("#topicTracker").onclick=e=>{const check=e.target.closest("[data-check]"),open=e.target.closest("[data-open]");if(check){const label=check.dataset.check,k=topicKey();tracker[k]=tracker[k]||[];tracker[k]=tracker[k].includes(label)?tracker[k].filter(x=>x!==label):[...tracker[k],label];saveTracker();syncDone();renderTracker();sidebar();return}if(open){tab=open.dataset.open;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab));window.scrollTo({top:0,behavior:"smooth"})}};
+
 function groupName(unitIndex,name){
  const n=name.toLowerCase();
  if(unitIndex===0){if(/basic concepts|notations|time and space|omega|theta|big o|basic data structures/.test(n))return "Foundations & analysis";if(/array/.test(n))return "Arrays & operations";if(/sort/.test(n))return "Sorting algorithms";if(/search/.test(n))return "Searching algorithms";return "Foundations";}
