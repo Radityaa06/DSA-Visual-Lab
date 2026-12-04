@@ -845,10 +845,12 @@ function renderHashModule(c,n){
 }
 
 function renderGraphModule(c,n){
- const algo=n.includes("dijkstra")?"Dijkstra":n.includes("bellman")?"Bellman-Ford":n.includes("floyd")?"Floyd-Warshall":n.includes("depth")||n.includes("dfs")?"DFS":"BFS";
+ const genericTraversal=n.includes("graph traversal");let algo=n.includes("dijkstra")?"Dijkstra":n.includes("bellman")?"Bellman-Ford":n.includes("floyd")?"Floyd-Warshall":n.includes("depth")||n.includes("dfs")?"DFS":"BFS";if(genericTraversal&&window.__graphAlgo)algo=window.__graphAlgo;
  const defaults=[[0,1,2],[0,2,4],[1,3,3],[2,3,1],[2,4,5],[3,4,2]];
  const parseEdges=value=>value.split(",").map(part=>{const m=part.trim().match(/^(\d+)\s*-\s*(\d+)\s*:\s*(-?\d+)$/);return m?{u:Number(m[1]),v:Number(m[2]),w:Number(m[3])}:null}).filter(Boolean);
- c.innerHTML=visualShell("Graph algorithm workbench","Edit weighted edges, select a source and inspect each traversal or shortest-path decision.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+algo.toUpperCase()+'</span><span class="muted">5 vertices · editable edge list</span></div><div id="graphTrace"></div><div class="viz-panel"><h4>Graph input</h4><div class="row"><input id="graphEdges" style="min-width:250px" value="'+defaults.map(e=>e[0]+"-"+e[1]+":"+e[2]).join(", ")+'" aria-label="Graph edge list"><select id="graphSource"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select><label class="muted"><input id="graphDirected" type="checkbox"> Directed</label><button id="graphRun" class="primary">Run '+algo+'</button><button id="graphReset">Reset</button></div><small class="muted">Format: 0-1:4, 1-2:7. Vertices are numbered 0–4. Dijkstra requires non-negative weights.</small></div></div>',"");
+ c.innerHTML=visualShell("Graph algorithm workbench","Edit weighted edges, select a source and inspect each traversal or shortest-path decision.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+algo.toUpperCase()+'</span><span class="muted">5 vertices · editable edge list</span></div><div id="graphTrace"></div><div class="viz-panel"><h4>Graph input</h4><div class="row"><input id="graphEdges" style="min-width:250px" value="'+(window.__graphEdgesSaved||defaults.map(e=>e[0]+"-"+e[1]+":"+e[2]).join(", "))+'" aria-label="Graph edge list"><select id="graphSource"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select><label class="muted"><input id="graphDirected" type="checkbox"> Directed</label><button id="graphRun" class="primary">Run '+algo+'</button><button id="graphReset">Reset</button></div><small class="muted">Format: 0-1:4, 1-2:7. Vertices are numbered 0–4. Dijkstra requires non-negative weights.</small></div></div>',"");
+ if(genericTraversal){$("#graphAlgo").value=algo;$("#graphAlgo").onchange=()=>{window.__graphAlgo=$("#graphAlgo").value;window.__graphEdgesSaved=$("#graphEdges").value;window.__graphSourceSaved=$("#graphSource").value;window.__graphDirectedSaved=$("#graphDirected").checked;renderGraphModule(c,n)};}
+ $("#graphSource").value=window.__graphSourceSaved||"0";$("#graphDirected").checked=!!window.__graphDirectedSaved;
  const renderer=f=>{
   const pos=[[50,9],[17,35],[83,35],[29,76],[71,76]];
   const edgeSvg=f.edges.map(e=>{const active=f.activeEdge&&((f.activeEdge[0]===e.u&&f.activeEdge[1]===e.v)||(f.activeEdge[0]===e.v&&f.activeEdge[1]===e.u));return '<line x1="'+pos[e.u][0]+'" y1="'+pos[e.u][1]+'" x2="'+pos[e.v][0]+'" y2="'+pos[e.v][1]+'" stroke="'+(active?'var(--amber)':'var(--line)')+'" stroke-width="'+(active?1.6:.8)+'"/><text x="'+((pos[e.u][0]+pos[e.v][0])/2)+'" y="'+((pos[e.u][1]+pos[e.v][1])/2-1)+'" text-anchor="middle" font-size="3.5" fill="var(--muted)">'+e.w+'</text>'}).join("");
@@ -862,7 +864,7 @@ function renderGraphModule(c,n){
  const defaultFrame=()=>({edges:defaults.map(e=>({u:e[0],v:e[1],w:e[2]})),current:null,visited:[],activeEdge:null,dist:null,matrix:null,stepLabel:"READY",message:"Sample graph loaded. Edit the edge list and run the algorithm."});
  const loadDefault=()=>timelinePanel($("#graphTrace"),[defaultFrame()],renderer);
  $("#graphRun").onclick=()=>{
-  const edges=parseEdges($("#graphEdges").value),source=Number($("#graphSource").value),directed=$("#graphDirected").checked;
+  const edges=parseEdges($("#graphEdges").value),source=Number($("#graphSource").value),directed=$("#graphDirected").checked;window.__graphEdgesSaved=$("#graphEdges").value;window.__graphSourceSaved=String(source);window.__graphDirectedSaved=directed;
   if(!edges.length)return alert("Enter edges like 0-1:4, 1-2:7.");
   if(edges.some(e=>e.u<0||e.u>4||e.v<0||e.v>4||e.u===e.v))return alert("Use different vertices numbered 0 through 4.");
   if(algo==="Dijkstra"&&edges.some(e=>e.w<0))return alert("Dijkstra requires non-negative weights. Use Bellman-Ford for negative edges.");
@@ -889,7 +891,7 @@ function renderGraphModule(c,n){
   }
   timelinePanel($("#graphTrace"),frames,renderer);
  };
- $("#graphReset").onclick=loadDefault;loadDefault();
+ $("#graphReset").onclick=()=>{window.__graphEdgesSaved=null;window.__graphSourceSaved="0";window.__graphDirectedSaved=false;$("#graphEdges").value=defaults.map(e=>e[0]+"-"+e[1]+":"+e[2]).join(", ");$("#graphSource").value="0";$("#graphDirected").checked=false;loadDefault()};loadDefault();
 }
 function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
 function learn(c){
