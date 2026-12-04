@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSE310 · Programming in Java | TraceLab Notes</title>
+<style>
+:root{--bg:#f8f7f4;--paper:#fff;--ink:#24221f;--muted:#716d66;--line:#e8e3da;--accent:#a77b3d;--soft:#f4eee4;--code:#201f1c}
+[data-theme=dark]{--bg:#191814;--paper:#24221d;--ink:#f4f0e8;--muted:#b8afa1;--line:#403a30;--accent:#e0b978;--soft:#332c21;--code:#111}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:12px max(18px,calc((100% - 1040px)/2));display:flex;gap:14px;align-items:center;z-index:2}
+header b{letter-spacing:.12em;font-size:13px}header span{color:var(--muted);font-size:12px}header nav{margin-left:auto;display:flex;gap:8px}button,a.btn{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer}
+main{max-width:1040px;margin:34px auto;padding:0 22px 90px}.hero{padding:30px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:12px 0}.muted{color:var(--muted)}.meta{display:flex;gap:10px;flex-wrap:wrap}.pill{background:var(--soft);border-radius:30px;padding:5px 10px;font-size:12px}
+nav.units{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}nav.units a{color:var(--ink);text-decoration:none;padding:8px 12px;background:var(--paper);border:1px solid var(--line);border-radius:9px;font-size:13px}
+section.unit{margin:30px 0;padding:26px;background:var(--paper);border:1px solid var(--line);border-radius:16px;scroll-margin-top:85px}
+h2{font-size:26px;margin:0 0 6px}h3{font-size:19px;margin:24px 0 8px;color:var(--accent)}h4{font-size:16px;margin:18px 0 6px}p{margin:8px 0 12px}ul,ol{padding-left:24px}li{margin:5px 0}.topic{padding:14px 0;border-top:1px solid var(--line)}.topic:first-of-type{border-top:0}
+pre{background:var(--code);color:#f5f1e9;padding:16px;border-radius:11px;overflow:auto;font-size:13px;line-height:1.55}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:2px 5px;border-radius:5px}
+.callout{padding:14px 16px;border-left:4px solid var(--accent);background:var(--soft);border-radius:8px;margin:16px 0}.watermark{position:fixed;right:18px;bottom:12px;opacity:.22;font-weight:900;letter-spacing:.18em;font-size:12px;pointer-events:none}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--accent)}
+@media print{header,nav.units,.watermark,.no-print{display:none!important}body{background:#fff;color:#111}.hero,section.unit{break-inside:avoid;border:1px solid #bbb;box-shadow:none}main{max-width:none;margin:0}}
+</style></head><body>
+<header><b>TRACELAB</b><span>CSE310 · PROGRAMMING IN JAVA · DETAILED NOTES</span><nav><a class="btn" href="../index.html">Course site</a><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Theme</button><button onclick="print()">Print / PDF</button></nav></header>
+<main>
+<div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Programming in Java</h1><p class="muted">CSE310 · Six theory units · L:3 T:0 P:2 · 4 Credits</p><div class="meta"><span class="pill">Unit-by-unit coverage</span><span class="pill">Concepts + examples</span><span class="pill">Exam revision</span></div><p>These notes follow the six units and topic headings in the supplied CSE310 syllabus. Explanations and examples are teaching material; they do not change or add official syllabus headings.</p></div>
+<nav class="units"><a href="#u1">Unit I</a><a href="#u2">Unit II</a><a href="#u3">Unit III</a><a href="#u4">Unit IV</a><a href="#u5">Unit V</a><a href="#u6">Unit VI</a><a href="#practicals">Practicals</a></nav>
+<section class="unit" id="u1"><div class="eyebrow">UNIT I</div><h2>Java platform, programs, data and collections</h2>
+<div class="topic"><h3>1. Java Platform Overview</h3><p><b>Platform independence</b> means Java source is compiled into bytecode rather than directly into one machine's native instructions. A compatible Java Virtual Machine (JVM) executes that bytecode on each operating system.</p><ul><li><b>JDK:</b> development kit containing tools such as the compiler (<code>javac</code>), launcher and runtime components.</li><li><b>JRE:</b> runtime environment conceptually containing the JVM and libraries needed to run Java applications.</li><li><b>JVM:</b> loads, verifies and executes bytecode; it manages runtime memory and garbage collection.</li><li><b>Java SE:</b> core language and standard platform APIs.</li><li><b>Java EE / Jakarta EE:</b> enterprise application specifications and APIs; Java EE is the historical name used in older syllabus material.</li></ul><p><b>Java libraries</b> provide reusable classes and interfaces. The <b>middle tier</b> commonly contains business logic between a client/presentation layer and data storage. A database option is selected according to data model, consistency, scale and application needs.</p><div class="callout"><b>Remember:</b> “Write once, run anywhere” depends on a compatible JVM and supported APIs; it does not mean every Java program runs identically without environment constraints.</div></div>
+<div class="topic"><h3>2. What Is a Java Program?</h3><p>A Java program is source code organized into classes and other language constructs. It is compiled and executed using the Java toolchain.</p><ul><li>Object-oriented, class-based and strongly typed.</li><li>Automatic memory management through garbage collection.</li><li>Exception handling, multithreading support and a rich standard library.</li><li>Bytecode execution through the JVM.</li></ul><p><b>Development environment:</b> install a JDK, choose an editor/IDE, create a <code>.java</code> source file, compile it and run the generated class.</p><pre>javac Hello.java
+java Hello</pre><p>Compilation errors are detected by the compiler; runtime exceptions occur while the program executes; logical errors produce incorrect results despite successful compilation.</p></div>
+<div class="topic"><h3>3. Creating a Java Main Class</h3><p>A class groups fields and methods. The conventional application entry point is <code>public static void main(String[] args)</code>.</p><pre>public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}</pre><ul><li><code>public</code>: accessible to the launcher.</li><li><code>static</code>: callable without creating an instance of the class.</li><li><code>void</code>: returns no value.</li><li><code>String[] args</code>: command-line arguments.</li></ul><p>When a public top-level class is declared, its filename normally matches the class name, including capitalization.</p></div>
+<div class="topic"><h3>4. Data In the Cart</h3><p>This syllabus heading covers variables, strings and numeric data. A variable is a named storage location with a declared type.</p><pre>int quantity = 3;
+double price = 149.50;
+double total = quantity * price;
+String item = "Notebook";
+System.out.println(item + ": " + total);</pre><p><b>Primitive types:</b> <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>boolean</code>. <code>String</code> is a reference type, not a primitive.</p><p>Integer division discards the fractional part: <code>7 / 2</code> is <code>3</code>; <code>7.0 / 2</code> is <code>3.5</code>. Use appropriate types and avoid floating-point types for exact currency calculations.</p></div>
+<div class="topic"><h3>5. Managing Multiple Items</h3><p>Conditions choose which statements execute; a list stores multiple values. A <code>List</code> can grow or shrink and supports indexed access.</p><pre>import java.util.ArrayList;
+import java.util.List;
+
+List<String> cart = new ArrayList<>();
+cart.add("Notebook");
+cart.add("Pen");
+for (String item : cart) {
+    System.out.println(item);
+}</pre><p>Use <code>if</code>/<code>else</code> for decisions and loops to process each item. The enhanced <code>for</code> loop is useful when the index is not required.</p></div></section>
+<section class="unit" id="u2"><div class="eyebrow">UNIT II</div><h2>Data formatting, conditionals, arrays, objects and methods</h2>
+<div class="topic"><h3>1. Manipulating and Formatting the Data in Your Program</h3><p><code>String</code> is immutable: methods return new strings rather than changing the original object. Common methods include <code>length()</code>, <code>charAt()</code>, <code>substring()</code>, <code>equals()</code>, <code>contains()</code>, <code>toUpperCase()</code> and <code>trim()</code>.</p><pre>String name = "  Java ";
+String clean = name.trim();
+System.out.println(clean.toUpperCase()); // JAVA</pre><p><code>StringBuilder</code> is mutable and efficient for repeated concatenation.</p><pre>StringBuilder text = new StringBuilder();
+text.append("Java").append(" ").append("Programming");
+System.out.println(text);</pre><p>Primitive numeric types have different ranges and precision. Widening conversions are generally automatic; narrowing conversions require an explicit cast and may lose information. Operators include arithmetic, relational, logical, assignment, increment/decrement and bitwise operators.</p></div>
+<div class="topic"><h3>2. More on Conditionals</h3><p>Relational operators compare values (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>). Logical operators combine boolean expressions: <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>. Java's <code>&amp;&amp;</code> and <code>||</code> short-circuit.</p><pre>if (marks >= 90) {
+    System.out.println("A");
+} else if (marks >= 75) {
+    System.out.println("B");
+} else {
+    System.out.println("Needs improvement");
+}</pre><p><code>switch</code> selects among cases. Use <code>break</code> in traditional switch statements when fall-through is not intended. Ensure boundary conditions are mutually understood.</p></div>
+<div class="topic"><h3>3. More on Arrays and Loops</h3><p>Arrays have a fixed length and store elements of one declared type. Indexing begins at zero. A two-dimensional array is an array whose elements are arrays.</p><pre>int[][] marks = {
+    {80, 75, 90},
+    {68, 88, 79}
+};
+for (int r = 0; r < marks.length; r++) {
+    for (int c = 0; c < marks[r].length; c++) {
+        System.out.print(marks[r][c] + " ");
+    }
+    System.out.println();
+}</pre><p>Use <code>for</code>, enhanced <code>for</code> and <code>while</code> loops according to whether you need an index, each element, or condition-controlled repetition. The command-line arguments array is <code>args</code>. Nested loops process matrices and tables. <code>ArrayList</code> is a resizable collection; its common operations include <code>add</code>, <code>get</code>, <code>set</code> and <code>remove</code>.</p></div>
+<div class="topic"><h3>4. Describing Objects and Classes</h3><p>A class is a blueprint; an object is an instance. Fields represent state and methods represent behavior. A constructor initializes a new object.</p><pre>class Student {
+    String name;
+    int rollNo;
+
+    Student(String name, int rollNo) {
+        this.name = name;
+        this.rollNo = rollNo;
+    }
+
+    void display() {
+        System.out.println(rollNo + " " + name);
+    }
+}
+Student s = new Student("Asha", 12);
+s.display();</pre><p><code>this</code> refers to the current object. Object references point to objects; assigning one reference to another does not clone the object. Arrays can contain object references.</p></div>
+<div class="topic"><h3>5. Creating and Using Methods</h3><p>A method has a return type, name, parameter list and body. Arguments are passed by value in Java—including object references, whose values are copied.</p><pre>static int add(int a, int b) {
+    return a + b;
+}
+static void printName(String name) {
+    System.out.println(name);
+}</pre><p><b>Static methods</b> belong to the class; instance methods operate on an object. Method overloading uses the same method name with different parameter lists. Return type alone cannot distinguish overloaded methods. A method's local variables have block scope.</p></div></section>
+<section class="unit" id="u3"><div class="eyebrow">UNIT III</div><h2>Encapsulation, inheritance, polymorphism and static classes</h2>
+<div class="topic"><h3>1. Using Encapsulation</h3><p>Encapsulation bundles data and methods and controls direct access to internal state. Access modifiers include <code>private</code>, package-private (no modifier), <code>protected</code> and <code>public</code>.</p><pre>class Account {
+    private double balance;
+    public void deposit(double amount) {
+        if (amount > 0) balance += amount;
+    }
+    public double getBalance() { return balance; }
+}</pre><p>Constructors initialize objects. Constructor overloading provides multiple initialization options. A well-designed class protects invariants—for example, preventing a negative deposit.</p></div>
+<div class="topic"><h3>2. Using Inheritance</h3><p>Inheritance creates a subclass from a superclass using <code>extends</code>. The subclass inherits accessible members and can add or specialize behavior. Java supports single class inheritance; multiple type inheritance is achieved through interfaces.</p><pre>class Animal {
+    void sound() { System.out.println("Some sound"); }
+}
+class Dog extends Animal {
+    @Override
+    void sound() { System.out.println("Bark"); }
+}</pre><p><code>super</code> refers to superclass members or constructors. Overriding replaces inherited instance-method behavior with a compatible implementation. Polymorphism allows a superclass reference to refer to a subclass object.</p><p>Abstract classes can contain abstract and concrete methods. Use abstraction to define common contracts and hide implementation details. Immutable classes prevent state changes after construction.</p></div>
+<div class="topic"><h3>3. Overriding Methods, Polymorphism, and Static Classes</h3><p>Access levels govern visibility. <b>Overloading</b> is resolved from the method signature at compile time; <b>overriding</b> supports runtime dispatch for instance methods.</p><ul><li><code>private</code> members are accessible only within their declaring class.</li><li><code>protected</code> members are accessible within the package and through subclass rules.</li><li><code>public</code> members are broadly accessible.</li><li><code>static</code> members belong to the class rather than an instance.</li></ul><p><code>final</code> can prevent reassignment of a variable, overriding of a method, or subclassing of a class. A final reference cannot be reassigned, but the referenced object's mutable state may still change.</p><p><code>instanceof</code> tests runtime type compatibility. Upcasting to a superclass is implicit; downcasting requires a cast and should be checked safely. Varargs (<code>Type... values</code>) allow a method to accept a variable number of arguments.</p><pre>static int sum(int... values) {
+    int total = 0;
+    for (int v : values) total += v;
+    return total;
+}</pre><p>A singleton design restricts a class to one shared instance, commonly using a private constructor and a static accessor. Thread safety and serialization need consideration in production designs.</p></div></section>
+<section class="unit" id="u4"><div class="eyebrow">UNIT IV</div><h2>Abstract and nested classes, interfaces and lambda expressions</h2>
+<div class="topic"><h3>1. Abstract and Nested Classes</h3><p>An abstract class cannot be instantiated directly. It may define abstract methods that concrete subclasses must implement. It can also provide fields, constructors and implemented methods.</p><pre>abstract class Shape {
+    abstract double area();
+}
+class Circle extends Shape {
+    private final double radius;
+    Circle(double radius) { this.radius = radius; }
+    @Override double area() { return Math.PI * radius * radius; }
+}</pre><p>A top-level class is declared independently. A nested class is declared inside another class. A static nested class does not require an enclosing instance; a non-static inner class is associated with an instance of its enclosing class. Local and anonymous classes are declared within methods or expressions.</p><p><code>final</code> prevents extension of a class. Choose abstract classes when related classes share state or implementation; choose interfaces when defining capabilities or contracts.</p></div>
+<div class="topic"><h3>2. Using Interfaces</h3><p>An interface defines a contract that classes implement using <code>implements</code>. A class may implement multiple interfaces. Interfaces can contain abstract methods, constants, default methods, static methods and (in modern Java) private helper methods.</p><pre>interface Printable {
+    void print();
+}
+class Report implements Printable {
+    public void print() {
+        System.out.println("Report");
+    }
+}</pre><p>Polymorphism in JDK foundation classes appears throughout the collections and I/O APIs. The <code>List</code> interface can be implemented by <code>ArrayList</code> or <code>LinkedList</code>. Program to the interface when possible.</p></div>
+<div class="topic"><h3>3. Interfaces and Lambda Expressions</h3><p>Choose class inheritance when there is a genuine “is-a” relationship and shared implementation. Choose interface inheritance when a type should promise a capability. A functional interface has exactly one abstract method and can be implemented with a lambda expression.</p><pre>@FunctionalInterface
+interface Calculator {
+    int apply(int a, int b);
+}
+Calculator add = (a, b) -> a + b;
+System.out.println(add.apply(4, 5));</pre><p>A default interface method supplies an inherited implementation. An anonymous inner class can create a one-off implementation without naming a separate class; lambdas provide concise implementations for functional interfaces.</p></div></section>
+<section class="unit" id="u5"><div class="eyebrow">UNIT V</div><h2>Exceptions, assertions and I/O fundamentals</h2>
+<div class="topic"><h3>1. Exceptions and Assertions</h3><p>An exception is an object representing an abnormal condition. Checked exceptions must be caught or declared; unchecked exceptions are subclasses of <code>RuntimeException</code> (or <code>Error</code> for serious JVM conditions).</p><pre>try {
+    int value = Integer.parseInt("42");
+    System.out.println(value);
+} catch (NumberFormatException ex) {
+    System.out.println("Invalid number");
+} finally {
+    System.out.println("Finished");
+}</pre><p><code>throw</code> raises an exception; <code>throws</code> declares possible exceptions in a method signature. Exceptions propagate up the call stack until handled. Use multiple catch clauses from more specific to more general types. Multi-catch uses <code>catch (IOException | SQLException ex)</code> when alternatives are unrelated.</p><p>Try-with-resources automatically closes resources implementing <code>AutoCloseable</code>. Custom exceptions express application-specific failure conditions. Assertions test developer assumptions and are enabled at runtime with <code>-ea</code>; they are not a replacement for validating external input.</p></div>
+<div class="topic"><h3>2. I/O Fundamentals</h3><p>Java I/O supports console input/output, files and streams. Byte streams handle raw bytes; character streams handle text with character encoding. Use buffered streams for efficient reading and writing.</p><pre>import java.io.*;
+
+try (BufferedReader reader =
+         new BufferedReader(new FileReader("input.txt"));
+     BufferedWriter writer =
+         new BufferedWriter(new FileWriter("output.txt"))) {
+    String line;
+    while ((line = reader.readLine()) != null) {
+        writer.write(line);
+        writer.newLine();
+    }
+}</pre><p>Serialization converts an object graph into a byte representation; deserialization reconstructs it. Only serialize trusted data: native Java deserialization of untrusted input is dangerous. For durable data interchange, prefer a well-defined format and explicit schema.</p></div></section>
+<section class="unit" id="u6"><div class="eyebrow">UNIT VI</div><h2>Collections and generics</h2>
+<div class="topic"><h3>1. Collections and Generics</h3><p>Generics allow classes and methods to work with types while retaining compile-time type checking. A generic class uses a type parameter such as <code>T</code>.</p><pre>class Box<T> {
+    private T value;
+    void set(T value) { this.value = value; }
+    T get() { return value; }
+}
+Box<String> box = new Box<>();
+box.set("TraceLab");</pre><p>The diamond operator (<code>new ArrayList&lt;&gt;()</code>) lets the compiler infer type arguments from context. Java generics use type erasure; primitive types use wrapper classes such as <code>Integer</code> and <code>Double</code>.</p><h4>ArrayList</h4><p>Resizable array implementation of <code>List</code>. Indexed get/set are typically O(1); insertion/removal in the middle requires shifting and is O(n).</p><h4>TreeSet</h4><p>Sorted set of unique elements. Typical operations are O(log n) with the standard balanced-tree implementation. Elements use natural ordering or a supplied comparator.</p><h4>HashMap</h4><p>Stores key-value pairs with unique keys. Average lookup/insert is typically O(1) with good hash distribution; worst-case behavior can be slower. Correct key behavior depends on consistent <code>equals()</code> and <code>hashCode()</code>.</p><h4>Deque</h4><p>Double-ended queue supports insertion/removal at both ends. <code>ArrayDeque</code> is a common implementation for queue and stack use cases.</p><pre>List<String> names = new ArrayList<>();
+names.add("Asha");
+names.add("Ravi");
+
+Set<Integer> ids = new TreeSet<>();
+ids.add(12);
+ids.add(4);
+
+Map<String, Integer> score = new HashMap<>();
+score.put("Asha", 91);
+
+Deque<String> queue = new ArrayDeque<>();
+queue.addLast("first");
+String item = queue.removeFirst();</pre><p>Ordering collections and hash-based collections serve different needs: choose based on whether ordering, uniqueness, key lookup or double-ended operations matter.</p></div></section>
+<section class="unit" id="practicals"><div class="eyebrow">PRACTICALS · AS LISTED IN THE SUPPLIED SYLLABUS</div><h2>List of Practical</h2><ol><li><b>Creating a Java Main Class:</b> Program to implement a Java class.</li><li><b>Managing Multiple Items:</b> Program to demonstrate the use of list of items.</li><li><b>Manipulating and Formatting the Data in Your Program:</b> Program to demonstrate uses of String and StringBuilder.</li><li><b>Describing Objects and Classes:</b> Program to demonstrate class instantiation and accessing attributes using an object.</li><li><b>Using Inheritance:</b> Program to demonstrate inheritance and its importance.</li><li><b>Overriding Methods, Polymorphism, and Static Classes:</b> Program to implement polymorphism and proper access control.</li><li><b>Abstract and Nested Classes:</b> Program to demonstrate abstract and nested classes.</li><li><b>Interfaces and Lambda Expressions:</b> Program to demonstrate inheritance through interfaces and use of lambda expressions.</li><li><b>Exceptions and Assertions:</b> Program to demonstrate exception-handling keywords and assertions.</li><li><b>I/O Fundamentals:</b> Program to implement read/write operations using console and file.</li><li><b>Generics:</b> Program to define a generic class and create generic collection.</li><li><b>Collections:</b> Program to implement ArrayList, HashMap, TreeSet and Deque.</li></ol><div class="callout"><b>Practical preparation method:</b> For each experiment, write the aim, algorithm, complete program, sample input/output and a short explanation of the main statements. Compile and test normal, boundary and invalid-input cases.</div></section>
+<section class="unit"><div class="eyebrow">REVISION</div><h2>High-value comparisons</h2><table><tr><th>Concepts</th><th>Core distinction</th></tr><tr><td>JDK / JVM</td><td>Development tools / bytecode execution runtime.</td></tr><tr><td>String / StringBuilder</td><td>Immutable text / mutable text builder.</td></tr><tr><td>Overloading / overriding</td><td>Same name, different parameters / subclass redefines inherited method.</td></tr><tr><td>Abstract class / interface</td><td>Shared state or implementation / type contract and multiple implementation inheritance.</td></tr><tr><td>throw / throws</td><td>Actually raises an exception / declares possible exceptions.</td></tr><tr><td>ArrayList / TreeSet / HashMap / Deque</td><td>Indexed list / sorted unique set / key-value map / double-ended queue.</td></tr></table><h3>Self-check questions</h3><ol><li>Explain how Java achieves platform independence and distinguish JDK, JRE and JVM.</li><li>Write a main class and explain each part of the main method signature.</li><li>Compare String and StringBuilder with examples.</li><li>Explain array traversal, nested loops and ArrayList operations.</li><li>Explain encapsulation and the four access levels.</li><li>Differentiate inheritance, overloading, overriding and runtime polymorphism.</li><li>Compare abstract classes and interfaces, including default methods and lambdas.</li><li>Explain checked and unchecked exceptions, try-with-resources and assertions.</li><li>Describe byte streams, character streams and serialization.</li><li>Compare ArrayList, TreeSet, HashMap and Deque with suitable use cases.</li></ol></section>
+<p class="muted">Source alignment: supplied CSE310 Programming in Java syllabus screenshots (Units I–VI and the separate practical list). Explanations and examples are original study notes. Check the course instructor's Java version and lab environment for version-specific details.</p>
+</main><div class="watermark">TRACELAB · STUDY NOTES</div></body></html>
