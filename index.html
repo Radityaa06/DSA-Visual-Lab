@@ -117,9 +117,8 @@ aside{top:76px;height:calc(100vh - 76px);padding:18px 14px}
 .topic-group summary::-webkit-details-marker{display:none}
 .topic-group summary:after{content:"＋";font-size:12px;color:var(--accent)}
 .topic-group[open] summary:after{content:"−"}
-.topic{display:flex;align-items:center;gap:8px;margin:2px 0;padding:8px 9px;border-radius:9px;font-size:12px;cursor:grab;transition:background .15s,transform .15s;color:var(--muted)}
-.topic:active{cursor:grabbing}.topic span{flex:1}.topic.active{background:var(--soft);color:var(--accent);font-weight:700}.topic.dragging{opacity:.35;transform:scale(.98)}.topic.drop-target{outline:1px dashed var(--accent);background:var(--soft)}
-.topic .drag-grip{font-size:13px;opacity:.35;cursor:grab}
+.topic{display:flex;align-items:center;gap:8px;margin:2px 0;padding:8px 9px;border-radius:9px;font-size:12px;cursor:pointer;transition:background .15s,color .15s;color:var(--muted)}
+.topic span{flex:1}.topic.active{background:var(--soft);color:var(--accent);font-weight:700}
 main{max-width:1500px;padding:30px clamp(16px,3vw,44px)}
 h1{font-size:clamp(26px,3vw,36px);line-height:1.15}
 #desc{margin-top:5px}
@@ -185,7 +184,7 @@ function sidebar(){
   out+='<section class="unit"><div class="unithead">'+u[0]+' · '+count+'/'+visible.length+'</div><div class="progress"><i style="width:'+count/visible.length*100+'%"></i></div><div class="topic-groups">';
   Object.entries(groups).forEach(([g,items],gi)=>{
    out+='<details class="topic-group" '+(q||gi===0?'open':'')+'><summary>'+g+' <span>'+items.length+'</span></summary>';
-   items.forEach(x=>{let active=cur.i===i&&cur.j===x.j;out+='<div class="topic '+(active?'active':'')+'" draggable="true" data-i="'+i+'" data-j="'+x.j+'" title="Drag to reorder within this unit"><span class="drag-grip">⠿</span><span>'+esc(x.name)+'</span>'+(done.has(i+"-"+x.j)?'<span aria-label="Completed">✓</span>':'')+'</div>'});
+   items.forEach(x=>{let active=cur.i===i&&cur.j===x.j;out+='<div class="topic '+(active?'active':'')+'" data-i="'+i+'" data-j="'+x.j+'"><span>'+esc(x.name)+'</span>'+(done.has(i+"-"+x.j)?'<span aria-label="Completed">✓</span>':'')+'</div>'});
    out+='</details>';
   });
   out+='</div></section>';
@@ -193,12 +192,6 @@ function sidebar(){
  $("#tree").innerHTML=out;
  let p=Math.round(done.size/topics.length*100);$("#pct").textContent=p+"%";$("#progress").style.width=p+"%";
 }
-let dragTopic=null;
-$("#tree").addEventListener("dragstart",e=>{const t=e.target.closest(".topic");if(!t)return;dragTopic=t;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",t.dataset.j);t.classList.add("dragging")});
-$("#tree").addEventListener("dragover",e=>{const t=e.target.closest(".topic");if(!t||!dragTopic||t.dataset.i!==dragTopic.dataset.i)return;e.preventDefault();t.classList.add("drop-target")});
-$("#tree").addEventListener("dragleave",e=>e.target.closest(".topic")?.classList.remove("drop-target"));
-$("#tree").addEventListener("drop",e=>{const t=e.target.closest(".topic");if(!t||!dragTopic||t.dataset.i!==dragTopic.dataset.i)return;e.preventDefault();const unit=units[+t.dataset.i][1],unitIndex=+t.dataset.i,from=+dragTopic.dataset.j,to=+t.dataset.j;if(from!==to){const completedNames=new Set(unit.filter((name,j)=>done.has(unitIndex+"-"+j)));const moved=unit.splice(from,1)[0];unit.splice(to,0,moved);for(let j=0;j<unit.length;j++)done.delete(unitIndex+"-"+j);unit.forEach((name,j)=>{if(completedNames.has(name))done.add(unitIndex+"-"+j)});topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j})));cur=topics.find(x=>x.i===unitIndex&&x.name===moved);}dragTopic=null;sidebar();render()});
-$("#tree").addEventListener("dragend",()=>{dragTopic=null;$("#tree").querySelectorAll(".topic").forEach(x=>x.classList.remove("dragging","drop-target"))});
 $("#tree").onclick=e=>{let t=e.target.closest(".topic");if(!t)return;cur=topics.find(x=>x.i===+t.dataset.i&&x.j===+t.dataset.j);stop();tab="Visualize";render()};
 $("#search").oninput=sidebar;
 $("#theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="dark"?"light":"dark";$("#theme").textContent=document.body.dataset.theme==="dark"?"☀":"☾"};
