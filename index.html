@@ -2675,11 +2675,11 @@ function renderArrayModule(c,n){
  if($("#arrayTraverse"))$("#arrayTraverse").onclick=()=>{const frames=values.map((v,i)=>({values:values.slice(),active:[i],done:Array.from({length:i},(_,j)=>j),comparisons:0,moves:0,message:"Visit A["+i+"] = "+v+". Move to the next index.",phase:"VISIT"}));frames.unshift({values:values.slice(),active:[],done:[],comparisons:0,moves:0,message:"Traversal begins at index 0.",phase:"START"});barTrace(frames,"Array traversal")};
  if($("#arrayAddress"))$("#arrayAddress").onclick=()=>{const bytes=4,base=4096;$("#arrayTrace").innerHTML='<div class="viz-message">For a 32-bit integer array: LOC(A[i]) = base + i × width = '+base+' + i × '+bytes+'. Example: A[3] is stored at byte address '+(base+3*bytes)+'. Addresses are illustrative, not actual browser memory addresses.</div>'};
  if($("#runMerge"))$("#runMerge").onclick=()=>{
-  const parse=id=>$("#"+id).value.split(",").map(x=>Number(x.trim()));
-  const left=parse("mergeA"),right=parse("mergeB");
-  if(!left.length||!right.length||left.some(x=>!Number.isFinite(x))||right.some(x=>!Number.isFinite(x)))return alert("Enter comma-separated numeric arrays.");
-  if(left.some((x,i)=>i>0&&left[i-1]>x)||right.some((x,i)=>i>0&&right[i-1]>x))return alert("Both input arrays must already be sorted in ascending order.");
-  let i=0,j=0,output=[],comparisons=0,moves=0,frames=[];
+  const parse=id=>{const raw=$("#"+id).value.trim();if(!raw)return null;const parts=raw.split(",").map(x=>x.trim());if(parts.some(x=>x===""))return null;const nums=parts.map(Number);return nums.every(Number.isFinite)?nums:null};
+   const left=parse("mergeA"),right=parse("mergeB");
+   if(!left||!right)return alert("Enter valid comma-separated numeric arrays for both sorted inputs.");
+   if(left.some((x,i)=>i>0&&left[i-1]>x)||right.some((x,i)=>i>0&&right[i-1]>x))return alert("Both input arrays must already be sorted in ascending order.");
+   let i=0,j=0,output=[],comparisons=0,moves=0,frames=[];
   const snap=(message,phase)=>frames.push({kind:"merge",left:left.slice(),right:right.slice(),output:output.slice(),i,j,comparisons,moves,message,phase});
   snap("Both input arrays are sorted. Compare the front elements.","INITIAL");
   while(i<left.length&&j<right.length){comparisons++;if(left[i]<=right[j]){output.push(left[i]);snap("A["+i+"] = "+left[i]+" is smaller or equal. Append it to output, then advance i.","TAKE A");i++}else{output.push(right[j]);snap("B["+j+"] = "+right[j]+" is smaller. Append it to output, then advance j.","TAKE B");j++}}
