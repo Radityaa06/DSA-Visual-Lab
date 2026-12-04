@@ -2842,12 +2842,12 @@ function renderTreeModule(c,n){
    if(op==="delete"){
     if(!node)snap(a,null,path,"NO CHANGE","Key not found; the tree is unchanged.");
     else{
-     const hasTwo=!!(node.l&&node.r);
-     if(hasTwo){let successor=node.r;while(successor.l)successor=successor.l;snap(a,successor.v,path,"SUCCESSOR","The target has two children. Locate its inorder successor: "+successor.v+".");}
+     const hasTwo=!!(node.l&&node.r);let successorValue=null;
+     if(hasTwo){let successor=node.r;while(successor.l)successor=successor.l;successorValue=successor.v;snap(a,successor.v,path,"SUCCESSOR","The target has two children. Locate its inorder successor: "+successor.v+".");}
      const remove=(current,value)=>{if(!current)return null;if(value<current.v)current.l=remove(current.l,value);else if(value>current.v)current.r=remove(current.r,value);else{if(!current.l)return current.r;if(!current.r)return current.l;let successor=current.r;while(successor.l)successor=successor.l;current.v=successor.v;current.r=remove(current.r,successor.v)}return current};
      root=remove(root,key);
      const preorder=[];const collect=current=>{if(!current)return;preorder.push(current.v);collect(current.l);collect(current.r)};collect(root);
-     snap(preorder,hasTwo?preorder.includes(key)?key:null:null,path,"RELINK",hasTwo?"Copy successor value into the target node, then delete the successor node (which has at most one child).":"Reconnect the parent to the target's only child or NULL.");
+     snap(preorder,successorValue,path,"RELINK",hasTwo?"Copy successor value into the target node, then delete the successor node (which has at most one child).":"Reconnect the parent to the target's only child or NULL.");
      snap(preorder,null,[],"COMPLETE","Deletion complete. The BST ordering property is preserved.");working=preorder;window.__bstValues=preorder;
     }
    }
