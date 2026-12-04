@@ -64,6 +64,15 @@ body.notes-open main>section[data-unit-active="true"]{display:block!important;po
 body.notes-open header{z-index:30}
 @media(max-width:600px){body.notes-open main>section[data-unit-active="true"]{inset:58px 0 0!important;height:calc(100dvh - 58px)!important;padding:20px 16px 50px!important}body.notes-open header{padding:9px 12px}body.notes-open header span{font-size:10px}}
 @media print{body.notes-open{overflow:visible}body.notes-open main>section[data-unit-active="true"]{position:static!important;height:auto!important;overflow:visible!important;padding:20px!important}.notes-back{display:none!important}}
+/* Dedicated document route for a selected unit */
+body.document-page main>.hero,body.document-page main>.radial-wrap{display:none!important}
+body.document-page main{max-width:1000px;margin:24px auto;padding-bottom:60px}
+body.document-page main>section:not([data-unit-active="true"]){display:none!important}
+body.document-page main>section[data-unit-active="true"]{display:block!important;margin:0;padding:30px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.return-study{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+.return-study:hover{border-color:var(--accent);transform:translateX(-2px)}
+@media(max-width:600px){body.document-page main{margin:12px auto;padding:0 12px 35px}body.document-page main>section[data-unit-active="true"]{padding:18px 15px}header nav{gap:5px}header nav .return-study{font-size:11px;padding:7px 9px}}
+@media print{body.document-page main{margin:0;padding:0}body.document-page main>section[data-unit-active="true"]{border:0;padding:0}.return-study{display:none!important}}
 </style></head><body>
 <header><b>TRACELAB</b><span>CSE310 · PROGRAMMING IN JAVA · DETAILED NOTES</span><nav><a class="btn" href="../index.html">Course site</a><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Theme</button><button onclick="printAllNotes()">Print full notes / Save PDF</button></nav></header>
 <main>
@@ -239,12 +248,10 @@ function printUnit(id){document.body.setAttribute('data-print-unit',id);window.a
 function printAllNotes(){document.body.removeAttribute('data-print-unit');window.print();}
 </script>
 <script>
-(()=>{const wheel=document.querySelector('.radial-wheel');if(!wheel)return;const items=[...wheel.querySelectorAll('.radial-item')],label=document.getElementById('radial-current');let active=0;
-function back(){document.body.classList.remove('notes-open');const activeSection=document.querySelector('main>section[data-unit-active="true"]');if(activeSection){activeSection.removeAttribute('data-unit-active');const backButton=activeSection.querySelector('.notes-back');if(backButton)backButton.remove();}history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function openUnit(i,writeHash=true){active=(i+items.length)%items.length;const id=items[active].dataset.target;items.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===active)));if(label)label.textContent=items[active].dataset.label;document.querySelectorAll('main>section').forEach(el=>{el.removeAttribute('data-unit-active');const old=el.querySelector('.notes-back');if(old)old.remove();});const section=document.getElementById(id);if(!section)return;section.dataset.unitActive='true';const backButton=document.createElement('button');backButton.className='notes-back';backButton.type='button';backButton.innerHTML='&#8592; Back to unit selector';backButton.addEventListener('click',back);section.insertBefore(backButton,section.firstChild);document.body.classList.add('notes-open');if(writeHash)history.replaceState(null,'','#'+id);section.scrollTop=0;}
-items.forEach((b,i)=>b.addEventListener('click',()=>openUnit(i,true)));
-wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();active=(active+1)%items.length;items[active].focus()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();active=(active+items.length-1)%items.length;items[active].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();openUnit(active,true)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('notes-open'))back()});
-const initial=location.hash.match(/^#(u[1-6]|practicals)$/);if(initial){const idx=items.findIndex(b=>b.dataset.target===initial[1]);openUnit(idx>=0?idx:0,false)}else{document.body.classList.remove('notes-open');document.querySelectorAll('main>section').forEach(el=>el.removeAttribute('data-unit-active'));}
+(()=>{const wheel=document.querySelector('.radial-wheel');if(!wheel)return;const items=[...wheel.querySelectorAll('.radial-item')];const params=new URLSearchParams(location.search);const requested=params.get('unit');const valid=/^(u[1-6]|practicals)$/.test(requested||'');
+if(valid){const section=document.getElementById(requested);if(section){document.body.classList.add('document-page');section.dataset.unitActive='true';const nav=document.querySelector('header nav');if(nav&&!nav.querySelector('.return-study')){const back=document.createElement('a');back.className='return-study';back.href=location.pathname;back.textContent='← Return to Study Notes';nav.prepend(back);}const title=section.querySelector('h2');if(title)document.title=title.textContent+' | TraceLab Study Notes';}}
+function openUnit(id){if(!/^(u[1-6]|practicals)$/.test(id))return;location.href=location.pathname+'?unit='+encodeURIComponent(id);}
+items.forEach((button)=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
+let active=0;wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();active=(active+1)%items.length;items[active].focus()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();active=(active+items.length-1)%items.length;items[active].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();openUnit(items[active].dataset.target)}});
 })();
 </script></body></html>
