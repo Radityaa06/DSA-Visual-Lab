@@ -7880,4 +7880,67 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  #content,.tl-course-home{width:100%!important;max-width:1500px!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important}
 }
 </style>
+
+<style id="tracelab-mobile-tablet-header-controls">
+/* Keep mobile/tablet header controls separate from the desktop header. */
+@media (max-width:1024px){
+ header.top{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:center!important;
+  gap:9px 12px!important;
+ }
+ header.top>.brand{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  min-width:0!important;
+ }
+ header.top>.search-wrap{
+  grid-column:1/-1!important;
+  grid-row:2!important;
+  width:100%!important;
+  min-width:0!important;
+ }
+ header.top>.subject-switch-wrap{
+  grid-column:1!important;
+  grid-row:3!important;
+  justify-self:start!important;
+  align-self:center!important;
+  display:block!important;
+  min-width:0!important;
+ }
+ header.top>.compiler-wrap{display:none!important}
+ header.top>.topActions{
+  grid-column:2!important;
+  grid-row:3!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:0!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+ header.top>.topActions>*{display:none!important}
+ header.top>.topActions>#labs{display:none!important}
+ header.top>.topActions>#theme{
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  flex:0 0 42px!important;
+  margin:0!important;
+ }
+ header.top>.subject-switch-wrap .subject-switch{
+  min-height:42px!important;
+  height:42px!important;
+  min-width:112px!important;
+  padding:0 12px!important;
+ }
+}
+</style>
+
 </body></html>
