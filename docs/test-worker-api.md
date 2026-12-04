@@ -125,3 +125,14 @@ The Access application, policy, and identity provider were read back successfull
 - Post-deployment Cloudflare settings read-back confirms `DB` remains bound to isolated database `tracelab-course-test`.
 - Post-deployment D1 read-back: 7 subjects, 7 versions, 0 published versions, 0 audit events; no rows were written by this UI deployment.
 - Browser-level visual and interaction testing of the refreshed interface remains pending user confirmation. Production frontend and production data remain untouched.
+
+
+## JSON file import — 2026-12-04
+
+- Added an `Import JSON file` control to the subject draft editor. It accepts `.json` files through the browser file picker.
+- Imports either a raw course content object or the dashboard's exported wrapper format containing a nested `content` object.
+- The imported `subjectCode` must exactly match the currently open subject; malformed JSON, non-object JSON, mismatched subjects, and files larger than 1 MiB are rejected before any save request.
+- Import only populates the editor. It does not write to D1 until the administrator explicitly selects `Save as new draft`; existing versions remain immutable.
+- Deployment ID: `ba7198c83a6f4e7ebc37b22259fea8b7`.
+- Post-deployment read-back confirms the D1 binding still points to `tracelab-course-test`; database counts remain 7 subjects, 7 versions, and 0 audit events. No course rows were written by deployment.
+- Browser file-picker interaction and a real upload/save have not yet been exercised by the administrator.
