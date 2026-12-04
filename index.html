@@ -4,10 +4,10 @@
 <meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-title" content="TraceLab">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="/assets/tracelab-favicon.svg?v=6">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=6">
-<link rel="shortcut icon" href="/assets/favicon-48.png?v=6">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=6">
+<link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=7">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=7">
+<link rel="shortcut icon" href="assets/favicon-48.png?v=7">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=7">
 <meta property="og:site_name" content="TraceLab">
 <meta property="og:title" content="TraceLab — CSE205 DSA Learning Lab">
 <meta property="og:description" content="Learn, visualize and practice Data Structures and Algorithms.">
@@ -2272,10 +2272,36 @@ header.top #theme:hover{border-color:var(--accent)!important;background:var(--so
  header.top #labs{min-width:0!important;flex:1!important}
 }
 @media(prefers-reduced-motion:reduce){header.top *{transition:none!important}}
+
+/* Correctly scoped TraceLab premium theme override */
+
+:root{
+ --bg:#f5f3ef!important;--panel:#fffdfa!important;--ink:#211f1b!important;--muted:#77736d!important;--line:#e5dfd5!important;
+ --accent:#b18a50!important;--accent-strong:#8f6c3c!important;--soft:#f4ead9!important;--accent-soft:#f4ead9!important;
+ --amber:#c49a58!important;--blue:#9a815d!important;--cyan:#b18a50!important;--pink:#b98972!important;
+ --shadow:0 14px 38px rgba(52,42,26,.08)!important;
+}
+[data-theme=dark],body[data-theme=dark]{
+ --bg:#111214!important;--panel:#191a1d!important;--ink:#f3f0e9!important;--muted:#aaa49a!important;--line:#343438!important;
+ --accent:#e2c18e!important;--accent-strong:#f0d4a7!important;--soft:#30291f!important;--accent-soft:#30291f!important;
+ --amber:#e2c18e!important;--blue:#c9a56e!important;--cyan:#e2c18e!important;--pink:#c9a56e!important;
+ --shadow:0 16px 42px rgba(0,0,0,.28)!important;
+}
+body{background:var(--bg)!important;color:var(--ink)!important}
+.top,.panel,.card,.modal,.drawer,.sidebar,.course-map,.content-card,.topic-card,.practice-card,.quiz-card{
+ background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important;
+}
+button.primary,.primary,.active-tab,.tab.active,.nav-link.active,.unit.active,.topic.active{
+ background:linear-gradient(135deg,var(--accent),var(--accent-strong))!important;color:#fff!important;border-color:transparent!important;
+ box-shadow:0 6px 18px rgba(177,138,80,.18)!important;
+}
+button:not(.primary):hover,.topic:hover,.unit:hover,.nav-link:hover{border-color:var(--accent)!important}
+input,textarea,select,pre,code{border-color:var(--line)!important}
+:focus-visible{outline-color:var(--accent)!important}
 </style>
 </head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
- <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=6" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
+ <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=7" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
  <div class="topActions">
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
@@ -4156,27 +4182,3 @@ window.addEventListener("pageshow",event=>{
  }
 });
 </script></body></html>
-/* TraceLab premium champagne theme override */
-:root{
- --bg:#f5f3ef!important;--panel:#fffdfa!important;--ink:#211f1b!important;--muted:#77736d!important;--line:#e5dfd5!important;
- --accent:#b18a50!important;--accent-strong:#8f6c3c!important;--soft:#f4ead9!important;--accent-soft:#f4ead9!important;
- --amber:#c49a58!important;--blue:#9a815d!important;--cyan:#b18a50!important;--pink:#b98972!important;
- --shadow:0 14px 38px rgba(52,42,26,.08)!important;
-}
-[data-theme=dark],body[data-theme=dark]{
- --bg:#111214!important;--panel:#191a1d!important;--ink:#f3f0e9!important;--muted:#aaa49a!important;--line:#343438!important;
- --accent:#e2c18e!important;--accent-strong:#f0d4a7!important;--soft:#30291f!important;--accent-soft:#30291f!important;
- --amber:#e2c18e!important;--blue:#c9a56e!important;--cyan:#e2c18e!important;--pink:#c9a56e!important;
- --shadow:0 16px 42px rgba(0,0,0,.28)!important;
-}
-body{background:var(--bg)!important;color:var(--ink)!important}
-.top,.panel,.card,.modal,.drawer,.sidebar,.course-map,.content-card,.topic-card,.practice-card,.quiz-card{
- background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important;
-}
-button.primary,.primary,.active-tab,.tab.active,.nav-link.active,.unit.active,.topic.active{
- background:linear-gradient(135deg,var(--accent),var(--accent-strong))!important;color:#fff!important;border-color:transparent!important;
- box-shadow:0 6px 18px rgba(177,138,80,.18)!important;
-}
-button:not(.primary):hover,.topic:hover,.unit:hover,.nav-link:hover{border-color:var(--accent)!important}
-input,textarea,select,pre,code{border-color:var(--line)!important}
-:focus-visible{outline-color:var(--accent)!important}
