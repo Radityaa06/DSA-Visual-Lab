@@ -2344,32 +2344,53 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 </style>
 <style id="tracelab-study-notes-link">.study-notes-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}.study-notes-link:hover{border-color:var(--accent);color:var(--accent)}@media(max-width:620px){.study-notes-link{min-height:36px}}</style>
 <style id="tracelab-opening-animation">
-/* TraceLab opening sequence */
-#tracelab-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#171611;color:#f7f2e8;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+/* TraceLab — editorial launch sequence */
+#tracelab-intro{--tl-ink:#f3f0e8;--tl-muted:#aaa99f;--tl-accent:#d4c69c;position:fixed;inset:0;z-index:99999;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;overflow:hidden;background:#101820;color:var(--tl-ink);opacity:1;visibility:visible;transition:opacity .75s cubic-bezier(.22,.7,.2,1),visibility .75s}
+#tracelab-intro:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.035),transparent 42%),radial-gradient(ellipse at 18% 52%,rgba(93,125,130,.22),transparent 46%),radial-gradient(ellipse at 88% 10%,rgba(192,168,117,.11),transparent 36%);pointer-events:none}
+#tracelab-intro:after{content:"";position:absolute;inset:24px;border:1px solid rgba(236,231,215,.12);pointer-events:none}
 #tracelab-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-#tracelab-intro .intro-glow{position:absolute;width:min(72vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(201,167,109,.16),rgba(201,167,109,.035) 42%,transparent 70%);filter:blur(8px);animation:introPulse 2.2s ease-in-out infinite}
-#tracelab-intro .intro-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px;text-align:center;animation:introRise .8s cubic-bezier(.2,.8,.2,1) both}
-#tracelab-intro .intro-mark{position:relative;width:76px;height:76px;display:grid;place-items:center;border:1px solid rgba(220,190,139,.42);border-radius:24px;background:linear-gradient(145deg,rgba(220,190,139,.18),rgba(220,190,139,.035));box-shadow:0 16px 60px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12);transform:rotate(-7deg);animation:introMark .9s cubic-bezier(.2,.8,.2,1) both}
-#tracelab-intro .intro-mark svg{width:42px;height:42px;overflow:visible;transform:rotate(7deg)}
-#tracelab-intro .intro-mark path{fill:none;stroke:#d7b77e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110;animation:introDraw 1.05s .25s ease forwards}
-#tracelab-intro .intro-name{font:800 27px/1.1 system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;margin-left:.17em}
-#tracelab-intro .intro-tag{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#b8a27e}
-#tracelab-intro .intro-track{width:142px;height:2px;margin-top:7px;overflow:hidden;background:rgba(255,255,255,.13);border-radius:4px}
-#tracelab-intro .intro-track span{display:block;width:100%;height:100%;background:#d7b77e;transform:scaleX(0);transform-origin:left;animation:introProgress 1.35s .2s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes introPulse{50%{transform:scale(1.12);opacity:.65}}
-@keyframes introRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes introMark{from{opacity:0;transform:rotate(-18deg) scale(.76)}to{opacity:1;transform:rotate(-7deg) scale(1)}}
-@keyframes introDraw{to{stroke-dashoffset:0}}
-@keyframes introProgress{to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-mark path{stroke-dashoffset:0}#tracelab-intro .intro-track span{transform:scaleX(1)}}
+#tracelab-intro .intro-visual{position:relative;display:grid;place-items:center;min-height:100vh;overflow:hidden}
+#tracelab-intro .intro-orbit{position:relative;width:min(66vh,520px);aspect-ratio:1;border:1px solid rgba(212,198,156,.2);border-radius:50%;display:grid;place-items:center;animation:tlOrbitIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+#tracelab-intro .intro-orbit:before,#tracelab-intro .intro-orbit:after{content:"";position:absolute;border:1px solid rgba(212,198,156,.16);border-radius:50%}
+#tracelab-intro .intro-orbit:before{inset:12%}
+#tracelab-intro .intro-orbit:after{inset:27%;border-style:dashed;animation:tlSpin 28s linear infinite}
+#tracelab-intro .intro-cross{position:absolute;width:145%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,198,156,.35),transparent);transform:rotate(-36deg)}
+#tracelab-intro .intro-cross.v{transform:rotate(54deg)}
+#tracelab-intro .intro-core{position:relative;width:112px;height:112px;display:grid;place-items:center;border:1px solid rgba(212,198,156,.55);border-radius:32px;background:linear-gradient(145deg,rgba(212,198,156,.18),rgba(255,255,255,.025));box-shadow:0 24px 90px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.13);animation:tlCoreIn 1s .2s cubic-bezier(.2,.8,.2,1) both}
+#tracelab-intro .intro-core img{width:62px;height:62px;object-fit:contain;filter:brightness(0) saturate(100%) invert(85%) sepia(17%) saturate(510%) hue-rotate(5deg) brightness(95%)}
+#tracelab-intro .intro-node{position:absolute;width:9px;height:9px;border-radius:50%;background:#d4c69c;box-shadow:0 0 20px rgba(212,198,156,.7)}
+#tracelab-intro .intro-node.n1{top:16%;left:25%}
+#tracelab-intro .intro-node.n2{right:13%;top:46%;width:6px;height:6px}
+#tracelab-intro .intro-node.n3{bottom:18%;left:33%;width:6px;height:6px}
+#tracelab-intro .intro-index{position:absolute;left:9%;bottom:10%;font:600 9px/1.5 ui-monospace,monospace;letter-spacing:.18em;color:rgba(243,240,232,.45)}
+#tracelab-intro .intro-copy{position:relative;z-index:1;max-width:590px;padding:10vh clamp(30px,7vw,110px) 10vh 3vw;animation:tlCopyIn .9s .18s cubic-bezier(.2,.8,.2,1) both}
+#tracelab-intro .intro-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:34px;color:var(--tl-accent);font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+#tracelab-intro .intro-eyebrow:before{content:"";width:30px;height:1px;background:var(--tl-accent)}
+#tracelab-intro .intro-name{margin:0;font:500 clamp(52px,7.5vw,104px)/.9 Georgia,"Times New Roman",serif;letter-spacing:-.075em}
+#tracelab-intro .intro-name span{display:block;color:var(--tl-accent);font-style:italic;font-weight:400;margin-left:.65em}
+#tracelab-intro .intro-tag{margin:30px 0 0;color:var(--tl-muted);font:500 11px/1.8 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+#tracelab-intro .intro-bottom{display:flex;align-items:center;gap:18px;margin-top:58px}
+#tracelab-intro .intro-track{width:min(180px,42vw);height:2px;overflow:hidden;background:rgba(255,255,255,.16)}
+#tracelab-intro .intro-track span{display:block;width:100%;height:100%;background:var(--tl-accent);transform:scaleX(0);transform-origin:left;animation:tlProgress 2s .35s cubic-bezier(.4,0,.2,1) forwards}
+#tracelab-intro .intro-status{color:rgba(243,240,232,.52);font:600 9px/1.4 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}
+@keyframes tlOrbitIn{from{opacity:0;transform:scale(.84) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes tlCoreIn{from{opacity:0;transform:scale(.6) rotate(20deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes tlCopyIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tlSpin{to{transform:rotate(360deg)}}
+@keyframes tlProgress{to{transform:scaleX(1)}}
+@media(max-width:760px){#tracelab-intro{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:5vh 0 8vh}#tracelab-intro:after{inset:12px}#tracelab-intro .intro-visual{min-height:0;align-self:end}#tracelab-intro .intro-orbit{width:min(48vh,68vw)}#tracelab-intro .intro-core{width:82px;height:82px;border-radius:25px}#tracelab-intro .intro-core img{width:48px;height:48px}#tracelab-intro .intro-index{left:8%;bottom:3%;font-size:8px}#tracelab-intro .intro-copy{padding:2vh 12vw 0;align-self:start}#tracelab-intro .intro-eyebrow{margin-bottom:20px}#tracelab-intro .intro-name{font-size:clamp(54px,15vw,82px)}#tracelab-intro .intro-tag{margin-top:18px;font-size:9px}#tracelab-intro .intro-bottom{margin-top:30px}}
+@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-track span{transform:scaleX(1)}}
 </style></head><body data-theme="light">
 <div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
- <div class="intro-glow" aria-hidden="true"></div>
- <div class="intro-content">
-  <div class="intro-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 34V14h12M8 24h13l7-10h12M21 24l7 10h12M28 14v20"/></svg></div>
-  <div class="intro-name">TraceLab</div>
-  <div class="intro-tag">Think · Trace · Understand</div>
-  <div class="intro-track" aria-hidden="true"><span></span></div>
+ <div class="intro-visual" aria-hidden="true">
+  <div class="intro-orbit"><span class="intro-cross"></span><span class="intro-cross v"></span><span class="intro-node n1"></span><span class="intro-node n2"></span><span class="intro-node n3"></span><div class="intro-core"><img src="assets/tracelab-mark.svg?v=8" alt=""></div></div>
+  <div class="intro-index">TL / 001<br>LEARNING SYSTEM</div>
+ </div>
+ <div class="intro-copy">
+  <div class="intro-eyebrow">A clearer way to think</div>
+  <h1 class="intro-name">Trace<span>Lab.</span></h1>
+  <p class="intro-tag">Think deeply. Trace clearly. Understand completely.</p>
+  <div class="intro-bottom"><div class="intro-track" aria-hidden="true"><span></span></div><span class="intro-status">Preparing your workspace</span></div>
  </div>
 </div>
 
@@ -5770,11 +5791,12 @@ html:`<!doctype html>
 (function(){
  const intro=document.getElementById("tracelab-intro");
  if(!intro)return;
- const finish=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),650)};
+ let closed=false;
+ const finish=()=>{if(closed)return;closed=true;intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),800)};
  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
  intro.addEventListener("click",finish,{once:true});
- window.addEventListener("load",()=>window.setTimeout(finish,1450),{once:true});
- window.setTimeout(finish,4200);
+ window.addEventListener("load",()=>window.setTimeout(finish,2350),{once:true});
+ window.setTimeout(finish,5000);
 })();
 </script>
 </body>
