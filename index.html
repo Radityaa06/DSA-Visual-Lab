@@ -233,7 +233,26 @@ function renderGraphModule(c,n){
   $("#graphReset").onclick=()=>$("#graphStatus").textContent="Start vertex 0. "+explanation;
 }function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
 function learn(c){c.innerHTML=`<div class="card"><h3>${esc(cur.name)}</h3><p>${esc(cur.name)} belongs to Unit ${cur.i+1}. Understand its representation, supported operations and state changes. Trace a small example by hand. Check empty, single-element and boundary cases. Explain the invariant after each operation. State time and space complexity in terms of input size.</p><b>Mnemonic</b><p>R-O-T-C: Representation → Operation → Trace → Complexity.</p><b>Common mistakes</b><ul><li>Skipping boundary conditions.</li><li>Changing links before saving references.</li><li>Using binary search on unsorted data.</li><li>Confusing stack LIFO with queue FIFO.</li></ul></div>`}
-function pseudoView(c){let lines=pseudo[cur.name]||["initialize structure","read current item","check operation condition","update index or pointer","repeat until complete"],hot=steps[idx]?.line||0;c.innerHTML='<div class="card"><h3>Pseudocode · current step highlighted</h3><pre>'+lines.map((x,i)=>(i===hot?'▶ ':'  ')+(i+1)+'. '+esc(x)).join('\n')+'</pre></div>'}
+function pseudoView(c){
+ const n=cur.name.toLowerCase();let lines=[];
+ if(n.includes("bubble"))lines=["for each pass i from 0 to n-2","for j from 0 to n-i-2","compare A[j] and A[j+1]","if A[j] > A[j+1], swap them","largest unsorted item is fixed"];
+ else if(n.includes("insertion sort"))lines=["for i from 1 to n-1","key = A[i]; j = i-1","while j >= 0 and A[j] > key","A[j+1] = A[j]; j = j-1","A[j+1] = key"];
+ else if(n.includes("selection sort"))lines=["for i from 0 to n-2","min = i","for j from i+1 to n-1","if A[j] < A[min], min = j","swap A[i] and A[min]"];
+ else if(n.includes("binary search"))lines=["low = 0; high = n-1","while low <= high","mid = low + (high-low)/2","if A[mid] == key, return mid","if A[mid] < key, low = mid+1","else high = mid-1","return not found"];
+ else if(n.includes("linear search")||n.includes("searching"))lines=["for i from 0 to n-1","if A[i] == key, return i","return not found"];
+ else if(n.includes("array")||n.includes("merging"))lines=["validate index and capacity","for insertion: shift items right from end to index","write new value at index","for deletion: shift later items left","update logical size"];
+ else if(n.includes("linked")||n.includes("two-way"))lines=["allocate a new node","locate predecessor or target node","save neighbouring links","update next pointer(s)","for doubly list, update previous pointer(s)","release deleted node"];
+ else if(n.includes("stack"))lines=["initialize TOP = -1 or HEAD = NULL","PUSH: check overflow","place item at TOP / list head","POP: check underflow","read and remove TOP / list head"];
+ else if(n.includes("polish")||n.includes("expression"))lines=["scan expression from left to right","send operands to output / operand stack","push operators according to precedence","pop operators at closing parenthesis or lower precedence","pop remaining operators","evaluate postfix using operand stack"];
+ else if(n.includes("queue")||n.includes("deque")||n.includes("priority"))lines=["initialize FRONT and REAR","ENQUEUE: check overflow and add at REAR","DEQUEUE: check underflow and remove FRONT","priority queue: select item by priority","deque: allow operations at both ends"];
+ else if(n.includes("recursion")||n.includes("hanoi"))lines=["define a base case","if n == 0, return","solve smaller subproblem recursively","perform current operation","solve remaining subproblem recursively"];
+ else if(n.includes("tree")||n.includes("traversal")||n.includes("bst"))lines=["if node == NULL, return","preorder: visit root before children","recursively process left subtree","inorder: visit root between subtrees","recursively process right subtree","postorder: visit root after children","BST operations follow key comparisons"];
+ else if(n.includes("heap"))lines=["insert key at final array position","compare key with parent","swap upward while heap property is violated","replace root with last item for deletion","sift replacement down using larger child","stop when heap property is restored"];
+ else if(n.includes("hash"))lines=["compute index = hash(key)","if slot is occupied, resolve collision","chaining: use bucket linked list","linear probing: test next slot","quadratic probing: test quadratic offsets","double hashing: use second hash as step"];
+ else if(n.includes("graph")||n.includes("bfs")||n.includes("dfs")||n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd"))lines=["represent vertices and edges","BFS: enqueue start and mark visited","DFS: recurse / push an unvisited neighbour","Dijkstra: settle minimum tentative distance","Bellman-Ford: relax every edge V-1 times","Floyd-Warshall: test each vertex as intermediate"];
+ else lines=["identify input and data structure","initialize required state","check preconditions and boundary cases","perform the operation","report result and complexity"];
+ c.innerHTML='<div class="card"><h3>Algorithm · '+esc(cur.name)+'</h3><p class="muted">Topic-specific pseudocode sequence.</p><pre>'+lines.map((x,i)=>(i+1)+'. '+esc(x)).join('\n')+'</pre></div>';
+}
 const cppExamples = {
 "complexity": `#include <iostream>
 using namespace std;
@@ -589,27 +608,47 @@ int main() {
     return 0;
 }`
 };
-function codeView(c) {
-    const name = cur.name.toLowerCase();
-    let key = "sort";
-    if (name.includes("complexity") || name.includes("notation") || name.includes("big-o") || name.includes("omega") || name.includes("theta")) key = "complexity";
-    else if (name.includes("doubly") || name.includes("two-way")) key = "doubly";
-    else if (name.includes("linked") || name.includes("header")) key = "linked";
-    else if (name.includes("stack") || name.includes("polish") || name.includes("expression")) key = "stack";
-    else if (name.includes("queue") || name.includes("deque")) key = "queue";
-    else if (name.includes("recurs") || name.includes("hanoi")) key = "recursion";
-    else if (name.includes("binary search tree") || name.includes("bst")) key = "bst";
-    else if (name.includes("tree") || name.includes("traversal")) key = "tree";
-    else if (name.includes("heap")) key = "heap";
-    else if (name.includes("hash") || name.includes("probing")) key = "hash";
-    else if (name.includes("graph") || name.includes("breadth") || name.includes("depth") || name.includes("dijkstra") || name.includes("bellman") || name.includes("floyd")) key = "graph";
-    else if (name.includes("search")) key = "search";
-    else if (name.includes("array")) key = "array";
-    const src = cppExamples[key];
-    c.innerHTML = '<div class="card"><div class="row"><b>C++17 · ' + esc(cur.name) + '</b><button id="copy">Copy code</button></div><pre id="src">' + esc(src) + '</pre><small class="muted">Readable, commented example. Compile with: g++ -std=c++17 main.cpp -o main</small></div>';
-    $("#copy").onclick = () => navigator.clipboard?.writeText(src).then(() => $("#copy").textContent = "Copied");
+function codeView(c){
+ const n=cur.name.toLowerCase();let key="array";
+ if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("notation"))key="complexity";
+ else if(n.includes("doubly")||n.includes("two-way"))key="doubly";
+ else if(n.includes("linked")||n.includes("header"))key="linked";
+ else if(n.includes("stack")||n.includes("polish")||n.includes("expression"))key="stack";
+ else if(n.includes("queue")||n.includes("deque")||n.includes("priority"))key="queue";
+ else if(n.includes("recurs")||n.includes("hanoi"))key="recursion";
+ else if(n.includes("bst")||n.includes("binary search tree"))key="bst";
+ else if(n.includes("tree")||n.includes("traversal"))key="tree";
+ else if(n.includes("heap"))key="heap";
+ else if(n.includes("hash")||n.includes("probing"))key="hash";
+ else if(n.includes("graph")||n.includes("breadth")||n.includes("depth")||n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd"))key="graph";
+ else if(n.includes("search"))key="search";
+ else if(n.includes("sort"))key="sort";
+ const src=cppExamples[key]||cppExamples.array;
+ c.innerHTML='<div class="card"><div class="row"><b>C++17 · '+esc(cur.name)+'</b><button id="copy">Copy code</button></div><pre>'+esc(src)+'</pre><small class="muted">Reference implementation for this topic family. Compile with g++ -std=c++17 main.cpp -o main.</small></div>';
+ $("#copy").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copy").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
 }
-function complexity(c){let b="O(n)",avg="O(n)",w="O(n)",sp="O(1)";if(cur.name==="Bubble sort"){b="O(n)";avg=w="O(n²)"}if(cur.name==="Insertion sort"){b="O(n)";avg=w="O(n²)"}if(cur.name==="Selection sort")b=avg=w="O(n²)";if(cur.name==="Linear search"){b="O(1)";avg=w="O(n)"}if(cur.name==="Binary search"){b="O(1)";avg=w="O(log n)"}if(cur.name==="Merge sort"){b=avg=w="O(n log n)";sp="O(n)"}if(cur.name==="Quick sort"){b=avg="O(n log n)";w="O(n²)"}c.innerHTML=`<div class="card"><h3>Complexity profile</h3><table><tr><th>Case</th><th>Time</th><th>Space</th></tr><tr><td>Best</td><td>${b}</td><td rowspan="3">${sp}</td></tr><tr><td>Average</td><td>${avg}</td></tr><tr><td>Worst</td><td>${w}</td></tr></table><p class="muted">Complexity depends on the operation and implementation. State assumptions in exam answers.</p></div>`}
+function complexity(c){
+ const n=cur.name.toLowerCase();let rows=[];
+ const add=(op,b,a,w,s="O(1)")=>rows.push([op,b,a,w,s]);
+ if(n.includes("bubble"))add("Bubble sort","O(n)","O(n²)","O(n²)");
+ else if(n.includes("insertion sort"))add("Insertion sort","O(n)","O(n²)","O(n²)");
+ else if(n.includes("selection sort"))add("Selection sort","O(n²)","O(n²)","O(n²)");
+ else if(n.includes("merge sort"))add("Merge sort","O(n log n)","O(n log n)","O(n log n)","O(n)");
+ else if(n.includes("quick sort"))add("Quick sort","O(n log n)","O(n log n)","O(n²)","O(log n) average; O(n) worst");
+ else if(n.includes("binary search"))add("Binary search","O(1)","O(log n)","O(log n)");
+ else if(n.includes("linear search")||n.includes("searching"))add("Linear search","O(1)","O(n)","O(n)");
+ else if(n.includes("array")){add("Access","O(1)","O(1)","O(1)");add("Insert/delete at arbitrary index","O(1) end insert with capacity","O(n)","O(n)");add("Traversal","O(n)","O(n)","O(n)")}
+ else if(n.includes("linked")||n.includes("two-way")){add("Search / access by position","O(1) at head","O(n)","O(n)");add("Insert/delete when node known","O(1)","O(1)","O(1)");add("Insert/delete by value","O(1)","O(n)","O(n)")}
+ else if(n.includes("stack"))add("Push / pop / peek","O(1)","O(1)","O(1)");
+ else if(n.includes("queue")||n.includes("deque")||n.includes("priority")){add("Enqueue/dequeue (circular queue)","O(1)","O(1)","O(1)");if(n.includes("priority"))add("Heap insert/remove","O(log n)","O(log n)","O(log n)")}
+ else if(n.includes("tree")||n.includes("bst")||n.includes("traversal")){add("BST search/insert/delete","O(1) best","O(log n) average","O(n) skewed","O(h)");add("Traversal","O(n)","O(n)","O(n)","O(h)")}
+ else if(n.includes("heap")){add("Peek maximum","O(1)","O(1)","O(1)");add("Insert / delete root","O(log n)","O(log n)","O(log n)");add("Build heap","O(n)","O(n)","O(n)")}
+ else if(n.includes("hash"))add("Search/insert/delete","O(1) expected","O(1) expected","O(n) worst");
+ else if(n.includes("bfs")||n.includes("dfs")||n.includes("graph")){add("BFS / DFS adjacency list","O(V+E)","O(V+E)","O(V+E)","O(V)");if(n.includes("dijkstra"))add("Dijkstra with binary heap","—","O((V+E) log V)","O((V+E) log V)","O(V)");if(n.includes("bellman"))add("Bellman-Ford","—","O(VE)","O(VE)","O(V)");if(n.includes("floyd"))add("Floyd-Warshall","—","O(V³)","O(V³)","O(V²)")}
+ else if(n.includes("hanoi")||n.includes("recursion"))add("Tower of Hanoi","—","O(2ⁿ)","O(2ⁿ)","O(n) call stack");
+ else add("Depends on operation","—","State assumptions","State worst case");
+ c.innerHTML='<div class="card"><h3>Complexity · '+esc(cur.name)+'</h3><table><tr><th>Operation</th><th>Best</th><th>Average</th><th>Worst</th><th>Auxiliary space</th></tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</table><p class="muted">Bounds depend on representation and implementation. A BST can degrade to O(n) when skewed.</p></div>';
+}
 function practice(c){c.innerHTML='<div class="card"><h3>Exam practice</h3>'+[`Define ${cur.name}.`,`Write its algorithm and trace a small example.`,`State its complexity and one edge case.`].map((q,i)=>`<details><summary>Q${i+1}. ${esc(q)}</summary><p>Explain representation, operation steps, termination condition and boundary cases. Include a short trace and complexity analysis.</p></details>`).join("")+'</div>'}
 function labView(c){
 const practicalKeys=["array","search","sort","linked","doubly","stack","queue","recursion","sort","tree","bst","heap"];
