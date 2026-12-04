@@ -501,37 +501,43 @@ function renderExpressionModel(c,n){
 
 
 function renderQueueModel(c,n){
- const isDeque=n.includes("deque"),isPriority=n.includes("priority"),isLinked=n.includes("list"),capacity=8;
+ const isDeque=n.includes("deque"),isPriority=n.includes("priority"),isLinked=n.includes("list"),capacity=8,maxSize=isLinked?30:capacity;
  if(!Array.isArray(window.__queueModel))window.__queueModel=[12,25,7];
  let working=window.__queueModel.slice();
- c.innerHTML=visualShell(isPriority?"Priority queue":isDeque?"Deque":isLinked?"Linked queue":"Circular queue","Inspect FRONT / REAR movement, wrap-around and the queue's internal state.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+(isPriority?"PRIORITY ORDER":isDeque?"DOUBLE ENDED":isLinked?"LINKED QUEUE":"CIRCULAR ARRAY · "+capacity+" SLOTS")+'</span><span class="muted">FRONT → REAR</span></div><div id="queueTrace"></div><div class="viz-panel"><h4>Queue operations</h4><div class="row"><input id="queueValue" type="number" placeholder="Value"><button id="queueIn" class="primary">'+(isDeque?"Insert rear":"Enqueue / insert")+'</button><button id="queueOut">'+(isPriority?"Remove highest":isDeque?"Delete front":"Dequeue")+'</button>'+(isDeque?'<button id="queueFront">Insert front</button><button id="queueRear">Delete rear</button>':'')+'<button id="queueReset">Reset</button></div></div></div>',"");
+ c.innerHTML=visualShell(isPriority?"Priority queue":isDeque?"Deque":isLinked?"Linked queue":"Circular queue",isLinked?"Follow node allocation and FRONT / REAR pointer changes in a linked FIFO queue.":isPriority?"Insert by priority and remove the highest-priority item.":isDeque?"Insert and delete at both ends of a double-ended queue.":"Follow circular-array FRONT / REAR movement and wrap-around.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+(isPriority?"PRIORITY ORDER":isDeque?"DOUBLE ENDED":isLinked?"LINKED FIFO QUEUE":"CIRCULAR ARRAY · "+capacity+" SLOTS")+'</span><span class="muted">FRONT → REAR</span></div><div id="queueTrace"></div><div class="viz-panel"><h4>Queue operations</h4><div class="row"><input id="queueValue" type="number" placeholder="Value"><button id="queueIn" class="primary">'+(isDeque?"Insert rear":"Enqueue / insert")+'</button><button id="queueOut">'+(isPriority?"Remove highest":isDeque?"Delete front":"Dequeue")+'</button>'+(isDeque?'<button id="queueFront">Insert front</button><button id="queueRear">Delete rear</button>':'')+'<button id="queueReset">Reset</button></div></div></div>',"");
  const draw=f=>{
-  const cells=isLinked?f.values.map((v,i)=>'<span class="viz-node '+(i===f.active?'is-active':'')+'">'+esc(String(v))+'<span class="viz-node-index">'+(i===0?"FRONT":i===f.values.length-1?"REAR":"")+'</span></span>').join('<span class="viz-arrow">→</span>'):Array.from({length:capacity},(_,i)=>'<div class="viz-cell '+(i===f.active?'probe':'')+'"><small>'+i+'</small><b>'+(f.slots[i]===null?'—':esc(String(f.slots[i])))+'</b><small>'+(i===f.front&&f.count?'FRONT':i===f.rear&&f.count?'REAR':'')+'</small></div>').join("");
-  return '<div class="viz-stage" style="display:block;min-height:155px"><div class="'+(isLinked?'row':'viz-table')+'" style="align-items:center;justify-content:center;padding:28px 3px">'+(f.count?cells:'<span class="muted">Queue is empty</span>')+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Items",f.values.length],["FRONT",f.count?f.front:"—"],["REAR",f.count?f.rear:"—"],["Capacity",capacity]]) ;
+  const cells=isLinked?f.values.map((v,i)=>'<span class="viz-node '+(i===f.active?'is-active':'')+'">'+esc(String(v))+'<span class="viz-node-index">'+(i===0?"FRONT":i===f.values.length-1?"REAR":"NODE "+i)+'</span></span>').join('<span class="viz-arrow">→</span>'):Array.from({length:capacity},(_,i)=>'<div class="viz-cell '+(i===f.active?'probe':'')+'"><small>'+i+'</small><b>'+(f.slots[i]===null?'—':esc(String(f.slots[i])))+'</b><small>'+(i===f.front&&f.count?'FRONT':i===f.rear&&f.count?'REAR':'')+'</small></div>').join("");
+  return '<div class="viz-stage" style="display:block;min-height:155px"><div class="'+(isLinked?'row':'viz-table')+'" style="align-items:center;justify-content:center;padding:28px 3px">'+(f.count?cells:'<span class="muted">FRONT = REAR = NULL · queue empty</span>')+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Items",f.values.length],["FRONT",f.count?f.front:"—"],["REAR",f.count?f.rear:"—"],["Capacity",isLinked?"Dynamic":capacity]]);
  };
- const slots0=Array(capacity).fill(null);let front=Number(window.__queueHead||0),rear=-1,count=0;const initial=working.slice(0,capacity);initial.forEach((v,i)=>{slots0[(front+i)%capacity]=v;rear=(front+i)%capacity;count++});
- const frames0=[{values:initial,slots:slots0,front,count,rear,active:-1,message:"Initial state. FRONT points to the oldest queued item."}];
+ const slots0=Array(capacity).fill(null);let front=isLinked?0:Number(window.__queueHead||0),rear=-1,count=0;const initial=working.slice(0,maxSize);initial.forEach((v,i)=>{if(!isLinked)slots0[(front+i)%capacity]=v;rear=isLinked?i:(front+i)%capacity;count++});
+ const frames0=[{values:initial,slots:slots0,front,count,rear,active:-1,message:isLinked?"Initial linked queue. FRONT points to the head node and REAR points to the tail node.":"Initial queue state. FRONT points to the oldest queued item."}];
  timelinePanel($("#queueTrace"),frames0,draw);
  function operation(kind){
-  let val=Number($("#queueValue").value),values=working.slice(),f=Number(window.__queueHead||0),cnt=values.length,slots=Array(capacity).fill(null),r=cnt?(f+cnt-1)%capacity:-1,frames=[];values.forEach((x,i)=>slots[(f+i)%capacity]=x);frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active:-1,message:"Current queue state."});
+  let val=Number($("#queueValue").value),values=working.slice(),f=isLinked?0:Number(window.__queueHead||0),cnt=values.length,slots=Array(capacity).fill(null),r=isLinked?cnt-1:(cnt?(f+cnt-1)%capacity:-1),frames=[];
+  if(!isLinked)values.forEach((x,i)=>slots[(f+i)%capacity]=x);
+  frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active:-1,message:"Current queue state."});
   const snap=(message,active=-1)=>frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active,message});
   if(kind==="enqueue"||kind==="front"){
-   if(!Number.isFinite(val))return alert("Enter a numeric value.");
-   if(cnt>=capacity)return $("#queueTrace").innerHTML='<div class="viz-message">Overflow: queue is full.</div>';
-   if(kind==="front"){f=(f-1+capacity)%capacity;if(cnt===0)r=f;slots[f]=val;values.unshift(val)}else{r=(r+1)%capacity;if(cnt===0)f=r;slots[r]=val;values.push(val);if(isPriority){values.sort((a,b)=>b-a);slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1}}cnt++;snap((kind==="front"?"Move FRONT backward and insert ":"Advance REAR and insert ")+val+".",kind==="front"?f:r);
+   if($("#queueValue").value.trim()===""||!Number.isFinite(val))return alert("Enter a numeric value.");
+   if(cnt>=maxSize)return $("#queueTrace").innerHTML='<div class="viz-message">Queue capacity reached ('+maxSize+' items in this visualization).</div>';
+   if(kind==="front"){f=(f-1+capacity)%capacity;if(cnt===0)r=f;slots[f]=val;values.unshift(val);cnt++;snap("Move FRONT backward and insert "+val+" at the front.",f)}
+   else if(isLinked){values.push(val);cnt++;f=0;r=cnt-1;snap("Allocate a new node for "+val+". Set the old REAR node's NEXT pointer to it, then move REAR to the new tail.",r)}
+   else{r=(r+1)%capacity;if(cnt===0)f=r;slots[r]=val;values.push(val);if(isPriority){values.sort((a,b)=>b-a);slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1}cnt++;snap(isPriority?"Insert "+val+" and place it in descending priority order.":"Advance REAR to slot "+r+" and store "+val+".",r)}
   }else{
    if(!cnt)return $("#queueTrace").innerHTML='<div class="viz-message">Underflow: queue is empty.</div>';
-   if(kind==="rear"){val=slots[r];slots[r]=null;r=(r-1+capacity)%capacity;values.pop()}else if(isPriority){values.sort((a,b)=>b-a);val=values.shift();slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1}else{val=slots[f];slots[f]=null;f=(f+1)%capacity;values.shift()}
-   cnt--;if(!cnt){f=0;r=-1}snap("Remove "+val+". Update the selected end and preserve queue order.",kind==="rear"?r:f);
+   if(kind==="rear"){val=slots[r];slots[r]=null;r=(r-1+capacity)%capacity;values.pop();cnt--;snap("Remove "+val+" from the rear and move REAR one position backward.",r)}
+   else if(isPriority){values.sort((a,b)=>b-a);val=values.shift();cnt--;slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1;snap("Remove highest-priority value "+val+". Re-establish the priority order.",0)}
+   else if(isLinked){val=values.shift();cnt--;f=0;r=cnt-1;snap("Read and release the FRONT node containing "+val+". Move FRONT to its NEXT node"+(cnt?" and keep REAR at the tail.":". The queue is now empty."),0)}
+   else{val=slots[f];slots[f]=null;f=(f+1)%capacity;values.shift();cnt--;snap("Remove "+val+" from FRONT and advance FRONT to the next circular slot.",f)}
   }
-  working=values.slice();window.__queueModel=values;window.__queueHead=cnt?f:0;timelinePanel($("#queueTrace"),frames,draw);
+  if(!cnt){f=0;r=-1}
+  working=values.slice();window.__queueModel=values;window.__queueHead=isLinked?0:(cnt?f:0);timelinePanel($("#queueTrace"),frames,draw);
  }
- $("#queueIn").onclick=()=>operation(isDeque?"enqueue":"enqueue");
+ $("#queueIn").onclick=()=>operation("enqueue");
  $("#queueOut").onclick=()=>operation("dequeue");
  if(isDeque){$("#queueFront").onclick=()=>operation("front");$("#queueRear").onclick=()=>operation("rear")}
  $("#queueReset").onclick=()=>{window.__queueModel=[12,25,7];window.__queueHead=0;renderQueueModel(c,n)};
 }
-
 
 function visualShell(title,description,body,controls){
   return '<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+title+'</b><div class="muted">'+description+'</div></div><span class="pill">Interactive model</span></div><div class="visual-hint"><b>How to use:</b> change the sample input or choose an operation below. Read the highlighted values and explanation after every action. Reset returns to the starting example.</div>'+body+controls+'</div>';
