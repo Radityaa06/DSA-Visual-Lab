@@ -39,27 +39,19 @@ function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,m
 function stop(){if(timer)clearInterval(timer);timer=null}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
   const n=cur.name.toLowerCase();
-  const isSort=/bubble|insertion sort|selection sort|merge sort|quick sort|heap sort/.test(n);
-  const isSearch=/search/.test(n);
-  const isArray=/array|linear array|memory representation|basic data structure|complexity|notation|trade.off/.test(n)||isSort||isSearch;
-  const isList=/linked list|two-way|doubly|header linked/.test(n);
-  const isStack=/stack|polish|expression/.test(n);
-  const isQueue=/queue|deque/.test(n);
-  const isRec=/recurs|hanoi/.test(n);
-  const isHeap=/heap/.test(n);
-  const isHash=/hash|probing/.test(n);
-  const isGraph=/graph|breadth|depth|dijkstra|bellman|floyd/.test(n);
-  const isTree=/tree|traversal/.test(n);
-  if(isSort||isSearch||isArray){renderArrayModule(c,n);return}
-  if(isList){renderListModule(c,n);return}
-  if(isStack){renderLinearModule(c,"stack",n);return}
-  if(isQueue){renderLinearModule(c,"queue",n);return}
-  if(isRec){renderRecursionModule(c,n);return}
-  if(isHeap){renderHeapModule(c,n);return}
-  if(isHash){renderHashModule(c,n);return}
-  if(isGraph){renderGraphModule(c,n);return}
-  if(isTree){renderTreeModule(c,n);return}
-  renderArrayModule(c,n);
+  // Match specific structures and algorithms before generic words like "array" or "traversal".
+  if(n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd")||n.includes("graph")||n.includes("breadth-first")||n.includes("depth-first")){renderGraphModule(c,n);return}
+  if(n.includes("hash")||n.includes("probing")||n.includes("separate chaining")){renderHashModule(c,n);return}
+  if(n.includes("heap")){renderHeapModule(c,n);return}
+  if(n.includes("tower of hanoi")||n==="recursion"){renderRecursionModule(c,n);return}
+  if(n.includes("binary tree")||n.includes("binary search tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder")||n.includes("tree traversal")){renderTreeModule(c,n);return}
+  if(n.includes("doubly")||n.includes("two-way")||n.includes("linked list")||n.includes("header linked")){renderListModule(c,n);return}
+  if(n.includes("stack")||n.includes("polish notation")||n.includes("expression evaluation")||n.includes("expression transformation")){renderLinearModule(c,"stack",n);return}
+  if(n.includes("queue")||n.includes("deque")||n.includes("priority queue")){renderLinearModule(c,"queue",n);return}
+  if(n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("merge sort")||n.includes("quick sort")||n.includes("heap sort")){renderArrayModule(c,n);return}
+  if(n.includes("binary search")||n.includes("linear search")||n.includes("searching")){renderArrayModule(c,n);return}
+  if(n.includes("array")||n.includes("complexity")||n.includes("notation")||n.includes("basic data structure")){renderArrayModule(c,n);return}
+  renderConceptModule(c,n);
 }
 function visualShell(title,description,body,controls){
   return '<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+title+'</b><div class="muted">'+description+'</div></div><span class="pill">Interactive model</span></div>'+body+controls+'</div>';
@@ -119,20 +111,52 @@ function renderRecursionModule(c,n){
   $("#hanoiReset").onclick=()=>{window.__hanoi=0;renderRecursionModule(c,n)};
 }
 function renderTreeModule(c,n){
-  if(!window.__treeModel)window.__treeModel=[50,30,70,20,40,60,80];
-  let vals=window.__treeModel.slice();
-  const root=vals.length?{v:vals[0],l:null,r:null}:null;
-  function add(node,v){if(v<node.v){if(node.l)add(node.l,v);else node.l={v,l:null,r:null}}else if(v>node.v){if(node.r)add(node.r,v);else node.r={v,l:null,r:null}}}
-  vals.slice(1).forEach(v=>add(root,v));
-  const order=n.includes("preorder")?"Preorder":n.includes("postorder")?"Postorder":"Inorder";
-  let seq=[];function walk(x){if(!x)return;if(order==="Preorder")seq.push(x.v);walk(x.l);if(order==="Inorder")seq.push(x.v);walk(x.r);if(order==="Postorder")seq.push(x.v)}walk(root);
-  let nodes=[],edges=[];function layout(x,depth=0,xpos=50){if(!x)return;nodes.push({v:x.v,d:depth,x:xpos});if(x.l){edges.push([x.v,x.l.v]);layout(x.l,depth+1,xpos-Math.pow(2,3-depth)*7)}if(x.r){edges.push([x.v,x.r.v]);layout(x.r,depth+1,xpos+Math.pow(2,3-depth)*7)}}layout(root);
-  const svg='<svg viewBox="0 0 100 100" style="width:100%;max-height:280px">'+edges.map(([a,b])=>{let p=nodes.find(x=>x.v===a),q=nodes.find(x=>x.v===b);return '<line x1="'+p.x+'" y1="'+(12+p.d*27)+'" x2="'+q.x+'" y2="'+(12+q.d*27)+'" stroke="var(--muted)" stroke-width="1.2"/>'}).join("")+nodes.map(p=>'<circle cx="'+p.x+'" cy="'+(12+p.d*27)+'" r="7" fill="var(--accent)"/><text x="'+p.x+'" y="'+(14+p.d*27)+'" text-anchor="middle" font-size="6" fill="white">'+p.v+'</text>').join("")+'</svg>';
-  c.innerHTML=visualShell(n.includes("binary search")||n.includes("bst")?"Binary search tree":"Binary tree", "Actual BST built from the current keys. "+order+" traversal order: "+seq.join(" → "),'<div style="padding:12px">'+svg+'</div><div class="explain" id="treeStatus">'+order+": "+seq.join(" → ")+'</div>',moduleButtons('<input id="treeValue" type="number" placeholder="BST key"><button id="treeInsert" class="primary">Insert key</button><button id="treeDelete">Delete key</button><button id="treeTraverse">Run '+order+'</button><button id="treeReset">Reset tree</button>'));
-  $("#treeInsert").onclick=()=>{let v=Number($("#treeValue").value);if(!Number.isInteger(v))return alert("Enter an integer key.");if(vals.includes(v))return alert("Duplicate key.");vals.push(v);window.__treeModel=vals;renderTreeModule(c,n)};
-  $("#treeDelete").onclick=()=>{let v=Number($("#treeValue").value);if(!vals.includes(v))return alert("Key not present.");function del(x,k){if(!x)return null;if(k<x.v)x.l=del(x.l,k);else if(k>x.v)x.r=del(x.r,k);else{if(!x.l)return x.r;if(!x.r)return x.l;let s=x.r;while(s.l)s=s.l;x.v=s.v;x.r=del(x.r,s.v)}return x}let r={v:vals[0],l:null,r:null};vals.slice(1).forEach(x=>add(r,x));del(r,v);let out=[];function collect(x){if(!x)return;out.push(x.v);collect(x.l);collect(x.r)}collect(r);window.__treeModel=out;renderTreeModule(c,n)};
-  $("#treeTraverse").onclick=()=>$("#treeStatus").textContent=order+" traversal: "+seq.join(" → ");
-  $("#treeReset").onclick=()=>{window.__treeModel=[50,30,70,20,40,60,80];renderTreeModule(c,n)};
+  // Fixed example tree:       50
+  //                         /  \
+  //                       30    70
+  //                      / \    / \
+  //                    20  40  60  80
+  const tree={v:50,l:{v:30,l:{v:20,l:null,r:null},r:{v:40,l:null,r:null}},r:{v:70,l:{v:60,l:null,r:null},r:{v:80,l:null,r:null}}};
+  const isPre=n.includes("preorder"),isPost=n.includes("postorder");
+  const isTraversal=isPre||isPost||n.includes("inorder");
+  const isSequential=n.includes("sequential")||n.includes("memory representation");
+  const isLinked=n.includes("linked")||n.includes("memory representation");
+  const order=isPre?"Preorder":isPost?"Postorder":"Inorder";
+  let sequence=[];
+  function walk(node){if(!node)return;if(isPre)sequence.push(node.v);walk(node.l);if(!isPre&&!isPost)sequence.push(node.v);walk(node.r);if(isPost)sequence.push(node.v)}
+  walk(tree);
+  if(typeof window.__treeStep!=="number")window.__treeStep=0;
+  let step=Math.min(window.__treeStep,sequence.length);
+  const pos={50:[50,12],30:[27,42],70:[73,42],20:[14,78],40:[40,78],60:[60,78],80:[86,78]};
+  const edges=[[50,30],[50,70],[30,20],[30,40],[70,60],[70,80]];
+  let svg='<svg viewBox="0 0 100 94" style="width:100%;max-height:300px">'+edges.map(([a,b])=>'<line x1="'+pos[a][0]+'" y1="'+pos[a][1]+'" x2="'+pos[b][0]+'" y2="'+pos[b][1]+'" stroke="var(--muted)" stroke-width="1.4"/>').join("")+Object.keys(pos).map(k=>{let v=Number(k),seen=sequence.slice(0,step).includes(v),active=sequence[step]===v;return '<circle cx="'+pos[v][0]+'" cy="'+pos[v][1]+'" r="7" fill="'+(active?"var(--amber)":seen?"var(--green)":"var(--accent)")+'"/><text x="'+pos[v][0]+'" y="'+(pos[v][1]+2)+'" text-anchor="middle" font-size="6" fill="white">'+v+'</text>'}).join("")+'</svg>';
+  let body='<div style="padding:12px">'+svg+'</div>';
+  if(isSequential){
+    const slots=[50,30,70,20,40,60,80];
+    body+='<b>Sequential (array) representation</b><div class="row" style="flex-wrap:wrap;margin:12px 0">'+slots.map((v,i)=>'<div class="stat"><b>'+v+'</b><small>index '+i+'</small></div>').join("")+'</div><p class="muted">For a node at index i (0-based): left child = 2i + 1; right child = 2i + 2; parent = floor((i − 1) / 2).</p>';
+  }
+  if(isLinked){
+    body+='<b>Linked representation</b><div class="row" style="flex-wrap:wrap;margin:12px 0">'+[50,30,70,20,40,60,80].map(v=>'<div class="stat"><b>'+v+'</b><small>data · left ptr · right ptr</small></div>').join("")+'</div><p class="muted">Each node stores data, a left-child pointer and a right-child pointer. A missing child is NULL.</p>';
+  }
+  if(isTraversal){
+    body+='<div class="explain" id="treeStatus">'+order+' order: '+sequence.join(' → ')+'<br>Next visit: '+(step<sequence.length?sequence[step]:"Traversal complete")+'</div><div class="row" style="margin-top:10px"><button id="treePrev">← Previous</button><button id="treeNext" class="primary">Next visit →</button><button id="treePlay">Play traversal</button><button id="treeReset">Reset</button></div>';
+  } else {
+    body+='<div class="explain">A binary tree node has at most two children. This example is also a binary search tree because every left descendant is smaller and every right descendant is larger.</div>';
+  }
+  c.innerHTML=visualShell(isTraversal?order+" traversal":isSequential?"Binary tree · sequential representation":isLinked?"Binary tree · linked representation":"Binary tree structure",isTraversal?"Follow the recursive visit order one node at a time.": "The same seven-node example is shown using the representation selected by the syllabus topic.",body,"");
+  if(isTraversal){
+    const update=()=>{let s=Math.min(window.__treeStep,sequence.length);$("#treeStatus").innerHTML=order+" order: "+sequence.join(" → ")+"<br>"+(s<sequence.length?"Next visit: "+sequence[s]:"Traversal complete")};
+    $("#treePrev").onclick=()=>{window.__treeStep=Math.max(0,step-1);renderTreeModule(c,n)};
+    $("#treeNext").onclick=()=>{window.__treeStep=Math.min(sequence.length,step+1);renderTreeModule(c,n)};
+    $("#treeReset").onclick=()=>{window.__treeStep=0;renderTreeModule(c,n)};
+    $("#treePlay").onclick=()=>{let k=step;const t=setInterval(()=>{if(k>=sequence.length){clearInterval(t);return}window.__treeStep=++k;renderTreeModule(c,n)},650)};
+  }
+}
+function renderConceptModule(c,n){
+  const isComplex=n.includes("complexity")||n.includes("notation");
+  const title=isComplex?"Algorithm growth-rate comparison":"Data structure concept";
+  const body=isComplex?'<div class="row" style="align-items:end;height:220px;gap:12px">'+[{n:"O(1)",h:12},{n:"O(log n)",h:34},{n:"O(n)",h:70},{n:"O(n log n)",h:110},{n:"O(n²)",h:190}].map(x=>'<div style="flex:1;text-align:center"><div style="height:'+x.h+'px;background:var(--accent);border-radius:8px 8px 0 0"></div><small>'+x.n+'</small></div>').join("")+'</div><p class="muted">Illustrative growth comparison as input size increases. Big-O gives an asymptotic upper bound; Omega gives a lower bound; Theta gives a tight bound.</p>':'<p>Study the definition, representation, supported operations and invariants for '+esc(cur.name)+'.</p>';
+  c.innerHTML=visualShell(title,cur.name,body,'');
 }
 function renderHeapModule(c,n){
   if(!window.__heapModel)window.__heapModel=[50,30,40,10,20];
