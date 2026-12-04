@@ -2343,7 +2343,36 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 }
 </style>
 <style id="tracelab-study-notes-link">.study-notes-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}.study-notes-link:hover{border-color:var(--accent);color:var(--accent)}@media(max-width:620px){.study-notes-link{min-height:36px}}</style>
-</head><body data-theme="light">
+<style id="tracelab-opening-animation">
+/* TraceLab opening sequence */
+#tracelab-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#171611;color:#f7f2e8;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#tracelab-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#tracelab-intro .intro-glow{position:absolute;width:min(72vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(201,167,109,.16),rgba(201,167,109,.035) 42%,transparent 70%);filter:blur(8px);animation:introPulse 2.2s ease-in-out infinite}
+#tracelab-intro .intro-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px;text-align:center;animation:introRise .8s cubic-bezier(.2,.8,.2,1) both}
+#tracelab-intro .intro-mark{position:relative;width:76px;height:76px;display:grid;place-items:center;border:1px solid rgba(220,190,139,.42);border-radius:24px;background:linear-gradient(145deg,rgba(220,190,139,.18),rgba(220,190,139,.035));box-shadow:0 16px 60px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12);transform:rotate(-7deg);animation:introMark .9s cubic-bezier(.2,.8,.2,1) both}
+#tracelab-intro .intro-mark svg{width:42px;height:42px;overflow:visible;transform:rotate(7deg)}
+#tracelab-intro .intro-mark path{fill:none;stroke:#d7b77e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;stroke-dashoffset:110;animation:introDraw 1.05s .25s ease forwards}
+#tracelab-intro .intro-name{font:800 27px/1.1 system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;margin-left:.17em}
+#tracelab-intro .intro-tag{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#b8a27e}
+#tracelab-intro .intro-track{width:142px;height:2px;margin-top:7px;overflow:hidden;background:rgba(255,255,255,.13);border-radius:4px}
+#tracelab-intro .intro-track span{display:block;width:100%;height:100%;background:#d7b77e;transform:scaleX(0);transform-origin:left;animation:introProgress 1.35s .2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes introPulse{50%{transform:scale(1.12);opacity:.65}}
+@keyframes introRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes introMark{from{opacity:0;transform:rotate(-18deg) scale(.76)}to{opacity:1;transform:rotate(-7deg) scale(1)}}
+@keyframes introDraw{to{stroke-dashoffset:0}}
+@keyframes introProgress{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-mark path{stroke-dashoffset:0}#tracelab-intro .intro-track span{transform:scaleX(1)}}
+</style></head><body data-theme="light">
+<div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
+ <div class="intro-glow" aria-hidden="true"></div>
+ <div class="intro-content">
+  <div class="intro-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 34V14h12M8 24h13l7-10h12M21 24l7 10h12M28 14v20"/></svg></div>
+  <div class="intro-name">TraceLab</div>
+  <div class="intro-tag">Think · Trace · Understand</div>
+  <div class="intro-track" aria-hidden="true"><span></span></div>
+ </div>
+</div>
+
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=7" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
@@ -5736,6 +5765,18 @@ html:`<!doctype html>
   <footer><small>HTML5 example</small></footer>
 
 
+
+<script>
+(function(){
+ const intro=document.getElementById("tracelab-intro");
+ if(!intro)return;
+ const finish=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),650)};
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
+ intro.addEventListener("click",finish,{once:true});
+ window.addEventListener("load",()=>window.setTimeout(finish,1450),{once:true});
+ window.setTimeout(finish,4200);
+})();
+</script>
 </body>
 </html>`,
 form:`<form id="registration" action="#" method="post">
