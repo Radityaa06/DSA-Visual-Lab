@@ -2203,7 +2203,7 @@ function videoView(c){
   loadTopicYouTubeAPI().then(YT=>{
    if(runtime.token!==window.__topicVideoToken||!document.getElementById("topicVideoHost"))return;
    runtime.player=new YT.Player("topicVideoHost",{
-    width:"100%",height:"100%",videoId:v.id,
+    width:640,height:360,videoId:v.id,
     playerVars:{autoplay:0,controls:0,disablekb:1,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,fs:1,enablejsapi:1,origin:window.location.origin},
     events:{
      onReady:event=>{
