@@ -163,3 +163,15 @@ The Access application, policy, and identity provider were read back successfull
 - The new browser workflows and their POST/PATCH routes still need real browser interaction tests. The production site is not connected to this API.
 
 - Final deployment includes the protected `PUT /admin/settings` and `PATCH /admin/announcements/{id}` methods; handler method allowlist was updated accordingly.
+
+
+## Guided course content editor — 2026-12-04
+
+- Added guided editor tabs for Units & Topics, Video Lectures, Practical Labs, and Code Examples.
+- Video editor exposes video ID, title, channel, start/end timestamp, focus and basis fields; timestamp validation requires MM:SS or HH:MM:SS and end > start.
+- Practical lab editor exposes tuple fields with labels for title, task/objective, instructions/concept, starter code/identifier and expected output/notes.
+- Code example editor supports renaming and editing entries in the detected code-example map.
+- Existing advanced JSON editor and import/export remain available for structures not yet represented in guided forms.
+- Guided editor changes are merged into a copy of the selected content before creating a new immutable draft version.
+- Latest deployment ID: `d80aeb67528148f19c88c6a3b01c275c`.
+- No student website or production database was changed. Browser-level end-to-end editing and save validation still require manual testing.
