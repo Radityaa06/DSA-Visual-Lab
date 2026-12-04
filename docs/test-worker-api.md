@@ -84,3 +84,16 @@ The Access application, policy, and identity provider were read back successfull
 - An external HTTP smoke test could not be performed from the tool environment because outbound requests to the Worker hostname are blocked. Therefore the OTP redirect, email delivery, signed-token validation at runtime, and browser route responses still require an end-user test.
 - Manual test URL: `https://tracelab-course-api-test.jyothiradithya6675.workers.dev/admin/whoami`. Open it in a browser, complete the email OTP flow for the allowlisted account, and confirm the JSON response reports `authenticated: true`. Then test `/admin/subjects`.
 - Expected unauthenticated behavior is Cloudflare Access challenge/redirect; after successful authentication, `/admin/whoami` returns the verified email and token expiry.
+
+
+## Graphical admin dashboard — 2026-12-04
+
+- Added a browser-based, responsive read-only dashboard at `/admin/` on the isolated test Worker.
+- Dashboard authenticates by calling the existing Access-protected `/admin/whoami` endpoint, then loads the existing `/admin/subjects` and `/admin/subjects/{subjectCode}` read-only APIs.
+- Includes subject summary counts, search, per-subject version history, and a JSON snapshot viewer.
+- No create, edit, delete, or publish controls or API routes were added.
+- Deployment ID: `c928ff3eb5704aaabb06b59aeb31a14d`.
+- Worker settings read-back confirms the D1 binding remains `tracelab-course-test` and the workers.dev subdomain remains enabled.
+- D1 read-back after deployment confirms all seven subjects still have one version each, every subject remains unpublished, and there are zero published versions.
+- The dashboard URL is `https://tracelab-course-api-test.jyothiradithya6675.workers.dev/admin/`.
+- The deployment and D1 configuration are verified through Cloudflare API read-back. A browser render of the new dashboard still requires the administrator to open the URL and confirm the page loads.
