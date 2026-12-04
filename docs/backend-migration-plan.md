@@ -117,3 +117,10 @@ Before cutover, rollback is simply to leave GitHub Pages unchanged and disable t
 - No DNS or domain changes.
 - No content import, timestamp edits, or visualizer/compiler changes.
 - No student progress sync until student identity is designed and approved.
+
+
+## Execution update — test D1 import
+
+Completed the isolated test import. Created `tracelab-course-test` in the APAC region and applied `migrations/0001_initial.sql`. Imported seven draft subject versions and verified exact JSON equality, JSON validity and SHA-256 read-back checksums for every row. No existing Cloudflare database or production website was changed. See `docs/test-d1-import.md` for the database ID and verification record.
+
+Next implementation stage: build a read-only Worker API against this test database, then add Cloudflare Access protection for admin writes. Keep student progress in localStorage until student identity/authentication is introduced.
