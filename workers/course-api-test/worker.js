@@ -79,6 +79,85 @@ async function verifyAccessIdentity(request) {
   return { email, subject: claims.sub ?? null, expiresAt: claims.exp };
 }
 
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function createDraftVersion(request, env, identity, subjectCode) {
+  const origin = request.headers.get("origin");
+  const requestUrl = new URL(request.url);
+  if (origin && origin !== requestUrl.origin) return json({ error: "origin_not_allowed" }, 403);
+  if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "cross_site_request_denied" }, 403);
+  if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+    return json({ error: "application_json_required" }, 415);
+  }
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > 1024 * 1024) return json({ error: "payload_too_large" }, 413);
+  let raw;
+  try { raw = await request.text(); } catch { return json({ error: "invalid_body" }, 400); }
+  if (encoder.encode(raw).byteLength > 1024 * 1024) return json({ error: "payload_too_large" }, 413);
+  let payload;
+  try { payload = JSON.parse(raw); } catch { return json({ error: "invalid_json" }, 400); }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+      !payload.content || typeof payload.content !== "object" || Array.isArray(payload.content)) {
+    return json({ error: "content_object_required" }, 400);
+  }
+  const content = payload.content;
+  if (typeof content.subjectCode !== "string" || content.subjectCode.toUpperCase() !== subjectCode) {
+    return json({ error: "content_subject_mismatch" }, 400);
+  }
+  const normalizedContent = JSON.stringify(content);
+  if (encoder.encode(normalizedContent).byteLength > 1024 * 1024) return json({ error: "content_too_large" }, 413);
+  const subject = await env.DB.prepare("SELECT subject_code FROM subjects WHERE subject_code = ?").bind(subjectCode).first();
+  if (!subject) return json({ error: "subject_not_found" }, 404);
+
+  const latest = await env.DB.prepare(
+    "SELECT version_number, version_id FROM subject_content_versions WHERE subject_code = ? ORDER BY version_number DESC LIMIT 1"
+  ).bind(subjectCode).first();
+  const latestVersion = Number(latest?.version_number || 0);
+  if (payload.expectedLatestVersion !== undefined &&
+      (!Number.isInteger(payload.expectedLatestVersion) || payload.expectedLatestVersion !== latestVersion)) {
+    return json({ error: "version_conflict", expectedLatestVersion: payload.expectedLatestVersion, actualLatestVersion: latestVersion }, 409);
+  }
+
+  const versionNumber = latestVersion + 1;
+  const versionId = "draft-" + crypto.randomUUID();
+  const contentSha = await sha256Hex(normalizedContent);
+  const sourceCommit = typeof content.sourceBlobSha === "string" && /^[a-f0-9]{40}$/i.test(content.sourceBlobSha)
+    ? content.sourceBlobSha : "admin-edited";
+  const auditId = crypto.randomUUID();
+  try {
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO subject_content_versions (version_id, subject_code, version_number, status, content_json, source_commit, content_sha256, created_by) " +
+        "VALUES (?, ?, ?, 'draft', ?, ?, ?, ?)"
+      ).bind(versionId, subjectCode, versionNumber, normalizedContent, sourceCommit, contentSha, identity.email),
+      env.DB.prepare(
+        "INSERT INTO admin_audit_log (audit_id, actor_identity, action, subject_code, version_id, details_json) " +
+        "VALUES (?, ?, 'draft_version_created', ?, ?, ?)"
+      ).bind(auditId, identity.email, subjectCode, versionId, JSON.stringify({
+        versionNumber,
+        previousVersionId: latest?.version_id || null,
+        contentSha256: contentSha,
+        contentBytes: encoder.encode(normalizedContent).byteLength
+      }))
+    ]);
+  } catch (error) {
+    return json({ error: "draft_save_failed", message: "The version may have changed concurrently; refresh and retry." }, 409);
+  }
+  return json({
+    saved: true,
+    subjectCode,
+    versionId,
+    version: versionNumber,
+    status: "draft",
+    sha256: contentSha,
+    auditId
+  }, 201);
+}
+
 async function handleAdmin(request, env, url) {
   let identity;
   try {
@@ -87,8 +166,14 @@ async function handleAdmin(request, env, url) {
     return json({ error: "access_denied" }, 403);
   }
 
-  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  if (request.method !== "GET" && request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (url.pathname === "/admin" || url.pathname === "/admin/") return new Response(ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "same-origin" } });
+
+  const createMatch = url.pathname.match(/^\/admin\/subjects\/([A-Za-z0-9_-]+)\/versions$/);
+  if (createMatch && request.method === "POST") {
+    return createDraftVersion(request, env, identity, createMatch[1].toUpperCase());
+  }
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
 
   if (url.pathname === "/admin/whoami") {
     return json({ authenticated: true, identity: { email: identity.email, expiresAt: identity.expiresAt } });
