@@ -7861,28 +7861,33 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 }
 </style>
 <style id="tracelab-desktop-layout-restoration">
-/* The mobile dock and drawer must never leak into desktop/tablet layouts. */
-#tracelab-mobile-app-nav,#tracelab-mobile-map-backdrop{display:none!important}
-@media(min-width:761px){
+/* Desktop-only restoration. Mobile and tablet styles are intentionally untouched. */
+@media(min-width:1101px){
  #tracelab-mobile-app-nav,#tracelab-mobile-map-backdrop{display:none!important}
  body{padding-bottom:0!important}
- header.top{display:grid!important;grid-template-columns:auto minmax(150px,1fr) auto!important;grid-template-rows:auto!important;gap:14px!important;align-items:center!important;padding:13px clamp(16px,2.5vw,30px)!important}
- header.top>.brand{grid-column:auto!important;grid-row:auto!important}
- header.top>.search-wrap{grid-column:auto!important;grid-row:auto!important;width:100%!important;min-width:120px!important}
- header.top>.subject-switch-wrap,header.top>.compiler-wrap{grid-column:auto!important;grid-row:auto!important;margin:0!important}
- header.top>.topActions{display:flex!important;grid-column:auto!important;grid-row:auto!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:0!important}
+ header.top{display:grid!important;grid-template-columns:minmax(175px,215px) minmax(130px,1fr) auto auto auto!important;grid-template-rows:auto!important;align-items:center!important;gap:clamp(8px,1vw,15px)!important;min-height:72px!important;padding:11px clamp(14px,2vw,30px)!important}
+ header.top>.brand{grid-column:1!important;grid-row:1!important;min-width:0!important}
+ header.top>.search-wrap{grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important}
+ header.top>.subject-switch-wrap{grid-column:3!important;grid-row:1!important;justify-self:end!important;margin:0!important}
+ header.top>.compiler-wrap{grid-column:4!important;grid-row:1!important;justify-self:end!important;margin:0!important}
+ header.top>.topActions{grid-column:5!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:0!important;white-space:nowrap!important}
  header.top .topActions>*{display:flex!important}
+ header.top .top-progress{width:94px!important;min-width:94px!important;padding:0 9px!important}
+ header.top #labs{min-width:112px!important;padding:0 11px!important;font-size:11px!important}
+ header.top .study-notes-link{padding:7px 9px!important;font-size:10px!important}
+ header.top #theme{flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
  .layout#appLayout{display:grid!important;grid-template-columns:280px minmax(0,1fr)!important;width:100%!important;max-width:1760px!important;margin:0 auto!important}
  #courseMapSidebar{position:sticky!important;top:72px!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;height:calc(100vh - 72px)!important;max-height:calc(100vh - 72px)!important;overflow-y:auto!important;transform:none!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;border-radius:0!important}
  main{width:100%!important;max-width:1400px!important;min-width:0!important;margin:0 auto!important;padding:26px clamp(22px,3vw,42px)!important}
 }
-@media(min-width:761px) and (max-width:1100px){
- header.top{grid-template-columns:minmax(145px,auto) minmax(130px,1fr) auto!important;gap:9px!important;padding:11px 14px!important}
- header.top>.compiler-wrap{display:none!important}
- header.top>.topActions{gap:6px!important}
- header.top .topActions>*{font-size:11px!important}
- .layout#appLayout{grid-template-columns:245px minmax(0,1fr)!important}
- main{padding:22px 20px!important}
+@media(min-width:1101px) and (max-width:1250px){
+ header.top{grid-template-columns:165px minmax(110px,1fr) auto auto auto!important;gap:7px!important;padding-left:12px!important;padding-right:12px!important}
+ header.top .brand-mark{width:40px!important;height:40px!important;flex-basis:40px!important}
+ header.top .brand-copy small{font-size:9px!important}
+ header.top .compiler-switch{padding:0 8px!important;font-size:10px!important}
+ header.top .topActions{gap:6px!important}
+ header.top .top-progress{width:76px!important;min-width:76px!important}
+ header.top #labs{min-width:100px!important}
 }
 </style>
 </body></html>
