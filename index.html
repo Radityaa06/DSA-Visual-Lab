@@ -4620,7 +4620,6 @@ const CSE310_LABS=[
 ["Managing Multiple Items","Use conditions and a collection to process available quantities.","conditionals","[2, 5, 1]"],
 ["Manipulating and Formatting the Data in Your Program","Demonstrate StringBuilder and formatted output.","strings","TraceLab: Learning Java"],
 ["Describing Objects and Classes","Create an object, initialize fields and call a method.","classes","Book : 199.0"],
-["Creating and Using Methods","Demonstrate arguments, return values, static methods and overloading.","methods","200.0 and 180.0"],
 ["Using Encapsulation","Use private state and public methods to control account balance.","encapsulation","500.0"],
 ["Using Inheritance","Create a subclass and override a superclass method.","inheritance","Mira studies Java"],
 ["Overriding Methods, Polymorphism, and Static Classes","Demonstrate superclass references and dynamic dispatch.","polymorphism","Circle area approximately 28.27"],
@@ -4694,6 +4693,17 @@ codeView=function(host){return activeSubjectCode==="CSE310"?c310Code(host):c310C
 complexity=function(host){return activeSubjectCode==="CSE310"?c310Complexity(host):c310Complexity0(host);};
 practice=function(host){return activeSubjectCode==="CSE310"?c310Practice(host):c310Practice0(host);};
 labView=function(host){return activeSubjectCode==="CSE310"?c310Labs(host):c310Lab0(host);};
+const c310Visual0=visual;
+visual=function(host){
+ if(activeSubjectCode!=="CSE310")return c310Visual0(host);
+ const stages=[
+ ["1 · Java source","Write the program in a .java source file. The public class name should match the source filename."],
+ ["2 · Compilation","The Java compiler (javac) checks the source and produces bytecode in .class files."],
+ ["3 · JVM execution","The Java Virtual Machine loads and executes the bytecode on the target platform."],
+ ["4 · Runtime behaviour","Objects, method calls, control flow and exceptions determine the program's behaviour at runtime."]
+ ];
+ host.innerHTML='<div class="card"><span class="pill">CSE310 · JAVA EXECUTION MODEL</span><h3>'+esc(cur.name)+'</h3><p>This conceptual flow explains how a Java program moves from source code to execution. It is not a live debugger.</p><ol class="study-list">'+stages.map(x=>'<li><b>'+esc(x[0])+'</b><br>'+esc(x[1])+'</li>').join("")+'</ol><p class="muted">Use the Code tab for the topic-linked Java example and the Learn tab for the syllabus explanation.</p></div>';
+};
 </script>
 <style id="tracelab-inbuilt-compiler-v2">
 header.top{grid-template-columns:minmax(185px,225px) minmax(190px,1fr) auto auto auto!important;gap:clamp(9px,1.25vw,18px)!important}
