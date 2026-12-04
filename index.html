@@ -349,6 +349,25 @@ td,th{padding:10px 12px}
 .code-card .code-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}
 .code-card .code-file{font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);letter-spacing:.03em}
 @media(max-width:760px){.code-card pre{font-size:11px;max-height:65vh}.code-line .line-no{width:3.5em;margin-right:.75em}}
+</style><style id="topic-video-resources-v1">
+.watch-section{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 26px rgba(27,38,61,.035)}
+.watch-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.watch-section-head h3{font-size:18px;line-height:1.25;font-weight:650;letter-spacing:-.025em;margin:5px 0}
+.watch-section-head p{font-size:12px;color:var(--muted);margin:0}
+.watch-count{font-size:9px;letter-spacing:.09em;font-weight:650;color:var(--accent);background:var(--soft);padding:7px 9px;border-radius:20px;white-space:nowrap}
+.watch-video-list{display:grid;gap:9px}
+.watch-video{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+.watch-index{width:29px;height:29px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;color:var(--accent);font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace}
+.watch-main{min-width:0}
+.watch-overline{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:650;margin-bottom:4px}
+.watch-main h4{font-size:12px;line-height:1.4;font-weight:620;color:var(--text);margin:0 0 6px}
+.watch-timeline{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:600 9px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.watch-duration{padding:3px 6px;background:var(--soft);border-radius:5px;color:var(--text)}
+.watch-main p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0}
+.watch-open{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:10px;font-weight:620;color:var(--accent);text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s}
+.watch-open:hover{background:var(--panel);border-color:var(--accent)}
+.watch-disclaimer{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;line-height:1.5;color:var(--muted)}
+@media(max-width:780px){.watch-section{padding:14px}.watch-video{grid-template-columns:28px minmax(0,1fr);gap:9px}.watch-open{grid-column:2;justify-self:start;padding:8px 10px}.watch-index{width:27px;height:27px}}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
@@ -913,6 +932,803 @@ function renderGraphModule(c,n){
  $("#graphReset").onclick=()=>{window.__graphEdgesSaved=null;window.__graphSourceSaved="0";window.__graphDirectedSaved=false;$("#graphEdges").value=defaults.map(e=>e[0]+"-"+e[1]+":"+e[2]).join(", ");$("#graphSource").value="0";$("#graphDirected").checked=false;loadDefault()};loadDefault();
 }
 function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
+const videoResources = {
+  "Basic concepts and notations": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "00:00:00",
+      "end": "00:06:33",
+      "focus": "Opening foundation: what data structures are and why they matter.",
+      "basis": "chapter"
+    },
+    {
+      "id": "MdG0Vw9f1A4",
+      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
+      "channel": "KnowledgeGATE",
+      "start": "02:30",
+      "end": "22:10",
+      "focus": "Exam-oriented terminology, elementary data organization and ADT.",
+      "basis": "chapter"
+    }
+  ],
+  "Time and space complexity": [
+    {
+      "id": "9TlHvipP5yA",
+      "title": "1.5.1 Time Complexity #1",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "09:44",
+      "focus": "Frequency-count examples and runtime growth.",
+      "basis": "full lesson"
+    }
+  ],
+  "Omega notation": [
+    {
+      "id": "A03oI0znAoc",
+      "title": "1.8.1 Asymptotic Notations Big Oh - Omega - Theta #1",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "15:46",
+      "focus": "Compare upper, lower and tight asymptotic bounds.",
+      "basis": "full lesson"
+    }
+  ],
+  "Theta notation": [
+    {
+      "id": "A03oI0znAoc",
+      "title": "1.8.1 Asymptotic Notations Big Oh - Omega - Theta #1",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "15:46",
+      "focus": "Compare upper, lower and tight asymptotic bounds.",
+      "basis": "full lesson"
+    }
+  ],
+  "Big O notation": [
+    {
+      "id": "A03oI0znAoc",
+      "title": "1.8.1 Asymptotic Notations Big Oh - Omega - Theta #1",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "15:46",
+      "focus": "Compare upper, lower and tight asymptotic bounds.",
+      "basis": "full lesson"
+    }
+  ],
+  "Basic data structures": [
+    {
+      "id": "MdG0Vw9f1A4",
+      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
+      "channel": "KnowledgeGATE",
+      "start": "02:30",
+      "end": "22:10",
+      "focus": "Basic terminology, elementary data organization and abstract data types.",
+      "basis": "chapter"
+    }
+  ],
+  "Array memory representation": [
+    {
+      "id": "mMcAxX4PCJU",
+      "title": "Arrays in Data Structure | Declaration, Initialization & Memory Explained",
+      "channel": "Jenny's Lectures CS IT",
+      "start": "00:00",
+      "end": "22:38",
+      "focus": "Declaration, initialization, contiguous memory layout and element access.",
+      "basis": "full lesson"
+    }
+  ],
+  "Array traversal": [
+    {
+      "id": "aSGa3S2-sQ0",
+      "title": "Array Operations - Traversal, Insertion, Deletion, Searching",
+      "channel": "Smart Programming",
+      "start": "00:25",
+      "end": "04:11",
+      "focus": "Traverse array elements by index.",
+      "basis": "chapter"
+    }
+  ],
+  "Array insertion": [
+    {
+      "id": "aSGa3S2-sQ0",
+      "title": "Array Operations - Traversal, Insertion, Deletion, Searching",
+      "channel": "Smart Programming",
+      "start": "04:11",
+      "end": "18:52",
+      "focus": "Insertion explanation and program; focus on shifting.",
+      "basis": "chapter"
+    }
+  ],
+  "Array deletion": [
+    {
+      "id": "aSGa3S2-sQ0",
+      "title": "Array Operations - Traversal, Insertion, Deletion, Searching",
+      "channel": "Smart Programming",
+      "start": "18:52",
+      "end": "28:54",
+      "focus": "Deletion explanation and program; focus on shifting left.",
+      "basis": "chapter"
+    }
+  ],
+  "Array sorting": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "00:00",
+      "end": "30:38",
+      "focus": "Overview of bubble, insertion, selection, merge and quick sort.",
+      "basis": "chapter"
+    }
+  ],
+  "Array searching": [
+    {
+      "id": "aSGa3S2-sQ0",
+      "title": "Array Operations - Traversal, Insertion, Deletion, Searching",
+      "channel": "Smart Programming",
+      "start": "28:54",
+      "end": "38:01",
+      "focus": "Linear-search walkthrough and code.",
+      "basis": "chapter"
+    },
+    {
+      "id": "C2apEw9pgtw",
+      "title": "2.6.1 Binary Search Iterative Method",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "19:36",
+      "focus": "Binary-search comparison: sorted input, halving the interval and analysis.",
+      "basis": "full lesson"
+    }
+  ],
+  "Array merging": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "11:54",
+      "end": "23:30",
+      "focus": "Merge-sort segment: focus on merging sorted runs.",
+      "basis": "chapter"
+    }
+  ],
+  "Bubble sort": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "00:00",
+      "end": "04:26",
+      "focus": "Adjacent comparisons and swaps.",
+      "basis": "chapter"
+    }
+  ],
+  "Insertion sort": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "04:26",
+      "end": "08:33",
+      "focus": "Growing a sorted prefix and shifting values.",
+      "basis": "chapter"
+    }
+  ],
+  "Selection sort": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "08:33",
+      "end": "11:54",
+      "focus": "Select the minimum remaining value for each pass.",
+      "basis": "chapter"
+    }
+  ],
+  "Linear search": [
+    {
+      "id": "aSGa3S2-sQ0",
+      "title": "Array Operations - Traversal, Insertion, Deletion, Searching",
+      "channel": "Smart Programming",
+      "start": "28:54",
+      "end": "34:52",
+      "focus": "Linear search concept and comparison sequence.",
+      "basis": "chapter"
+    }
+  ],
+  "Binary search": [
+    {
+      "id": "C2apEw9pgtw",
+      "title": "2.6.1 Binary Search Iterative Method",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "19:36",
+      "focus": "Iterative binary search, interval reduction and analysis.",
+      "basis": "full lesson"
+    }
+  ],
+  "Linked list introduction": [
+    {
+      "id": "58YbpRDc4yw",
+      "title": "Linked List Tutorial - Singly + Doubly + Circular",
+      "channel": "Kunal Kushwaha",
+      "start": "04:08",
+      "end": "16:25",
+      "focus": "Why arrays can be limiting and how singly linked nodes connect.",
+      "basis": "chapter"
+    }
+  ],
+  "Memory representation and allocation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "49:05",
+      "end": "01:03:02",
+      "focus": "Node creation, pointers and linked-list implementation.",
+      "basis": "chapter"
+    }
+  ],
+  "Linked list traversal": [
+    {
+      "id": "58YbpRDc4yw",
+      "title": "Linked List Tutorial - Singly + Doubly + Circular",
+      "channel": "Kunal Kushwaha",
+      "start": "22:41",
+      "end": "29:28",
+      "focus": "Display/traverse a singly linked list from head to NULL.",
+      "basis": "chapter"
+    }
+  ],
+  "Linked list insertion": [
+    {
+      "id": "58YbpRDc4yw",
+      "title": "Linked List Tutorial - Singly + Doubly + Circular",
+      "channel": "Kunal Kushwaha",
+      "start": "16:25",
+      "end": "40:04",
+      "focus": "Insertion at the beginning and at a specified position.",
+      "basis": "chapter"
+    }
+  ],
+  "Linked list deletion": [
+    {
+      "id": "58YbpRDc4yw",
+      "title": "Linked List Tutorial - Singly + Doubly + Circular",
+      "channel": "Kunal Kushwaha",
+      "start": "40:04",
+      "end": "54:48",
+      "focus": "Delete a node while reconnecting the list.",
+      "basis": "chapter"
+    }
+  ],
+  "Header linked lists": [
+    {
+      "id": "tc3mZCES-Ec",
+      "title": "Header Linked List and its Operations | Implementation in C++",
+      "channel": "C² - Computer Curiosity",
+      "start": "03:47",
+      "end": "26:43",
+      "focus": "Header/sentinel node, construction, insertion, traversal and search. Deletion starts at 26:43.",
+      "basis": "chapter"
+    }
+  ],
+  "Header linked lists · circular": [
+    {
+      "id": "fKlZjqri00U",
+      "title": "Circular Header Linked List and its Operations | Implementation in C++",
+      "channel": "C² - Computer Curiosity",
+      "start": "00:39",
+      "end": "22:26",
+      "focus": "Circular header node, insertion, traversal, search and deletion.",
+      "basis": "chapter"
+    }
+  ],
+  "Two-way (doubly) lists": [
+    {
+      "id": "58YbpRDc4yw",
+      "title": "Linked List Tutorial - Singly + Doubly + Circular",
+      "channel": "Kunal Kushwaha",
+      "start": "01:00:46",
+      "end": "01:16:07",
+      "focus": "Doubly linked list, previous/next links and operations.",
+      "basis": "chapter"
+    }
+  ],
+  "Stack · array representation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "02:51:34",
+      "end": "03:04:42",
+      "focus": "Array stack implementation and TOP index.",
+      "basis": "chapter"
+    }
+  ],
+  "Stack · list representation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "03:04:42",
+      "end": "03:15:39",
+      "focus": "Linked-list stack implementation with a head/TOP pointer.",
+      "basis": "chapter"
+    }
+  ],
+  "Stack traversal": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "03:15:39",
+      "end": "03:32:03",
+      "focus": "Stack application: reversing a string/list using LIFO behaviour.",
+      "basis": "chapter"
+    }
+  ],
+  "Push and pop": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "02:51:34",
+      "end": "03:15:39",
+      "focus": "Push/pop in array and linked-list implementations.",
+      "basis": "chapter"
+    }
+  ],
+  "Polish notation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "03:46:14",
+      "end": "03:59:14",
+      "focus": "Infix, prefix and postfix notation and operator order.",
+      "basis": "chapter"
+    }
+  ],
+  "Expression evaluation": [
+    {
+      "id": "AGYY5GFI3TA",
+      "title": "Evaluation of Postfix and Prefix Expression using Stack",
+      "channel": "DIVVELA SRINIVASA RAO",
+      "start": "00:00:00",
+      "end": "00:12:28",
+      "focus": "Postfix expression evaluation using a stack, algorithm and example.",
+      "basis": "chapter"
+    }
+  ],
+  "Expression transformation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "04:14:00",
+      "end": "04:32:17",
+      "focus": "Infix-to-postfix conversion using precedence and a stack.",
+      "basis": "chapter"
+    }
+  ],
+  "Queue · array representation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "04:41:35",
+      "end": "04:56:33",
+      "focus": "Array-based queue implementation.",
+      "basis": "chapter"
+    }
+  ],
+  "Queue · list representation": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "04:56:33",
+      "end": "05:10:48",
+      "focus": "Linked-list queue implementation.",
+      "basis": "chapter"
+    }
+  ],
+  "Queue traversal": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "04:32:17",
+      "end": "05:10:48",
+      "focus": "Queue intro and array/linked-list implementations.",
+      "basis": "chapter"
+    }
+  ],
+  "Queue insertion and deletion": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "04:41:35",
+      "end": "05:10:48",
+      "focus": "Enqueue/dequeue in array and linked-list implementations.",
+      "basis": "chapter"
+    }
+  ],
+  "Priority queues": [
+    {
+      "id": "Qf-TDPr0nYw",
+      "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
+      "channel": "Kunal Kushwaha",
+      "start": "55:45",
+      "end": "01:09:14",
+      "focus": "Priority queues and creating a heap from an unsorted array.",
+      "basis": "chapter"
+    }
+  ],
+  "Deques": [
+    {
+      "id": "2Ra-UzXnje4",
+      "title": "Implementation of Deque Using Array | Double Ended Queue",
+      "channel": "Parnika Tutorials",
+      "start": "02:13",
+      "end": "30:15",
+      "focus": "Deque conditions and insertion/deletion at front and rear.",
+      "basis": "chapter"
+    }
+  ],
+  "Recursion": [
+    {
+      "id": "FfUE6gtqOB4",
+      "title": "Tower Of Hanoi | Simple Story | Story To Code",
+      "channel": "codestorywithMIK",
+      "start": "00:47",
+      "end": "22:02",
+      "focus": "Base case, recursive calls, code and complexity through Tower of Hanoi.",
+      "basis": "chapter"
+    }
+  ],
+  "Binary trees · complete and extended": [
+    {
+      "id": "MdG0Vw9f1A4",
+      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
+      "channel": "KnowledgeGATE",
+      "start": "04:45:05",
+      "end": "06:18:06",
+      "focus": "Complete and extended binary trees, representation, traversal and operations.",
+      "basis": "chapter"
+    },
+    {
+      "id": "ExHHjhYCORs",
+      "title": "Binary Trees Explained | Types and Memory Representation",
+      "channel": "System And Code",
+      "start": "27:29",
+      "end": "41:04",
+      "focus": "Focused chapter on complete-tree array formulas and the extended-binary-tree idea.",
+      "basis": "chapter"
+    }
+  ],
+  "Binary tree memory representation": [
+    {
+      "id": "ExHHjhYCORs",
+      "title": "Binary Trees Explained | Types and Memory Representation",
+      "channel": "System And Code",
+      "start": "01:45",
+      "end": "29:55",
+      "focus": "Node structure, pointer representation and complete-tree array formulas.",
+      "basis": "chapter"
+    },
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "05:26:37",
+      "end": "06:20:52",
+      "focus": "Binary-tree foundations plus BST pointer/memory implementation.",
+      "basis": "chapter"
+    }
+  ],
+  "Binary tree · linked and sequential": [
+    {
+      "id": "MdG0Vw9f1A4",
+      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
+      "channel": "KnowledgeGATE",
+      "start": "04:45:05",
+      "end": "06:18:06",
+      "focus": "Array/sequential and pointer/linked tree representations.",
+      "basis": "chapter"
+    }
+  ],
+  "Binary search tree": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "05:42:51",
+      "end": "06:20:52",
+      "focus": "BST properties, implementation and memory allocation.",
+      "basis": "chapter"
+    }
+  ],
+  "BST searching": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "06:02:17",
+      "end": "06:39:41",
+      "focus": "BST implementation and ordered search examples, including min/max.",
+      "basis": "chapter"
+    }
+  ],
+  "BST insertion": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "05:42:51",
+      "end": "06:20:52",
+      "focus": "BST insertion model and C/C++ implementation.",
+      "basis": "chapter"
+    }
+  ],
+  "BST deletion": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "07:41:01",
+      "end": "07:59:27",
+      "focus": "BST node deletion, including successor-related handling.",
+      "basis": "chapter"
+    }
+  ],
+  "Inorder traversal": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "07:10:05",
+      "end": "07:24:33",
+      "focus": "This segment compares all three traversals; focus on the requested order.",
+      "basis": "chapter"
+    }
+  ],
+  "Preorder traversal": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "07:10:05",
+      "end": "07:24:33",
+      "focus": "This segment compares all three traversals; focus on the requested order.",
+      "basis": "chapter"
+    }
+  ],
+  "Postorder traversal": [
+    {
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "07:10:05",
+      "end": "07:24:33",
+      "focus": "This segment compares all three traversals; focus on the requested order.",
+      "basis": "chapter"
+    }
+  ],
+  "Tower of Hanoi": [
+    {
+      "id": "FfUE6gtqOB4",
+      "title": "Tower Of Hanoi | Simple Story | Story To Code",
+      "channel": "codestorywithMIK",
+      "start": "00:47",
+      "end": "22:02",
+      "focus": "Problem diagram, recursive decomposition, code and time/space complexity.",
+      "basis": "chapter"
+    }
+  ],
+  "Merge sort": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "11:54",
+      "end": "23:30",
+      "focus": "Divide into halves, recursively sort, then merge.",
+      "basis": "chapter"
+    }
+  ],
+  "Quick sort": [
+    {
+      "id": "gcRUIO-8r3U",
+      "title": "Sorting: Bubble, Insertion, Selection, Merge, Quick Sort",
+      "channel": "Greg Hogg",
+      "start": "23:30",
+      "end": "30:38",
+      "focus": "Pivot selection and partitioning.",
+      "basis": "chapter"
+    }
+  ],
+  "Heap introduction": [
+    {
+      "id": "Qf-TDPr0nYw",
+      "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
+      "channel": "Kunal Kushwaha",
+      "start": "10:02",
+      "end": "21:40",
+      "focus": "Complete-tree structure, heap property and array representation.",
+      "basis": "chapter"
+    }
+  ],
+  "Heap insertion": [
+    {
+      "id": "Qf-TDPr0nYw",
+      "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
+      "channel": "Kunal Kushwaha",
+      "start": "21:40",
+      "end": "28:20",
+      "focus": "Insert a key and restore heap order with sift-up.",
+      "basis": "chapter"
+    }
+  ],
+  "Heap deletion": [
+    {
+      "id": "Qf-TDPr0nYw",
+      "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
+      "channel": "Kunal Kushwaha",
+      "start": "28:20",
+      "end": "35:15",
+      "focus": "Remove the root, move the last item and sift down.",
+      "basis": "chapter"
+    }
+  ],
+  "Heap sort": [
+    {
+      "id": "Qf-TDPr0nYw",
+      "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
+      "channel": "Kunal Kushwaha",
+      "start": "50:32",
+      "end": "55:45",
+      "focus": "Heap sort using repeated maximum extraction.",
+      "basis": "chapter"
+    }
+  ],
+  "Hashing introduction": [
+    {
+      "id": "TLk7_Ia3rzQ",
+      "title": "Hashing in Data Structure | Zero To Advance Level",
+      "channel": "Coder Army",
+      "start": "00:47",
+      "end": "16:04",
+      "focus": "Hash functions, collisions and table indexing.",
+      "basis": "chapter"
+    }
+  ],
+  "Hash functions and hash table": [
+    {
+      "id": "TLk7_Ia3rzQ",
+      "title": "Hashing in Data Structure | Zero To Advance Level",
+      "channel": "Coder Army",
+      "start": "00:47",
+      "end": "16:04",
+      "focus": "Hash functions, collisions and table indexing.",
+      "basis": "chapter"
+    }
+  ],
+  "Separate chaining": [
+    {
+      "id": "TLk7_Ia3rzQ",
+      "title": "Hashing in Data Structure | Zero To Advance Level",
+      "channel": "Coder Army",
+      "start": "16:04",
+      "end": "21:58",
+      "focus": "Resolve collisions with separate chaining.",
+      "basis": "chapter"
+    }
+  ],
+  "Linear probing": [
+    {
+      "id": "TLk7_Ia3rzQ",
+      "title": "Hashing in Data Structure | Zero To Advance Level",
+      "channel": "Coder Army",
+      "start": "21:58",
+      "end": "27:41",
+      "focus": "Linear probing and sequential collision resolution.",
+      "basis": "chapter"
+    }
+  ],
+  "Quadratic probing": [
+    {
+      "id": "TLk7_Ia3rzQ",
+      "title": "Hashing in Data Structure | Zero To Advance Level",
+      "channel": "Coder Army",
+      "start": "27:41",
+      "end": "35:21",
+      "focus": "Quadratic probing and its probe sequence.",
+      "basis": "chapter"
+    }
+  ],
+  "Double hashing": [
+    {
+      "id": "TLk7_Ia3rzQ",
+      "title": "Hashing in Data Structure | Zero To Advance Level",
+      "channel": "Coder Army",
+      "start": "35:21",
+      "end": "43:00",
+      "focus": "Double hashing: second hash function determines probe step.",
+      "basis": "chapter"
+    }
+  ],
+  "Graph traversal": [
+    {
+      "id": "e8HNZOKzrDY",
+      "title": "Graph Data Structure in One Shot | BFS, DFS, Graph Representation",
+      "channel": "Coding With Sagar",
+      "start": "00:19",
+      "end": "04:04",
+      "focus": "Graph basics and BFS/DFS traversal ideas.",
+      "basis": "chapter"
+    }
+  ],
+  "Breadth-first search (BFS)": [
+    {
+      "id": "e8HNZOKzrDY",
+      "title": "Graph Data Structure in One Shot | BFS, DFS, Graph Representation",
+      "channel": "Coding With Sagar",
+      "start": "04:04",
+      "end": "08:09",
+      "focus": "BFS by hand, queue usage, visited array and code.",
+      "basis": "chapter"
+    }
+  ],
+  "Depth-first search (DFS)": [
+    {
+      "id": "e8HNZOKzrDY",
+      "title": "Graph Data Structure in One Shot | BFS, DFS, Graph Representation",
+      "channel": "Coding With Sagar",
+      "start": "08:09",
+      "end": "12:02",
+      "focus": "DFS by hand, recursion/backtracking, explicit stack and code.",
+      "basis": "chapter"
+    }
+  ],
+  "Dijkstra’s algorithm": [
+    {
+      "id": "pSqmAO-m7Lk",
+      "title": "Dijkstra's Shortest Path Algorithm | Graph Theory",
+      "channel": "WilliamFiset",
+      "start": "02:28",
+      "end": "11:33",
+      "focus": "Algorithm overview, lazy Dijkstra animation and code; assumes non-negative weights.",
+      "basis": "chapter"
+    }
+  ],
+  "Bellman-Ford algorithm": [
+    {
+      "id": "FtN3BYH2Zes",
+      "title": "4.4 Bellman Ford Algorithm - Single Source Shortest Path",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "17:12",
+      "focus": "Full lesson: edge relaxation, repeated passes and negative-cycle detection.",
+      "basis": "full lesson"
+    }
+  ],
+  "Floyd-Warshall algorithm": [
+    {
+      "id": "oNI0rf2P9gE",
+      "title": "4.2 All Pairs Shortest Path (Floyd-Warshall)",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "14:13",
+      "focus": "Full lesson: all-pairs shortest paths using an intermediate vertex.",
+      "basis": "full lesson"
+    }
+  ]
+};
 function learn(c){
  const n=cur.name.toLowerCase(),g=(()=>{
  if(/omega|theta|big o|complexity|notations|time and space/.test(n))return["Algorithm analysis measures how time and memory grow with input size.",["Big-O is an asymptotic upper bound.","Omega is an asymptotic lower bound.","Theta is a tight bound when both bounds match.","Analyse best, average and worst cases separately.","Auxiliary space excludes the input but includes recursion stack.","Time-space trade-off exchanges memory for execution work."],["Choose n as input size.","Count dominant operations.","Form T(n) or S(n).","Drop constants and lower-order terms.","State assumptions and case."],["Big-O is not exact running time.","Do not omit recursion-stack space."]];
@@ -927,6 +1743,15 @@ function learn(c){
  return["A graph contains vertices and edges; this syllabus includes traversal and shortest-path algorithms.",["Adjacency matrix uses O(V²) space; adjacency list O(V+E).","BFS uses a queue and finds shortest paths in unweighted graphs.","DFS uses recursion or a stack.","Dijkstra requires non-negative edge weights.","Bellman–Ford relaxes edges V−1 times and detects reachable negative cycles.","Floyd–Warshall computes all-pairs paths in O(V³)."],["Choose representation and source.","BFS marks/enqueues source and explores neighbours.","DFS recursively explores unvisited neighbours.","Dijkstra settles minimum tentative distance and relaxes edges.","Bellman–Ford relaxes all edges V−1 times, then checks again.","Floyd–Warshall tests each vertex as intermediate."],["Dijkstra is invalid with negative weights.","BFS is not a weighted shortest-path algorithm."]];
  })();
  c.innerHTML='<div class="study-hero"><div class="study-kicker">LPU CSE205 · UNIT '+(cur.i+1)+' · CONCEPT NOTES</div><h3>'+esc(cur.name)+'</h3><p>'+esc(g[0])+'</p><span class="pill">Syllabus aligned</span></div><div class="card"><h3>Important points to remember</h3><ol class="study-list">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div><div class="grid"><div class="card"><h3>Working sequence</h3><ol class="study-list">'+g[2].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div><div class="card"><h3>Common exam mistakes</h3><ul class="study-list">'+g[3].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="explain"><b>Answer format:</b><br>Definition → representation → algorithm → dry run → complexity → edge case.</div></div></div>';
+ const recommendations=videoResources[cur.name]||[];
+ const seconds=value=>value.split(":").map(Number).reduce((total,part)=>total*60+part,0);
+ const watchHtml=recommendations.map((v,index)=>{
+  const start=seconds(v.start),end=seconds(v.end),duration=end-start,mins=Math.floor(duration/60),secs=duration%60;
+  const url="https://www.youtube.com/watch?v="+encodeURIComponent(v.id)+"&t="+start+"s";
+  return '<article class="watch-video"><div class="watch-index">'+String(index+1).padStart(2,"0")+'</div><div class="watch-main"><div class="watch-overline">'+(v.basis==="full lesson"?"FULL LESSON":"FOCUSED CHAPTER")+' · '+esc(v.channel)+'</div><h4>'+esc(v.title)+'</h4><div class="watch-timeline"><span>START '+esc(v.start)+'</span><span class="watch-dash">—</span><span>STOP '+esc(v.end)+'</span><span class="watch-duration">≈ '+mins+'m '+String(secs).padStart(2,"0")+'s</span></div><p>'+esc(v.focus)+'</p></div><a class="watch-open" href="'+url+'" target="_blank" rel="noopener noreferrer">Watch segment <span>↗</span></a></article>';
+ }).join("");
+ c.insertAdjacentHTML("beforeend",'<section class="watch-section"><div class="watch-section-head"><div><div class="study-kicker">VIDEO CLARIFICATION</div><h3>Watch this topic</h3><p>Topic-specific YouTube lessons with the section to watch marked for you.</p></div><span class="watch-count">'+recommendations.length+' VIDEO'+(recommendations.length===1?"":"S")+'</span></div><div class="watch-video-list">'+watchHtml+'</div><div class="watch-disclaimer">Open the video at the marked start time and stop at the displayed end time. Ranges follow published creator chapters where available; full-lesson ranges show the complete lesson.</div></section>');
+
 }
 function pseudoView(c){
  const n=cur.name.toLowerCase();let L=[];
