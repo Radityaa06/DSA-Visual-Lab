@@ -169,86 +169,10 @@ h1{font-size:clamp(26px,3vw,36px);line-height:1.15}
  #tree .topic-group>.topic{padding:10px 10px;min-height:40px;font-size:12px}
 }
 </style>
-<style id="topic-tracker-v6">
-.topic-tracker{margin:20px 0 18px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--shadow)}
-.tracker-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.tracker-kicker{font-size:9px;font-weight:900;letter-spacing:.15em;color:var(--accent)}
-.tracker-head h2{font-size:18px;letter-spacing:-.03em;margin:4px 0}
-.tracker-head p{font-size:12px;color:var(--muted);margin:0}
-.tracker-score{text-align:right;white-space:nowrap}.tracker-score b{display:block;font-size:25px;line-height:1.1;letter-spacing:-.05em}.tracker-score small{font-size:10px;color:var(--muted)}
-.tracker-progress{height:6px;background:var(--line);border-radius:20px;overflow:hidden;margin:15px 0}
-.tracker-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .25s}
-.tracker-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tracker-step{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.tracker-check{flex:0 0 30px;width:30px;height:30px;padding:0;border-radius:9px;background:var(--panel);color:var(--accent);font-size:11px;font-weight:850}
-.tracker-step.is-done .tracker-check{background:var(--green);border-color:var(--green);color:white}
-.tracker-copy{min-width:0;flex:1}.tracker-copy b{display:block;font-size:11px}.tracker-copy small{display:block;font-size:10px;line-height:1.35;color:var(--muted)}
-.tracker-open{padding:6px 8px;font-size:10px;white-space:nowrap;color:var(--accent);border-color:transparent;background:transparent}
-.tracker-foot{margin-top:12px;color:var(--muted);font-size:10px}
-@media(max-width:700px){.topic-tracker{padding:14px;margin:15px 0}.tracker-steps{grid-template-columns:1fr}.tracker-open{font-size:10px}}
-</style><style id="refined-typography-v7">
-/* Refined visual hierarchy: crisp, lighter, editorial */
-body{font-family:"Inter","Avenir Next","Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.58;letter-spacing:.008em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.2}
-h1{font-size:clamp(25px,2.5vw,31px);margin:5px 0 4px}
-h2{font-size:18px}
-h3{font-size:15px}
-.brand{font-size:14px;font-weight:700;letter-spacing:.055em}
-.brand small{font-weight:500;font-size:9px;letter-spacing:.105em}
-button,input,select{font-size:12px;font-weight:500;border-radius:9px;box-shadow:none}
-button:hover{transform:none;box-shadow:none}
-.primary{font-weight:600;box-shadow:none}
-.top{gap:14px;padding-top:11px;padding-bottom:11px}
-.unithead{font-size:11px;font-weight:650;letter-spacing:-.005em}
-#tree .unithead{font-size:12px;font-weight:650;letter-spacing:0;padding:13px 15px 11px}
-#tree .topic-group>summary{font-size:10px;font-weight:650;letter-spacing:.055em}
-#tree .topic-group>summary span{font-weight:550}
-#tree .topic-group>.topic{font-size:12px;font-weight:400;line-height:1.45}
-#tree .topic-group>.topic.active{font-weight:600}
-main{padding-top:27px}
-#crumb{font-size:10px;font-weight:550;letter-spacing:.045em}
-#desc{font-size:12px;line-height:1.55}
-.tab{font-size:11px;font-weight:500;padding:8px 11px}
-.tab.active{font-weight:600}
-.topic-tracker{box-shadow:0 4px 16px rgba(25,34,58,.035);border-radius:15px}
-.tracker-kicker{font-size:9px;font-weight:650;letter-spacing:.11em}
-.tracker-head h2{font-size:17px;font-weight:600;letter-spacing:-.025em}
-.tracker-head p{font-size:11px}
-.tracker-score b{font-size:23px;font-weight:650;letter-spacing:-.04em}
-.tracker-copy b{font-size:11px;font-weight:600}
-.tracker-copy small{font-size:10px;font-weight:400}
-.tracker-check{font-weight:600}
-.tracker-open{font-weight:500}
-#content .card{box-shadow:0 5px 20px rgba(25,34,58,.04);border-radius:15px}
-#content b,strong{font-weight:600}
-#content h3{font-weight:600}
-#content pre{font-size:11.5px;line-height:1.75;font-weight:400}
-#content .pill,#content .exam-tag{font-weight:550}
-.muted{font-weight:400}
-@media(max-width:700px){main{padding:18px 14px}.brand{font-size:13px}}
-</style><style id="compact-topic-tracker">
-.topic-tracker{padding:13px 16px!important;margin:12px 0 14px!important;border-radius:13px!important;box-shadow:0 2px 10px rgba(25,34,58,.025)!important}
-.tracker-compact-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.tracker-compact-head>div:first-child{display:flex;align-items:baseline;gap:10px;min-width:0}
-.tracker-compact-head strong{font-size:13px;font-weight:600;letter-spacing:-.015em}
-.tracker-kicker{font-size:9px;font-weight:650;letter-spacing:.09em;color:var(--accent)}
-.tracker-compact-score{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
-.tracker-compact-score b{font-size:17px;font-weight:650;letter-spacing:-.03em}
-.tracker-compact-score small{font-size:10px;color:var(--muted)}
-.tracker-progress{height:4px!important;margin:9px 0 10px!important}
-.tracker-steps{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}
-.tracker-step{min-width:0;display:flex;align-items:center;gap:7px;padding:6px 8px!important;border-radius:9px!important;background:var(--bg)}
-.tracker-check{width:22px!important;height:22px!important;flex:0 0 22px!important;border-radius:7px!important;font-size:9px!important;padding:0!important}
-.tracker-open{min-width:0;flex:1;text-align:left;padding:3px 0!important;font-size:10px!important;font-weight:550!important;color:var(--text)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tracker-open span{color:var(--accent);font-size:10px}
-.tracker-step.is-done .tracker-open{color:var(--muted)!important}
-.tracker-foot{display:none!important}
-@media(max-width:900px){.tracker-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:560px){.topic-tracker{padding:11px!important}.tracker-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tracker-compact-head>div:first-child{display:block}.tracker-kicker{display:block;margin-bottom:2px}}
-</style></head><body data-theme="light">
+</head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
-<div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div></aside>
-<main><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p><section id="topicTracker" class="topic-tracker" aria-label="Topic learning tracker"></section><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
+<div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
+<main><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
 <script>
 const units=[
 ["Unit I · Foundations",["Basic concepts and notations","Time and space complexity","Omega notation","Theta notation","Big O notation","Basic data structures","Array memory representation","Array traversal","Array insertion","Array deletion","Array sorting","Array searching","Array merging","Bubble sort","Insertion sort","Selection sort","Linear search","Binary search"]],
@@ -271,20 +195,8 @@ const labs=[
 ["Binary Search Tree","Implement BST insertion and deletion.","Insert by key comparisons; delete leaf, one-child or two-child node.","#include <iostream>\nusing namespace std;struct N{int x;N*l,*r;};N*ins(N*n,int x){if(!n)return new N{x,0,0};if(x<n->x)n->l=ins(n->l,x);else if(x>n->x)n->r=ins(n->r,x);return n;}void in(N*n){if(n){in(n->l);cout<<n->x<<' ';in(n->r);}}int main(){N*r=nullptr;for(int x:{50,30,70,20,40})r=ins(r,x);in(r);}","Output: 20 30 40 50 70."],
 ["Heaps","Implement heap insertion, deletion and heap sort.","Restore heap order after insert/delete; repeatedly extract root for sorting.","#include <iostream>\nusing namespace std;void down(int*a,int n,int i){int m=i,l=2*i+1,r=l+1;if(l<n&&a[l]>a[m])m=l;if(r<n&&a[r]>a[m])m=r;if(m!=i){swap(a[i],a[m]);down(a,n,m);}}int main(){int a[]={4,10,3,5,1},n=5;for(int i=n/2-1;i>=0;i--)down(a,n,i);for(int i=n-1;i>0;i--){swap(a[0],a[i]);down(a,i,0);}for(int x:a)cout<<x<<' ';}","Output: 1 3 4 5 10."]
 ];
-let topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j}))),cur=topics[0],tab="Visualize",tracker=(()=>{try{return JSON.parse(localStorage.getItem("dsa-visual-lab-progress")||"{}")}catch{return {}}})(),done=new Set(),a=[5,1,4,2,8],steps=[],idx=0,timer=null,delay=650,key=4;
-const trackerItems=()=>[["Learn","Learn"],["Visualize","Visualize"],...(hasPseudocode(cur.name)?[["Pseudocode","Pseudocode"]]:[]),["Code","Code"],["Complexity","Complexity"],["Practice","Practice"]];
-const topicKey=()=>cur.i+"-"+cur.j;
-function saveTracker(){try{localStorage.setItem("dsa-visual-lab-progress",JSON.stringify(tracker))}catch{}}
-function syncDone(){done.clear();topics.forEach(t=>{let k=t.i+"-"+t.j,required=trackerItemsFor(t.name);if(required.every(x=>tracker[k]?.includes(x)))done.add(k)})}
-function trackerItemsFor(name){return ["Learn","Visualize",...(hasPseudocode(name)?["Pseudocode"]:[]),"Code","Complexity","Practice"]}
-function renderTracker(){
- const k=topicKey(),items=trackerItems(),completed=tracker[k]||[],count=items.filter(x=>completed.includes(x[0])).length,pct=Math.round(count/items.length*100);
- $("#topicTracker").innerHTML='<div class="tracker-compact-head"><div><span class="tracker-kicker">TOPIC PROGRESS</span><strong>Learning checklist</strong></div><div class="tracker-compact-score"><b>'+pct+'%</b><small>'+count+'/'+items.length+' done</small></div></div><div class="tracker-progress"><i style="width:'+pct+'%"></i></div><div class="tracker-steps">'+items.map(([label],i)=>'<div class="tracker-step '+(completed.includes(label)?'is-done':'')+'"><button class="tracker-check" data-check="'+esc(label)+'" aria-label="'+(completed.includes(label)?'Unmark ':'Mark ')+esc(label)+' complete">'+(completed.includes(label)?'✓':String(i+1).padStart(2,"0"))+'</button><button class="tracker-open" data-open="'+esc(label)+'">'+esc(label)+' <span>↗</span></button></div>').join('')+'</div>';
-}
-
+let topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j}))),cur=topics[0],tab="Visualize",done=new Set(),a=[5,1,4,2,8],steps=[],idx=0,timer=null,delay=650,key=4;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#topicTracker").onclick=e=>{const check=e.target.closest("[data-check]"),open=e.target.closest("[data-open]");if(check){const label=check.dataset.check,k=topicKey();tracker[k]=tracker[k]||[];tracker[k]=tracker[k].includes(label)?tracker[k].filter(x=>x!==label):[...tracker[k],label];saveTracker();syncDone();renderTracker();sidebar();return}if(open){tab=open.dataset.open;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab));window.scrollTo({top:0,behavior:"smooth"})}};
-
 function groupName(unitIndex,name){
  const n=name.toLowerCase();
  if(unitIndex===0){if(/basic concepts|notations|time and space|omega|theta|big o|basic data structures/.test(n))return "Foundations & analysis";if(/array/.test(n))return "Arrays & operations";if(/sort/.test(n))return "Sorting algorithms";if(/search/.test(n))return "Searching algorithms";return "Foundations";}
@@ -310,7 +222,7 @@ function sidebar(){
   out+='</div></section>';
  });
  $("#tree").innerHTML=out;
- // Topic completion is displayed in the course map and per-topic learning tracker.
+ let p=Math.round(done.size/topics.length*100);$("#pct").textContent=p+"%";$("#progress").style.width=p+"%";
 }
 $("#tree").onclick=e=>{let t=e.target.closest(".topic");if(!t)return;cur=topics.find(x=>x.i===+t.dataset.i&&x.j===+t.dataset.j);stop();tab="Visualize";render()};
 $("#search").oninput=sidebar;
@@ -1053,9 +965,9 @@ function hasPseudocode(name){
  return /array traversal|array insertion|array deletion|array merging|bubble sort|insertion sort|selection sort|linear search|binary search|linked list traversal|linked list insertion|linked list deletion|header linked lists|two-way|doubly|push and pop|polish notation|expression evaluation|expression transformation|queue insertion and deletion|priority queues|deques|tower of hanoi|merge sort|quick sort|bst searching|bst insertion|bst deletion|inorder traversal|preorder traversal|postorder traversal|heap insertion|heap deletion|hash functions|separate chaining|linear probing|quadratic probing|double hashing|graph traversal|breadth-first|depth-first|dijkstra|bellman|floyd-warshall/.test(n);
 }
 function content(){let c=$("#content");if(tab==="Pseudocode"&&!hasPseudocode(cur.name))tab="Visualize";if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c)}
-function render(){syncDone();sidebar();$("#crumb").textContent="CSE205 / "+units[cur.i][0];$("#title").textContent=cur.name;$("#desc").textContent="Syllabus topic · interactive study module";renderTracker();$("#tabs").innerHTML=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice"].map(t=>`<button class="tab ${t===tab?'active':''}" data-t="${t}">${t}</button>`).join("");$("#tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab))}};content()}
+function render(){sidebar();$("#crumb").textContent="CSE205 / "+units[cur.i][0];$("#title").textContent=cur.name;$("#desc").textContent="Syllabus topic · interactive study module";$("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";$("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";$("#tabs").innerHTML=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice"].map(t=>`<button class="tab ${t===tab?'active':''}" data-t="${t}">${t}</button>`).join("");$("#tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab))}};content()}
 $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent="CSE205 practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent=""};
-
+$("#markDone").onclick=()=>{let k=cur.i+"-"+cur.j;done.has(k)?done.delete(k):done.add(k);sidebar();$("#topicState").textContent=done.has(k)?"Completed":"Not completed";$("#markDone").textContent=done.has(k)?"↶ Mark incomplete":"✓ Mark topic complete"};
 document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();timer?stop():$("#play")?.click()}if(e.key==="ArrowRight"&&steps.length)go(idx+1);if(e.key==="ArrowLeft"&&steps.length)go(idx-1)});
 sidebar();render();
 </script></body></html>
