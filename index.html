@@ -421,7 +421,7 @@ function visual(c){
  if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("time and space"))return renderComplexityModel(c,n);
  if(n.includes("binary search tree")||n.includes("bst"))return renderTreeModule(c,n);
  if(n.includes("merge sort")||n.includes("quick sort")||n.includes("heap sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
- if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header"))return renderListModule(c,n);
+ if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")||n.includes("memory representation and allocation"))return renderListModule(c,n);
  if(n.includes("polish")||n.includes("expression"))return renderExpressionModel(c,n);
  if(n.includes("stack"))return renderLinearModule(c,"stack",n);
  if(n.includes("queue")||n.includes("deque")||n.includes("priority"))return renderQueueModel(c,n);
@@ -987,17 +987,19 @@ function codeView(c){
  else if(n.includes("quick sort"))key="quickSort";
  else if(n.includes("heap sort"))key="heap";
  else if(n.includes("array merging"))key="arrayMerge";
- else if(n.includes("array")||n.includes("memory representation"))key="array";
- else if(n.includes("linear search"))key="linearSearch";
- else if(n.includes("binary search")&&!n.includes("tree"))key="binarySearch";
+ else if(n.includes("array searching")||n.includes("linear search"))key="linearSearch";
+ else if(n.includes("binary search tree")||n.includes("bst"))key="bst";
+ else if(n.includes("binary search"))key="binarySearch";
+ else if(n.includes("array sorting"))key="sort";
+ else if(n.includes("array")||n.includes("basic data structures"))key="array";
+ else if(n.includes("memory representation and allocation")||n.includes("linked")||n.includes("header"))key="linked";
  else if(n.includes("doubly")||n.includes("two-way"))key="doubly";
- else if(n.includes("linked")||n.includes("header"))key="linked";
  else if(n.includes("stack")&&n.includes("list representation"))key="stackList";
  else if(n.includes("stack")||n.includes("polish")||n.includes("expression"))key="stack";
  else if(n.includes("queue")&&n.includes("list representation"))key="queueList";
- else if(n.includes("queue")||n.includes("deque")||n.includes("priority"))key="queue";
+ else if(n.includes("priority"))key="heap";
+ else if(n.includes("queue")||n.includes("deque"))key="queue";
  else if(n.includes("recurs")||n.includes("hanoi"))key="recursion";
- else if(n.includes("bst")||n.includes("binary search tree"))key="bst";
  else if(n.includes("tree")||n.includes("traversal"))key="tree";
  else if(n.includes("heap"))key="heap";
  else if(n.includes("hash")||n.includes("probing"))key="hash";
@@ -1013,7 +1015,6 @@ function codeView(c){
  c.innerHTML='<div class="card code-card"><div class="row" style="justify-content:space-between"><div><span class="pill">C++17 · '+esc(key)+'</span><p class="muted" style="margin:6px 0 0">Topic-specific reference implementation · formatted and ready to compile</p></div><button id="copy" class="primary">Copy code</button></div><pre><code>'+esc(src)+'</code></pre><div class="row" style="justify-content:space-between"><small class="muted">Compile: g++ -std=c++17 main.cpp -o main</small><small class="muted">'+src.split("\n").length+' lines</small></div></div>';
  $("#copy").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copy").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
 }
-
 function complexity(c){
  const n=cur.name.toLowerCase();let rows=[];
  const add=(op,b,a,w,s="O(1)")=>rows.push([op,b,a,w,s]);
