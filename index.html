@@ -7931,4 +7931,68 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  .tl-home-unit strong,.tl-home-unit small{overflow-wrap:anywhere!important}
 }
 </style>
+<style id="tracelab-course-map-full-height-fix">
+/* Desktop course map: full-height rail with its own complete syllabus scroll area. */
+@media(min-width:1101px){
+ .layout#appLayout{
+  display:grid!important;
+  grid-template-columns:300px minmax(0,1fr)!important;
+  align-items:stretch!important;
+  min-height:calc(100vh - 72px)!important;
+  height:auto!important;
+  gap:0!important;
+ }
+ #courseMapSidebar{
+  position:sticky!important;
+  top:72px!important;
+  align-self:stretch!important;
+  display:flex!important;
+  flex-direction:column!important;
+  box-sizing:border-box!important;
+  grid-column:1!important;
+  width:300px!important;
+  min-width:300px!important;
+  max-width:300px!important;
+  height:calc(100vh - 72px)!important;
+  min-height:calc(100vh - 72px)!important;
+  max-height:calc(100vh - 72px)!important;
+  overflow:hidden!important;
+  padding:18px 12px 18px!important;
+  background:var(--sidebar-bg)!important;
+  border-right:1px solid var(--line)!important;
+ }
+ #courseMapSidebar>.muted{
+  flex:0 0 auto!important;
+  display:block!important;
+  padding:4px 9px 13px!important;
+ }
+ #courseMapSidebar>#tree{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  padding:0 2px 10px!important;
+  scrollbar-width:thin!important;
+ }
+ #courseMapSidebar>#tree .unit{flex:0 0 auto!important}
+ .layout#appLayout>main{
+  grid-column:2!important;
+  min-width:0!important;
+  width:auto!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:26px 34px 48px!important;
+ }
+ .tl-course-home,#content{
+  width:100%!important;
+  max-width:1280px!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+ }
+}
+</style>
 </body></html>
