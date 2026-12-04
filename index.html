@@ -941,8 +941,9 @@ function pseudoView(c){
  else if(n.includes("postorder"))L=["POSTORDER(node)"," if node = NULL: return"," POSTORDER(node.left)"," POSTORDER(node.right)"," VISIT(node)"];
  else if(n.includes("preorder"))L=["PREORDER(node)"," if node = NULL: return"," VISIT(node)"," PREORDER(node.left)"," PREORDER(node.right)"];
  else if(n.includes("inorder")||n.includes("traversal"))L=["INORDER(node)"," if node = NULL: return"," INORDER(node.left)"," VISIT(node)"," INORDER(node.right)"];
- else if(n.includes("bst"))L=["BST-SEARCH(root,key): while root ≠ NULL AND root.key ≠ key"," if key < root.key: root ← root.left; else root ← root.right"," return root","BST-INSERT: recursively descend left/right; create node at NULL link","BST-DELETE: handle leaf, one child, or replace two-child node with inorder successor"];
- else if(n.includes("heap"))L=["HEAP-INSERT(H,x): append x at next leaf"," while i > 0 AND H[parent(i)] < H[i]: swap with parent; i ← parent(i)","DELETE-MAX: save root; replace root with last item; reduce size"," repeatedly swap with larger child while heap order is violated"," parent=(i−1)/2; left=2i+1; right=2i+2"];
+ else if(n.includes("bst")||n.includes("binary search tree"))L=["BST-SEARCH(root,key): while root ≠ NULL AND root.key ≠ key"," if key < root.key: root ← root.left; else root ← root.right"," return root","BST-INSERT: recursively descend left/right; create node at NULL link","BST-DELETE: handle leaf, one child, or replace two-child node with inorder successor"];
+ else if(n.includes("heap sort"))L=["HEAP-SORT(A,n)"," BUILD-MAX-HEAP(A,n)"," for end ← n−1 down to 1","  swap A[0] and A[end] // maximum reaches final position","  SIFT-DOWN(A,0,end) // restore heap in remaining prefix","BUILD-MAX-HEAP: call SIFT-DOWN from floor(n/2)−1 down to 0"];
+ else if(n.includes("heap"))L=["HEAP-INSERT(H,x): append x at next leaf"," while i > 0 AND H[parent(i)] < H[i]: swap with parent; i ← parent(i)","DELETE-MAX: save root; replace root with last item; reduce size"," repeatedly swap root with larger child while heap order is violated"," parent=(i−1)/2; left=2i+1; right=2i+2"];
  else if(n.includes("hash"))L=["HASH-INSERT(key): start ← h(key)"," separate chaining: insert into bucket[start]"," linear probing: (start+i) mod m"," quadratic probing: (start+c1*i+c2*i²) mod m"," double hashing: (h1(key)+i*h2(key)) mod m"," store in first available slot or report TABLE_FULL"];
  else if(n.includes("dijkstra"))L=["DIJKSTRA(G,source) // all edge weights must be non-negative"," dist[source] ← 0; all others ← ∞"," insert vertices into min-priority queue"," while queue not empty: u ← extract-min"," for each edge (u,v,w): if dist[u]+w < dist[v]","  update dist[v], predecessor[v] and queue priority"];
  else if(n.includes("bellman"))L=["BELLMAN-FORD(G,source)"," dist[source] ← 0; all others ← ∞"," repeat V−1 times: for each edge (u,v,w)","  if dist[u] ≠ ∞ AND dist[u]+w < dist[v]: update dist[v]"," scan all edges once more; any improvement means reachable negative cycle"];
@@ -1002,7 +1003,7 @@ function codeView(c){
  else if(n.includes("selection sort"))key="selectionSort";
  else if(n.includes("merge sort"))key="mergeSort";
  else if(n.includes("quick sort"))key="quickSort";
- else if(n.includes("heap sort"))key="heap";
+ else if(n.includes("heap sort"))key="heapSort";
  else if(n.includes("array merging"))key="arrayMerge";
  else if(n.includes("header")&&n.includes("circular"))key="circularHeaderList";
  else if(n.includes("header"))key="headerList";
@@ -1015,6 +1016,7 @@ function codeView(c){
  else if(n.includes("heap sort"))key="heapSort";
  else if(n.includes("array searching")||n.includes("linear search"))key="linearSearch";
  else if(n.includes("binary search tree")||n.includes("bst"))key="bst";
+ else if(n.includes("binary tree"))key="tree";
  else if(n.includes("binary search"))key="binarySearch";
  else if(n.includes("array sorting"))key="sort";
  else if(n.includes("array")||n.includes("basic data structures"))key="array";
@@ -1060,9 +1062,10 @@ function complexity(c){
  else if(n.includes("queue")||n.includes("deque"))add("Enqueue / dequeue (circular queue)","O(1)","O(1)","O(1)");
  else if(n.includes("tree")||n.includes("bst")||n.includes("traversal")){add("BST search/insert/delete","O(1) best","O(log n) average","O(n) skewed","O(h)");add("Traversal","O(n)","O(n)","O(n)","O(h)")}
  else if(n.includes("heap sort"))add("Heap sort","O(n log n)","O(n log n)","O(n log n)","O(1)");
+ else if(n.includes("heap sort"))add("Heap sort","O(n log n)","O(n log n)","O(n log n)","O(1)");
  else if(n.includes("heap")){add("Peek maximum","O(1)","O(1)","O(1)");add("Insert / delete root","O(log n)","O(log n)","O(log n)");add("Build heap","O(n)","O(n)","O(n)")}
  else if(n.includes("hash"))add("Search/insert/delete","O(1) expected","O(1) expected","O(n) worst");
- else if(n.includes("bfs")||n.includes("dfs")||n.includes("graph")){add("BFS / DFS adjacency list","O(V+E)","O(V+E)","O(V+E)","O(V)");if(n.includes("dijkstra"))add("Dijkstra with binary heap","—","O((V+E) log V)","O((V+E) log V)","O(V)");if(n.includes("bellman"))add("Bellman-Ford","—","O(VE)","O(VE)","O(V)");if(n.includes("floyd"))add("Floyd-Warshall","—","O(V³)","O(V³)","O(V²)")}
+ else if(n.includes("bfs")||n.includes("dfs")||n.includes("graph")){add("BFS / DFS adjacency list","O(V+E)","O(V+E)","O(V+E)","O(V)");if(n.includes("dijkstra")){add("Dijkstra with array-based min selection","—","O(V² + E)","O(V² + E)","O(V)");add("Dijkstra with binary min-heap","—","O((V+E) log V)","O((V+E) log V)","O(V + E)");}if(n.includes("bellman"))add("Bellman-Ford","—","O(VE)","O(VE)","O(V)");if(n.includes("floyd"))add("Floyd-Warshall","—","O(V³)","O(V³)","O(V²)")}
  else if(n.includes("hanoi")||n.includes("recursion"))add("Tower of Hanoi","—","O(2ⁿ)","O(2ⁿ)","O(n) call stack");
  else add("Depends on operation","—","State assumptions","State worst case");
  c.innerHTML='<div class="card"><h3>Complexity · '+esc(cur.name)+'</h3><table><tr><th>Operation</th><th>Best</th><th>Average</th><th>Worst</th><th>Auxiliary space</th></tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</table><p class="muted">Bounds depend on representation and implementation. A BST can degrade to O(n) when skewed.</p></div>';
