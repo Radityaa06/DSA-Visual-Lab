@@ -2346,7 +2346,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=7" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
- <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button></div></div>
+ <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
  <div class="compiler-wrap"><button type="button" id="compilerSwitch" class="compiler-switch compiler-locked" disabled aria-disabled="true" title="The inbuilt compiler is not released yet"><span aria-hidden="true">⌘</span><span>Compiler · Coming soon</span><span class="compiler-lock" aria-hidden="true">🔒</span></button></div>
  <div class="topActions">
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
@@ -4408,12 +4408,12 @@ function switchSubject(code){
  if(code===activeSubjectCode)return;
  try{localStorage.setItem("tracelab-progress-"+activeSubjectCode,JSON.stringify([...done]));}catch(_e){}
  stop();destroyTopicVideo();activeSubjectCode=code;
- currentData=code==="INT306"?INT306_DATA:code==="INT108"?INT108_DATA:code==="CSE326"?CSE326_DATA:code==="CSE310"?CSE310_DATA:code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
- units=currentData.units;labs=currentData.labs;videoResources=code==="INT306"?INT306_VIDEOS:code==="INT108"?INT108_VIDEOS:code==="CSE326"?CSE326_VIDEOS:code==="CSE310"?CSE310_VIDEOS:currentData.videoResources;cppExamples=currentData.cppExamples;
+ currentData=code==="CSE101"?CSE101_DATA:code==="INT306"?INT306_DATA:code==="INT108"?INT108_DATA:code==="CSE326"?CSE326_DATA:code==="CSE310"?CSE310_DATA:code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
+ units=currentData.units;labs=currentData.labs;videoResources=code==="CSE101"?CSE101_VIDEOS:code==="INT306"?INT306_VIDEOS:code==="INT108"?INT108_VIDEOS:code==="CSE326"?CSE326_VIDEOS:code==="CSE310"?CSE310_VIDEOS:currentData.videoResources;cppExamples=currentData.cppExamples;
  topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j})));
  try{done=new Set(JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]"));}catch(_e){done=new Set();}
  cur=topics[0];tab="Learn";steps=[];idx=0;a=[5,1,4,2,8];delay=650;key=4;
- activeSubjectTitle=code==="INT306"?"Database Management Systems":code==="INT108"?"Python Programming":code==="CSE326"?"Internet Programming":code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
+ activeSubjectTitle=code==="CSE101"?"Computer Programming":code==="INT306"?"Database Management Systems":code==="INT108"?"Python Programming":code==="CSE326"?"Internet Programming":code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
  $("#subjectSwitchCode").textContent=code;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
  $("#subjectMenu").hidden=true;$("#subjectSwitch").setAttribute("aria-expanded","false");$("#search").value="";
  $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent=activeSubjectCode+" practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent="";};
@@ -6850,5 +6850,289 @@ pseudoView=function(host){return activeSubjectCode==="INT306"?int306Pseudo(host)
 
 
 
+
+
+<script id="tracelab-cse101-computer-programming">
+const CSE101_UNITS=[
+["Unit I · Basics and Introduction to C",["The C Character Set","Identifiers and Keywords","Data Types","Constants and Variables","Expressions","Arithmetic Operators","Unary Operators","Relational Operators","Logical Operators","Assignment and Conditional Operators","Bitwise Operators"]],
+["Unit II · Control Structures and Input/Output",["If Statements","If-Else Statements","Switch-Case Statements","While Loops","For Loops","Do-While Loops","Break and Continue","Goto and Return","Type Conversion and Type Modifiers","Designing Structured Programs in C","Formatted Input/Output: printf() and scanf()","Unformatted Input/Output: puts() and gets()"]],
+["Unit III · User-Defined Functions and Storage Classes",["Function Prototypes","Function Definition and Function Calls","Passing Arguments by Value","Passing Arguments by Reference / Address","Math Library Functions","Recursive Functions","Local and Global Scope","auto Storage Class","extern Storage Class","register Storage Class","static Storage Class"]],
+["Unit IV · Pointers and Arrays",["Pointer Declaration and Initialization","Pointer Operators and Expressions","Pointer Arithmetic and Operations","Passing Pointers to Functions","Pointers and One-Dimensional Arrays","Pointers to One-Dimensional Arrays","Array of Pointers","Dangling, Wild, Null and void Pointers","One-Dimensional Arrays","Two-Dimensional Arrays","Array Applications","Passing Arrays to Functions","Insertion and Deletion in Arrays","Linear Search","Binary Search","Bubble Sort"]],
+["Unit V · Dynamic Memory Management and File I/O",["Dynamic Memory Management","malloc()","calloc()","realloc()","free() and Memory Leaks","FILE Structure and File Pointers","Opening and Closing Files","Text and Binary Files","Reading, Writing and Appending Files","Random Access of Files"]],
+["Unit VI · Strings, Structures and Unions",["Defining and Initializing Strings","Reading and Writing Strings","Processing Strings and Character Arithmetic","String Manipulation and Library Functions","Declaration and Definition of Structures","Structure Initialization and Member Access","Structures and Pointers","Nested Structures","Declaration and Use of Unions"]]
+];
+const CSE101_VIDEOS={};
+function c101Add(names,start,end,focus,video="KJgsSFOSQv0",title="C Programming Tutorial for Beginners",channel="freeCodeCamp.org"){
+ names.forEach(name=>CSE101_VIDEOS[name]=[{id:video,title,channel,start,end,focus,basis:"Published chapter timestamps"}]);
+}
+const u1=CSE101_UNITS[0][1];
+c101Add(u1.slice(0,4),"00:20:56","00:38:32","Variables, constants, identifiers and C data types");
+c101Add(u1.slice(4,10),"00:45:22","01:00:13","Expressions, arithmetic operations, constants and operators; supplement relational/logical/conditional details");
+c101Add(["Bitwise Operators"],"00:00:00","00:00:00","Dedicated bitwise chapter timestamp not verified","KJgsSFOSQv0");
+const u2=CSE101_UNITS[1][1];
+c101Add(u2.slice(0,3),"01:53:21","02:21:27","If, switch and decision-making constructs");
+c101Add(u2.slice(3,7),"02:29:43","02:59:05","While, do-while, for loops, break and continue");
+c101Add(["Goto and Return"],"01:45:37","01:53:21","Function return statement; goto requires supplementary explanation");
+c101Add(["Type Conversion and Type Modifiers","Designing Structured Programs in C"],"00:32:25","00:45:22","C data types and program structure; explicit type-conversion chapter not listed");
+c101Add(["Formatted Input/Output: printf() and scanf()"],"00:38:32","01:12:08","printf, format specifiers and user input with scanf");
+c101Add(["Unformatted Input/Output: puts() and gets()"],"00:38:32","01:12:08","Output/input overview; gets is unsafe and removed from modern C standards; prefer fgets");
+const u3=CSE101_UNITS[2][1];
+c101Add(u3.slice(0,2),"01:36:44","01:53:21","Functions, declarations and return statements");
+c101Add(u3.slice(2,4),"03:17:20","03:27:41","Pointers and address-based argument passing; compare with call by value");
+c101Add(["Math Library Functions"],"00:45:22","00:52:20","Numeric expressions and calculations; math.h functions require supplementary practice");
+c101Add(["Recursive Functions"],"01:36:44","01:53:21","Function concepts; recursion needs a dedicated supplemental lesson");
+c101Add(u3.slice(6),"00:52:20","01:00:13","Variables and scope foundation; auto, extern, register and static need a dedicated storage-class lesson");
+const u4=CSE101_UNITS[3][1];
+c101Add(u4.slice(0,4),"03:09:10","03:32:37","Memory addresses, pointers, dereferencing and pointer operations");
+c101Add(u4.slice(4,8),"03:17:20","03:32:37","Pointer and array relationships; void, dangling and wild pointer types need additional study");
+c101Add(u4.slice(8,13),"01:26:29","01:36:44","Arrays and array processing");
+c101Add(u4.slice(13,16),"01:26:29","01:36:44","Array foundations; search and bubble-sort algorithms require worked examples");
+const u5=CSE101_UNITS[4][1];
+c101Add(u5.slice(0,5),"00:00:00","00:00:00","Dedicated dynamic memory chapter timestamp not verified","KJgsSFOSQv0");
+c101Add(u5.slice(5),"03:32:37","03:41:52","Writing files, file pointers and file operations; reading follows in next chapter");
+const u6=CSE101_UNITS[5][1];
+c101Add(u6.slice(0,4),"00:00:00","00:00:00","Dedicated strings chapter timestamp not verified","KJgsSFOSQv0");
+c101Add(u6.slice(4),"02:21:27","02:29:43","Structures and member access; nested structures and unions need supplementary lessons");
+c101Add(["Declaration and Use of Unions"],"00:00:00","00:00:00","Dedicated union chapter timestamp not verified","KJgsSFOSQv0");
+const CSE101_DATA={units:CSE101_UNITS,labs:[],videoResources:CSE101_VIDEOS,cppExamples:{}};
+function c101Description(){
+ const n=cur.name.toLowerCase();
+ if(n.includes("bitwise"))return "Bitwise operators work on individual bits of integer values. The syllabus includes AND (&), OR (|), XOR (^), NOT (~), left shift (<<) and right shift (>>).";
+ if(n.includes("pointer"))return "A pointer stores the memory address of an object. The address-of operator (&) obtains an address and the dereference operator (*) accesses the pointed-to object. Pointer arithmetic is scaled by the pointed-to type.";
+ if(n.includes("reference")||n.includes("address"))return "C passes every argument by value. To let a function modify a caller's object, pass its address using a pointer. This is often informally called call by reference/address.";
+ if(n.includes("binary search"))return "Binary search repeatedly halves a sorted search interval. It requires sorted input and runs in O(log n) time.";
+ if(n.includes("bubble sort"))return "Bubble sort repeatedly compares adjacent elements and swaps them when out of order. After each pass, the largest remaining element moves to the end.";
+ if(n.includes("malloc")||n.includes("calloc")||n.includes("realloc")||n.includes("free")||n.includes("memory"))return "Dynamic allocation requests storage at runtime. malloc allocates uninitialized bytes, calloc allocates zero-initialized storage, realloc changes allocation size, and free releases it. Check allocation results and avoid using freed pointers.";
+ if(n.includes("file")||n.includes("random access"))return "C file I/O uses FILE pointers and functions such as fopen, fclose, fprintf, fscanf, fputs, fgets, fread, fwrite, fseek and ftell. Always check file-open and I/O results.";
+ if(n.includes("string"))return "A C string is a character array terminated by the null character '\\0'. Common library functions in string.h include strlen, strcpy, strcat and strcmp. Ensure destination buffers have enough space.";
+ if(n.includes("structure"))return "A structure groups fields of potentially different types under one type name. Access members with . and access members through a pointer with ->.";
+ if(n.includes("union"))return "A union lets multiple members share the same memory region. At a given time, the stored value should be interpreted through the member most recently written.";
+ if(n.includes("recurs"))return "A recursive function calls itself. It needs a base case that stops recursion and a progress step that moves toward that base case.";
+ if(n.includes("storage"))return "Storage classes affect scope, linkage and storage duration. auto is the default local automatic storage, register is a hint, static gives static storage duration or internal linkage, and extern declares an external definition.";
+ if(n.includes("switch"))return "switch selects a branch based on an integer-compatible expression. case labels are constants; break prevents fall-through; default handles unmatched values.";
+ if(n.includes("loop")||n.includes("while")||n.includes("for"))return "Loops repeat a block while a condition or iteration rule permits. Check initialization, condition and update to avoid infinite loops.";
+ if(n.includes("if"))return "if and if-else statements select execution paths based on a condition. C treats zero as false and nonzero as true.";
+ if(n.includes("printf")||n.includes("scanf")||n.includes("puts")||n.includes("gets")||n.includes("input")||n.includes("output"))return "Formatted I/O uses printf and scanf with format specifiers. puts writes a string followed by a newline. gets is unsafe because it cannot limit input length; use fgets instead.";
+ if(n.includes("function")||n.includes("prototype")||n.includes("argument"))return "A function prototype declares a function's name, return type and parameter types. A definition provides its body; a call transfers control and passes arguments by value.";
+ if(n.includes("array"))return "An array stores a fixed-size sequence of elements of the same type in contiguous memory. C array indices begin at zero; passing an array to a function passes a pointer to its first element.";
+ if(n.includes("data type"))return "C data types determine the representation and operations available for values. Common fundamental types include char, int, float and double; sizeof reports an object's size in bytes.";
+ return "Study the exact C language construct in the syllabus, understand its syntax and purpose, trace a small example, then test normal and boundary cases. C is standardized; avoid relying on compiler-specific behaviour.";
+}
+function c101CodeText(){
+ const n=cur.name.toLowerCase();
+ if(n.includes("pointer"))return `#include <stdio.h>
+int main(void) {
+    int value = 25;
+    int *ptr = &value;
+
+    printf("value = %d\\n", value);
+    printf("address = %p\\n", (void *)ptr);
+    printf("through pointer = %d\\n", *ptr);
+    *ptr = 40;
+    printf("updated value = %d\\n", value);
+    return 0;
+}`;
+ if(n.includes("binary search"))return `int binary_search(const int a[], int n, int key) {
+    int low = 0, high = n - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] == key) return mid;
+        if (a[mid] < key) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}`;
+ if(n.includes("bubble sort"))return `void bubble_sort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int swapped = 0;
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+                swapped = 1;
+            }
+        }
+        if (!swapped) break;
+    }
+}`;
+ if(n.includes("malloc")||n.includes("dynamic memory"))return `#include <stdio.h>
+#include <stdlib.h>
+int main(void) {
+    size_t n = 5;
+    int *a = malloc(n * sizeof *a);
+    if (a == NULL) return 1;
+
+    for (size_t i = 0; i < n; i++) a[i] = (int)i * 10;
+    int *tmp = realloc(a, 8 * sizeof *a);
+    if (tmp == NULL) { free(a); return 1; }
+    a = tmp;
+    free(a);
+    return 0;
+}`;
+ if(n.includes("file")||n.includes("random access"))return `#include <stdio.h>
+int main(void) {
+    FILE *fp = fopen("notes.txt", "w");
+    if (fp == NULL) return 1;
+    fputs("C file handling\\n", fp);
+    fclose(fp);
+
+    fp = fopen("notes.txt", "r");
+    if (fp == NULL) return 1;
+    char line[100];
+    while (fgets(line, sizeof line, fp) != NULL)
+        fputs(line, stdout);
+    fclose(fp);
+    return 0;
+}`;
+ if(n.includes("string"))return `#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char name[40] = "C programming";
+    printf("length = %zu\\n", strlen(name));
+    printf("text = %s\\n", name);
+    return 0;
+}`;
+ if(n.includes("structure"))return `#include <stdio.h>
+struct Student { int id; char name[30]; };
+int main(void) {
+    struct Student s = {101, "Asha"};
+    struct Student *p = &s;
+    printf("%d %s\\n", p->id, p->name);
+    return 0;
+}`;
+ if(n.includes("union"))return `#include <stdio.h>
+union Value { int i; float f; };
+int main(void) {
+    union Value v;
+    v.i = 10;
+    printf("integer = %d\\n", v.i);
+    v.f = 2.5f; /* active member is now f */
+    printf("float = %.1f\\n", v.f);
+    return 0;
+}`;
+ if(n.includes("recurs"))return `#include <stdio.h>
+long factorial(int n) {
+    if (n <= 1) return 1; /* base case */
+    return n * factorial(n - 1);
+}
+int main(void) {
+    printf("%ld\\n", factorial(5));
+    return 0;
+}`;
+ if(n.includes("function")||n.includes("prototype")||n.includes("argument"))return `#include <stdio.h>
+int add(int a, int b); /* prototype */
+int main(void) {
+    printf("%d\\n", add(4, 6));
+    return 0;
+}
+int add(int a, int b) {
+    return a + b;
+}`;
+ if(n.includes("switch"))return `switch (choice) {
+    case 1:
+        puts("One");
+        break;
+    case 2:
+        puts("Two");
+        break;
+    default:
+        puts("Invalid choice");
+}`;
+ if(n.includes("loop")||n.includes("while")||n.includes("for"))return `for (int i = 1; i <= 5; i++) {
+    printf("%d\\n", i);
+}`;
+ if(n.includes("if"))return `if (number > 0) {
+    puts("Positive");
+} else if (number < 0) {
+    puts("Negative");
+} else {
+    puts("Zero");
+}`;
+ if(n.includes("printf")||n.includes("scanf")||n.includes("input")||n.includes("output"))return `#include <stdio.h>
+int main(void) {
+    int age;
+    printf("Enter age: ");
+    if (scanf("%d", &age) == 1)
+        printf("Age = %d\\n", age);
+    return 0;
+}`;
+ if(n.includes("array")||n.includes("search")||n.includes("insertion")||n.includes("deletion"))return `#include <stdio.h>
+int main(void) {
+    int a[5] = {10, 20, 30, 40, 50};
+    for (int i = 0; i < 5; i++)
+        printf("%d ", a[i]);
+    return 0;
+}`;
+ return `#include <stdio.h>
+int main(void) {
+    int a = 12, b = 5;
+    printf("sum = %d\\n", a + b);
+    printf("remainder = %d\\n", a % b);
+    return 0;
+}`;
+}
+function c101Learn(host){
+ host.innerHTML='<div class="card"><span class="pill">LPU CSE101 · UNIT '+(cur.i+1)+' · COMPUTER PROGRAMMING IN C</span><h3>'+esc(cur.name)+'</h3><p>'+esc(c101Description())+'</p><h4>Learning checkpoints</h4><ol class="study-list"><li>Define the C concept and identify its syntax.</li><li>Explain how it behaves during program execution.</li><li>Trace the example using values, variables and memory where relevant.</li><li>Test a normal case and at least one boundary or invalid case.</li><li>Relate the topic to its prescribed practical experiment.</li></ol><p class="muted">Course outcome focus: problem-solving with C constructs, compiler-independent programming, reusable functions, pointers, working code and test-case validation. CO mapping is not assigned to individual units in the uploaded syllabus.</p></div>';
+}
+function c101Code(host){
+ const code=c101CodeText();
+ host.innerHTML='<div class="card"><span class="pill">CSE101 · C LANGUAGE EXAMPLE</span><h3>'+esc(cur.name)+'</h3><p class="muted">Standard C example. The inbuilt compiler remains locked; copy into an approved C compiler to execute.</p><pre class="code-block">'+code.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></div>';
+}
+function c101Pseudo(host){
+ const n=cur.name.toLowerCase();let lines;
+ if(n.includes("binary search"))lines=["SET low = 0 and high = n - 1","WHILE low <= high","  SET mid = low + (high - low) / 2","  IF a[mid] equals key, RETURN mid","  IF a[mid] is smaller, SET low = mid + 1","  ELSE SET high = mid - 1","RETURN -1"];
+ else if(n.includes("bubble sort"))lines=["FOR each pass from 0 to n - 2","  SET swapped = false","  COMPARE adjacent unsorted elements","  IF left element > right element, SWAP them","  SET swapped = true after a swap","  IF no swaps occurred, STOP","RETURN sorted array"];
+ else if(n.includes("pointer"))lines=["DECLARE an integer variable","DECLARE a pointer to integer","STORE the variable address in the pointer","READ or UPDATE the value through dereferencing","VERIFY the pointed object is still alive"];
+ else if(n.includes("malloc")||n.includes("memory"))lines=["CALCULATE required number of bytes","ALLOCATE memory using malloc / calloc","IF allocation failed, HANDLE NULL","USE allocated memory within its bounds","REALLOCATE safely if size must change","FREE allocated memory exactly once"];
+ else if(n.includes("file"))lines=["OPEN file in the required mode","IF file pointer is NULL, HANDLE error","READ / WRITE / APPEND data","CHECK I/O result and file position","CLOSE the file"];
+ else if(n.includes("string"))lines=["READ characters into a bounded buffer","ENSURE the string ends with null character","PROCESS characters until '\\0'","USE string library function if suitable","CHECK buffer capacity before copying"];
+ else if(n.includes("function")||n.includes("recurs"))lines=["DECLARE function prototype","CALL function with arguments","EXECUTE function body","IF recursive, CHECK base case","RETURN result to caller"];
+ else if(n.includes("switch"))lines=["EVALUATE switch expression","MATCH a case label","EXECUTE matching statements","BREAK to exit switch","IF no case matches, RUN default"];
+ else if(n.includes("loop")||n.includes("while")||n.includes("for"))lines=["INITIALIZE loop control variable","CHECK loop condition","EXECUTE loop body","UPDATE loop control variable","REPEAT until condition is false"];
+ else if(n.includes("array"))lines=["DECLARE array and its size","INITIALIZE or READ array elements","PROCESS elements using valid indices","CHECK bounds before access","DISPLAY result"];
+ else lines=["START program execution","DECLARE variables with suitable types","READ or initialize input values","APPLY the selected C operator / construct","DISPLAY or RETURN the result","TEST normal and boundary cases"];
+ host.innerHTML='<div class="card"><span class="pill">CSE101 · ALGORITHM / PSEUDOCODE</span><h3>'+esc(cur.name)+'</h3><pre class="code-block">'+lines.map((x,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(x)+'</span>').join("\n")+'</pre></div>';
+}
+function c101Visual(host){
+ const n=cur.name.toLowerCase();let title="C program execution",desc="A C program processes input through statements and produces output.",nodes=["Input / initial values","C statements","Expression / operation","Result","Output"];
+ if(n.includes("pointer")){title="Pointer memory model";desc="A pointer variable stores the address of another object. Dereferencing accesses that object.";nodes=["Variable value: 25","Variable stored at address","Pointer stores that address","*pointer reads / writes value","Updated variable value"];}
+ else if(n.includes("array")){title="Array memory layout";desc="Array elements are contiguous and indexed from zero. A two-dimensional array is stored in row-major order in C.";nodes=["a[0]","a[1]","a[2]","a[3]","a[4]"];}
+ else if(n.includes("binary search")){title="Binary search";desc="Each comparison discards half of a sorted search range.";nodes=["Sorted array","Find middle index","Compare middle with key","Discard one half","Repeat or return index"];}
+ else if(n.includes("bubble sort")){title="Bubble sort";desc="Adjacent out-of-order elements swap; the largest remaining item bubbles to the end of each pass.";nodes=["Compare a[0], a[1]","Compare a[1], a[2]","Swap if out of order","Continue through pass","Largest item fixed at end"];}
+ else if(n.includes("malloc")||n.includes("memory")){title="Dynamic memory lifecycle";desc="Heap memory is allocated at runtime and must be released when no longer needed.";nodes=["Request bytes","malloc / calloc","Check returned pointer","Use allocated block","realloc if required","free block"];}
+ else if(n.includes("file")){title="File I/O lifecycle";desc="Open a file, perform checked operations, then close it to release resources.";nodes=["fopen(path, mode)","Check FILE *","Read / write / seek","Check operation result","fclose(file)"];}
+ else if(n.includes("string")){title="C string in memory";desc="A C string is a character sequence terminated by a null byte.";nodes=["'C'","'o'","'d'","'e'","'\\0'"];}
+ else if(n.includes("function")||n.includes("recurs")){title="Function call flow";desc="Arguments are passed to a function; execution enters its body and returns a result to the caller.";nodes=["Caller","Arguments passed","Function body","Return value","Caller resumes"];}
+ else if(n.includes("switch")||n.includes("if")){title="Decision flow";desc="A condition selects one branch; unselected branches are skipped.";nodes=["Evaluate condition","True branch","False / other case","Selected statements","Continue program"];}
+ else if(n.includes("loop")||n.includes("while")||n.includes("for")){title="Loop execution";desc="The condition controls repeated execution until it becomes false.";nodes=["Initialize","Check condition","Execute body","Update variable","Check again"];}
+ else if(n.includes("structure")||n.includes("union")){title="User-defined data layout";desc="A structure stores members as separate fields; a union overlays members in shared storage.";nodes=["Declare type","Create variable","Assign member values","Access member","Inspect memory layout"];}
+ const html=nodes.map((x,i)=>'<div class="c101-node" data-step="'+i+'"><b>'+(i+1)+'</b><span>'+esc(x)+'</span></div>').join("");
+ host.innerHTML='<div class="card"><span class="pill">CSE101 · INTERACTIVE VISUALIZATION</span><h3>'+esc(cur.name)+'</h3><p>'+esc(desc)+'</p><div class="c101-flow">'+html+'</div><div class="int306-controls"><button type="button" id="c101Prev">Previous</button><button type="button" id="c101Next">Next step</button><span id="c101Label" class="muted"></span></div><div id="c101Detail" class="int306-detail"></div></div>';
+ let active=0;const draw=()=>{host.querySelectorAll(".c101-node").forEach((el,i)=>el.classList.toggle("active",i===active));host.querySelector("#c101Label").textContent="Step "+(active+1)+" of "+nodes.length;host.querySelector("#c101Detail").textContent=nodes[active];};
+ host.querySelector("#c101Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});host.querySelector("#c101Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
+}
+function c101Practice(host){
+ const qs=["Explain "+cur.name+" with a small C example.","Write an algorithm and C program related to "+cur.name+".","Trace the program and show intermediate values or memory changes.","Test boundary cases and explain likely errors in "+cur.name+"."];
+ host.innerHTML='<div class="card"><span class="pill">CSE101 · PRACTICAL / TEST-CASE PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+qs.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"Programming":"Concept")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Use standard C syntax, explain the logic, show expected output and test at least one boundary case.</p></details>').join("")+'</div>';
+}
+const c101OldLearn=learn,c101OldCode=codeView,c101OldVisual=visual,c101OldPseudo=pseudoView,c101OldPractice=practice,c101OldLabs=labView,c101OldHasPseudo=hasPseudocode,c101OldVideo=videoView;
+learn=function(host){return activeSubjectCode==="CSE101"?c101Learn(host):c101OldLearn(host)};
+codeView=function(host){return activeSubjectCode==="CSE101"?c101Code(host):c101OldCode(host)};
+visual=function(host){return activeSubjectCode==="CSE101"?c101Visual(host):c101OldVisual(host)};
+pseudoView=function(host){return activeSubjectCode==="CSE101"?c101Pseudo(host):c101OldPseudo(host)};
+practice=function(host){return activeSubjectCode==="CSE101"?c101Practice(host):c101OldPractice(host)};
+labView=function(host){return activeSubjectCode==="CSE101"?c101Practice(host):c101OldLabs(host)};
+hasPseudocode=function(name){return activeSubjectCode==="CSE101"?true:c101OldHasPseudo(name)};
+videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.name]){host.innerHTML='<div class="card"><span class="pill">VIDEO RESOURCE · CSE101</span><h3>'+esc(cur.name)+'</h3><p>A topic-specific lecture timestamp has not yet been verified. Avoid treating the whole course video as an exact chapter for this topic.</p><a target="_blank" rel="noopener noreferrer" href="https://www.nesoacademy.org/pl/02-c-programming">Open Neso Academy C Programming lecture index ↗</a></div>';return}return c101OldVideo(host)};
+(function addCSE101Styles(){const style=document.createElement("style");style.id="cse101-visual-styles";style.textContent=`
+.c101-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+.c101-node{display:flex;align-items:center;gap:9px;min-height:54px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:transform .18s,border-color .18s}
+.c101-node b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:11px}
+.c101-node.active{border-color:var(--accent-strong);transform:translateY(-2px);box-shadow:0 5px 18px rgba(70,60,40,.08)}
+.c101-node.active b{background:var(--accent-strong);color:white}
+@media(max-width:600px){.c101-node{width:100%}}
+`;document.head.append(style)})();
+</script>
 
 </body></html>
