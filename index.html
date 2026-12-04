@@ -2877,21 +2877,22 @@ function renderHeapModule(c,n){
 }
 
 function renderHashModule(c,n){
- const size=11,tomb="#deleted";
- if(!Array.isArray(window.__hashModel)||window.__hashModel.length!==size)window.__hashModel=Array(size).fill(null);
- if(!Array.isArray(window.__hashBuckets)||window.__hashBuckets.length!==size)window.__hashBuckets=Array.from({length:size},()=>[]);
- let table=window.__hashModel.slice(),buckets=window.__hashBuckets.map(x=>x.slice());
+ const size=11,tomb="#deleted",initialMode=n.includes("separate chaining")?"chain":n.includes("quadratic")?"quadratic":n.includes("double hashing")?"double":"linear";
+ if(!window.__hashStates)window.__hashStates={};
+ ["linear","quadratic","double","chain"].forEach(method=>{if(!window.__hashStates[method])window.__hashStates[method]={table:Array(size).fill(null),buckets:Array.from({length:size},()=>[])};});
+ let table=window.__hashStates[initialMode].table.slice(),buckets=window.__hashStates[initialMode].buckets.map(x=>x.slice());
  c.innerHTML=visualShell("Hash table laboratory","Test insertion, lookup and deletion using separate chaining or open-addressing collision strategies.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">TABLE SIZE · '+size+'</span><span class="muted">h(k) = normalized k mod '+size+'</span></div><div id="hashTrace"></div><div class="viz-panel"><h4>Collision experiment</h4><div class="row"><select id="hashMode"><option value="linear">Linear probing</option><option value="quadratic">Quadratic probing</option><option value="double">Double hashing</option><option value="chain">Separate chaining</option></select><select id="hashOp"><option value="insert">Insert key</option><option value="search">Search key</option><option value="delete">Delete key</option></select><input id="hashKey" type="number" placeholder="Integer key"><button id="hashRun" class="primary">Run</button><button id="hashReset">Clear table</button></div></div></div>',"");
  const countOpen=a=>a.filter(x=>x!==null&&x!==tomb).length,countBuckets=b=>b.reduce((x,y)=>x+y.length,0);
  const draw=f=>{
   const cells=f.mode==="chain"?f.buckets.map((b,i)=>'<div class="viz-cell '+(f.probe===i?'probe':'')+' '+(f.found===i?'found':'')+'"><small>bucket '+i+'</small><b style="white-space:normal">'+(b.length?b.map(x=>esc(String(x))).join(" → "):"NULL")+'</b></div>').join(""):f.table.map((v,i)=>'<div class="viz-cell '+(f.probe===i?'probe':'')+' '+(f.found===i?'found':'')+'"><small>'+i+'</small><b>'+(v===null?"—":v===tomb?"×":esc(String(v)))+'</b><small>'+(f.probe===i?"PROBE":f.found===i?"MATCH":"")+'</small></div>').join("");
   return '<div class="viz-stage" style="display:block;min-height:155px"><div class="viz-table">'+cells+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Home index",f.home],["Probes",f.probes],["Stored keys",f.count],["Method",f.method]]);
  };
- const initialMode=n.includes("separate chaining")?"chain":n.includes("quadratic")?"quadratic":n.includes("double hashing")?"double":"linear";
  timelinePanel($("#hashTrace"),[{table,buckets,probe:-1,found:-1,home:"—",probes:0,count:initialMode==="chain"?countBuckets(buckets):countOpen(table),method:initialMode==="chain"?"Separate chaining":initialMode==="quadratic"?"Quadratic probing":initialMode==="double"?"Double hashing":"Linear probing",mode:initialMode==="chain"?"chain":"open",message:"Empty buckets and slots are ready. A collision occurs when different keys map to the same home index."}],draw);
  $("#hashMode").value=initialMode;
+ $("#hashMode").onchange=()=>{const method=$("#hashMode").value,state=window.__hashStates[method];table=state.table.slice();buckets=state.buckets.map(x=>x.slice());timelinePanel($("#hashTrace"),[{table,buckets,probe:-1,found:-1,home:"—",probes:0,count:method==="chain"?countBuckets(buckets):countOpen(table),method:method==="chain"?"Separate chaining":method==="quadratic"?"Quadratic probing":method==="double"?"Double hashing":"Linear probing",mode:method==="chain"?"chain":"open",message:"Ready to use the "+method+" strategy with its own table state."}],draw)};
  $("#hashRun").onclick=()=>{
   const method=$("#hashMode").value,op=$("#hashOp").value,keyText=$("#hashKey").value.trim(),key=Number(keyText);if(!keyText||!Number.isInteger(key))return alert("Enter an integer key.");
+  const state=window.__hashStates[method];table=state.table.slice();buckets=state.buckets.map(x=>x.slice());
   const home=((key%size)+size)%size,frames=[],nextTable=table.slice(),nextBuckets=buckets.map(x=>x.slice()),mode=method==="chain"?"chain":"open";
   const snap=(message,probe=-1,found=-1,probes=0)=>frames.push({table:nextTable.slice(),buckets:nextBuckets.map(x=>x.slice()),probe,found,home,probes,count:method==="chain"?countBuckets(nextBuckets):countOpen(nextTable),method:method==="chain"?"Separate chaining":method==="double"?"Double hashing":method==="quadratic"?"Quadratic probing":"Linear probing",mode,message});
   snap("Compute h("+key+") = "+home+". Begin "+op+".");
@@ -2912,9 +2913,9 @@ function renderHashModule(c,n){
    if(op==="search"&&found<0)snap("Key "+key+" not found after "+probes+" probe(s).",-1,-1,probes);
    if(op==="delete"){if(found<0)snap("Key not found; table unchanged.",-1,-1,probes);else{nextTable[found]=tomb;snap("Mark slot "+found+" as DELETED. The tombstone preserves later search paths.",found,found,probes)}}
   }
-  table=nextTable;buckets=nextBuckets;window.__hashModel=table;window.__hashBuckets=buckets;timelinePanel($("#hashTrace"),frames,draw);
+  table=nextTable;buckets=nextBuckets;window.__hashStates[method]={table:table.slice(),buckets:buckets.map(x=>x.slice())};timelinePanel($("#hashTrace"),frames,draw);
  };
- $("#hashReset").onclick=()=>{window.__hashModel=Array(size).fill(null);window.__hashBuckets=Array.from({length:size},()=>[]);renderHashModule(c,n)};
+ $("#hashReset").onclick=()=>{window.__hashStates={};renderHashModule(c,n)};
 }
 
 function renderGraphModule(c,n){
