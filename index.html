@@ -181,6 +181,34 @@ h1{font-size:clamp(26px,3vw,36px);line-height:1.15}
 .topic-actions{margin-top:9px}
 @media(max-width:900px){.topic-heading{grid-template-columns:1fr}.resource-rail{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}}
 @media(max-width:560px){.resource-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style id="sharp-typography-v9">
+/* Restore the restrained, crisp typography system across every page component */
+html,body{font-family:"Avenir Next","Segoe UI",Inter,system-ui,sans-serif!important;font-size:13px;line-height:1.55;letter-spacing:.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,.brand,.unithead,#tree .unithead{font-family:"Avenir Next","Segoe UI",Inter,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:-.035em!important;line-height:1.22}
+h1{font-size:clamp(24px,2.3vw,30px)!important}
+h2{font-size:18px!important}
+h3{font-size:15px!important}
+.brand{font-size:14px!important;font-weight:700!important;letter-spacing:.035em!important}
+.brand small{font-size:9px!important;font-weight:500!important;letter-spacing:.1em!important}
+button,input,select{font-family:inherit!important;font-size:12px!important;font-weight:500!important;letter-spacing:0!important;box-shadow:none}
+button.primary,.primary{font-weight:600!important}
+#tree .unithead{font-size:12px!important;font-weight:650!important;letter-spacing:0!important}
+#tree .topic-group>summary{font-size:10px!important;font-weight:650!important;letter-spacing:.055em!important}
+#tree .topic-group>.topic{font-size:12px!important;font-weight:400!important;line-height:1.45}
+#tree .topic-group>.topic.active{font-weight:600!important}
+#crumb,.muted,.topic-heading-copy p{font-weight:400}
+.topic-heading-copy h1{font-weight:600!important;letter-spacing:-.04em!important}
+.resource-rail button{font-size:10px!important;font-weight:550!important}
+.topic-actions button{font-weight:550!important}
+.tab{font-size:11px!important;font-weight:500!important}
+.tab.active{font-weight:600!important}
+#content{font-size:13px;line-height:1.6}
+#content h2,#content h3{font-weight:600!important}
+#content b,#content strong{font-weight:600}
+#content pre,#content code{font-family:"DM Mono",ui-monospace,monospace!important;font-weight:400!important;letter-spacing:0}
+#content pre{font-size:11.5px!important;line-height:1.75!important}
+.card,.resource-rail,.topic-group{box-shadow:0 3px 14px rgba(25,34,58,.035)!important}
+@media(max-width:700px){h1{font-size:24px!important}body{font-size:13px}}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
