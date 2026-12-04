@@ -4,68 +4,33 @@ body::before{content:"TRACELAB";position:fixed;inset:0;display:flex;align-items:
 header,main{position:relative;z-index:1}
 .unit-print{display:inline-flex;align-items:center;gap:6px;margin:10px 0 14px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 @media print{body::before{opacity:.07!important;color:#777!important}body[data-print-unit] section:not([id^="u"]){display:none!important}body[data-print-unit="u1"] section:not(#u1),body[data-print-unit="u2"] section:not(#u2),body[data-print-unit="u3"] section:not(#u3),body[data-print-unit="u4"] section:not(#u4),body[data-print-unit="u5"] section:not(#u5),body[data-print-unit="u6"] section:not(#u6){display:none!important}.unit-print{display:none!important}section[id^="u"]{break-inside:auto!important}}
-/* Radial unit selector */
-.radial-wrap{display:grid;place-items:center;margin:22px auto 34px;position:relative;z-index:2}
-.radial-wheel{--wheel-size:clamp(280px,56vw,430px);width:var(--wheel-size);height:var(--wheel-size);position:relative;border-radius:50%;isolation:isolate;touch-action:pan-y}
-.radial-wheel:before,.radial-wheel:after{content:"";position:absolute;border-radius:50%;inset:7%;border:1px solid var(--line);pointer-events:none}
-.radial-wheel:before{inset:0;background:radial-gradient(circle,transparent 0 29%,color-mix(in srgb,var(--ink) 5%,transparent) 30% 31%,transparent 32% 58%,color-mix(in srgb,var(--ink) 5%,transparent) 59% 60%,transparent 61%);box-shadow:0 12px 35px #00000012}
-.radial-wheel:after{inset:24%;border-style:dashed;opacity:.7}
-.radial-item{--angle:0deg;position:absolute;left:50%;top:50%;width:92px;min-height:74px;margin:-37px 0 0 -46px;transform:rotate(var(--angle)) translateY(calc(var(--wheel-size)*-.365)) rotate(calc(var(--angle)*-1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 5px 16px #0000000d;transition:transform .28s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,box-shadow .2s;z-index:2;font:inherit}
-.radial-item .radial-icon{font-size:20px;line-height:1}.radial-item .radial-label{font-size:12px;font-weight:750;white-space:nowrap}
-.radial-item:hover,.radial-item:focus-visible{border-color:var(--accent);outline:none;transform:rotate(var(--angle)) translateY(calc(var(--wheel-size)*-.39)) rotate(calc(var(--angle)*-1)) scale(1.07)}
-.radial-item[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 20%,transparent),0 12px 26px #00000024;transform:rotate(var(--angle)) translateY(calc(var(--wheel-size)*-.39)) rotate(calc(var(--angle)*-1)) scale(1.1)}
-.radial-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:39%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--paper);border:1px solid var(--line);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--accent) 9%,transparent),0 7px 25px #00000013;z-index:1;padding:12px}
-.radial-core small{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:800}.radial-core strong{font-size:clamp(15px,2.5vw,21px);line-height:1.15;margin:5px 0}.radial-core span{font-size:10px;color:var(--muted)}
-.radial-hint{font-size:11px;color:var(--muted);text-align:center;margin:9px 0 0}
-@keyframes wheel-in{from{opacity:0;transform:scale(.78) rotate(-16deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-.radial-wheel{animation:wheel-in .48s cubic-bezier(.2,.8,.2,1) both}
-@media(max-width:520px){.radial-wheel{--wheel-size:300px}.radial-item{width:76px;min-height:65px;margin:-32px 0 0 -38px;border-radius:12px}.radial-item .radial-label{font-size:11px}.radial-item .radial-icon{font-size:18px}.radial-core{width:38%}}
-@media(prefers-reduced-motion:reduce){.radial-wheel,.radial-item{animation:none!important;transition:none!important}}
-@media print{.radial-wrap{display:none!important}}
-/* Focus mode: show only the unit chosen in the radial selector */
-body.unit-focus main > section[id^="u"]{display:none}
-body.unit-focus main > section[id^="u"][data-unit-active="true"]{display:block}
-body.unit-focus main > section[id="practicals"]{display:none}
-body.unit-focus main > section[id="practicals"][data-unit-active="true"]{display:block}
-body.unit-focus main > [id^="u"]{display:none}
-body.unit-focus main > [id^="u"][data-unit-active="true"]{display:block}
-body.unit-focus main > [id="practicals"]{display:none}
-body.unit-focus main > [id="practicals"][data-unit-active="true"]{display:block}
-@media print{body.unit-focus main > section[id^="u"],body.unit-focus main > [id^="u"]{display:block!important}body.unit-focus main > section[id="practicals"],body.unit-focus main > [id="practicals"]{display:block!important}}
-/* Strict single-section view: hide every direct section unless it is the active choice */
-body.unit-focus main > section:not([data-unit-active="true"]){display:none!important}
-body.unit-focus main > section[data-unit-active="true"]{display:block!important}
-body.unit-focus main > div[id]:not([data-unit-active="true"]){display:none!important}
-body.unit-focus main > div[id][data-unit-active="true"]{display:block!important}
-/* GTA-style unit selection -> dedicated full-screen notes view */
-body.notes-open{overflow:hidden}
-body.notes-open main>.hero,body.notes-open main>.radial-wrap{display:none!important}
-body.notes-open main>section:not([data-unit-active="true"]){display:none!important}
-body.notes-open main>section[data-unit-active="true"]{display:block!important;position:fixed!important;inset:68px 0 0!important;z-index:20!important;width:100%!important;max-width:none!important;height:calc(100dvh - 68px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:30px max(24px,calc((100vw - 900px)/2)) 70px!important;border:0!important;border-radius:0!important;background:var(--bg)!important;box-shadow:0 -12px 40px #00000012!important}
-.notes-back{display:inline-flex;align-items:center;gap:9px;margin:0 0 20px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 16px #0000000d}
-.notes-back:hover{border-color:var(--accent);transform:translateX(-2px)}
-body.notes-open header{z-index:30}
-@media(max-width:600px){body.notes-open main>section[data-unit-active="true"]{inset:58px 0 0!important;height:calc(100dvh - 58px)!important;padding:20px 16px 50px!important}body.notes-open header{padding:9px 12px}body.notes-open header span{font-size:10px}}
-@media print{body.notes-open{overflow:visible}body.notes-open main>section[data-unit-active="true"]{position:static!important;height:auto!important;overflow:visible!important;padding:20px!important}.notes-back{display:none!important}}
-/* Dedicated document route for a selected unit */
-body.document-page main>.hero,body.document-page main>.radial-wrap{display:none!important}
+/* Simple unit selection */
+.unit-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:24px 0 34px}
+.unit-option{display:flex;align-items:center;gap:14px;min-height:82px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;box-shadow:0 4px 14px #00000008;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;font:inherit;text-align:left}
+.unit-option:hover,.unit-option:focus-visible{border-color:var(--accent);background:var(--soft);transform:translateY(-2px);box-shadow:0 8px 22px #00000010;outline:none}
+.unit-option .unit-number{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:var(--soft);color:var(--accent);font-size:16px;font-weight:850}
+.unit-option .unit-name{font-size:15px;font-weight:800}
+.unit-option .unit-subtitle{display:block;margin-top:2px;color:var(--muted);font-size:11px}
+@media(max-width:520px){.unit-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.unit-option{min-height:72px;padding:11px;gap:9px}.unit-option .unit-number{flex-basis:34px;width:34px;height:34px}.unit-option .unit-name{font-size:13px}}
+@media print{.unit-selector{display:none!important}}
+body.document-page main>.hero,body.document-page main>.unit-selector{display:none!important}
 body.document-page main{max-width:1000px;margin:24px auto;padding-bottom:60px}
 body.document-page main>section:not([data-unit-active="true"]){display:none!important}
 body.document-page main>section[data-unit-active="true"]{display:block!important;margin:0;padding:30px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
 .return-study{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
 .return-study:hover{border-color:var(--accent);transform:translateX(-2px)}
 @media(max-width:600px){body.document-page main{margin:12px auto;padding:0 12px 35px}body.document-page main>section[data-unit-active="true"]{padding:18px 15px}header nav{gap:5px}header nav .return-study{font-size:11px;padding:7px 9px}}
-@media print{body.document-page main{margin:0;padding:0}body.document-page main>section[data-unit-active="true"]{border:0;padding:0}.return-study{display:none!important}}
-</style></head><body><header><b>TRACELAB</b><span>CSE326 · Internet Programming · DETAILED NOTES</span><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Return to Study Notes</a><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Theme</button><button onclick="printAllNotes()">Print full notes / Save PDF</button></nav></header><main><div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Internet Programming</h1><p class="muted">CSE326 · L:1 · T:0 · P:2 · Credits:2</p><p>All six CSE326 units and ten practical tasks follow the supplied 2026–27 Internet Programming syllabus.</p><span class="pill">Exact unit structure</span><span class="pill">Concepts and examples</span><span class="pill">TraceLab watermark</span></div><div class="radial-wrap"><div class="radial-wheel" role="group" aria-label="Choose a unit of notes">
-<button class="radial-item" style="--angle:0deg" data-target="u1" data-label="Unit 1" aria-pressed="true"><span class="radial-icon">Ⅰ</span><span class="radial-label">Unit 1</span></button>
-<button class="radial-item" style="--angle:51.43deg" data-target="u2" data-label="Unit 2" aria-pressed="false"><span class="radial-icon">Ⅱ</span><span class="radial-label">Unit 2</span></button>
-<button class="radial-item" style="--angle:102.86deg" data-target="u3" data-label="Unit 3" aria-pressed="false"><span class="radial-icon">Ⅲ</span><span class="radial-label">Unit 3</span></button>
-<button class="radial-item" style="--angle:154.29deg" data-target="u4" data-label="Unit 4" aria-pressed="false"><span class="radial-icon">Ⅳ</span><span class="radial-label">Unit 4</span></button>
-<button class="radial-item" style="--angle:205.71deg" data-target="u5" data-label="Unit 5" aria-pressed="false"><span class="radial-icon">Ⅴ</span><span class="radial-label">Unit 5</span></button>
-<button class="radial-item" style="--angle:257.14deg" data-target="u6" data-label="Unit 6" aria-pressed="false"><span class="radial-icon">Ⅵ</span><span class="radial-label">Unit 6</span></button>
-<button class="radial-item" style="--angle:308.57deg" data-target="practicals" data-label="Practicals" aria-pressed="false"><span class="radial-icon">⌘</span><span class="radial-label">Practicals</span></button>
-<div class="radial-core" aria-live="polite"><small>TRACELAB · NOTES</small><strong id="radial-current">Unit 1</strong><span>Click a segment to open</span></div>
-</div><p class="radial-hint">Select a segment · use ← / → keys to rotate selection</p></div><section id="u1"><div class="eyebrow">UNIT I</div><h2>HTML Fundamentals</h2><button class="unit-print" onclick="printUnit('u1')">Print Unit 1 / Save PDF</button><h3>Internet and client-server architecture</h3><p>The Internet is a network of interconnected networks. The Web is a service that uses URLs, HTTP(S), browsers and web servers. In a client-server model the browser sends a request and the server returns a response. HTML defines document structure; CSS controls presentation; JavaScript adds behavior.</p><h3>HTML5 document structure, elements and attributes</h3><pre>&lt;!doctype html&gt;
+@media print{body.document-page main{margin:0}body.document-page main>section[data-unit-active="true"]{border:0;padding:0}}
+</style></head><body><header><b>TRACELAB</b><span>CSE326 · Internet Programming · DETAILED NOTES</span><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Return to Study Notes</a><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Theme</button><button onclick="printAllNotes()">Print full notes / Save PDF</button></nav></header><main><div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Internet Programming</h1><p class="muted">CSE326 · L:1 · T:0 · P:2 · Credits:2</p><p>All six CSE326 units and ten practical tasks follow the supplied 2026–27 Internet Programming syllabus.</p><span class="pill">Exact unit structure</span><span class="pill">Concepts and examples</span><span class="pill">TraceLab watermark</span></div><nav class="unit-selector" aria-label="Select a unit">
+<button class="unit-option" type="button" data-target="u1"><span class="unit-number">1</span><span><span class="unit-name">Unit 1</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u2"><span class="unit-number">2</span><span><span class="unit-name">Unit 2</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u3"><span class="unit-number">3</span><span><span class="unit-name">Unit 3</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u4"><span class="unit-number">4</span><span><span class="unit-name">Unit 4</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u5"><span class="unit-number">5</span><span><span class="unit-name">Unit 5</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u6"><span class="unit-number">6</span><span><span class="unit-name">Unit 6</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="practicals"><span class="unit-number">⌘</span><span><span class="unit-name">Practicals</span><span class="unit-subtitle">Open practical notes</span></span></button>
+</nav>
+<section id="u1"><div class="eyebrow">UNIT I</div><h2>HTML Fundamentals</h2><button class="unit-print" onclick="printUnit('u1')">Print Unit 1 / Save PDF</button><h3>Internet and client-server architecture</h3><p>The Internet is a network of interconnected networks. The Web is a service that uses URLs, HTTP(S), browsers and web servers. In a client-server model the browser sends a request and the server returns a response. HTML defines document structure; CSS controls presentation; JavaScript adds behavior.</p><h3>HTML5 document structure, elements and attributes</h3><pre>&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Page&lt;/title&gt;&lt;/head&gt;
 &lt;body&gt;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;A paragraph.&lt;/p&gt;&lt;/body&gt;
@@ -92,10 +57,9 @@ function printUnit(id){document.body.setAttribute('data-print-unit',id);window.a
 function printAllNotes(){document.body.removeAttribute('data-print-unit');window.print();}
 </script>
 <script>
-(()=>{const wheel=document.querySelector('.radial-wheel');if(!wheel)return;const items=[...wheel.querySelectorAll('.radial-item')];const params=new URLSearchParams(location.search);const requested=params.get('unit');const valid=/^(u[1-6]|practicals)$/.test(requested||'');
+(()=>{const selector=document.querySelector('.unit-selector');if(!selector)return;const items=[...selector.querySelectorAll('.unit-option')];const params=new URLSearchParams(location.search);const requested=params.get('unit');const valid=/^(u[1-6]|practicals)$/.test(requested||'');
 if(valid){const section=document.getElementById(requested);if(section){document.body.classList.add('document-page');section.dataset.unitActive='true';const nav=document.querySelector('header nav');if(nav&&!nav.querySelector('.return-study')){const back=document.createElement('a');back.className='return-study';back.href=location.pathname;back.textContent='← Return to Study Notes';nav.prepend(back);}const title=section.querySelector('h2');if(title)document.title=title.textContent+' | TraceLab Study Notes';}}
 function openUnit(id){if(!/^(u[1-6]|practicals)$/.test(id))return;location.href=location.pathname+'?unit='+encodeURIComponent(id);}
-items.forEach((button)=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
-let active=0;wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();active=(active+1)%items.length;items[active].focus()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();active=(active+items.length-1)%items.length;items[active].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();openUnit(items[active].dataset.target)}});
+items.forEach(button=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
 })();
 </script></body></html>
