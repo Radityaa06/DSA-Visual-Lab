@@ -6947,7 +6947,7 @@ function c101Description(){
  if(n.includes("storage"))return "Storage classes affect scope, linkage and storage duration. auto is the default local automatic storage, register is a hint, static gives static storage duration or internal linkage, and extern declares an external definition.";
  if(n.includes("switch"))return "switch selects a branch based on an integer-compatible expression. case labels are constants; break prevents fall-through; default handles unmatched values.";
  if(n.includes("loop")||n.includes("while")||n.includes("for"))return "Loops repeat a block while a condition or iteration rule permits. Check initialization, condition and update to avoid infinite loops.";
- if(n.includes("if"))return "if and if-else statements select execution paths based on a condition. C treats zero as false and nonzero as true.";
+ if(/\bif\b/.test(n))return "if and if-else statements select execution paths based on a condition. C treats zero as false and nonzero as true.";
  if(n.includes("printf")||n.includes("scanf")||n.includes("puts")||n.includes("gets")||n.includes("input")||n.includes("output"))return "Formatted I/O uses printf and scanf with format specifiers. puts writes a string followed by a newline. gets is unsafe because it cannot limit input length; use fgets instead.";
  if(n.includes("function")||n.includes("prototype")||n.includes("argument"))return "A function prototype declares a function's name, return type and parameter types. A definition provides its body; a call transfers control and passes arguments by value.";
  if(n.includes("array"))return "An array stores a fixed-size sequence of elements of the same type in contiguous memory. C array indices begin at zero; passing an array to a function passes a pointer to its first element.";
@@ -6956,6 +6956,18 @@ function c101Description(){
 }
 function c101CodeText(){
  const n=cur.name.toLowerCase();
+ if(n.includes("character set"))return "#include <stdio.h>\nint main(void) {\n    const char sample[] = \"C language 123\";\n    for (size_t i = 0; sample[i] != '\\0'; ++i) printf(\"%c \", sample[i]);\n    return 0;\n}";
+ if(n.includes("identifier")||n.includes("keyword"))return "#include <stdio.h>\nint main(void) {\n    int student_count = 3;\n    double total_marks = 87.5;\n    printf(\"%d %.1f\\n\", student_count, total_marks);\n    /* int, return and if are keywords; student_count is an identifier. */\n    return 0;\n}";
+ if(n.includes("bitwise"))return "#include <stdio.h>\nint main(void) {\n    unsigned int a = 12u, b = 10u;\n    printf(\"AND=%u OR=%u XOR=%u\\n\", a & b, a | b, a ^ b);\n    printf(\"NOT=%u LEFT=%u RIGHT=%u\\n\", ~a, a << 1, a >> 1);\n    return 0;\n}";
+ if(n.includes("calloc"))return "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    size_t n = 5;\n    int *values = calloc(n, sizeof *values);\n    if (values == NULL) return 1;\n    for (size_t i = 0; i < n; ++i) printf(\"%d \", values[i]);\n    free(values);\n    return 0;\n}";
+ if(n.includes("realloc"))return "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    size_t n = 3;\n    int *values = malloc(n * sizeof *values);\n    if (values == NULL) return 1;\n    for (size_t i = 0; i < n; ++i) values[i] = (int)i + 1;\n    int *resized = realloc(values, 6 * sizeof *values);\n    if (resized == NULL) { free(values); return 1; }\n    values = resized;\n    free(values);\n    return 0;\n}";
+ if(n.includes("math library"))return "#include <stdio.h>\n#include <math.h>\nint main(void) {\n    double value = 25.0;\n    printf(\"sqrt=%.2f pow=%.2f ceil=%.2f\\n\", sqrt(value), pow(2.0, 3.0), ceil(4.2));\n    return 0;\n}";
+ if(n.includes("type conversion")||n.includes("type modifiers"))return "#include <stdio.h>\nint main(void) {\n    int count = 7;\n    double average = (double)count / 2;\n    unsigned long int total = 100UL;\n    printf(\"average=%.2f total=%lu\\n\", average, total);\n    return 0;\n}";
+ if(n.includes("linear search"))return "int linear_search(const int a[], int n, int key) {\n    for (int i = 0; i < n; ++i)\n        if (a[i] == key) return i;\n    return -1;\n}";
+ if(n.includes("insertion and deletion"))return "#include <stdio.h>\nint main(void) {\n    int a[8] = {10, 20, 30, 40};\n    int n = 4, position = 1, value = 15;\n    for (int i = n; i > position; --i) a[i] = a[i - 1];\n    a[position] = value; ++n;\n    for (int i = position; i < n - 1; ++i) a[i] = a[i + 1];\n    --n;\n    for (int i = 0; i < n; ++i) printf(\"%d \", a[i]);\n    return 0;\n}";
+ if(n.includes("random access"))return "#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen(\"records.bin\", \"wb+\");\n    if (fp == NULL) return 1;\n    int values[] = {10, 20, 30};\n    fwrite(values, sizeof values[0], 3, fp);\n    if (fseek(fp, (long)sizeof(int), SEEK_SET) == 0) {\n        int value;\n        if (fread(&value, sizeof value, 1, fp) == 1) printf(\"%d\\n\", value);\n    }\n    fclose(fp);\n    return 0;\n}";
+ if(n.includes("unformatted"))return "#include <stdio.h>\nint main(void) {\n    char name[40];\n    puts(\"Enter your name:\");\n    if (fgets(name, sizeof name, stdin) != NULL) puts(name);\n    return 0;\n}";
+ if(n.includes("storage class"))return "#include <stdio.h>\nint counter(void) {\n    static int calls = 0;\n    return ++calls;\n}\nint main(void) {\n    printf(\"%d %d\\n\", counter(), counter());\n    return 0;\n}";
  if(n.includes("pointer"))return `#include <stdio.h>
 int main(void) {
     int value = 25;
@@ -7078,7 +7090,7 @@ int add(int a, int b) {
  if(n.includes("loop")||n.includes("while")||n.includes("for"))return `for (int i = 1; i <= 5; i++) {
     printf("%d\\n", i);
 }`;
- if(n.includes("if"))return `if (number > 0) {
+ if(/\bif\b/.test(n))return `if (number > 0) {
     puts("Positive");
 } else if (number < 0) {
     puts("Negative");
@@ -7140,13 +7152,16 @@ function c101Visual(host){
  else if(n.includes("file")){title="File I/O lifecycle";desc="Open a file, perform checked operations, then close it to release resources.";nodes=["fopen(path, mode)","Check FILE *","Read / write / seek","Check operation result","fclose(file)"];}
  else if(n.includes("string")){title="C string in memory";desc="A C string is a character sequence terminated by a null byte.";nodes=["'C'","'o'","'d'","'e'","'\\0'"];}
  else if(n.includes("function")||n.includes("recurs")){title="Function call flow";desc="Arguments are passed to a function; execution enters its body and returns a result to the caller.";nodes=["Caller","Arguments passed","Function body","Return value","Caller resumes"];}
- else if(n.includes("switch")||n.includes("if")){title="Decision flow";desc="A condition selects one branch; unselected branches are skipped.";nodes=["Evaluate condition","True branch","False / other case","Selected statements","Continue program"];}
+ else if(n.includes("switch")||/\bif\b/.test(n)){title="Decision flow";desc="A condition selects one branch; unselected branches are skipped.";nodes=["Evaluate condition","True branch","False / other case","Selected statements","Continue program"];}
  else if(n.includes("loop")||n.includes("while")||n.includes("for")){title="Loop execution";desc="The condition controls repeated execution until it becomes false.";nodes=["Initialize","Check condition","Execute body","Update variable","Check again"];}
  else if(n.includes("structure")||n.includes("union")){title="User-defined data layout";desc="A structure stores members as separate fields; a union overlays members in shared storage.";nodes=["Declare type","Create variable","Assign member values","Access member","Inspect memory layout"];}
  const html=nodes.map((x,i)=>'<div class="c101-node" data-step="'+i+'"><b>'+(i+1)+'</b><span>'+esc(x)+'</span></div>').join("");
  host.innerHTML='<div class="card"><span class="pill">CSE101 · INTERACTIVE VISUALIZATION</span><h3>'+esc(cur.name)+'</h3><p>'+esc(desc)+'</p><div class="c101-flow">'+html+'</div><div class="int306-controls"><button type="button" id="c101Prev">Previous</button><button type="button" id="c101Next">Next step</button><span id="c101Label" class="muted"></span></div><div id="c101Detail" class="int306-detail"></div></div>';
  let active=0;const draw=()=>{host.querySelectorAll(".c101-node").forEach((el,i)=>el.classList.toggle("active",i===active));host.querySelector("#c101Label").textContent="Step "+(active+1)+" of "+nodes.length;host.querySelector("#c101Detail").textContent=nodes[active];};
  host.querySelector("#c101Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});host.querySelector("#c101Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
+}
+function c101Labs(host){
+ host.innerHTML="<div class=\"card\"><span class=\"pill\">CSE101 · PRACTICALS</span><h3>No official practical list mapped</h3><p class=\"muted\">The current CSE101 data contains the theory syllabus and topic-linked C examples, but no prescribed practical list. Use the Practice tab for topic questions; no lab experiments are being presented as official.</p></div>";
 }
 function c101Practice(host){
  const qs=["Explain "+cur.name+" with a small C example.","Write an algorithm and C program related to "+cur.name+".","Trace the program and show intermediate values or memory changes.","Test boundary cases and explain likely errors in "+cur.name+"."];
@@ -7158,7 +7173,7 @@ codeView=function(host){return activeSubjectCode==="CSE101"?c101Code(host):c101O
 visual=function(host){return activeSubjectCode==="CSE101"?c101Visual(host):c101OldVisual(host)};
 pseudoView=function(host){return activeSubjectCode==="CSE101"?c101Pseudo(host):c101OldPseudo(host)};
 practice=function(host){return activeSubjectCode==="CSE101"?c101Practice(host):c101OldPractice(host)};
-labView=function(host){return activeSubjectCode==="CSE101"?c101Practice(host):c101OldLabs(host)};
+labView=function(host){return activeSubjectCode==="CSE101"?c101Labs(host):c101OldLabs(host)};
 hasPseudocode=function(name){return activeSubjectCode==="CSE101"?true:c101OldHasPseudo(name)};
 videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.name]){host.innerHTML='<div class="card"><span class="pill">VIDEO RESOURCE · CSE101</span><h3>'+esc(cur.name)+'</h3><p>A topic-specific lecture timestamp has not yet been verified. Avoid treating the whole course video as an exact chapter for this topic.</p><a target="_blank" rel="noopener noreferrer" href="https://www.nesoacademy.org/pl/02-c-programming">Open Neso Academy C Programming lecture index ↗</a></div>';return}return c101OldVideo(host)};
 (function addCSE101Styles(){const style=document.createElement("style");style.id="cse101-visual-styles";style.textContent=`
