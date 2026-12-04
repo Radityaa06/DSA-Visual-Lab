@@ -7890,4 +7890,45 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  header.top #labs{min-width:100px!important}
 }
 </style>
+<style id="tracelab-desktop-overflow-fix">
+/* Final desktop geometry correction: constrain both grid tracks and their children. */
+@media(min-width:1101px){
+ html,body{max-width:100%;overflow-x:hidden!important}
+ .layout#appLayout{
+  display:grid!important;
+  grid-template-columns:258px minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+ #courseMapSidebar{
+  grid-column:1!important;
+  box-sizing:border-box!important;
+  width:258px!important;
+  min-width:0!important;
+  max-width:258px!important;
+  margin:0!important;
+ }
+ .layout#appLayout>main{
+  grid-column:2!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:26px clamp(24px,3vw,48px)!important;
+  overflow-x:clip!important;
+ }
+ .tl-course-home,#content{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:1120px!important;margin-left:auto!important;margin-right:auto!important}
+ .tl-home-hero,.tl-home-stats,.tl-units-heading,.tl-home-units{box-sizing:border-box!important;width:100%!important;min-width:0!important}
+ .tl-home-hero{grid-template-columns:minmax(0,1fr) 150px!important;gap:24px!important}
+ .tl-home-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+ .tl-home-units{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .tl-home-unit,.tl-home-stats>div{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+ .tl-home-unit strong,.tl-home-unit small{overflow-wrap:anywhere!important}
+}
+</style>
 </body></html>
