@@ -8,7 +8,7 @@
     source: {
       repository: "Radityaa06/DSA-Visual-Lab",
       branch: "main",
-      commit: "ce5bc9e95f04a70cc80a4e43e8af4cf7af89ad8a",
+      sourceBlobSha: "9adab2a8faafcd02975ffe4beb6da527022bc58b",
       entry: "index.html"
     },
     declarations: {
