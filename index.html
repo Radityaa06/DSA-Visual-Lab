@@ -7943,4 +7943,21 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 }
 </style>
 
+
+<style id="tracelab-mobile-subject-menu-overflow-fix">
+/* Keep the subject dropdown fully inside the viewport on phones and tablets. */
+@media (max-width:1024px){
+ header.top>.subject-switch-wrap{position:relative!important;min-width:0!important}
+ header.top .subject-menu{
+  left:0!important;
+  right:auto!important;
+  width:min(280px,calc(100vw - 32px))!important;
+  min-width:0!important;
+  max-width:calc(100vw - 32px)!important;
+  box-sizing:border-box!important;
+  z-index:250!important;
+ }
+}
+</style>
+
 </body></html>
