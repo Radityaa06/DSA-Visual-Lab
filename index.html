@@ -424,7 +424,8 @@ function visual(c){
  if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")||n.includes("memory representation and allocation"))return renderListModule(c,n);
  if(n.includes("polish")||n.includes("expression"))return renderExpressionModel(c,n);
  if(n.includes("stack")||n.includes("push and pop"))return renderLinearModule(c,"stack",n);
- if(n.includes("queue")||n.includes("deque")||n.includes("priority"))return renderQueueModel(c,n);
+ if(n.includes("priority"))return renderHeapModule(c,n);
+ if(n.includes("queue")||n.includes("deque"))return renderQueueModel(c,n);
  if(n.includes("recursion")||n.includes("hanoi"))return renderRecursionModule(c,n);
  if(n.includes("binary tree")||n.includes("tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder"))return renderTreeModule(c,n);
  if(n.includes("heap"))return renderHeapModule(c,n);
@@ -981,7 +982,8 @@ const cppExamples = {
   "dfs": "#include <iostream>\n#include <vector>\nusing namespace std;\nvoid dfs(int u,const vector<vector<int>>&g,vector<bool>&seen){seen[u]=true;cout<<u<<' ';for(int v:g[u])if(!seen[v])dfs(v,g,seen);}\nint main(){vector<vector<int>>g={{1,2},{0,3},{0,3,4},{1,2,4},{2,3}};vector<bool>seen(g.size(),false);dfs(0,g,seen);}",
   "dijkstra": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <limits>\nusing namespace std;\nint main(){using P=pair<int,int>;vector<vector<P>>g(5);auto add=[&](int u,int v,int w){g[u].push_back({v,w});g[v].push_back({u,w});};add(0,1,2);add(0,2,4);add(1,3,3);add(2,3,1);add(2,4,5);add(3,4,2);const int INF=numeric_limits<int>::max();vector<int>d(5,INF);priority_queue<P,vector<P>,greater<P>>pq;d[0]=0;pq.push({0,0});while(!pq.empty()){auto[du,u]=pq.top();pq.pop();if(du!=d[u])continue;for(auto[v,w]:g[u])if(d[u]!=INF&&d[u]+w<d[v]){d[v]=d[u]+w;pq.push({d[v],v});}}for(int x:d)cout<<x<<' ';}",
   "bellman": "#include <iostream>\n#include <vector>\n#include <limits>\nusing namespace std;\nstruct Edge{int u,v,w;};\nint main(){const int n=5,INF=numeric_limits<int>::max();vector<Edge>e={{0,1,6},{0,2,7},{1,2,8},{1,3,5},{1,4,-4},{2,3,-3},{2,4,9},{3,1,-2},{4,3,7}};vector<int>d(n,INF);d[0]=0;for(int p=1;p<n;p++){bool changed=false;for(auto x:e)if(d[x.u]!=INF&&d[x.u]+x.w<d[x.v]){d[x.v]=d[x.u]+x.w;changed=true;}if(!changed)break;}bool neg=false;for(auto x:e)if(d[x.u]!=INF&&d[x.u]+x.w<d[x.v])neg=true;cout<<(neg?\"Negative cycle\":\"No reachable negative cycle\")<<'\\n';for(int x:d)cout<<x<<' ';}",
-  "floyd": "#include <iostream>\nusing namespace std;\nint main(){const int n=4,INF=1000000;int d[4][4]={{0,5,INF,10},{INF,0,3,INF},{INF,INF,0,1},{INF,INF,INF,0}};for(int k=0;k<n;k++)for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(d[i][k]<INF&&d[k][j]<INF&&d[i][k]+d[k][j]<d[i][j])d[i][j]=d[i][k]+d[k][j];for(int i=0;i<n;i++){for(int j=0;j<n;j++)cout<<(d[i][j]>=INF?-1:d[i][j])<<' ';cout<<'\\n';}}"
+  "floyd": "#include <iostream>\nusing namespace std;\nint main(){const int n=4,INF=1000000;int d[4][4]={{0,5,INF,10},{INF,0,3,INF},{INF,INF,0,1},{INF,INF,INF,0}};for(int k=0;k<n;k++)for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(d[i][k]<INF&&d[k][j]<INF&&d[i][k]+d[k][j]<d[i][j])d[i][j]=d[i][k]+d[k][j];for(int i=0;i<n;i++){for(int j=0;j<n;j++)cout<<(d[i][j]>=INF?-1:d[i][j])<<' ';cout<<'\\n';}}",
+  "priorityQueue": "#include <iostream>\n#include <queue>\nusing namespace std;\n\nint main() {\n    // Default priority_queue is a max-heap\n    priority_queue<int> pq;\n    pq.push(40);\n    pq.push(10);\n    pq.push(30);\n    pq.push(50);\n\n    cout << \"Highest priority: \" << pq.top() << '\\n';\n    while (!pq.empty()) {\n        cout << pq.top() << ' ';\n        pq.pop();\n    }\n    cout << '\\n';\n    return 0;\n}"
 };
 function codeView(c){
  const n=cur.name.toLowerCase();let key="array";
@@ -1005,7 +1007,7 @@ function codeView(c){
  else if(n.includes("stack")&&n.includes("list representation"))key="stackList";
  else if(n.includes("stack")||n.includes("polish")||n.includes("expression"))key="stack";
  else if(n.includes("queue")&&n.includes("list representation"))key="queueList";
- else if(n.includes("priority"))key="heap";
+ else if(n.includes("priority"))key="priorityQueue";
  else if(n.includes("queue")||n.includes("deque"))key="queue";
  else if(n.includes("recurs")||n.includes("hanoi"))key="recursion";
  else if(n.includes("tree")||n.includes("traversal"))key="tree";
@@ -1036,8 +1038,10 @@ function complexity(c){
  else if(n.includes("array")){add("Access","O(1)","O(1)","O(1)");add("Insert/delete at arbitrary index","O(1) end insert with capacity","O(n)","O(n)");add("Traversal","O(n)","O(n)","O(n)")}
  else if(n.includes("linked")||n.includes("two-way")){add("Search / access by position","O(1) at head","O(n)","O(n)");add("Insert/delete when node known","O(1)","O(1)","O(1)");add("Insert/delete by value","O(1)","O(n)","O(n)")}
  else if(n.includes("stack"))add("Push / pop / peek","O(1)","O(1)","O(1)");
- else if(n.includes("queue")||n.includes("deque")||n.includes("priority")){add("Enqueue/dequeue (circular queue)","O(1)","O(1)","O(1)");if(n.includes("priority"))add("Heap insert/remove","O(log n)","O(log n)","O(log n)")}
+ else if(n.includes("priority")){add("Peek highest priority (binary heap)","O(1)","O(1)","O(1)");add("Insert / extract highest (binary heap)","O(log n)","O(log n)","O(log n)","O(1)")}
+ else if(n.includes("queue")||n.includes("deque"))add("Enqueue / dequeue (circular queue)","O(1)","O(1)","O(1)");
  else if(n.includes("tree")||n.includes("bst")||n.includes("traversal")){add("BST search/insert/delete","O(1) best","O(log n) average","O(n) skewed","O(h)");add("Traversal","O(n)","O(n)","O(n)","O(h)")}
+ else if(n.includes("heap sort"))add("Heap sort","O(n log n)","O(n log n)","O(n log n)","O(1)");
  else if(n.includes("heap")){add("Peek maximum","O(1)","O(1)","O(1)");add("Insert / delete root","O(log n)","O(log n)","O(log n)");add("Build heap","O(n)","O(n)","O(n)")}
  else if(n.includes("hash"))add("Search/insert/delete","O(1) expected","O(1) expected","O(n) worst");
  else if(n.includes("bfs")||n.includes("dfs")||n.includes("graph")){add("BFS / DFS adjacency list","O(V+E)","O(V+E)","O(V+E)","O(V)");if(n.includes("dijkstra"))add("Dijkstra with binary heap","—","O((V+E) log V)","O((V+E) log V)","O(V)");if(n.includes("bellman"))add("Bellman-Ford","—","O(VE)","O(VE)","O(V)");if(n.includes("floyd"))add("Floyd-Warshall","—","O(V³)","O(V³)","O(V²)")}
