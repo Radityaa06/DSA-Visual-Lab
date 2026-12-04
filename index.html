@@ -4458,6 +4458,7 @@ int main() {
   version.replaceChildren();
   if(!candidates.length){
    currentCompiler=null;
+   if(language==="C++"){standard.parentElement.hidden=true;standard.disabled=true;}
    const unavailable=document.createElement("option");unavailable.value="";unavailable.textContent="Unavailable";version.appendChild(unavailable);
    if(language!=="C++")standard.parentElement.hidden=true;
    return;
@@ -4498,7 +4499,7 @@ int main() {
    const cached=localStorage.getItem(cacheKey);
    if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length){compilers=parsed;cachedAvailable=true;}}
   }catch(_e){compilers=[];}
-  const fetchedAt=Number(localStorage.getItem(timeKey)||0);
+  let fetchedAt=0;try{fetchedAt=Number(localStorage.getItem(timeKey)||0);}catch(_e){}
   const needsRefresh=forceRefresh||!cachedAvailable||!fetchedAt||(Date.now()-fetchedAt>86400000);
   if(needsRefresh){
    version.innerHTML='<option value="">Fetching compiler list…</option>';
@@ -4559,7 +4560,7 @@ int main() {
 
  function openCompiler(){
   overlay.classList.add("open");open.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";
-  if(!compilers.length)loadCompilers();
+  if(!compilers.length)loadCompilers().catch(e=>{setStatus("Compiler service unavailable","err");output.textContent="Could not load compiler versions.\\n"+e.message;});
   setTimeout(()=>code.focus(),50);
  }
  function closeCompiler(){overlay.classList.remove("open");open.setAttribute("aria-expanded","false");document.body.style.overflow="";}
