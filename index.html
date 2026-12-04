@@ -2569,19 +2569,19 @@ function renderQueueModel(c,n){
  const frames0=[{values:initial,slots:slots0,front,count,rear,active:-1,message:isLinked?"Initial linked queue. FRONT points to the head node and REAR points to the tail node.":"Initial queue state. FRONT points to the oldest queued item."}];
  timelinePanel($("#queueTrace"),frames0,draw);
  function operation(kind){
-  let val=Number($("#queueValue").value),values=working.slice(),f=isLinked?0:Number(window.__queueHead||0),cnt=values.length,slots=Array(capacity).fill(null),r=isLinked?cnt-1:(cnt?(f+cnt-1)%capacity:-1),frames=[];
+  const valueText=$("#queueValue").value.trim();let val=Number(valueText),values=working.slice(),f=isLinked?0:Number(window.__queueHead||0),cnt=values.length,slots=Array(capacity).fill(null),r=isLinked?cnt-1:(cnt?(f+cnt-1)%capacity:-1),frames=[];
   if(!isLinked)values.forEach((x,i)=>slots[(f+i)%capacity]=x);
   frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active:-1,message:"Current queue state."});
   const snap=(message,active=-1)=>frames.push({values:values.slice(),slots:slots.slice(),front:f,rear:r,count:cnt,active,message});
   if(kind==="enqueue"||kind==="front"){
-   if($("#queueValue").value.trim()===""||!Number.isFinite(val))return alert("Enter a numeric value.");
+   if(!valueText||!Number.isFinite(val))return alert("Enter a numeric value.");
    if(cnt>=maxSize)return $("#queueTrace").innerHTML='<div class="viz-message">Queue capacity reached ('+maxSize+' items in this visualization).</div>';
    if(kind==="front"){f=(f-1+capacity)%capacity;if(cnt===0)r=f;slots[f]=val;values.unshift(val);cnt++;snap("Move FRONT backward and insert "+val+" at the front.",f)}
    else if(isLinked){values.push(val);cnt++;f=0;r=cnt-1;snap("Allocate a new node for "+val+". Set the old REAR node's NEXT pointer to it, then move REAR to the new tail.",r)}
    else{r=(r+1)%capacity;if(cnt===0)f=r;slots[r]=val;values.push(val);if(isPriority){values.sort((a,b)=>b-a);slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1}cnt++;snap(isPriority?"Insert "+val+" and place it in descending priority order.":"Advance REAR to slot "+r+" and store "+val+".",r)}
   }else{
    if(!cnt)return $("#queueTrace").innerHTML='<div class="viz-message">Underflow: queue is empty.</div>';
-   if(kind==="rear"){val=slots[r];slots[r]=null;r=(r-1+capacity)%capacity;values.pop();cnt--;snap("Remove "+val+" from the rear and move REAR one position backward.",r)}
+   if(kind==="rear"){val=values[values.length-1];if(!isLinked)slots[r]=null;r=(r-1+capacity)%capacity;values.pop();cnt--;snap("Remove "+val+" from the rear and move REAR one position backward.",r)}
    else if(isPriority){values.sort((a,b)=>b-a);val=values.shift();cnt--;slots=Array(capacity).fill(null);values.forEach((x,i)=>slots[i]=x);f=0;r=values.length-1;snap("Remove highest-priority value "+val+". Re-establish the priority order.",0)}
    else if(isLinked){val=values.shift();cnt--;f=0;r=cnt-1;snap("Read and release the FRONT node containing "+val+". Move FRONT to its NEXT node"+(cnt?" and keep REAR at the tail.":". The queue is now empty."),0)}
    else{val=slots[f];slots[f]=null;f=(f+1)%capacity;values.shift();cnt--;snap("Remove "+val+" from FRONT and advance FRONT to the next circular slot.",f)}
@@ -2627,7 +2627,7 @@ function renderArrayModule(c,n){
   };
   timelinePanel(host,frames,renderer);
  };
- $("#arraySet").onclick=()=>{const vals=$("#arrayData").value.split(",").map(x=>Number(x.trim()));if(!vals.length||vals.length>16||vals.some(x=>!Number.isFinite(x)))return alert("Enter up to 16 comma-separated numbers.");values=vals;window.__arrayModel=vals.slice();renderArrayModule(c,n)};
+ $("#arraySet").onclick=()=>{const raw=$("#arrayData").value.trim(),parts=raw?raw.split(",").map(x=>x.trim()):[];if(!parts.length||parts.length>16||parts.some(x=>x==="")||parts.some(x=>!Number.isFinite(Number(x))))return alert("Enter 1–16 valid comma-separated numbers.");const vals=parts.map(Number);values=vals;window.__arrayModel=vals.slice();renderArrayModule(c,n)};
  $("#arrayReset").onclick=()=>{window.__arrayModel=[8,3,5,1,9];renderArrayModule(c,n)};
  if($("#runSort"))$("#runSort").onclick=()=>{
   const algorithm=$("#sortAlgo").value,x=values.slice(),frames=[];let comparisons=0,moves=0;
