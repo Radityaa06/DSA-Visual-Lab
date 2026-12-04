@@ -2475,6 +2475,8 @@ function visual(c){
  if(n.includes("basic concepts")||n.includes("basic data structures"))return renderFoundationsModel(c,n);
  if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("time and space"))return renderComplexityModel(c,n);
  if(n.includes("binary search tree")||n.includes("bst"))return renderTreeModule(c,n);
+ if(n.includes("stack")||n.includes("push and pop"))return renderLinearModule(c,"stack",n);
+ if(n.includes("queue")||n.includes("deque"))return renderQueueModel(c,n);
  if(n.includes("merge sort")||n.includes("quick sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
  if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")||n.includes("memory representation and allocation"))return renderListModule(c,n);
  if(n.includes("polish")||n.includes("expression"))return renderExpressionModel(c,n);
