@@ -1503,6 +1503,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+</style><style id="video-tab-near-practice-v16">
+#tabs .tab.video-clarification-tab{
+ position:relative!important;
+ display:inline-flex!important;align-items:center!important;gap:7px!important;
+ margin-left:4px!important;padding-left:15px!important;
+ color:var(--accent)!important;
+ font-weight:700!important;
+ border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line))!important;
+ background:linear-gradient(105deg,var(--soft),color-mix(in srgb,var(--cyan) 5%,var(--panel)))!important;
+}
+#tabs .tab.video-clarification-tab::before{
+ content:"";position:absolute;left:-6px;top:7px;bottom:7px;width:1px;
+ background:var(--line);
+}
+#tabs .tab.video-clarification-tab:hover,
+#tabs .tab.video-clarification-tab.active{
+ color:#fff!important;
+ border-color:transparent!important;
+ background:linear-gradient(115deg,#9862f4,#7548df)!important;
+ box-shadow:0 4px 13px rgba(122,75,221,.2)!important;
+}
+#tabs .tab.video-clarification-tab::after{content:"";display:none}
+@media(max-width:560px){
+ #tabs .tab.video-clarification-tab{margin-left:2px!important;padding-left:12px!important}
+}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><span class="brand-mark" aria-hidden="true">D</span><span class="brand-copy"><strong>DSA Visual Lab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
@@ -1514,7 +1539,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  </div>
 </header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
-<main><div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p></div></div><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div class="video-tab-row" id="videoTabRow"></div><div id="content"></div></main></div>
+<main><div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p></div></div><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
 <script>
 const units=[
 ["Unit I · Foundations",["Basic concepts and notations","Time and space complexity","Omega notation","Theta notation","Big O notation","Basic data structures","Array memory representation","Array traversal","Array insertion","Array deletion","Array sorting","Array searching","Array merging","Bubble sort","Insertion sort","Selection sort","Linear search","Binary search"]],
@@ -3325,10 +3350,9 @@ function render(){
  $("#desc").textContent="Syllabus topic · interactive study module";
  $("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";
  $("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";
- $("#tabs").innerHTML=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice"].map(t=>'<button class="tab '+(t===tab?'active':'')+'" data-t="'+t+'">'+t+'</button>').join("");
+ const tabItems=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice", "Video clarification"];
+ $("#tabs").innerHTML=tabItems.map(label=>{const key=label==="Video clarification"?"Watch Video":label;return '<button class="tab '+(key===tab?'active':'')+(key==="Watch Video"?' video-clarification-tab':'')+'" data-t="'+key+'">'+(key==="Watch Video"?'▶ ':'')+label+'</button>'}).join("");
  $("#tabs").onclick=e=>{const button=e.target.closest("[data-t]");if(button){stop();tab=button.dataset.t;render()}};
- $("#videoTabRow").innerHTML='<button type="button" class="video-row-action '+(tab==="Watch Video"?"active":"")+'" data-t="Watch Video"><span class="video-row-icon">▶</span><span class="video-row-copy"><strong>Video clarification</strong><small>Play this topic’s YouTube lesson here · '+(videoResources[cur.name]||[]).length+' mapped resource(s)</small></span><span class="video-row-arrow">VIEW LESSON ↗</span></button>';
- $("#videoTabRow").onclick=e=>{const button=e.target.closest("[data-t]");if(button){stop();tab=button.dataset.t;render()}};
  content();
 }
 $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent="CSE205 practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent=""};
