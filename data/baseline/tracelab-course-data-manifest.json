@@ -59,9 +59,10 @@
     "numbers": 0,
     "booleans": 0,
     "nulls": 0,
-    "videoRecords": 430,
-    "timestampFields": 860,
-    "codeLikeStrings": 124
+    "videoRecords": 354,
+    "timestampFields": 708,
+    "codeLikeStrings": 124,
+    "note": "Counts in this section are a recursive inventory of exported data values. Video record and timestamp totals are the per-topic mapping totals in contentAudit, not unique object identities."
   },
   "dynamicVideoMaps": {
     "CSE326": 75,
@@ -139,6 +140,8 @@
     "uniqueVideoIds": 38,
     "videoRecordsMissingFields": 0,
     "invalidTimestampFormats": 0,
-    "nonPositiveTimeRanges": 0
+    "nonPositiveTimeRanges": 0,
+    "videoRecords": 354,
+    "timestampFields": 708
   }
 }
