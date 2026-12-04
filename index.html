@@ -368,10 +368,60 @@ td,th{padding:10px 12px}
 .watch-open:hover{background:var(--panel);border-color:var(--accent)}
 .watch-disclaimer{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;line-height:1.5;color:var(--muted)}
 @media(max-width:780px){.watch-section{padding:14px}.watch-video{grid-template-columns:28px minmax(0,1fr);gap:9px}.watch-open{grid-column:2;justify-self:start;padding:8px 10px}.watch-index{width:27px;height:27px}}
+</style><style id="inpage-topic-video-v2">
+.video-tab-row{margin:-7px 0 19px;display:block}
+.video-row-action{width:100%;display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(110deg,var(--soft),var(--panel));text-align:left;color:var(--text);transition:border-color .18s,box-shadow .18s}
+.video-row-action:hover,.video-row-action.active{border-color:var(--accent);box-shadow:0 4px 16px rgba(50,60,100,.06)}
+.video-row-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:var(--accent);color:white;font-size:11px;flex:0 0 31px}
+.video-row-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.video-row-copy strong{font-size:12px;font-weight:650;letter-spacing:-.01em}
+.video-row-copy small{font-size:10px;color:var(--muted)}
+.video-row-arrow{margin-left:auto;font-size:9px;letter-spacing:.08em;color:var(--accent);font-weight:700;white-space:nowrap}
+.topic-video-page{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,.85fr);gap:14px;align-items:start}
+.topic-video-main,.topic-video-sidebar{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 8px 26px rgba(27,38,61,.035)}
+.topic-video-heading,.topic-video-sidebar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.video-eyebrow{font-size:9px;letter-spacing:.11em;font-weight:700;color:var(--accent);text-transform:uppercase}
+.topic-video-heading h2{font-size:20px;line-height:1.25;font-weight:650;letter-spacing:-.03em;margin:5px 0}
+.topic-video-heading p{font-size:11px;color:var(--muted);margin:0}
+.video-count{font-size:9px;font-weight:700;letter-spacing:.07em;color:var(--accent);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 8px;white-space:nowrap}
+.video-player-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:240px;overflow:hidden;border-radius:11px;background:#090f1c}
+.video-player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-player-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px 10px}
+.video-player-meta h3{font-size:13px;font-weight:650;line-height:1.45;margin:5px 0 2px;color:var(--text)}
+.video-player-meta p{font-size:10px;color:var(--muted);margin:0}
+.video-youtube-fallback{font-size:10px;font-weight:650;color:var(--accent);text-decoration:none;white-space:nowrap}
+.video-timebar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.video-timepoint{display:flex;flex-direction:column;gap:3px;white-space:nowrap}
+.video-timepoint small{font-size:8px;font-weight:700;letter-spacing:.09em;color:var(--muted)}
+.video-timepoint strong{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+.video-time-track{height:4px;flex:1;min-width:18px;border-radius:9px;background:var(--line);overflow:hidden}
+.video-time-track span{display:block;width:100%;height:100%;background:var(--accent)}
+.video-runtime{font-size:9px;color:var(--muted);white-space:nowrap}
+.video-focus{display:flex;align-items:flex-start;gap:9px;margin-top:11px;padding:11px 12px;background:var(--soft);border-radius:9px}
+.video-focus-mark{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border:1px solid var(--accent);border-radius:50%;font-size:10px;color:var(--accent);font-weight:700}
+.video-focus p{font-size:11px;line-height:1.55;margin:0;color:var(--text)}
+.video-player-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.video-player-actions span{font-size:9px;line-height:1.45;color:var(--muted)}
+.video-restart{font-size:10px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent);font-weight:650;white-space:nowrap}
+.topic-video-sidebar-head{align-items:center}
+.topic-video-sidebar-head h3{font-size:14px;font-weight:650;margin:5px 0 0}
+.topic-video-options{display:grid;gap:8px}
+.topic-video-option{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:9px;align-items:start;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;color:var(--text);transition:border-color .16s,background .16s}
+.topic-video-option.active,.topic-video-option:hover{border-color:var(--accent);background:var(--soft)}
+.video-option-index{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line);border-radius:7px;color:var(--accent);font:700 9px ui-monospace,SFMono-Regular,Menlo,monospace}
+.video-option-content{display:flex;flex-direction:column;gap:4px;min-width:0}
+.video-option-content strong{font-size:10px;line-height:1.4;font-weight:650}
+.video-option-content small{font-size:9px;color:var(--muted)}
+.video-option-range{font:700 9px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent)}
+.video-option-content em{font-size:9px;line-height:1.45;color:var(--muted);font-style:normal;margin-top:2px}
+.video-option-play{font-size:9px;font-weight:700;color:var(--accent);white-space:nowrap;padding-top:5px}
+.video-sidebar-note{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:9px;line-height:1.5;color:var(--muted)}
+@media(max-width:960px){.topic-video-page{grid-template-columns:minmax(0,1fr)}.topic-video-sidebar{order:2}.topic-video-options{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+@media(max-width:620px){.topic-video-main,.topic-video-sidebar{padding:11px}.video-player-frame{min-height:200px}.video-player-meta{align-items:flex-start;flex-direction:column}.video-timebar{gap:7px;padding:9px}.video-runtime{display:none}.video-row-action{padding:10px}.video-row-arrow{font-size:8px}}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
-<main><div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p></div></div><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
+<main><div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p></div></div><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div class="video-tab-row" id="videoTabRow"></div><div id="content"></div></main></div>
 <script>
 const units=[
 ["Unit I · Foundations",["Basic concepts and notations","Time and space complexity","Omega notation","Theta notation","Big O notation","Basic data structures","Array memory representation","Array traversal","Array insertion","Array deletion","Array sorting","Array searching","Array merging","Bubble sort","Insertion sort","Selection sort","Linear search","Binary search"]],
@@ -999,12 +1049,12 @@ const videoResources = {
   ],
   "Basic data structures": [
     {
-      "id": "MdG0Vw9f1A4",
-      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
-      "channel": "KnowledgeGATE",
-      "start": "02:30",
-      "end": "22:10",
-      "focus": "Basic terminology, elementary data organization and abstract data types.",
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "00:06:33",
+      "end": "00:19:40",
+      "focus": "List as an abstract data type and the core vocabulary of data structures.",
       "basis": "chapter"
     }
   ],
@@ -1101,7 +1151,7 @@ const videoResources = {
       "channel": "Greg Hogg",
       "start": "00:00",
       "end": "04:26",
-      "focus": "Adjacent comparisons and swaps.",
+      "focus": "Bubble-sort comparisons and adjacent swaps.",
       "basis": "chapter"
     }
   ],
@@ -1112,7 +1162,7 @@ const videoResources = {
       "channel": "Greg Hogg",
       "start": "04:26",
       "end": "08:33",
-      "focus": "Growing a sorted prefix and shifting values.",
+      "focus": "Insertion sort: the sorted prefix and right shifts.",
       "basis": "chapter"
     }
   ],
@@ -1123,7 +1173,7 @@ const videoResources = {
       "channel": "Greg Hogg",
       "start": "08:33",
       "end": "11:54",
-      "focus": "Select the minimum remaining value for each pass.",
+      "focus": "Selection sort: choose the minimum remaining item.",
       "basis": "chapter"
     }
   ],
@@ -1266,7 +1316,7 @@ const videoResources = {
       "channel": "freeCodeCamp.org",
       "start": "03:15:39",
       "end": "03:32:03",
-      "focus": "Stack application: reversing a string/list using LIFO behaviour.",
+      "focus": "Use a stack to reverse a string or linked list; observe LIFO traversal.",
       "basis": "chapter"
     }
   ],
@@ -1294,12 +1344,12 @@ const videoResources = {
   ],
   "Expression evaluation": [
     {
-      "id": "AGYY5GFI3TA",
-      "title": "Evaluation of Postfix and Prefix Expression using Stack",
-      "channel": "DIVVELA SRINIVASA RAO",
-      "start": "00:00:00",
-      "end": "00:12:28",
-      "focus": "Postfix expression evaluation using a stack, algorithm and example.",
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "03:59:14",
+      "end": "04:14:00",
+      "focus": "Evaluate prefix and postfix expressions using a stack.",
       "basis": "chapter"
     }
   ],
@@ -1342,8 +1392,8 @@ const videoResources = {
       "title": "Data Structures - Full Course Using C and C++",
       "channel": "freeCodeCamp.org",
       "start": "04:32:17",
-      "end": "05:10:48",
-      "focus": "Queue intro and array/linked-list implementations.",
+      "end": "04:41:35",
+      "focus": "Queue introduction, FIFO order, FRONT and REAR.",
       "basis": "chapter"
     }
   ],
@@ -1363,9 +1413,9 @@ const videoResources = {
       "id": "Qf-TDPr0nYw",
       "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
       "channel": "Kunal Kushwaha",
-      "start": "55:45",
-      "end": "01:09:14",
-      "focus": "Priority queues and creating a heap from an unsorted array.",
+      "start": "00:55:45",
+      "end": "00:58:03",
+      "focus": "Priority queue operation using a heap.",
       "basis": "chapter"
     }
   ],
@@ -1393,12 +1443,12 @@ const videoResources = {
   ],
   "Binary trees · complete and extended": [
     {
-      "id": "MdG0Vw9f1A4",
-      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
-      "channel": "KnowledgeGATE",
-      "start": "04:45:05",
-      "end": "06:18:06",
-      "focus": "Complete and extended binary trees, representation, traversal and operations.",
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "05:10:48",
+      "end": "05:42:51",
+      "focus": "Tree introduction and binary-tree basics. This course chapter is broader than complete/extended-tree variants.",
       "basis": "chapter"
     },
     {
@@ -1413,12 +1463,12 @@ const videoResources = {
   ],
   "Binary tree memory representation": [
     {
-      "id": "ExHHjhYCORs",
-      "title": "Binary Trees Explained | Types and Memory Representation",
-      "channel": "System And Code",
-      "start": "01:45",
-      "end": "29:55",
-      "focus": "Node structure, pointer representation and complete-tree array formulas.",
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "05:26:37",
+      "end": "05:42:51",
+      "focus": "Binary tree fundamentals and node structure.",
       "basis": "chapter"
     },
     {
@@ -1433,12 +1483,12 @@ const videoResources = {
   ],
   "Binary tree · linked and sequential": [
     {
-      "id": "MdG0Vw9f1A4",
-      "title": "Complete DS Data Structure in one shot | Semester Exam | Hindi",
-      "channel": "KnowledgeGATE",
-      "start": "04:45:05",
-      "end": "06:18:06",
-      "focus": "Array/sequential and pointer/linked tree representations.",
+      "id": "B31LgI4Y4DQ",
+      "title": "Data Structures - Full Course Using C and C++",
+      "channel": "freeCodeCamp.org",
+      "start": "05:26:37",
+      "end": "05:42:51",
+      "focus": "Binary-tree chapter; use the lesson alongside the linked-node and sequential-array notes.",
       "basis": "chapter"
     }
   ],
@@ -1448,8 +1498,8 @@ const videoResources = {
       "title": "Data Structures - Full Course Using C and C++",
       "channel": "freeCodeCamp.org",
       "start": "05:42:51",
-      "end": "06:20:52",
-      "focus": "BST properties, implementation and memory allocation.",
+      "end": "06:02:17",
+      "focus": "BST introduction and ordering property.",
       "basis": "chapter"
     }
   ],
@@ -1460,7 +1510,7 @@ const videoResources = {
       "channel": "freeCodeCamp.org",
       "start": "06:02:17",
       "end": "06:39:41",
-      "focus": "BST implementation and ordered search examples, including min/max.",
+      "focus": "BST implementation, memory model, and finding minimum/maximum values.",
       "basis": "chapter"
     }
   ],
@@ -1469,9 +1519,9 @@ const videoResources = {
       "id": "B31LgI4Y4DQ",
       "title": "Data Structures - Full Course Using C and C++",
       "channel": "freeCodeCamp.org",
-      "start": "05:42:51",
+      "start": "06:02:17",
       "end": "06:20:52",
-      "focus": "BST insertion model and C/C++ implementation.",
+      "focus": "BST implementation in C/C++; follow how keys are placed by comparison.",
       "basis": "chapter"
     }
   ],
@@ -1482,7 +1532,7 @@ const videoResources = {
       "channel": "freeCodeCamp.org",
       "start": "07:41:01",
       "end": "07:59:27",
-      "focus": "BST node deletion, including successor-related handling.",
+      "focus": "Delete a node from a BST and reconnect its remaining subtree.",
       "basis": "chapter"
     }
   ],
@@ -1493,7 +1543,7 @@ const videoResources = {
       "channel": "freeCodeCamp.org",
       "start": "07:10:05",
       "end": "07:24:33",
-      "focus": "This segment compares all three traversals; focus on the requested order.",
+      "focus": "Compare preorder, inorder and postorder; focus on Left → Root → Right.",
       "basis": "chapter"
     }
   ],
@@ -1504,7 +1554,7 @@ const videoResources = {
       "channel": "freeCodeCamp.org",
       "start": "07:10:05",
       "end": "07:24:33",
-      "focus": "This segment compares all three traversals; focus on the requested order.",
+      "focus": "Compare preorder, inorder and postorder; focus on Root → Left → Right.",
       "basis": "chapter"
     }
   ],
@@ -1515,7 +1565,7 @@ const videoResources = {
       "channel": "freeCodeCamp.org",
       "start": "07:10:05",
       "end": "07:24:33",
-      "focus": "This segment compares all three traversals; focus on the requested order.",
+      "focus": "Compare preorder, inorder and postorder; focus on Left → Right → Root.",
       "basis": "chapter"
     }
   ],
@@ -1537,7 +1587,7 @@ const videoResources = {
       "channel": "Greg Hogg",
       "start": "11:54",
       "end": "23:30",
-      "focus": "Divide into halves, recursively sort, then merge.",
+      "focus": "Merge sort: split, recursively sort, then merge.",
       "basis": "chapter"
     }
   ],
@@ -1548,7 +1598,7 @@ const videoResources = {
       "channel": "Greg Hogg",
       "start": "23:30",
       "end": "30:38",
-      "focus": "Pivot selection and partitioning.",
+      "focus": "Quick sort: pivot choice and partitioning.",
       "basis": "chapter"
     }
   ],
@@ -1557,9 +1607,9 @@ const videoResources = {
       "id": "Qf-TDPr0nYw",
       "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
       "channel": "Kunal Kushwaha",
-      "start": "10:02",
-      "end": "21:40",
-      "focus": "Complete-tree structure, heap property and array representation.",
+      "start": "00:10:02",
+      "end": "00:21:40",
+      "focus": "How heaps work, complete-tree structure and heap order.",
       "basis": "chapter"
     }
   ],
@@ -1568,9 +1618,9 @@ const videoResources = {
       "id": "Qf-TDPr0nYw",
       "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
       "channel": "Kunal Kushwaha",
-      "start": "21:40",
-      "end": "28:20",
-      "focus": "Insert a key and restore heap order with sift-up.",
+      "start": "00:21:40",
+      "end": "00:28:20",
+      "focus": "Insertion and sift-up.",
       "basis": "chapter"
     }
   ],
@@ -1579,9 +1629,9 @@ const videoResources = {
       "id": "Qf-TDPr0nYw",
       "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
       "channel": "Kunal Kushwaha",
-      "start": "28:20",
-      "end": "35:15",
-      "focus": "Remove the root, move the last item and sift down.",
+      "start": "00:28:20",
+      "end": "00:35:15",
+      "focus": "Remove the root and restore heap order.",
       "basis": "chapter"
     }
   ],
@@ -1590,9 +1640,9 @@ const videoResources = {
       "id": "Qf-TDPr0nYw",
       "title": "Introduction to Heap Data Structure + Priority Queue + Heapsort Tutorial",
       "channel": "Kunal Kushwaha",
-      "start": "50:32",
-      "end": "55:45",
-      "focus": "Heap sort using repeated maximum extraction.",
+      "start": "00:50:32",
+      "end": "00:55:45",
+      "focus": "Heapsort by repeatedly extracting the maximum.",
       "basis": "chapter"
     }
   ],
@@ -1601,9 +1651,9 @@ const videoResources = {
       "id": "TLk7_Ia3rzQ",
       "title": "Hashing in Data Structure | Zero To Advance Level",
       "channel": "Coder Army",
-      "start": "00:47",
-      "end": "16:04",
-      "focus": "Hash functions, collisions and table indexing.",
+      "start": "00:00",
+      "end": "00:47",
+      "focus": "Introduction to hashing.",
       "basis": "chapter"
     }
   ],
@@ -1612,9 +1662,9 @@ const videoResources = {
       "id": "TLk7_Ia3rzQ",
       "title": "Hashing in Data Structure | Zero To Advance Level",
       "channel": "Coder Army",
-      "start": "00:47",
-      "end": "16:04",
-      "focus": "Hash functions, collisions and table indexing.",
+      "start": "00:00:47",
+      "end": "00:16:04",
+      "focus": "Hash functions, table indexes and collision basics.",
       "basis": "chapter"
     }
   ],
@@ -1623,9 +1673,9 @@ const videoResources = {
       "id": "TLk7_Ia3rzQ",
       "title": "Hashing in Data Structure | Zero To Advance Level",
       "channel": "Coder Army",
-      "start": "16:04",
-      "end": "21:58",
-      "focus": "Resolve collisions with separate chaining.",
+      "start": "00:16:04",
+      "end": "00:21:58",
+      "focus": "Collision handling with separate chaining.",
       "basis": "chapter"
     }
   ],
@@ -1634,8 +1684,8 @@ const videoResources = {
       "id": "TLk7_Ia3rzQ",
       "title": "Hashing in Data Structure | Zero To Advance Level",
       "channel": "Coder Army",
-      "start": "21:58",
-      "end": "27:41",
+      "start": "00:21:58",
+      "end": "00:27:41",
       "focus": "Linear probing and sequential collision resolution.",
       "basis": "chapter"
     }
@@ -1645,8 +1695,8 @@ const videoResources = {
       "id": "TLk7_Ia3rzQ",
       "title": "Hashing in Data Structure | Zero To Advance Level",
       "channel": "Coder Army",
-      "start": "27:41",
-      "end": "35:21",
+      "start": "00:27:41",
+      "end": "00:35:21",
       "focus": "Quadratic probing and its probe sequence.",
       "basis": "chapter"
     }
@@ -1656,75 +1706,75 @@ const videoResources = {
       "id": "TLk7_Ia3rzQ",
       "title": "Hashing in Data Structure | Zero To Advance Level",
       "channel": "Coder Army",
-      "start": "35:21",
-      "end": "43:00",
-      "focus": "Double hashing: second hash function determines probe step.",
+      "start": "00:35:21",
+      "end": "00:43:00",
+      "focus": "Double hashing: second hash function determines the probe step.",
       "basis": "chapter"
     }
   ],
   "Graph traversal": [
     {
-      "id": "e8HNZOKzrDY",
-      "title": "Graph Data Structure in One Shot | BFS, DFS, Graph Representation",
-      "channel": "Coding With Sagar",
-      "start": "00:19",
-      "end": "04:04",
-      "focus": "Graph basics and BFS/DFS traversal ideas.",
-      "basis": "chapter"
+      "id": "pcKY4hjDrxk",
+      "title": "5.1 Graph Traversals - BFS & DFS - Breadth First Search and Depth First Search",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "18:31",
+      "focus": "Full lesson introducing both breadth-first and depth-first graph traversal.",
+      "basis": "full lesson"
     }
   ],
   "Breadth-first search (BFS)": [
     {
-      "id": "e8HNZOKzrDY",
-      "title": "Graph Data Structure in One Shot | BFS, DFS, Graph Representation",
-      "channel": "Coding With Sagar",
-      "start": "04:04",
-      "end": "08:09",
-      "focus": "BFS by hand, queue usage, visited array and code.",
-      "basis": "chapter"
+      "id": "pcKY4hjDrxk",
+      "title": "5.1 Graph Traversals - BFS & DFS - Breadth First Search and Depth First Search",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "18:31",
+      "focus": "Full lesson covers BFS with queue-based exploration and compares it with DFS.",
+      "basis": "full lesson"
     }
   ],
   "Depth-first search (DFS)": [
     {
-      "id": "e8HNZOKzrDY",
-      "title": "Graph Data Structure in One Shot | BFS, DFS, Graph Representation",
-      "channel": "Coding With Sagar",
-      "start": "08:09",
-      "end": "12:02",
-      "focus": "DFS by hand, recursion/backtracking, explicit stack and code.",
-      "basis": "chapter"
+      "id": "pcKY4hjDrxk",
+      "title": "5.1 Graph Traversals - BFS & DFS - Breadth First Search and Depth First Search",
+      "channel": "Abdul Bari",
+      "start": "00:00",
+      "end": "18:31",
+      "focus": "Full lesson covers DFS, depth-first exploration and backtracking alongside BFS.",
+      "basis": "full lesson"
     }
   ],
   "Dijkstra’s algorithm": [
     {
-      "id": "pSqmAO-m7Lk",
-      "title": "Dijkstra's Shortest Path Algorithm | Graph Theory",
-      "channel": "WilliamFiset",
-      "start": "02:28",
-      "end": "11:33",
-      "focus": "Algorithm overview, lazy Dijkstra animation and code; assumes non-negative weights.",
-      "basis": "chapter"
+      "id": "XB4MIexjvY0",
+      "title": "3.6 Dijkstra Algorithm - Single Source Shortest Path - Greedy Method",
+      "channel": "Abdul Bari",
+      "start": "01:21",
+      "end": "07:42",
+      "focus": "Understand the relaxation formula and follow the shortest-path example. Dijkstra assumes non-negative edge weights.",
+      "basis": "verified chapter"
     }
   ],
   "Bellman-Ford algorithm": [
     {
       "id": "FtN3BYH2Zes",
-      "title": "4.4 Bellman Ford Algorithm - Single Source Shortest Path",
+      "title": "4.4 Bellman Ford Algorithm - Single Source Shortest Path - Dynamic Programming",
       "channel": "Abdul Bari",
       "start": "00:00",
       "end": "17:12",
-      "focus": "Full lesson: edge relaxation, repeated passes and negative-cycle detection.",
+      "focus": "Full lesson: relax edges V−1 times and detect a reachable negative-weight cycle.",
       "basis": "full lesson"
     }
   ],
   "Floyd-Warshall algorithm": [
     {
       "id": "oNI0rf2P9gE",
-      "title": "4.2 All Pairs Shortest Path (Floyd-Warshall)",
+      "title": "4.2 All Pairs Shortest Path (Floyd-Warshall) - Dynamic Programming",
       "channel": "Abdul Bari",
       "start": "00:00",
       "end": "14:13",
-      "focus": "Full lesson: all-pairs shortest paths using an intermediate vertex.",
+      "focus": "Full lesson: dynamic programming over intermediate vertices for all-pairs shortest paths.",
       "basis": "full lesson"
     }
   ]
@@ -1743,15 +1793,6 @@ function learn(c){
  return["A graph contains vertices and edges; this syllabus includes traversal and shortest-path algorithms.",["Adjacency matrix uses O(V²) space; adjacency list O(V+E).","BFS uses a queue and finds shortest paths in unweighted graphs.","DFS uses recursion or a stack.","Dijkstra requires non-negative edge weights.","Bellman–Ford relaxes edges V−1 times and detects reachable negative cycles.","Floyd–Warshall computes all-pairs paths in O(V³)."],["Choose representation and source.","BFS marks/enqueues source and explores neighbours.","DFS recursively explores unvisited neighbours.","Dijkstra settles minimum tentative distance and relaxes edges.","Bellman–Ford relaxes all edges V−1 times, then checks again.","Floyd–Warshall tests each vertex as intermediate."],["Dijkstra is invalid with negative weights.","BFS is not a weighted shortest-path algorithm."]];
  })();
  c.innerHTML='<div class="study-hero"><div class="study-kicker">LPU CSE205 · UNIT '+(cur.i+1)+' · CONCEPT NOTES</div><h3>'+esc(cur.name)+'</h3><p>'+esc(g[0])+'</p><span class="pill">Syllabus aligned</span></div><div class="card"><h3>Important points to remember</h3><ol class="study-list">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div><div class="grid"><div class="card"><h3>Working sequence</h3><ol class="study-list">'+g[2].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div><div class="card"><h3>Common exam mistakes</h3><ul class="study-list">'+g[3].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="explain"><b>Answer format:</b><br>Definition → representation → algorithm → dry run → complexity → edge case.</div></div></div>';
- const recommendations=videoResources[cur.name]||[];
- const seconds=value=>value.split(":").map(Number).reduce((total,part)=>total*60+part,0);
- const watchHtml=recommendations.map((v,index)=>{
-  const start=seconds(v.start),end=seconds(v.end),duration=end-start,mins=Math.floor(duration/60),secs=duration%60;
-  const url="https://www.youtube.com/watch?v="+encodeURIComponent(v.id)+"&t="+start+"s";
-  return '<article class="watch-video"><div class="watch-index">'+String(index+1).padStart(2,"0")+'</div><div class="watch-main"><div class="watch-overline">'+(v.basis==="full lesson"?"FULL LESSON":"FOCUSED CHAPTER")+' · '+esc(v.channel)+'</div><h4>'+esc(v.title)+'</h4><div class="watch-timeline"><span>START '+esc(v.start)+'</span><span class="watch-dash">—</span><span>STOP '+esc(v.end)+'</span><span class="watch-duration">≈ '+mins+'m '+String(secs).padStart(2,"0")+'s</span></div><p>'+esc(v.focus)+'</p></div><a class="watch-open" href="'+url+'" target="_blank" rel="noopener noreferrer">Watch segment <span>↗</span></a></article>';
- }).join("");
- c.insertAdjacentHTML("beforeend",'<section class="watch-section"><div class="watch-section-head"><div><div class="study-kicker">VIDEO CLARIFICATION</div><h3>Watch this topic</h3><p>Topic-specific YouTube lessons with the section to watch marked for you.</p></div><span class="watch-count">'+recommendations.length+' VIDEO'+(recommendations.length===1?"":"S")+'</span></div><div class="watch-video-list">'+watchHtml+'</div><div class="watch-disclaimer">Open the video at the marked start time and stop at the displayed end time. Ranges follow published creator chapters where available; full-lesson ranges show the complete lesson.</div></section>');
-
 }
 function pseudoView(c){
  const n=cur.name.toLowerCase();let L=[];
@@ -1931,8 +1972,37 @@ function hasPseudocode(name){
  const n=name.toLowerCase();
  return /array traversal|array insertion|array deletion|array merging|bubble sort|insertion sort|selection sort|linear search|binary search|linked list traversal|linked list insertion|linked list deletion|header linked lists|two-way|doubly|push and pop|polish notation|expression evaluation|expression transformation|queue insertion and deletion|priority queues|deques|tower of hanoi|merge sort|quick sort|bst searching|bst insertion|bst deletion|inorder traversal|preorder traversal|postorder traversal|heap insertion|heap deletion|hash functions|separate chaining|linear probing|quadratic probing|double hashing|graph traversal|breadth-first|depth-first|dijkstra|bellman|floyd-warshall/.test(n);
 }
-function content(){let c=$("#content");if(tab==="Pseudocode"&&!hasPseudocode(cur.name))tab="Visualize";if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c)}
-function render(){sidebar();$("#crumb").textContent="CSE205 / "+units[cur.i][0];$("#title").textContent=cur.name;$("#desc").textContent="Syllabus topic · interactive study module";$("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";$("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";$("#tabs").innerHTML=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice"].map(t=>`<button class="tab ${t===tab?'active':''}" data-t="${t}">${t}</button>`).join("");$("#tabs").onclick=e=>{if(e.target.dataset.t){stop();tab=e.target.dataset.t;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab))}};content()}
+function videoView(c){
+ const list=videoResources[cur.name]||[];
+ if(!list.length){c.innerHTML='<div class="card"><h3>Video clarification</h3><p class="muted">A verified lesson is not mapped to this topic yet.</p></div>';return}
+ window.__videoSelections=window.__videoSelections||{};
+ let active=Math.max(0,Math.min(list.length-1,Number(window.__videoSelections[cur.name]||0)));
+ const seconds=value=>{const parts=value.split(":").map(Number);return parts.length===3?parts[0]*3600+parts[1]*60+parts[2]:parts[0]*60+parts[1]};
+ const durationText=total=>{const h=Math.floor(total/3600),m=Math.floor(total%3600/60),s=total%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
+ const embedUrl=v=>"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(v.id)+"?start="+seconds(v.start)+"&end="+seconds(v.end)+"&controls=1&playsinline=1&rel=0&enablejsapi=1";
+ const youtubeUrl=v=>"https://www.youtube.com/watch?v="+encodeURIComponent(v.id)+"&t="+seconds(v.start)+"s";
+ const render=()=>{
+  const v=list[active],start=seconds(v.start),end=seconds(v.end),duration=Math.max(0,end-start);
+  c.innerHTML='<div class="topic-video-page"><section class="topic-video-main"><div class="topic-video-heading"><div><span class="video-eyebrow">VIDEO CLARIFICATION · CSE205</span><h2>'+esc(cur.name)+'</h2><p>Watch this lesson inside the study lab. Playback is bounded to the selected topic segment.</p></div><span class="video-count">'+(active+1)+' / '+list.length+'</span></div><div class="video-player-frame"><iframe id="topicVideoPlayer" src="'+embedUrl(v)+'" title="'+esc(v.title)+' · '+esc(cur.name)+'" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="video-player-meta"><div><span class="video-eyebrow">NOW PLAYING</span><h3>'+esc(v.title)+'</h3><p>'+esc(v.channel)+' · '+(v.basis==="full lesson"?"Full lesson":"Topic-focused segment")+'</p></div><a class="video-youtube-fallback" href="'+youtubeUrl(v)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><div class="video-timebar"><div class="video-timepoint"><small>START AT</small><strong>'+esc(v.start)+'</strong></div><div class="video-time-track"><span></span></div><div class="video-timepoint"><small>STOP AT</small><strong>'+esc(v.end)+'</strong></div><div class="video-runtime">'+Math.floor(duration/60)+'m '+String(duration%60).padStart(2,"0")+'s</div></div><div class="video-focus"><span class="video-focus-mark">i</span><p>'+esc(v.focus)+'</p></div><div class="video-player-actions"><button type="button" class="video-restart" id="restartTopicVideo">↻ Restart topic segment</button><span>Use the YouTube player controls to play, pause, change volume or enable captions.</span></div></section><aside class="topic-video-sidebar"><div class="topic-video-sidebar-head"><div><span class="video-eyebrow">CURATED FOR THIS TOPIC</span><h3>Choose a lesson</h3></div><span class="video-count">'+list.length+' VIDEO'+(list.length===1?"":"S")+'</span></div><div class="topic-video-options">'+list.map((item,i)=>'<button type="button" class="topic-video-option '+(i===active?"active":"")+'" data-video-index="'+i+'"><span class="video-option-index">'+String(i+1).padStart(2,"0")+'</span><span class="video-option-content"><strong>'+esc(item.title)+'</strong><small>'+esc(item.channel)+'</small><span class="video-option-range">'+esc(item.start)+' — '+esc(item.end)+'</span><em>'+esc(item.focus)+'</em></span><span class="video-option-play">'+(i===active?"NOW":"▶")+'</span></button>').join("")+'</div><div class="video-sidebar-note">The same-site player starts at the marked timestamp and stops at the marked end time. Some videos may restrict embedding; use “Open on YouTube” as a fallback.</div></aside></div>';
+  c.querySelectorAll("[data-video-index]").forEach(button=>button.addEventListener("click",()=>{active=Number(button.dataset.videoIndex);window.__videoSelections[cur.name]=active;render()}));
+  $("#restartTopicVideo").onclick=()=>{const player=$("#topicVideoPlayer");player.src=embedUrl(v)};
+ };
+ render();
+}
+function content(){let c=$("#content");if(tab==="Pseudocode"&&!hasPseudocode(cur.name))tab="Visualize";if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c);if(tab==="Watch Video")videoView(c)}
+function render(){
+ sidebar();
+ $("#crumb").textContent="CSE205 / "+units[cur.i][0];
+ $("#title").textContent=cur.name;
+ $("#desc").textContent="Syllabus topic · interactive study module";
+ $("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";
+ $("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";
+ $("#tabs").innerHTML=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice"].map(t=>'<button class="tab '+(t===tab?'active':'')+'" data-t="'+t+'">'+t+'</button>').join("");
+ $("#tabs").onclick=e=>{const button=e.target.closest("[data-t]");if(button){stop();tab=button.dataset.t;render()}};
+ $("#videoTabRow").innerHTML='<button type="button" class="video-row-action '+(tab==="Watch Video"?"active":"")+'" data-t="Watch Video"><span class="video-row-icon">▶</span><span class="video-row-copy"><strong>Video clarification</strong><small>Play this topic’s YouTube lesson here · '+(videoResources[cur.name]||[]).length+' mapped resource(s)</small></span><span class="video-row-arrow">VIEW LESSON ↗</span></button>';
+ $("#videoTabRow").onclick=e=>{const button=e.target.closest("[data-t]");if(button){stop();tab=button.dataset.t;render()}};
+ content();
+}
 $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent="CSE205 practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent=""};
 $("#markDone").onclick=()=>{let k=cur.i+"-"+cur.j;done.has(k)?done.delete(k):done.add(k);sidebar();$("#topicState").textContent=done.has(k)?"Completed":"Not completed";$("#markDone").textContent=done.has(k)?"↶ Mark incomplete":"✓ Mark topic complete"};
 document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();timer?stop():$("#play")?.click()}if(e.key==="ArrowRight"&&steps.length)go(idx+1);if(e.key==="ArrowLeft"&&steps.length)go(idx-1)});
