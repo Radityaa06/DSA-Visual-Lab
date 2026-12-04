@@ -5036,7 +5036,7 @@ function render(host){
   host.querySelector("#c2vCode").innerHTML=m.code.map((line,i)=>'<span class="c2v-line '+(lineNoFor(selected,frame)===i?'is-current':'')+'"><span class="c2v-ln">'+(i+1)+'</span>'+escV(line)+'</span>').join("");
   host.querySelector("#c2vStack").innerHTML=f[1].length?f[1].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No active stack frames</span>';
   host.querySelector("#c2vHeap").innerHTML=f[2].length?f[2].map(x=>'<div class="c2v-cell">'+escV(x)+'</div>').join(""):'<span class="muted">No heap allocation in this step</span>';
-  host.querySelector("#c2vOutput").textContent=f[5]||"(no output yet)";
+  host.querySelector("#c2vOutput").textContent=f[4]||"(no output yet)";
   host.querySelector("#c2vExplain").textContent=f[1]&&f[1].length?f[0].replace(/_/g," ")+": "+explainFor(selected,frame):explainFor(selected,frame);
   host.querySelector("#c2vCount").textContent="Step "+(frame+1)+" / "+m.frames.length;
   const scrub=host.querySelector("#c2vScrub");scrub.max=String(m.frames.length-1);scrub.value=String(frame);
