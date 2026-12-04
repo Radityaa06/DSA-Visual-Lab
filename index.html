@@ -3956,7 +3956,7 @@ function codeView(c){
  const codeLines=src.replace(/\r/g,"").replace(/\n$/,"").split("\n");
  const rendered=codeLines.map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("");
  c.innerHTML='<div class="card code-card"><div class="row" style="justify-content:space-between"><div><span class="pill">C++17 · '+esc(key)+'</span><div class="code-meta" style="margin-top:7px"><span class="code-file">main.cpp</span><span>·</span><span>'+codeLines.length+' lines</span><span>·</span><span>4-space indentation</span></div></div><button id="copyCse205" class="primary">Copy code</button></div><pre aria-label="Formatted C++ source code"><code>'+rendered+'</code></pre><div class="code-meta"><span>Compile: <code>g++ -std=c++17 main.cpp -o main</code></span><span>·</span><span>Copy preserves source formatting</span></div></div>';
- $("#copyCse205").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copyCse205").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
+ c.querySelector("#copyCse205").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copyCse205").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
 }
 function complexity(c){
  const n=cur.name.toLowerCase();let rows=[];
@@ -4282,7 +4282,7 @@ codeView=function(c){
  if(cur.i===5)key="exceptions";
  const src=CSE202_CODES[key],lines=src.split("\n");
  c.innerHTML='<div class="card code-card"><div class="row" style="justify-content:space-between"><div><span class="pill">C++17 · '+esc(key)+'</span><div class="code-meta" style="margin-top:7px"><span class="code-file">main.cpp</span><span>·</span><span>'+lines.length+' lines</span><span>·</span><span>CSE202 practical-aligned example</span></div></div><button id="copyCse202" class="primary">Copy code</button></div><pre aria-label="Formatted C++ source code"><code>'+lines.map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("")+'</code></pre><div class="code-meta">Compile: <code>g++ -std=c++17 main.cpp -o main</code></div></div>';
- $("#copyCse202").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copyCse202").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
+ c.querySelector("#copyCse202").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copyCse202").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
 };
 videoView=function(c){if(activeSubjectCode!=="CSE202")return originalVideoView(c);return originalVideoView(c);};
 labView=function(c){
