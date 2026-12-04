@@ -5528,6 +5528,16 @@ public class Main {
         greeting.sayHello("Java");
     }
 }`;
+
+ CSE310_LABS.find(lab=>lab[0]==="Interfaces and Lambda Expressions")[2]="lambda";
+ const learnBaseWithJavaDetails=c310Learn;
+ c310Learn=function(host){
+  if(cur.name.toLowerCase().includes("overriding methods, polymorphism, and static classes")){
+   host.innerHTML='<div class="card"><span class="pill">LPU CSE310 · UNIT III · JAVA</span><h3>'+esc(cur.name)+'</h3><p>This topic combines method overriding, runtime polymorphism and static nested classes.</p><h4>Key concepts</h4><ul class="study-list"><li>Overriding occurs when a subclass supplies a compatible implementation of an inherited instance method.</li><li>Runtime dispatch selects the overridden method using the actual object type.</li><li>A superclass reference can refer to a subclass object.</li><li>Static methods are hidden rather than overridden.</li><li>A static nested class is declared inside another class and does not require an instance of the enclosing class.</li></ul><h4>Study steps</h4><ol class="study-list"><li>Declare a superclass instance method.</li><li>Override it in a subclass using @Override.</li><li>Assign the subclass object to a superclass reference.</li><li>Call the method and observe dynamic dispatch.</li><li>Access the static nested class using Outer.Nested.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Do not describe static method hiding as runtime overriding.</li><li>Java does not permit top-level classes to be declared static.</li></ul></div>';
+   return;
+  }
+  return learnBaseWithJavaDetails(host);
+ };
  CSE310_CODES.abstract=`abstract class Appliance {
     abstract void turnOn();
     void plugIn() {
