@@ -4439,107 +4439,158 @@ int main() {
 </div>
 <script id="tracelab-inbuilt-compiler-js">
 (()=> {
- const $=id=>document.getElementById(id),overlay=$("tracelabCompiler"),open=$("compilerSwitch"),close=$("compilerClose"),lang=$("compilerLanguage"),standard=$("compilerStandard"),version=$("compilerVersion"),code=$("compilerCode"),stdin=$("compilerStdin"),output=$("compilerOutput"),run=$("compilerRun"),dot=$("compilerStatusDot"),status=$("compilerStatus"),runtime=$("compilerRuntime");
- if(!overlay||!open)return;
- let compilers=[],currentCompiler=null,lastLessonCode="";
- const starters={
- "C++":'#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, TraceLab!" << endl;\n    return 0;\n}',
- "C":'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, TraceLab!\\n");\n    return 0;\n}',
- "Python":'print("Hello, TraceLab!")',
- "Java":'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, TraceLab!");\n    }\n}'
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const overlay=$("tracelabCompiler"),open=$("compilerSwitch"),close=$("compilerClose");
+ const lang=$("compilerLanguage"),standard=$("compilerStandard"),version=$("compilerVersion");
+ const code=$("compilerCode"),stdin=$("compilerStdin"),output=$("compilerOutput");
+ const run=$("compilerRun"),dot=$("compilerStatusDot"),status=$("compilerStatus"),runtime=$("compilerRuntime");
+ if(!overlay||!open||!close||!lang||!version||!code||!output||!run)return;
+
+ let compilers=[],currentCompiler=null,loadingCompilers=null,compileController=null,compileTimer=null;
+ let diagnosticsText="",consoleText="",activeOutputTab="console",requestSequence=0;
+ const CACHE_KEY="tracelab-wandbox-compilers-v2";
+ const TIME_KEY=CACHE_KEY+"-fetched-at";
+ const STARTERS={
+  "C++":'#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, TraceLab!" << endl;\n    return 0;\n}',
+  "C":'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, TraceLab!\\n");\n    return 0;\n}',
+  "Python":'print("Hello, TraceLab!")',
+  "Java":'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, TraceLab!");\n    }\n}'
  };
- const fileNames={"C++":"main.cpp","C":"main.c","Python":"main.py","Java":"Main.java"};
- function setStatus(label,kind=""){status.textContent=label;dot.className="compiler-status-dot"+(kind?" "+kind:"");}
- function chooseCompiler(preferredName){
-  const language=lang.value;
-  const list=compilers.filter(c=>c.language===language);
-  const stable=list.filter(c=>!/head|trunk|snapshot|experimental/i.test(c.name+" "+c.version));
-  const candidates=(stable.length?stable:list).slice().sort((a,b)=>String(b.version).localeCompare(String(a.version),undefined,{numeric:true}));
-  version.replaceChildren();
-  if(!candidates.length){
-   currentCompiler=null;
-   if(language==="C++"){standard.parentElement.hidden=true;standard.disabled=true;}
-   const unavailable=document.createElement("option");unavailable.value="";unavailable.textContent="Unavailable";version.appendChild(unavailable);
-   if(language!=="C++")standard.parentElement.hidden=true;
-   return;
-  }
-  for(const compiler of candidates){
-   const option=document.createElement("option");
-   option.value=compiler.name;
-   option.textContent=(compiler["display-name"]||compiler.name)+" · "+compiler.version;
-   version.appendChild(option);
-  }
-  currentCompiler=candidates.find(c=>c.name===preferredName)||candidates[0];
-  version.value=currentCompiler.name;
-  const standardSwitch=(currentCompiler.switches||[]).find(sw=>sw.type==="select"&&/std|standard/i.test((sw.name||"")+" "+(sw["display-name"]||"")));
-  if(language==="C++"){
-   const choices=standardSwitch&&Array.isArray(standardSwitch.options)?standardSwitch.options.map(o=>{
-    const raw=[o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ");
-    const match=raw.match(/(?:gnu\+\+|c\+\+|C\+\+)\s*(11|14|17|20|23|26)/i);
-    return match?{value:"c++"+match[1],label:"C++"+match[1],name:o.name}:null;
-   }).filter(Boolean):[];
-   const unique=[...new Map(choices.map(x=>[x.value,x])).values()];
-   if(unique.length){
-    standard.parentElement.hidden=false;standard.disabled=false;
-    const previous=standard.value;
-    standard.replaceChildren();
-    unique.forEach(x=>{const option=document.createElement("option");option.value=x.value;option.textContent=x.label;standard.appendChild(option);});
-    standard.value=unique.some(x=>x.value===previous)?previous:unique[0].value;
-   }else{standard.parentElement.hidden=true;standard.disabled=true;}
-  }else{standard.disabled=true;standard.parentElement.hidden=true;}
-
-  runtime.textContent=language+(language==="C++"?(standard.parentElement.hidden?" · compiler default":" · "+standard.value.toUpperCase()):"")+" · "+(currentCompiler.version||"");
+ const FILES={"C++":"main.cpp","C":"main.c","Python":"main.py","Java":"Main.java"};
+ const setStatus=(label,kind="")=>{
+  status.textContent=label;
+  dot.className="compiler-status-dot"+(kind?" "+kind:"");
+ };
+ const showOutput=()=>{
+  output.textContent=activeOutputTab==="diagnostics"
+   ?(diagnosticsText||"No compiler diagnostics.")
+   :(consoleText||"Run your program to see its output.");
+  const tabs=overlay.querySelectorAll(".compiler-output-tabs span");
+  tabs.forEach((tab,index)=>{
+   const selected=(index===0&&activeOutputTab==="console")||(index===1&&activeOutputTab==="diagnostics");
+   tab.classList.toggle("active",selected);
+   tab.setAttribute("aria-selected",String(selected));
+   tab.setAttribute("role","tab");
+   tab.tabIndex=selected?0:-1;
+  });
+ };
+ function setResults(consoleValue,diagnosticsValue){
+  consoleText=consoleValue||"";
+  diagnosticsText=diagnosticsValue||"";
+  activeOutputTab=diagnosticsText&&!consoleText?"diagnostics":"console";
+  showOutput();
  }
-
- async function loadCompilers(forceRefresh=false){
-  const cacheKey="tracelab-wandbox-compilers-v1";
-  const timeKey=cacheKey+"-fetched-at";
-  let cachedAvailable=false;
-  try{
-   const cached=localStorage.getItem(cacheKey);
-   if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length){compilers=parsed;cachedAvailable=true;}}
-  }catch(_e){compilers=[];}
-  let fetchedAt=0;try{fetchedAt=Number(localStorage.getItem(timeKey)||0);}catch(_e){}
-  const needsRefresh=forceRefresh||!cachedAvailable||!fetchedAt||(Date.now()-fetchedAt>86400000);
-  if(needsRefresh){
-   version.innerHTML='<option value="">Fetching compiler list…</option>';
-   try{
-    const res=await fetch("https://wandbox.org/api/list.json",{headers:{Accept:"application/json"}});
-    if(!res.ok)throw new Error("Compiler catalogue request failed ("+res.status+").");
-    const fresh=await res.json();
-    if(!Array.isArray(fresh)||!fresh.length)throw new Error("Compiler catalogue returned no compiler entries.");
-    compilers=fresh;
-    try{localStorage.setItem(cacheKey,JSON.stringify(compilers));localStorage.setItem(timeKey,String(Date.now()));}catch(_e){}
-    setStatus("Compiler catalogue refreshed","ok");
-   }catch(e){
-    if(!cachedAvailable)throw e;
-    setStatus("Using cached compiler list","busy");
-    output.textContent="The compiler catalogue could not refresh. Using the previously cached versions.\\n"+e.message;
-   }
-  }
-  chooseCompiler();
- }
-
- function selectedCompilerOptions(){
-  if(!currentCompiler)return [];
-  const switches=currentCompiler.switches||[];
+ function getCompilerOptions(compiler){
+  const switches=compiler&&Array.isArray(compiler.switches)?compiler.switches:[];
   const selected=[];
   for(const sw of switches){
-   if(sw.type==="single"&&sw.default===true)selected.push(sw.name);
-   if(sw.type==="select"){
-    const opts=sw.options||[];
-    let choice=null;
-    if(lang.value==="C++"&&/std|standard/i.test(sw.name||"")){
-     const wanted=standard.value.replace("c++","");
-     choice=opts.find(o=>new RegExp("(?:gnu\\+\\+|c\\+\\+|C\\+\\+)"+wanted,"i").test([o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ")));
-     if(!choice)choice=opts.find(o=>/default/i.test(String(o.name||"")+" "+String(o["display-name"]||"")));
-    }else choice=opts.find(o=>o.name===sw.default)||opts.find(o=>o.default===true)||opts.find(o=>o.default===o.name);
-    if(choice&&choice.name)selected.push(choice.name);
+   if(sw.type==="single"&&sw.default===true&&sw.name)selected.push(sw.name);
+   if(sw.type!=="select")continue;
+   const opts=Array.isArray(sw.options)?sw.options:[];
+   let choice=null;
+   if(lang.value==="C++"&&/std|standard/i.test(String(sw.name||"")+" "+String(sw["display-name"]||""))){
+    const wanted=standard.value.replace(/^c\+\+/i,"");
+    choice=opts.find(o=>{
+     const raw=[o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ");
+     return new RegExp("(?:gnu\\+\\+|c\\+\\+)\\s*"+wanted+"\\b","i").test(raw);
+    });
    }
+   if(!choice)choice=opts.find(o=>o.name===sw.default)||opts.find(o=>o.default===true)||opts.find(o=>o.default===o.name);
+   if(choice&&choice.name)selected.push(choice.name);
   }
   return [...new Set(selected)];
  }
-
+ function chooseCompiler(preferredName){
+  const language=lang.value;
+  const matches=compilers.filter(c=>c&&c.language===language);
+  const stable=matches.filter(c=>!/head|trunk|snapshot|experimental/i.test(String(c.name||"")+" "+String(c.version||"")));
+  const candidates=(stable.length?stable:matches).slice().sort((x,y)=>String(y.version||"").localeCompare(String(x.version||""),undefined,{numeric:true}));
+  version.replaceChildren();
+  if(!candidates.length){
+   currentCompiler=null;
+   const option=document.createElement("option");
+   option.value="";
+   option.textContent=compilers.length?"No compiler available":"Loading compiler list…";
+   version.appendChild(option);
+   if(standard){standard.disabled=true;standard.parentElement.hidden=true;}
+   runtime.textContent=language+" · unavailable";
+   return false;
+  }
+  candidates.forEach(compiler=>{
+   const option=document.createElement("option");
+   option.value=compiler.name;
+   option.textContent=(compiler["display-name"]||compiler.name)+" · "+(compiler.version||"");
+   version.appendChild(option);
+  });
+  currentCompiler=candidates.find(c=>c.name===preferredName)||candidates[0];
+  version.value=currentCompiler.name;
+  if(standard){
+   const standardSwitch=(currentCompiler.switches||[]).find(sw=>
+    sw.type==="select"&&/std|standard/i.test(String(sw.name||"")+" "+String(sw["display-name"]||""))
+   );
+   if(language==="C++"&&standardSwitch&&Array.isArray(standardSwitch.options)){
+    const choices=standardSwitch.options.map(option=>{
+     const raw=[option.name,option["display-name"],option["display-flags"]].filter(Boolean).join(" ");
+     const match=raw.match(/(?:gnu\+\+|c\+\+)\s*(11|14|17|20|23|26)\b/i);
+     return match?{value:"c++"+match[1],label:"C++"+match[1]}:null;
+    }).filter(Boolean);
+    const unique=[...new Map(choices.map(item=>[item.value,item])).values()];
+    if(unique.length){
+     const previous=standard.value;
+     standard.replaceChildren();
+     unique.forEach(item=>{
+      const option=document.createElement("option");
+      option.value=item.value;option.textContent=item.label;
+      standard.appendChild(option);
+     });
+     standard.value=unique.some(item=>item.value===previous)?previous:unique[0].value;
+     standard.disabled=false;standard.parentElement.hidden=false;
+    }else{standard.disabled=true;standard.parentElement.hidden=true;}
+   }else{standard.disabled=true;standard.parentElement.hidden=true;}
+  }
+  runtime.textContent=language+(standard&&!standard.parentElement.hidden?" · "+standard.value.toUpperCase():"")+" · "+(currentCompiler.version||"");
+  return true;
+ }
+ async function loadCompilers(forceRefresh=false){
+  if(loadingCompilers&&!forceRefresh)return loadingCompilers;
+  loadingCompilers=(async()=>{
+   let cached=false,fetchedAt=0;
+   try{
+    const raw=localStorage.getItem(CACHE_KEY);
+    if(raw){
+     const parsed=JSON.parse(raw);
+     if(Array.isArray(parsed)&&parsed.length){compilers=parsed;cached=true;}
+    }
+    fetchedAt=Number(localStorage.getItem(TIME_KEY)||0);
+   }catch(_e){}
+   if(cached)chooseCompiler();
+   const shouldFetch=forceRefresh||!cached||!fetchedAt||(Date.now()-fetchedAt>86400000);
+   if(shouldFetch){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+     const response=await fetch("https://wandbox.org/api/list.json",{
+      method:"GET",headers:{Accept:"application/json"},signal:controller.signal,cache:"no-store"
+     });
+     if(!response.ok)throw new Error("Compiler catalogue returned HTTP "+response.status+".");
+     const fresh=await response.json();
+     if(!Array.isArray(fresh)||!fresh.length)throw new Error("Compiler catalogue returned an empty or invalid list.");
+     compilers=fresh;
+     try{localStorage.setItem(CACHE_KEY,JSON.stringify(compilers));localStorage.setItem(TIME_KEY,String(Date.now()));}catch(_e){}
+     setStatus("Compiler versions updated","ok");
+    }catch(error){
+     if(!cached)throw new Error(error.name==="AbortError"?"Compiler catalogue request timed out.":error.message);
+     setStatus("Using cached compiler versions","busy");
+     console.warn("TraceLab compiler catalogue refresh failed:",error);
+    }finally{clearTimeout(timeout);}
+   }
+   if(!chooseCompiler(version.value))throw new Error("No "+lang.value+" compiler is currently available.");
+   return compilers;
+  })();
+  try{return await loadingCompilers;}
+  finally{loadingCompilers=null;}
+ }
  function renderCodeFromLesson(){
   const scratch=document.createElement("div");
   scratch.style.cssText="position:fixed;left:-10000px;top:0;width:900px;visibility:hidden;pointer-events:none";
@@ -4550,56 +4601,177 @@ int main() {
    if(lines.length)return lines.map(line=>{
     const copy=line.cloneNode(true);
     copy.querySelectorAll(".line-no").forEach(number=>number.remove());
-    return copy.textContent.replace(/\\u00a0/g," ");
-   }).join("\\n");
+    return copy.textContent.replace(/\u00a0/g," ");
+   }).join("\n");
    const pre=scratch.querySelector("pre code")||scratch.querySelector("pre");
    return pre?pre.textContent:"";
-  }catch(_e){return "";}
+  }catch(error){console.warn("Could not load lesson code:",error);return "";}
   finally{scratch.remove();}
  }
-
  function openCompiler(){
-  overlay.classList.add("open");open.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";
-  if(!compilers.length)loadCompilers().catch(e=>{setStatus("Compiler service unavailable","err");output.textContent="Could not load compiler versions.\\n"+e.message;});
+  overlay.classList.add("open");
+  open.setAttribute("aria-expanded","true");
+  document.body.style.overflow="hidden";
+  if(!compilers.length)loadCompilers().catch(error=>{
+   setStatus("Compiler service unavailable","err");
+   setResults("The compiler list could not be loaded. Check your connection and use Refresh versions to retry.",error.message);
+  });
   setTimeout(()=>code.focus(),50);
  }
- function closeCompiler(){overlay.classList.remove("open");open.setAttribute("aria-expanded","false");document.body.style.overflow="";}
- open.addEventListener("click",openCompiler);close.addEventListener("click",closeCompiler);
- overlay.addEventListener("click",e=>{if(e.target===overlay)closeCompiler();});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open"))closeCompiler();if((e.metaKey||e.ctrlKey)&&e.key==="Enter"&&overlay.classList.contains("open")){e.preventDefault();run.click();}});
- lang.addEventListener("change",()=>{code.value=starters[lang.value];$("compilerFileName").textContent=fileNames[lang.value];chooseCompiler();});
- version.addEventListener("change",()=>{chooseCompiler(version.value);});
- standard.addEventListener("change",()=>{runtime.textContent="C++ · "+standard.value.toUpperCase()+" · "+(currentCompiler?.version||"");});
- $("compilerLoadLesson").addEventListener("click",()=>{const lesson=renderCodeFromLesson();if(!lesson.trim()){output.textContent="No code example is available for this topic yet. Open a topic's Code tab first.";return;}lastLessonCode=lesson;lang.value=activeSubjectCode==="CSE202"?"C++":"C++";code.value=lesson;$("compilerFileName").textContent=fileNames[lang.value];chooseCompiler();setStatus("Lesson code loaded","ok");});
- $("compilerRefresh").addEventListener("click",async()=>{compilers=[];try{localStorage.removeItem("tracelab-wandbox-compilers-v1");localStorage.removeItem("tracelab-wandbox-compilers-v1-fetched-at");}catch(_e){}try{await loadCompilers(true);}catch(e){setStatus("Compiler catalogue unavailable","err");output.textContent=e.message;}});
- $("compilerReset").addEventListener("click",()=>{code.value=starters[lang.value];stdin.value="";output.textContent="Editor reset to the "+lang.value+" starter template.";setStatus("Ready");});
- $("compilerCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code.value);setStatus("Code copied","ok");}catch(_e){setStatus("Clipboard unavailable","err");}});
- code.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const a=code.selectionStart,b=code.selectionEnd;code.setRangeText("    ",a,b,"end");}});
- run.addEventListener("click",async()=>{
-  if(!currentCompiler){setStatus("Compiler not ready","err");return;}
-  if(!code.value.trim()){setStatus("Editor is empty","err");return;}
-  run.disabled=true;run.textContent="Compiling…";setStatus("Compiling and running","busy");output.textContent="Sending source to the isolated compiler sandbox…";
-  const payload={compiler:currentCompiler.name,code:code.value,stdin:stdin.value,save:false};
-  const selectedOptions=selectedCompilerOptions();
-  if(selectedOptions.length)payload.options=selectedOptions.join(",");
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
+ function closeCompiler(){
+  overlay.classList.remove("open");
+  open.setAttribute("aria-expanded","false");
+  document.body.style.overflow="";
+ }
+ open.addEventListener("click",openCompiler);
+ close.addEventListener("click",closeCompiler);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)closeCompiler();});
+ document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&overlay.classList.contains("open"))closeCompiler();
+  if((event.metaKey||event.ctrlKey)&&event.key==="Enter"&&overlay.classList.contains("open")){
+   event.preventDefault();run.click();
+  }
+ });
+ lang.addEventListener("change",()=>{
+  code.value=STARTERS[lang.value]||"";
+  $("compilerFileName").textContent=FILES[lang.value]||"main.txt";
+  chooseCompiler();
+  setStatus("Language changed · ready");
+ });
+ version.addEventListener("change",()=>{
+  chooseCompiler(version.value);
+ });
+ if(standard)standard.addEventListener("change",()=>{
+  runtime.textContent="C++ · "+standard.value.toUpperCase()+" · "+(currentCompiler?.version||"");
+ });
+ $("compilerLoadLesson").addEventListener("click",()=>{
+  const lesson=renderCodeFromLesson();
+  if(!lesson.trim()){
+   setResults("No code example is available for this topic yet. Open the topic's Code tab first.","");
+   return;
+  }
+  lang.value="C++";
+  code.value=lesson;
+  $("compilerFileName").textContent=FILES["C++"];
+  chooseCompiler();
+  setStatus("Lesson code loaded","ok");
+  setResults("Lesson code loaded into the editor. Review it, enter any required stdin, then run it.","");
+ });
+ $("compilerRefresh").addEventListener("click",async()=>{
   try{
-   const res=await fetch("https://wandbox.org/api/compile.json",{method:"POST",mode:"cors",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
-   if(!res.ok){const detail=await res.text().catch(()=> "");throw new Error("Compiler returned HTTP "+res.status+(detail?" · "+detail.slice(0,500):""));}
-   const result=await res.json();
-   const sections=[];
-   const compilerText=result.compiler_message||[result.compiler_output,result.compiler_error].filter(Boolean).join("\\n");
-   const programText=result.program_message||[result.program_output,result.program_error].filter(Boolean).join("\\n");
-   if(compilerText)sections.push("COMPILER DIAGNOSTICS\\n"+compilerText);
-   if(programText)sections.push("PROGRAM OUTPUT\\n"+programText);
-   if(result.signal)sections.push("PROCESS SIGNAL\\n"+result.signal);
-   if(!sections.length)sections.push(String(result.status)==="0"?"Program finished successfully with no output.":"The compiler returned no output or diagnostic message.");
-   output.textContent=sections.join("\\n\\n");
-   const ok=String(result.status)==="0"&&!result.compiler_error&&!result.program_error;
-   setStatus(ok?"Finished successfully":"Finished with errors",ok?"ok":"err");
-   runtime.textContent=lang.value+" · "+(currentCompiler.version||"")+(result.signal?" · "+result.signal:"");
-  }catch(e){output.textContent=(e.name==="AbortError"?"Compilation timed out after 35 seconds.":e.message+"\n\nThe compiler service may be temporarily unavailable or may reject browser requests.")+"\n\nYour source code remains in the editor.";setStatus("Execution failed","err");}
-  finally{clearTimeout(timeout);run.disabled=false;run.textContent="▶ Run code";}
+   localStorage.removeItem(CACHE_KEY);localStorage.removeItem(TIME_KEY);
+  }catch(_e){}
+  compilers=[];currentCompiler=null;
+  setStatus("Refreshing compiler versions","busy");
+  try{await loadCompilers(true);}
+  catch(error){
+   setStatus("Compiler catalogue unavailable","err");
+   setResults("Could not refresh compiler versions. "+error.message,"");
+  }
+ });
+ $("compilerReset").addEventListener("click",()=>{
+  code.value=STARTERS[lang.value]||"";
+  stdin.value="";
+  setResults("Editor reset to the "+lang.value+" starter template.","");
+  setStatus("Ready");
+ });
+ $("compilerCopy").addEventListener("click",async()=>{
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code.value);
+   else{
+    code.focus();code.select();
+    if(!document.execCommand("copy"))throw new Error("Copy command was blocked.");
+   }
+   setStatus("Code copied","ok");
+  }catch(error){setStatus("Clipboard unavailable · select code to copy","err");}
+ });
+ code.addEventListener("keydown",event=>{
+  if(event.key==="Tab"){
+   event.preventDefault();
+   const start=code.selectionStart,end=code.selectionEnd;
+   code.setRangeText("    ",start,end,"end");
+  }
+ });
+ const outputTabs=overlay.querySelectorAll(".compiler-output-tabs span");
+ outputTabs.forEach((tab,index)=>tab.addEventListener("click",()=>{
+  activeOutputTab=index===0?"console":"diagnostics";
+  showOutput();
+ }));
+ run.addEventListener("click",async()=>{
+  if(run.disabled)return;
+  if(!code.value.trim()){
+   setStatus("Editor is empty","err");setResults("Enter source code before running.","");return;
+  }
+  if(!currentCompiler){
+   setStatus("Loading compiler","busy");
+   try{await loadCompilers();}
+   catch(error){setStatus("Compiler not ready","err");setResults("Compiler unavailable: "+error.message,"");return;}
+  }
+  const compiler=currentCompiler;
+  const language=lang.value;
+  const sequence=++requestSequence;
+  if(compileController)compileController.abort();
+  compileController=new AbortController();
+  run.disabled=true;run.textContent="Compiling…";
+  setStatus("Compiling and running","busy");
+  setResults("Sending source to the isolated compiler sandbox…","");
+  const payload={
+   compiler:compiler.name,
+   code:code.value,
+   stdin:stdin?stdin.value:"",
+   save:false
+  };
+  const selectedOptions=getCompilerOptions(compiler);
+  if(selectedOptions.length)payload.options=selectedOptions.join(",");
+  compileTimer=setTimeout(()=>compileController.abort(),30000);
+  try{
+   const response=await fetch("https://wandbox.org/api/compile.json",{
+    method:"POST",mode:"cors",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify(payload),signal:compileController.signal
+   });
+   const body=await response.text();
+   if(!response.ok)throw new Error("Compiler service returned HTTP "+response.status+(body?" · "+body.slice(0,400):""));
+   let result;
+   try{result=JSON.parse(body);}catch(_error){throw new Error("Compiler service returned an invalid response. Please retry.");}
+   if(sequence!==requestSequence)return;
+   const compilerOutput=result.compiler_message||[result.compiler_output,result.compiler_error].filter(Boolean).join("\n");
+   const programOutput=result.program_message||[result.program_output,result.program_error].filter(Boolean).join("\n");
+   const compileErrors=result.compiler_error||"";
+   const runtimeErrors=result.program_error||"";
+   const exitStatus=String(result.status??"");
+   const consoleParts=[];
+   if(programOutput)consoleParts.push(programOutput);
+   if(result.signal)consoleParts.push("Process signal: "+result.signal);
+   if(!consoleParts.length){
+    consoleParts.push(exitStatus==="0"?"Program finished successfully with no output.":"Program produced no output.");
+   }
+   const diagnosticParts=[];
+   if(compilerOutput)diagnosticParts.push(compilerOutput);
+   if(compileErrors&&!compilerOutput.includes(compileErrors))diagnosticParts.push(compileErrors);
+   if(runtimeErrors&&!compilerOutput.includes(runtimeErrors))diagnosticParts.push("Runtime error / stderr:\n"+runtimeErrors);
+   if(!diagnosticParts.length)diagnosticParts.push("No compiler or runtime diagnostics.");
+   if(result.permlink)diagnosticParts.push("Saved run: "+result.permlink);
+   setResults(consoleParts.join("\n"),diagnosticParts.join("\n\n"));
+   const success=exitStatus==="0"&&!compileErrors&&!result.signal;
+   setStatus(success?"Finished successfully":"Finished with errors",success?"ok":"err");
+   runtime.textContent=language+" · "+(compiler.version||"")+(result.signal?" · "+result.signal:" · Exit "+(exitStatus||"unknown"));
+  }catch(error){
+   if(sequence!==requestSequence)return;
+   const message=error.name==="AbortError"?"Compilation timed out after 30 seconds. The compiler service may be busy; your code is still in the editor.":(error.message||"Unknown compiler error")+"\n\nCheck your internet connection and retry. Your code remains in the editor.";
+   setResults(message,"Request failed");
+   setStatus(error.name==="AbortError"?"Execution timed out":"Execution failed","err");
+  }finally{
+   if(sequence===requestSequence){
+    clearTimeout(compileTimer);compileTimer=null;
+    compileController=null;
+    run.disabled=false;run.textContent="▶ Run code";
+   }
+  }
+ });
+ loadCompilers().catch(error=>{
+  setStatus("Compiler service unavailable","err");
+  setResults("Could not load compiler versions. Open the compiler and use Refresh versions to retry.",error.message);
  });
 })();
 </script>
