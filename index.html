@@ -2345,7 +2345,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 <style id="tracelab-study-notes-link">.study-notes-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}.study-notes-link:hover{border-color:var(--accent);color:var(--accent)}@media(max-width:620px){.study-notes-link{min-height:36px}}</style>
 <style id="tracelab-opening-animation">
 /* TraceLab — bright, student-first launch experience */
-#tracelab-intro{animation:tlEmergencyHide 8.2s forwards;--navy:#17233f;--muted:#66738b;--blue:#4263eb;--violet:#8057e8;--coral:#ff8b72;position:fixed;inset:0;z-index:99999;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;background:#fbfaf7;color:var(--navy);opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.2,.75,.15,1),visibility .9s,transform .9s cubic-bezier(.2,.75,.15,1),filter .9s}
+#tracelab-intro{--navy:#17233f;--muted:#66738b;--blue:#4263eb;--violet:#8057e8;--coral:#ff8b72;position:fixed;inset:0;z-index:99999;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;background:#fbfaf7;color:var(--navy);opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.2,.75,.15,1),visibility .9s,transform .9s cubic-bezier(.2,.75,.15,1),filter .9s}
 #tracelab-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#cbd3e3 0.8px,transparent .8px);background-size:22px 22px;opacity:.25;mask-image:linear-gradient(90deg,transparent 35%,#000 100%)}
 #tracelab-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.035);filter:blur(9px)}
 #tracelab-intro .intro-visual{position:relative;display:grid;place-items:center;min-height:100vh;overflow:hidden;background:linear-gradient(145deg,#dce7ff 0%,#dce6ff 40%,#eee5ff 100%)}
@@ -2391,10 +2391,10 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 @keyframes tlBadge{50%{transform:translateY(-9px)}}
 @keyframes tlProgress{to{transform:scaleX(1)}}
 @media(max-width:760px){#tracelab-intro{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:4vh 0 7vh}#tracelab-intro .intro-visual{min-height:0;align-self:end}#tracelab-intro .intro-orbit{width:min(43vh,65vw)}#tracelab-intro .intro-core{width:94px;height:94px;border-radius:28px}#tracelab-intro .intro-core img{width:58px;height:58px}#tracelab-intro .intro-float{padding:8px 10px;font-size:8px}#tracelab-intro .intro-float.f1{top:15%;left:5%}#tracelab-intro .intro-float.f2{right:4%;bottom:14%}#tracelab-intro .intro-index{left:6%;bottom:1%;font-size:7px}#tracelab-intro .intro-copy{padding:3vh 9vw 0;align-self:start}#tracelab-intro .intro-eyebrow{margin-bottom:18px}#tracelab-intro .intro-name{font-size:clamp(58px,16vw,82px)!important}#tracelab-intro .intro-tag{margin-top:15px;font-size:14px}#tracelab-intro .intro-bottom{margin-top:25px}#tracelab-intro .intro-credit{margin-top:28px;padding-top:12px}}
-@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none;animation:tlEmergencyHide 2s forwards}#tracelab-intro *{animation:none!important;transition:none!important}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-track span{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none;}#tracelab-intro *{animation:none!important;transition:none!important}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-track span{transform:scaleX(1)}}
 
 /* Cinematic entrance, ambient motion and deliberate exit */
-#tracelab-intro{animation:tlEmergencyHide 8.2s forwards,tlScreenIn .85s cubic-bezier(.16,1,.3,1) both;isolation:isolate}
+#tracelab-intro{isolation:isolate}
 #tracelab-intro:after{content:"";position:absolute;z-index:5;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.42) 48%,transparent 68%);transform:translateX(-130%);animation:tlLightSweep 1.35s .45s ease-out both}
 #tracelab-intro .intro-visual{animation:tlPanelIn 1.15s cubic-bezier(.16,1,.3,1) both}
 #tracelab-intro .intro-visual:before{animation:tlFloat 7s ease-in-out infinite,tlHaloIn 1.5s .15s cubic-bezier(.16,1,.3,1) both}
@@ -2461,7 +2461,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 #tracelab-intro .intro-copy{z-index:3}
 #tracelab-intro .intro-name{animation:tlWordmarkIn 1.05s .35s cubic-bezier(.16,1,.3,1) both!important}
 #tracelab-intro .intro-name span{background-size:200% 100%;animation:tlWordmarkGlow 3.5s ease-in-out infinite alternate}
-#tracelab-intro .intro-track span{animation:tlProgress 2.8s .35s cubic-bezier(.4,0,.2,1) forwards}
+#tracelab-intro .intro-track span{animation:tlProgress 7.4s .35s cubic-bezier(.4,0,.2,1) forwards}
 #tracelab-intro.is-leaving{opacity:0!important;filter:blur(12px) brightness(1.12);clip-path:inset(0 0 100% 0)!important;transform:scale(1.035)}
 #tracelab-intro.is-leaving .intro-orbit{animation:tlExitSpin .8s ease-in both}
 #tracelab-intro.is-leaving .intro-copy{opacity:0;transform:translateY(-35px);transition:all .5s ease}
@@ -2498,50 +2498,15 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 </div>
 <script id="tracelab-intro-controller">
 (function(){
- const intro=document.getElementById("tracelab-intro");
- if(!intro)return;
- let closed=false,raf=0,resizeObserver=null;
+ const intro=document.getElementById("tracelab-intro");if(!intro)return;
+ const MIN_DURATION=8000,startedAt=performance.now();
+ let closed=false,ready=false,raf=0,resizeObserver=null,finishTimer=0,particles=[],canvasSize={w:0,h:0};
  const canvas=document.getElementById("tracelab-particles"),ctx=canvas&&canvas.getContext("2d");
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const finish=()=>{
-  if(closed)return;closed=true;intro.classList.add("is-leaving");
-  if(raf)cancelAnimationFrame(raf);
-  if(resizeObserver)resizeObserver.disconnect();
-  window.setTimeout(()=>intro.remove(),900);
- };
- intro.addEventListener("click",finish,{once:true});
- if(!reduced&&ctx){
-  let w=0,h=0,particles=[],start=performance.now();
-  const resize=()=>{
-   const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.7);
-   w=rect.width;h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
-   const count=Math.min(95,Math.max(35,Math.round(w*h/10500)));
-   particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.32,vy:(Math.random()-.5)*.32,r:.7+Math.random()*1.7,a:.2+Math.random()*.55}));
-  };
-  resizeObserver=window.ResizeObserver?new ResizeObserver(resize):null;
-  if(resizeObserver)resizeObserver.observe(canvas);else window.addEventListener("resize",resize);
-  resize();
-  const draw=now=>{
-   if(closed)return;
-   ctx.clearRect(0,0,w,h);
-   const t=(now-start)/1000;
-   for(let i=0;i<particles.length;i++){
-    const p=particles[i];p.x+=p.vx+Math.sin(t*.8+i)*.08;p.y+=p.vy;
-    if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(66,99,235,"+p.a+")";ctx.fill();
-    for(let j=i+1;j<particles.length;j++){
-     const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);
-     if(dist<105){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle="rgba(91,112,220,"+((1-dist/105)*.16)+")";ctx.lineWidth=.7;ctx.stroke();}
-    }
-   }
-   raf=requestAnimationFrame(draw);
-  };
-  raf=requestAnimationFrame(draw);
- }
- if(reduced){window.setTimeout(finish,900);return}
- window.addEventListener("load",()=>window.setTimeout(finish,3200),{once:true});
- window.setTimeout(finish,5600);
+ function resize(){if(!canvas||!ctx)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.7),w=rect.width,h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);canvasSize={w,h};particles=Array.from({length:Math.min(95,Math.max(35,Math.round(w*h/10500)))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.32,vy:(Math.random()-.5)*.32,r:.7+Math.random()*1.7,a:.2+Math.random()*.55}));}
+ const finish=()=>{if(closed||!ready)return;const remaining=MIN_DURATION-(performance.now()-startedAt);if(remaining>0){clearTimeout(finishTimer);finishTimer=window.setTimeout(finish,remaining);return}closed=true;intro.classList.add("is-leaving");if(raf)cancelAnimationFrame(raf);if(resizeObserver)resizeObserver.disconnect();window.removeEventListener("resize",resize);window.setTimeout(()=>intro.remove(),900);};
+ const markReady=()=>{ready=true;finish()};window.addEventListener("tracelab:app-ready",markReady,{once:true});window.addEventListener("load",markReady,{once:true});
+ if(!reduced&&ctx){resizeObserver=window.ResizeObserver?new ResizeObserver(resize):null;if(resizeObserver)resizeObserver.observe(canvas);else window.addEventListener("resize",resize);resize();const draw=now=>{if(closed)return;const {w,h}=canvasSize;ctx.clearRect(0,0,w,h);const t=(now-startedAt)/1000;for(let i=0;i<particles.length;i++){const p=particles[i];p.x+=p.vx+Math.sin(t*.8+i)*.08;p.y+=p.vy;if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(66,99,235,"+p.a+")";ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<105){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle="rgba(91,112,220,"+((1-dist/105)*.16)+")";ctx.lineWidth=.7;ctx.stroke();}}}raf=requestAnimationFrame(draw)};raf=requestAnimationFrame(draw);}
 })();
 </script>
 
@@ -7648,6 +7613,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
  showCourseHome=true;
  render();
+ window.dispatchEvent(new Event("tracelab:app-ready"));
 })();
 </script>
 </body></html>
