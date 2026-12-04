@@ -2115,6 +2115,50 @@ body[data-theme="dark"] .course-map-reopen{background:var(--panel)!important;col
  #tree .unithead .course-map-toggle,.course-map-reopen{transition:none!important}
 }
 </style><!-- learn-first-startup-v20 -->
+<style id="tracelab-theme">
+/* TraceLab visual system — warm ivory + champagne gold */
+:root{
+ --bg:#f6f5f2;--panel:#ffffff;--surface-2:#f2f0eb;--ink:#191919;--muted:#77736d;
+ --line:#e5e1d9;--accent:#b18a50;--accent-strong:#9a743e;--soft:#f5ead8;
+ --amber:#d6ad70;--red:#c95e5e;--green:#43856c;--blue:#587e9f;
+ --shadow:0 10px 28px rgba(28,24,18,.07);--gridline:rgba(90,78,60,.08);
+ color-scheme:light;
+}
+body[data-theme="dark"]{
+ --bg:#111214;--panel:#191a1d;--surface-2:#202125;--ink:#f3f0e9;--muted:#aaa49a;
+ --line:#343438;--accent:#e2c18e;--accent-strong:#f0d4a7;--soft:#30291f;
+ --amber:#e4bd7c;--red:#ed8585;--green:#73c3a2;--blue:#8db5db;
+ --shadow:0 12px 34px rgba(0,0,0,.28);--gridline:rgba(220,210,190,.07);
+ color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink)}
+.top,aside,.card,.unit,.stat,details,.stage,.tabs,.tab,.modal,.dialog,.panel,.course-card{
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+.top{background:var(--panel);border-bottom-color:var(--line);box-shadow:0 2px 14px rgba(0,0,0,.035)}
+aside{background:var(--panel);border-right-color:var(--line)}
+.unit,.card,.stat,details{background:var(--panel);border-color:var(--line);box-shadow:var(--shadow)}
+.unithead{background:var(--surface-2);color:var(--ink)}
+.topic{color:var(--muted)}
+.topic.active,.topic:hover,.tab.active{background:var(--soft)!important;color:var(--accent-strong)!important}
+button,.tab{border-color:var(--line)}
+button:hover{border-color:var(--accent);filter:brightness(.985)}
+button.primary,.primary,.tab.active{background:var(--soft);color:var(--accent-strong)}
+body[data-theme="dark"] button.primary,body[data-theme="dark"] .primary{background:linear-gradient(135deg,#e8c995,#c9a56e);color:#211b12;border-color:transparent}
+body[data-theme="dark"] .tab.active{background:var(--soft)!important;color:var(--accent-strong)!important}
+input,select,textarea{background:var(--panel);color:var(--ink);border-color:var(--line)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.explain{background:var(--soft);color:var(--ink)}
+.stage{background:var(--surface-2);border-color:var(--line)}
+pre{background:#17191d;color:#eee8dc;border:1px solid #303136}
+.bar{background:#c9c3b8;color:#211f1b}
+.bar.compare{background:var(--amber);color:#241b10}
+.bar.done{background:var(--green);color:#fff}
+.progress i{background:var(--accent)}
+.answer,.answer.show{color:var(--green)}
+.brand-mark{filter:drop-shadow(0 3px 8px rgba(177,138,80,.22))}
+::selection{background:var(--soft);color:var(--ink)}
+</style>
 </head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
