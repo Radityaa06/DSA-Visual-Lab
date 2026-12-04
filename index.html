@@ -2150,7 +2150,7 @@ const labs=[
 ["Binary Search Tree","Implement BST insertion and deletion.","Insert by key comparisons; delete leaf, one-child or two-child node.","#include <iostream>\nusing namespace std;struct N{int x;N*l,*r;};N*ins(N*n,int x){if(!n)return new N{x,0,0};if(x<n->x)n->l=ins(n->l,x);else if(x>n->x)n->r=ins(n->r,x);return n;}void in(N*n){if(n){in(n->l);cout<<n->x<<' ';in(n->r);}}int main(){N*r=nullptr;for(int x:{50,30,70,20,40})r=ins(r,x);in(r);}","Output: 20 30 40 50 70."],
 ["Heaps","Implement heap insertion, deletion and heap sort.","Restore heap order after insert/delete; repeatedly extract root for sorting.","#include <iostream>\nusing namespace std;void down(int*a,int n,int i){int m=i,l=2*i+1,r=l+1;if(l<n&&a[l]>a[m])m=l;if(r<n&&a[r]>a[m])m=r;if(m!=i){swap(a[i],a[m]);down(a,n,m);}}int main(){int a[]={4,10,3,5,1},n=5;for(int i=n/2-1;i>=0;i--)down(a,n,i);for(int i=n-1;i>0;i--){swap(a[0],a[i]);down(a,i,0);}for(int x:a)cout<<x<<' ';}","Output: 1 3 4 5 10."]
 ];
-let topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j}))),cur=topics[0],tab="Visualize",done=new Set(),a=[5,1,4,2,8],steps=[],idx=0,timer=null,delay=650,key=4;
+let topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j}))),cur=topics[0],tab="Learn",done=new Set(),a=[5,1,4,2,8],steps=[],idx=0,timer=null,delay=650,key=4;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function groupName(unitIndex,name){
  const n=name.toLowerCase();
@@ -2208,7 +2208,7 @@ $("#tree").onclick=e=>{
  if(!t||!$("#tree").contains(t))return;
  const next=topics.find(x=>x.i===Number(t.dataset.i)&&x.j===Number(t.dataset.j));
  if(!next)return;
- cur=next;stop();tab="Visualize";idx=0;steps=[];render();
+ cur=next;stop();tab="Learn";idx=0;steps=[];render();
 };
 $("#search").oninput=sidebar;
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#search").focus();$("#search").select()}if(e.key==="Escape"&&document.activeElement===$("#search")){$("#search").blur();$("#search").value="";sidebar()}});
@@ -3970,7 +3970,7 @@ function videoView(c){
  };
  render();
 }
-function content(){if(tab!=="Watch Video")destroyTopicVideo();let c=$("#content");if(tab==="Pseudocode"&&!hasPseudocode(cur.name))tab="Visualize";if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c);if(tab==="Watch Video")videoView(c)}
+function content(){if(tab!=="Watch Video")destroyTopicVideo();let c=$("#content");if(tab==="Pseudocode"&&!hasPseudocode(cur.name))tab="Learn";if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c);if(tab==="Watch Video")videoView(c)}
 function render(){
  sidebar();
  $("#crumb").textContent="CSE205 / "+units[cur.i][0];
