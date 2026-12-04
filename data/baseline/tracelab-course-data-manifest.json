@@ -3,8 +3,8 @@
   "branch": "main",
   "sourceBlobSha": "9adab2a8faafcd02975ffe4beb6da527022bc58b",
   "entry": "index.html",
-  "sha256": "ad29418ce991d30d04f06a955f952f92da6e92c96ca061d014a66bd55fa04e9e",
-  "byteLength": 264623,
+  "sha256": "791ffc01a5246a7cca687c2718ec9e1eb07b51150c538218c3f06dd8022cb587",
+  "byteLength": 341954,
   "subjectCount": 7,
   "subjects": [
     "CSE205",
@@ -53,14 +53,20 @@
     "CSE101_DATA"
   ],
   "structuralCounts": {
-    "arrays": 313,
-    "objects": 197,
-    "strings": 2073,
+    "arrays": 695,
+    "objects": 466,
+    "strings": 4590,
     "numbers": 0,
     "booleans": 0,
     "nulls": 0,
-    "videoRecords": 168,
-    "timestampFields": 336,
-    "codeLikeStrings": 73
-  }
+    "videoRecords": 430,
+    "timestampFields": 860,
+    "codeLikeStrings": 124
+  },
+  "dynamicVideoMaps": {
+    "CSE326": 75,
+    "INT108": 52,
+    "CSE101": 59
+  },
+  "notes": "Runtime-generated video maps were evaluated from the original source mapping functions and included in the baseline JSON."
 }
