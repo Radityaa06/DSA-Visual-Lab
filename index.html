@@ -6387,6 +6387,19 @@ int108Map(["Regular Expression Concepts and Patterns","Using the Match Function"
 const INT108_DATA={units:INT108_UNITS,labs:INT108_LABS,videoResources:INT108_VIDEOS,cppExamples:{}};
 function int108CodeForTopic(){
  const n=cur.name.toLowerCase();
+ if(n.includes("python versions")||n.includes("python on windows")||n.includes("hello world"))return "print(\"Hello, World!\")";
+ if(n.includes("modulus operator"))return "import random\nnumber = 17\nprint(\"Remainder:\", number % 5)\nprint(\"Random dice value:\", random.randint(1, 6))";
+ if(n.includes("random numbers in loops"))return "import random\nfor turn in range(5):\n    value = random.randint(1, 6)\n    print(\"Roll\", turn + 1, \":\", value)";
+ if(n.includes("math functions"))return "import math\nvalue = 25\nprint(\"Square root:\", math.sqrt(value))\nprint(\"Power:\", math.pow(2, 3))\nprint(\"Ceiling:\", math.ceil(4.2))";
+ if(n.includes("type conversion"))return "text = \"42\"\nnumber = int(text)\nprice = float(\"19.95\")\nprint(number + 8)\nprint(str(price) + \" rupees\")";
+ if(n.includes("function overloading"))return "from functools import singledispatch\n\n@singledispatch\ndef describe(value):\n    return \"general value\"\n\n@describe.register\ndef _(value: int):\n    return \"integer\"\n\n@describe.register\ndef _(value: str):\n    return \"string\"\n\nprint(describe(10))\nprint(describe(\"Python\"))\n# Python does not overload functions by signature like C++/Java.";
+ if(n.includes("data hiding")||n.includes("encapsulation"))return "class Account:\n    def __init__(self, balance):\n        self._balance = balance  # convention: non-public\n\n    def deposit(self, amount):\n        if amount > 0:\n            self._balance += amount\n\n    def get_balance(self):\n        return self._balance\n\naccount = Account(100)\naccount.deposit(50)\nprint(account.get_balance())";
+ if(n.includes("writing variables")||n.includes("writing to a file"))return "values = [10, 20, 30]\nwith open(\"values.txt\", \"w\", encoding=\"utf-8\") as file:\n    for value in values:\n        file.write(f\"{value}\\n\")\nprint(\"Wrote\", len(values), \"values\")";
+ if(n.includes("directories")||n.includes("pickling"))return "import pickle\nfrom pathlib import Path\n\nrecord = {\"name\": \"Asha\", \"roll\": 101}\npath = Path(\"student.dat\")\nwith path.open(\"wb\") as file:\n    pickle.dump(record, file)\nwith path.open(\"rb\") as file:\n    restored = pickle.load(file)  # only load trusted files\nprint(restored)";
+ if(n.includes("zero division")||n.includes("try-except")||n.includes("file not found"))return "try:\n    numerator = 10\n    denominator = 0\n    result = numerator / denominator\nexcept ZeroDivisionError as error:\n    print(\"Cannot divide by zero:\", error)\nelse:\n    print(\"Result:\", result)\nfinally:\n    print(\"Execution finished\")";
+ if(n.includes("using the match function"))return "import re\ntext = \"Order ID: 4821\"\nmatch = re.match(r\"Order ID: (\\d+)\", text)\nif match:\n    print(\"Order:\", match.group(1))\nelse:\n    print(\"No match\")";
+ if(n.includes("web scraping"))return "import re\nhtml = \"<p>Price: 250</p><p>Stock: 12</p>\"\nvalues = re.findall(r\"<p>(.*?)</p>\", html)\nprint(values)\n# For real websites, prefer an HTML parser such as BeautifulSoup.";
+ if(n.includes("function calls")||n.includes("return values"))return "def calculate_total(price, quantity):\n    return price * quantity\n\ntotal = calculate_total(49.5, 3)\nprint(\"Total:\", total)";
  if(n.includes("perfect"))return INT108_CODE.perfect;
  if(n.includes("armstrong"))return INT108_CODE.armstrong;
  if(n.includes("factorial"))return n.includes("recurs")?INT108_CODE["recursive-factorial"]:INT108_CODE.factorial;
