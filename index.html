@@ -2346,7 +2346,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=7" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
- <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button></div></div>
+ <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button></div></div>
  <div class="compiler-wrap"><button type="button" id="compilerSwitch" class="compiler-switch compiler-locked" disabled aria-disabled="true" title="The inbuilt compiler is not released yet"><span aria-hidden="true">⌘</span><span>Compiler · Coming soon</span><span class="compiler-lock" aria-hidden="true">🔒</span></button></div>
  <div class="topActions">
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
@@ -4408,12 +4408,12 @@ function switchSubject(code){
  if(code===activeSubjectCode)return;
  try{localStorage.setItem("tracelab-progress-"+activeSubjectCode,JSON.stringify([...done]));}catch(_e){}
  stop();destroyTopicVideo();activeSubjectCode=code;
- currentData=code==="INT108"?INT108_DATA:code==="CSE326"?CSE326_DATA:code==="CSE310"?CSE310_DATA:code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
- units=currentData.units;labs=currentData.labs;videoResources=code==="INT108"?INT108_VIDEOS:code==="CSE326"?CSE326_VIDEOS:code==="CSE310"?CSE310_VIDEOS:currentData.videoResources;cppExamples=currentData.cppExamples;
+ currentData=code==="INT306"?INT306_DATA:code==="INT108"?INT108_DATA:code==="CSE326"?CSE326_DATA:code==="CSE310"?CSE310_DATA:code==="CSE202"?{units:CSE202_UNITS,labs:CSE202_LABS,videoResources:CSE202_VIDEOS,cppExamples:CSE202_CODES}:CSE205_DATA;
+ units=currentData.units;labs=currentData.labs;videoResources=code==="INT306"?INT306_VIDEOS:code==="INT108"?INT108_VIDEOS:code==="CSE326"?CSE326_VIDEOS:code==="CSE310"?CSE310_VIDEOS:currentData.videoResources;cppExamples=currentData.cppExamples;
  topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j})));
  try{done=new Set(JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]"));}catch(_e){done=new Set();}
  cur=topics[0];tab="Learn";steps=[];idx=0;a=[5,1,4,2,8];delay=650;key=4;
- activeSubjectTitle=code==="INT108"?"Python Programming":code==="CSE326"?"Internet Programming":code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
+ activeSubjectTitle=code==="INT306"?"Database Management Systems":code==="INT108"?"Python Programming":code==="CSE326"?"Internet Programming":code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
  $("#subjectSwitchCode").textContent=code;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
  $("#subjectMenu").hidden=true;$("#subjectSwitch").setAttribute("aria-expanded","false");$("#search").value="";
  $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent=activeSubjectCode+" practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent="";};
@@ -6497,4 +6497,355 @@ pseudoView=function(host){return activeSubjectCode==="INT108"?int108Pseudo(host)
  document.head.append(style);
 })();
 </script>
+
+<script id="tracelab-int306-database-management-systems">
+const INT306_UNITS=[
+["Unit I · Oracle Database, SQL and Schema Objects",[
+"Oracle Database 12c and Related Products","Relational Database Concepts and Terminology","Components of DBMS and DBMS Architecture","Data Independence","SQL and SQL Development Environments","Oracle SQL Developer and SQL*Plus","Human Resources (HR) Schema and Course Tables","Oracle Documentation and Resources","SQL Data Definition Language (DDL)","Database Objects and Data Types","CREATE TABLE and Constraints","CREATE TABLE Using a Subquery","ALTER TABLE and DROP TABLE","Temporary and External Tables","Data Manipulation Language (DML)","INSERT, UPDATE and DELETE","DELETE versus TRUNCATE","COMMIT and ROLLBACK","Read Consistency","Basic SELECT and Query Capabilities","Expressions, NULL Values and Column Aliases","Concatenation, Literals, DISTINCT and DESCRIBE","WHERE Clause and Comparison Operators","Logical Operators and Operator Precedence","ORDER BY and Sorting","Substitution Variables, DEFINE and VERIFY"]],
+["Unit II · Database Design and Normalization",[
+"Database Design Guidelines","Relational Database Design","Integrity Constraints and Domain Constraints","Referential Integrity Constraints","Functional Dependencies","First Normal Form (1NF)","Second Normal Form (2NF)","Third Normal Form (3NF)","Boyce-Codd Normal Form (BCNF)","Multivalued Dependencies and Fourth Normal Form (4NF)","Join Dependencies and Fifth Normal Form (5NF)","Normalization and Database Design Pitfalls"]],
+["Unit III · SQL Functions, Joins and Subqueries",[
+"Single-Row and Multiple-Row Functions","Character Functions","ROUND, TRUNC and MOD Number Functions","Date Arithmetic and Date Functions","Implicit and Explicit Data Type Conversion","TO_CHAR, TO_NUMBER and TO_DATE","Nested Functions","NVL, NULLIF and COALESCE","Conditional Expressions in SELECT","Group Functions: AVG, SUM, MIN and MAX","NULL Values in Group Functions","GROUP BY Clause","HAVING Clause","Joining Multiple Tables","SQL:1999 Join Syntax and Natural Joins","Non-Equijoins, Outer Joins and Self Joins","Cross Joins","Single-Row and Multiple-Row Subqueries","ANY, ALL and EXISTS Operators","SQL Set Operators: UNION and UNION ALL","INTERSECT and MINUS","Matching SELECT Statements in Set Operations"]],
+["Unit IV · Data Dictionary, Views and Database Management",[
+"Data Dictionary Structure and Views","Querying Data Dictionary Views","Creating and Modifying Views","DML Operations on Views and Dropping Views","Sequences","Synonyms","Indexes","Subquery as a Data Source","Multiple-Column and Scalar Subqueries","Correlated Subqueries","WITH Clause","DML Operations Using Subqueries","WITH CHECK OPTION","Correlated UPDATE and DELETE","System Privileges and Roles","Object Privileges and REVOKE","DEFAULT Values and Multitable INSERT","MERGE Statement","Flashback Operations and Change Tracking","CURRENT_DATE, CURRENT_TIMESTAMP and LOCALTIMESTAMP","INTERVAL Data Types and Datetime Functions"]],
+["Unit V · Transaction Processing",[
+"Transaction and System Concepts","Desirable Properties of Transactions (ACID)","Schedules and Serializability","Concurrency Control","Recoverability"]],
+["Unit VI · PL/SQL Programming",[
+"PL/SQL Overview and Benefits","Types and Structure of PL/SQL Blocks","Anonymous Blocks and DBMS_OUTPUT","PL/SQL Identifiers and Declarative Section","Variables and Scalar Data Types","%TYPE and Bind Variables","Sequences in PL/SQL Expressions","Executable Statements, Comments and Operators","SQL Functions and Type Conversion in PL/SQL","Nested Blocks and Variable Scope","SELECT INTO and DML in PL/SQL","SQL Cursor Concept and Cursor Attributes","Saving and Discarding Transactions in PL/SQL","IF and CASE Control Structures","Simple, WHILE and FOR Loops","CONTINUE Statement","PL/SQL Records and %ROWTYPE","Associative Arrays and INDEX BY Tables","Explicit Cursor Declaration and OPEN","FETCH and CLOSE Explicit Cursors","Cursor FOR Loops and Cursor Attributes","FOR UPDATE and WHERE CURRENT OF","Predefined and Non-Predefined Exceptions","User-Defined Exceptions and Exception Propagation","RAISE_APPLICATION_ERROR","Stored Procedures and Functions","Anonymous Blocks versus Subprograms","Creating and Executing Procedures","IN Parameters","Creating and Executing Functions"]]
+];
+const INT306_VIDEOS={};
+function int306Add(names,id,title,channel,start,end,focus,basis="published chapter timestamps"){
+ names.forEach(name=>INT306_VIDEOS[name]=[{id,title,channel,start,end,focus,basis}]);
+}
+const SQLID="iuvzjf7nU1I",SQLTITLE="Oracle SQL for Beginners | SQL Complete Tutorial for Beginners | SQL Full Course",SQLCH="NIC IT ACADEMY";
+const PLID="FPjS1CtWNwo",PLTITLE="Master Oracle PL/SQL in One Video | Beginner to Advanced",PLCH="MPrashant TECH";
+const NID="GFQaEYEc8_8",NTITLE="Learn Database Normalization - 1NF, 2NF, 3NF, 4NF, 5NF",NCH="Decomplexify";
+int306Add(INT306_UNITS[0][1].slice(0,8),SQLID,SQLTITLE,SQLCH,"00:00:00","00:23:09","Oracle SQL introduction, Oracle setup, HR sample schema and relational database introduction");
+int306Add(INT306_UNITS[0][1].slice(8,14),SQLID,SQLTITLE,SQLCH,"00:23:09","01:20:06","DDL, CREATE and ALTER TABLE, SQL command categories and schema constraints");
+int306Add(INT306_UNITS[0][1].slice(14,19),SQLID,SQLTITLE,SQLCH,"00:46:46","01:20:06","DML, transaction control, COMMIT and ROLLBACK; review DDL/DML command differences");
+int306Add(INT306_UNITS[0][1].slice(19,26),SQLID,SQLTITLE,SQLCH,"01:50:10","02:25:08","SELECT statement, filtering and query output; chapter description groups SELECT with this lesson");
+int306Add(INT306_UNITS[1][1].slice(0,5),NID,NTITLE,NCH,"00:00:00","00:03:55","Why normalization is needed, relational design motivation and functional dependency context","Published chapter timestamps");
+int306Add(["First Normal Form (1NF)"],NID,NTITLE,NCH,"00:03:55","00:10:24","Atomic values and repeating groups");
+int306Add(["Second Normal Form (2NF)"],NID,NTITLE,NCH,"00:10:24","00:16:08","Partial dependencies and decomposition");
+int306Add(["Third Normal Form (3NF)","Boyce-Codd Normal Form (BCNF)"],NID,NTITLE,NCH,"00:16:08","00:20:29","Transitive dependencies and BCNF overview");
+int306Add(["Multivalued Dependencies and Fourth Normal Form (4NF)"],NID,NTITLE,NCH,"00:20:29","00:23:47","Multivalued dependency and 4NF");
+int306Add(["Join Dependencies and Fifth Normal Form (5NF)"],NID,NTITLE,NCH,"00:23:47","00:26:41","Join dependencies and 5NF");
+int306Add(["Normalization and Database Design Pitfalls"],NID,NTITLE,NCH,"00:26:41","00:28:34","Normalization summary and design review");
+int306Add(INT306_UNITS[2][1].slice(0,9),SQLID,SQLTITLE,SQLCH,"02:25:08","03:26:38","Single-row functions, character and number functions, date functions, conversion and conditional expressions");
+int306Add(INT306_UNITS[2][1].slice(9,13),SQLID,SQLTITLE,SQLCH,"04:09:48","04:58:09","Aggregate functions, NULL handling, GROUP BY and HAVING");
+int306Add(INT306_UNITS[2][1].slice(13,17),SQLID,SQLTITLE,SQLCH,"03:26:38","04:09:48","Joins, natural joins, outer joins and related multi-table query patterns");
+int306Add(INT306_UNITS[2][1].slice(17,19),SQLID,SQLTITLE,SQLCH,"04:58:09","05:53:13","Subqueries and multi-row query logic; ANY, ALL and EXISTS require topic-specific practice");
+int306Add(INT306_UNITS[2][1].slice(19),SQLID,SQLTITLE,SQLCH,"05:53:13","06:23:37","UNION, UNION ALL, INTERSECT and MINUS set operators");
+int306Add(INT306_UNITS[3][1].slice(0,2),SQLID,SQLTITLE,SQLCH,"00:46:46","01:20:06","Oracle SQL objects and dictionary context; supplement with Oracle documentation for dictionary views");
+int306Add(INT306_UNITS[3][1].slice(2,7),SQLID,SQLTITLE,SQLCH,"00:23:09","01:20:06","Schema object management, DDL and constraints; view, sequence, synonym and index details need supplementary lessons");
+int306Add(INT306_UNITS[3][1].slice(7,14),SQLID,SQLTITLE,SQLCH,"04:58:09","05:53:13","Subqueries and DML query patterns; use the exact syllabus wording for correlated operations");
+int306Add(INT306_UNITS[3][1].slice(14,18),SQLID,SQLTITLE,SQLCH,"00:46:46","01:20:06","SQL command types, data manipulation and transaction controls; privileges/roles and MERGE need further Oracle-specific study");
+int306Add(["CURRENT_DATE, CURRENT_TIMESTAMP and LOCALTIMESTAMP","INTERVAL Data Types and Datetime Functions"],SQLID,SQLTITLE,SQLCH,"02:25:08","03:26:38","Date and time functions; this segment is supporting material, not a complete timezone lesson");
+int306Add(["Transaction and System Concepts","Desirable Properties of Transactions (ACID)"],SQLID,SQLTITLE,SQLCH,"00:46:46","01:20:06","COMMIT, ROLLBACK and transaction-control commands; ACID theory is supplementary");
+int306Add(["PL/SQL Overview and Benefits","Types and Structure of PL/SQL Blocks","Anonymous Blocks and DBMS_OUTPUT"],PLID,PLTITLE,PLCH,"00:37:42","00:45:56","PL/SQL block structure, comments and first block examples");
+int306Add(["PL/SQL Identifiers and Declarative Section","Variables and Scalar Data Types","%TYPE and Bind Variables","Sequences in PL/SQL Expressions","Executable Statements, Comments and Operators"],PLID,PLTITLE,PLCH,"00:45:56","01:14:25","Variables, data types, anchored declarations, constants and operators");
+int306Add(["SQL Functions and Type Conversion in PL/SQL","SELECT INTO and DML in PL/SQL"],PLID,PLTITLE,PLCH,"01:14:25","01:33:53","SQL statements and DML inside PL/SQL blocks");
+int306Add(["Nested Blocks and Variable Scope"],PLID,PLTITLE,PLCH,"02:32:10","02:41:47","Nested blocks, variable scope and shadowing");
+int306Add(["SQL Cursor Concept and Cursor Attributes","Saving and Discarding Transactions in PL/SQL"],PLID,PLTITLE,PLCH,"03:49:13","04:31:06","Cursor concepts, cursor types and transaction control");
+int306Add(["IF and CASE Control Structures","Simple, WHILE and FOR Loops","CONTINUE Statement"],PLID,PLTITLE,PLCH,"01:33:53","02:35:24","IF, CASE, loop constructs and CONTINUE");
+int306Add(["PL/SQL Records and %ROWTYPE","Associative Arrays and INDEX BY Tables"],PLID,PLTITLE,PLCH,"02:41:47","03:49:13","Records, %ROWTYPE and collection types");
+int306Add(["Explicit Cursor Declaration and OPEN","FETCH and CLOSE Explicit Cursors","Cursor FOR Loops and Cursor Attributes","FOR UPDATE and WHERE CURRENT OF"],PLID,PLTITLE,PLCH,"03:49:13","04:31:06","Cursor declaration, explicit and implicit cursor examples, parameters and FOR UPDATE");
+int306Add(["Predefined and Non-Predefined Exceptions","User-Defined Exceptions and Exception Propagation","RAISE_APPLICATION_ERROR"],PLID,PLTITLE,PLCH,"04:31:06","05:05:46","Exception handling, user-defined errors and application error raising");
+int306Add(["Stored Procedures and Functions","Anonymous Blocks versus Subprograms","Creating and Executing Procedures","IN Parameters","Creating and Executing Functions"],PLID,PLTITLE,PLCH,"05:02:42","05:41:49","Anonymous and named blocks, stored procedures, parameters and functions");
+const INT306_DATA={units:INT306_UNITS,labs:[],videoResources:INT306_VIDEOS,cppExamples:{}};
+function int306CodeForTopic(){
+ const n=cur.name.toLowerCase();
+ if(n.includes("normal")||n.includes("functional depend")||n.includes("database design")||n.includes("integrity"))return `-- Example: normalize order data into related tables
+CREATE TABLE customers (
+  customer_id NUMBER PRIMARY KEY,
+  customer_name VARCHAR2(100) NOT NULL
+);
+
+CREATE TABLE orders (
+  order_id NUMBER PRIMARY KEY,
+  customer_id NUMBER REFERENCES customers(customer_id),
+  order_date DATE DEFAULT SYSDATE
+);
+
+CREATE TABLE order_items (
+  order_id NUMBER REFERENCES orders(order_id),
+  line_no NUMBER,
+  product_name VARCHAR2(100),
+  quantity NUMBER CHECK (quantity > 0),
+  CONSTRAINT order_items_pk PRIMARY KEY (order_id, line_no)
+);`;
+ if(n.includes("join"))return `SELECT e.employee_id,
+       e.last_name,
+       d.department_name
+FROM employees e
+JOIN departments d
+  ON e.department_id = d.department_id
+ORDER BY e.employee_id;`;
+ if(n.includes("group")||n.includes("avg")||n.includes("sum")||n.includes("having")||n.includes("aggregate"))return `SELECT department_id,
+       COUNT(*) AS employee_count,
+       ROUND(AVG(salary), 2) AS average_salary,
+       SUM(salary) AS total_salary
+FROM employees
+GROUP BY department_id
+HAVING COUNT(*) >= 2
+ORDER BY department_id;`;
+ if(n.includes("subquer")||n.includes("exists")||n.includes("any")||n.includes("all"))return `SELECT employee_id, last_name, salary
+FROM employees
+WHERE salary > (
+  SELECT AVG(salary)
+  FROM employees
+)
+ORDER BY salary DESC;`;
+ if(n.includes("set operator")||n.includes("union")||n.includes("intersect")||n.includes("minus"))return `SELECT department_id FROM employees
+UNION
+SELECT department_id FROM departments
+ORDER BY department_id;`;
+ if(n.includes("view"))return `CREATE OR REPLACE VIEW department_summary AS
+SELECT department_id, COUNT(*) employee_count
+FROM employees
+GROUP BY department_id;
+
+SELECT * FROM department_summary;`;
+ if(n.includes("sequence"))return `CREATE SEQUENCE order_seq
+  START WITH 1001
+  INCREMENT BY 1
+  NOCACHE;
+
+SELECT order_seq.NEXTVAL FROM dual;`;
+ if(n.includes("index"))return `CREATE INDEX emp_last_name_ix
+ON employees(last_name);
+
+SELECT index_name, table_name
+FROM user_indexes
+WHERE table_name = 'EMPLOYEES';`;
+ if(n.includes("synonym"))return `CREATE SYNONYM emp FOR employees;
+SELECT * FROM emp;`;
+ if(n.includes("dictionary")||n.includes("privilege")||n.includes("role"))return `SELECT table_name
+FROM user_tables
+ORDER BY table_name;
+
+-- DBA_* views require appropriate privileges.
+SELECT object_name, object_type
+FROM user_objects
+ORDER BY object_type, object_name;`;
+ if(n.includes("timezone")||n.includes("current_date")||n.includes("interval")||n.includes("timestamp"))return `SELECT CURRENT_DATE,
+       CURRENT_TIMESTAMP,
+       LOCALTIMESTAMP,
+       SYSTIMESTAMP
+FROM dual;
+
+SELECT SYSTIMESTAMP + INTERVAL '2' DAY
+FROM dual;`;
+ if(n.includes("transaction")||n.includes("commit")||n.includes("rollback")||n.includes("serializ")||n.includes("concurrency")||n.includes("recover"))return `UPDATE accounts
+SET balance = balance - 500
+WHERE account_id = 101;
+
+UPDATE accounts
+SET balance = balance + 500
+WHERE account_id = 202;
+
+-- Make both updates permanent:
+COMMIT;
+-- Or undo uncommitted changes:
+-- ROLLBACK;`;
+ if(n.includes("exception")||n.includes("raise_application"))return `DECLARE
+  v_salary NUMBER := 0;
+BEGIN
+  v_salary := 1000 / v_salary;
+EXCEPTION
+  WHEN ZERO_DIVIDE THEN
+    DBMS_OUTPUT.PUT_LINE('Cannot divide by zero');
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE(SQLERRM);
+END;
+/`;
+ if(n.includes("cursor"))return `DECLARE
+  CURSOR c_emp IS
+    SELECT employee_id, last_name
+    FROM employees
+    ORDER BY employee_id;
+BEGIN
+  FOR rec IN c_emp LOOP
+    DBMS_OUTPUT.PUT_LINE(rec.employee_id || ' ' || rec.last_name);
+  END LOOP;
+END;
+/`;
+ if(n.includes("procedure"))return `CREATE OR REPLACE PROCEDURE greet_user(
+  p_name IN VARCHAR2
+) AS
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Hello, ' || p_name);
+END;
+/
+
+BEGIN
+  greet_user('Asha');
+END;
+/`;
+ if(n.includes("function"))return `CREATE OR REPLACE FUNCTION annual_salary(
+  p_monthly IN NUMBER
+) RETURN NUMBER IS
+BEGIN
+  RETURN p_monthly * 12;
+END;
+/
+
+SELECT annual_salary(5000) FROM dual;`;
+ if(n.includes("pl/sql")||n.includes("block")||n.includes("variable")||n.includes("identifier")||n.includes("executable")||n.includes("record")||n.includes("array")||n.includes("loop")||n.includes("if")||n.includes("case"))return `DECLARE
+  v_total NUMBER := 0;
+BEGIN
+  FOR i IN 1..5 LOOP
+    v_total := v_total + i;
+  END LOOP;
+
+  IF v_total > 10 THEN
+    DBMS_OUTPUT.PUT_LINE('Total: ' || v_total);
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Small total');
+  END IF;
+END;
+/`;
+ if(n.includes("function")||n.includes("date")||n.includes("conversion")||n.includes("character")||n.includes("round")||n.includes("mod")||n.includes("nvl")||n.includes("nullif")||n.includes("coalesce"))return `SELECT UPPER(last_name),
+       ROUND(salary, -2),
+       MOD(employee_id, 2),
+       NVL(commission_pct, 0),
+       TO_CHAR(hire_date, 'DD-MON-YYYY')
+FROM employees;`;
+ if(n.includes("insert")||n.includes("update")||n.includes("delete")||n.includes("merge")||n.includes("dml"))return `INSERT INTO departments
+  (department_id, department_name)
+VALUES
+  (280, 'DATA SERVICES');
+
+UPDATE departments
+SET department_name = 'DATA ENGINEERING'
+WHERE department_id = 280;
+
+COMMIT;`;
+ if(n.includes("select")||n.includes("where")||n.includes("sort")||n.includes("order")||n.includes("query")||n.includes("distinct"))return `SELECT employee_id,
+       last_name,
+       salary,
+       department_id
+FROM employees
+WHERE salary >= 5000
+ORDER BY salary DESC;`;
+ return `CREATE TABLE students (
+  student_id NUMBER PRIMARY KEY,
+  student_name VARCHAR2(100) NOT NULL,
+  email VARCHAR2(150) UNIQUE,
+  created_at DATE DEFAULT SYSDATE
+);
+
+INSERT INTO students (student_id, student_name, email)
+VALUES (1, 'Asha', 'asha@example.com');
+
+SELECT * FROM students;
+COMMIT;`;
+}
+function int306Learn(host){
+ const n=cur.name.toLowerCase(),unit=cur.i+1;
+ const descriptions={
+ "oracle database 12c and related products":"Oracle Database is a relational database management system. This syllabus specifically names Oracle Database 12c and its related products; examples here use Oracle SQL syntax.",
+ "relational database concepts and terminology":"A relational database stores data in relations (tables). Rows are tuples and columns are attributes; keys and constraints express identity and integrity.",
+ "components of dbms and dbms architecture":"A DBMS provides query processing, storage management, transaction management, concurrency control and recovery. Separate client, server and storage responsibilities.",
+ "data independence":"Physical data independence allows storage changes without changing the logical schema. Logical data independence allows some conceptual schema changes without changing user views.",
+ "sql data definition language (ddl)":"DDL defines database structures. Oracle examples include CREATE, ALTER, DROP and TRUNCATE; understand their effect on schema objects and transactions.",
+ "data manipulation language (dml)":"DML changes table data through INSERT, UPDATE and DELETE. COMMIT makes a transaction permanent; ROLLBACK undoes uncommitted changes.",
+ "first normal form (1nf)":"1NF requires atomic attribute values and no repeating groups. Decompose multi-valued cells into separate rows or related tables.",
+ "second normal form (2nf)":"A relation in 2NF is in 1NF and each non-prime attribute is fully functionally dependent on every candidate key; remove partial dependencies on part of a composite key.",
+ "third normal form (3nf)":"A relation in 3NF is in 2NF and has no inappropriate transitive dependency of non-key attributes on a candidate key.",
+ "boyce-codd normal form (bcnf)":"For every non-trivial functional dependency X → Y, X must be a superkey. BCNF is stronger than 3NF.",
+ "fourth normal form (4nf)":"4NF addresses non-trivial multivalued dependencies: their determinant must be a superkey.",
+ "fifth normal form (5nf)":"5NF addresses join dependencies and decompositions that cannot be further losslessly decomposed except where implied by candidate keys.",
+ "group by clause":"GROUP BY partitions rows into groups so aggregate functions produce one result per group. Every selected non-aggregated expression must be valid for the grouping.",
+ "having clause":"HAVING filters groups after aggregation; WHERE filters rows before grouping.",
+ "data dictionary structure and views":"Oracle data dictionary views describe database objects and privileges. USER_ views show the current user's objects; ALL_ views show accessible objects; DBA_ views require privileges.",
+ "correlated subqueries":"A correlated subquery references a column from its outer query. It is logically evaluated in relation to each outer row, though the optimizer may transform it.",
+ "merge statement":"MERGE can conditionally insert or update target rows based on a join condition, and can also support a matched-row DELETE clause.",
+ "schedules and serializability":"A schedule interleaves operations from transactions. Conflict serializability can be tested using a precedence graph; an acyclic graph indicates conflict-serializable scheduling.",
+ "pl/sql overview and benefits":"PL/SQL is Oracle's procedural extension to SQL. It combines SQL statements with variables, conditions, loops, exception handling and reusable program units.",
+ "anonymous blocks and dbms_output":"An anonymous PL/SQL block has optional DECLARE, required BEGIN and optional EXCEPTION sections, ending with END. Use DBMS_OUTPUT.PUT_LINE for output.",
+ "percentage type":"%TYPE anchors a variable's data type to a table column or another variable, helping it stay aligned with the source definition.",
+ "explicit cursor declaration and open":"An explicit cursor names a query. Declare it, OPEN it, FETCH rows, then CLOSE it; a cursor FOR loop manages this lifecycle automatically.",
+ "stored procedures and functions":"A procedure performs an action and may return values through OUT parameters. A function returns a value using RETURN and can be invoked in suitable SQL contexts."
+ };
+ let description=descriptions[n]||"Study "+cur.name+" in the context of INT306 Unit "+unit+". Use Oracle SQL or PL/SQL syntax as appropriate, inspect the example, and practise against a sample HR-style relational schema.";
+ const checkpoints=[
+ "Identify the database concept and its role in the Oracle relational database.",
+ "Understand the relevant SQL statement, rule or PL/SQL construct.",
+ "Trace the effect on tables, rows, transactions or program execution.",
+ "Practise with a small Oracle SQL / PL/SQL example and verify the result."
+ ];
+ if(cur.i===1)checkpoints.splice(1,1,"Identify keys, functional dependencies and the normal-form rule being applied.");
+ if(cur.i===4)checkpoints.splice(1,1,"Trace transaction operations, schedule conflicts, serializability and recovery behaviour.");
+ if(cur.i===5)checkpoints.splice(1,1,"Identify the PL/SQL block section, execution flow, cursor lifecycle or exception path.");
+ host.innerHTML='<div class="card"><span class="pill">LPU INT306 · UNIT '+unit+' · ORACLE DATABASE</span><h3>'+esc(cur.name)+'</h3><p>'+esc(description)+'</p><h4>Learning checkpoints</h4><ul class="study-list">'+checkpoints.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h4>Study sequence</h4><ol class="study-list"><li>Read the concept and identify its exact syllabus unit.</li><li>Open Code and trace the Oracle SQL / PL/SQL example.</li><li>Use Visualize to step through the data model, query flow or program execution.</li><li>Test a normal case and a boundary case; inspect the output or database state.</li></ol><h4>Important Oracle notes</h4><ul class="study-list"><li>SQL syntax is database-specific; these examples target Oracle, not MySQL or SQL Server.</li><li>Use a practice schema and avoid running destructive DDL/DML on real data.</li><li>For PL/SQL output, enable DBMS_OUTPUT in your SQL development environment.</li></ul><p class="muted">Syllabus alignment: '+esc(INT306_UNITS[cur.i][0])+' · The uploaded syllabus lists course outcomes separately and does not specify an official unit-to-CO mapping.</p></div>';
+}
+function int306Code(host){
+ const code=int306CodeForTopic();
+ host.innerHTML='<div class="card"><span class="pill">ORACLE SQL / PL/SQL · INT306</span><h3>'+esc(cur.name)+'</h3><p class="muted">Topic-linked Oracle example. Run only in a practice Oracle schema with appropriate privileges.</p><pre class="code-block">'+code.split("\n").map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">This is a learning example, not a connection to a live database.</p></div>';
+}
+function int306Pseudo(host){
+ const n=cur.name.toLowerCase();let lines;
+ if(n.includes("normal"))lines=["IDENTIFY relation, attributes and candidate keys","LIST functional and multivalued dependencies","CHECK atomic values and repeating groups (1NF)","REMOVE partial dependencies (2NF)","REMOVE transitive dependencies (3NF)","CHECK determinants for BCNF","CHECK multivalued / join dependencies (4NF / 5NF)","VERIFY lossless decomposition and preserved dependencies"];
+ else if(n.includes("join"))lines=["READ rows from the first relation","READ rows from the second relation","COMPARE the join condition for each candidate pair","OUTPUT matching pairs","For OUTER JOIN, preserve unmatched rows from the selected side"];
+ else if(n.includes("group")||n.includes("having"))lines=["READ rows satisfying WHERE","GROUP rows by the GROUP BY expressions","COMPUTE aggregate values for each group","APPLY HAVING to filter groups","DISPLAY grouped result"];
+ else if(n.includes("subquer"))lines=["EXECUTE / evaluate the inner query as required","USE its result in the outer query predicate","For correlated query, reference the current outer row","RETURN qualifying outer rows"];
+ else if(n.includes("cursor"))lines=["DECLARE explicit cursor and SELECT query","OPEN cursor","FETCH next row into variables","PROCESS fetched row while %NOTFOUND is false","CLOSE cursor"];
+ else if(n.includes("exception"))lines=["BEGIN executable statements","IF an exception occurs, transfer control to EXCEPTION section","MATCH the WHEN handler","RUN recovery / reporting statements","If unhandled, propagate the exception"];
+ else if(n.includes("procedure")||n.includes("function"))lines=["DECLARE named program unit and parameters","COMPILE procedure or function","CALL program unit with actual arguments","EXECUTE statements in its body","RETURN function value or OUT parameter values"];
+ else if(n.includes("transaction")||n.includes("serializ")||n.includes("concurrency")||n.includes("recover"))lines=["BEGIN transaction","READ / WRITE database items","CHECK conflicts between concurrent operations","VERIFY serializability / recoverability constraints","COMMIT on success OR ROLLBACK on failure"];
+ else if(n.includes("select")||n.includes("query")||n.includes("where")||n.includes("sort"))lines=["SELECT required columns","FROM source table(s)","APPLY WHERE row conditions","GROUP / HAVING if required","ORDER BY result if required","RETURN result set"];
+ else lines=["IDENTIFY target table or PL/SQL block","SELECT the required Oracle operation","CHECK constraints, data types and privileges","EXECUTE statement / block","COMMIT or ROLLBACK where appropriate","VERIFY resulting data or output"];
+ host.innerHTML='<div class="card"><span class="pill">INT306 · SQL / PL/SQL ALGORITHM</span><h3>'+esc(cur.name)+'</h3><pre class="code-block">'+lines.map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre></div>';
+}
+function int306Visual(host){
+ const n=cur.name.toLowerCase();let title="Relational database operation",desc="A database operation reads or changes relational data while preserving defined constraints.",nodes=["Client / SQL Developer","SQL statement","Oracle database","Result / data change"];
+ if(n.includes("architecture")||n.includes("component")){title="DBMS architecture";desc="The client submits SQL; Oracle parses and executes it, accesses storage and returns results.";nodes=["SQL Developer / Client","SQL parsing & optimization","Execution engine","Buffer / storage","Result to client"];}
+ else if(n.includes("normal")||n.includes("functional depend")||n.includes("database design")){title="Normalization pipeline";desc="Start with a relation, identify dependencies, and decompose it into related tables while checking lossless joins.";nodes=["Unnormalized relation","1NF · atomic values","2NF · full key dependency","3NF / BCNF","4NF / 5NF · advanced dependencies","Related normalized tables"];}
+ else if(n.includes("join")){title="Relational join";desc="Rows from two relations are combined when their join condition matches. Outer joins can preserve unmatched rows.";nodes=["EMPLOYEES","Join condition: department_id","DEPARTMENTS","Matched rows","Joined result"];}
+ else if(n.includes("group")||n.includes("having")||n.includes("aggregate")){title="GROUP BY and HAVING";desc="WHERE filters rows first, GROUP BY forms groups, aggregates compute values and HAVING filters groups.";nodes=["Source rows","WHERE filter","GROUP BY","AVG / SUM / COUNT","HAVING filter","Grouped output"];}
+ else if(n.includes("subquer")){title="Nested query flow";desc="An inner query supplies a value or set of values to an outer query. Correlated subqueries reference the outer row.";nodes=["Outer query","Inner query","Subquery result","Outer predicate","Final rows"];}
+ else if(n.includes("set operator")||n.includes("union")||n.includes("intersect")||n.includes("minus")){title="SQL set operations";desc="Set operators combine compatible SELECT result sets. UNION removes duplicates; UNION ALL retains them.";nodes=["SELECT A","SELECT B","UNION / INTERSECT / MINUS","Combined result"];}
+ else if(n.includes("transaction")||n.includes("acid")||n.includes("serializ")||n.includes("concurrency")||n.includes("recover")){title="Transaction lifecycle";desc="A transaction groups operations. COMMIT saves changes; ROLLBACK undoes uncommitted work. Concurrent schedules must satisfy correctness properties.";nodes=["BEGIN transaction","READ / WRITE","Check consistency & isolation","COMMIT","ROLLBACK on failure"];}
+ else if(n.includes("cursor")){title="Explicit cursor lifecycle";desc="An explicit cursor processes a query result row by row: OPEN, FETCH, test cursor state, CLOSE.";nodes=["DECLARE cursor","OPEN","FETCH row","Process row","%NOTFOUND?","CLOSE"];}
+ else if(n.includes("exception")){title="PL/SQL exception flow";desc="Normal execution transfers to an exception handler when a raised error matches a WHEN clause.";nodes=["BEGIN block","Statement executes","Exception raised?","WHEN handler","Recovery / propagate"];}
+ else if(n.includes("procedure")||n.includes("function")){title="Stored subprogram";desc="A stored program unit accepts parameters, executes its body and may return a value or OUT parameters.";nodes=["CREATE procedure / function","Compile and store","Call with parameters","Execute body","RETURN / OUT values"];}
+ else if(n.includes("pl/sql")||n.includes("block")||n.includes("loop")||n.includes("if")||n.includes("case")){title="PL/SQL block execution";desc="A PL/SQL block has declaration, executable and optional exception sections.";nodes=["DECLARE (optional)","BEGIN","Statements / control flow","EXCEPTION (optional)","END;"];}
+ else if(n.includes("view")||n.includes("sequence")||n.includes("index")||n.includes("synonym")||n.includes("dictionary")){title="Oracle schema objects";desc="Schema objects define stored structures and access paths; dictionary views describe objects and metadata.";nodes=["Schema","Table / View","Sequence / Index","Synonym","Data dictionary"];}
+ else if(n.includes("timezone")||n.includes("date")||n.includes("interval")){title="Oracle datetime values";desc="Oracle provides date and timestamp expressions with session and local timezone semantics.";nodes=["CURRENT_DATE","CURRENT_TIMESTAMP","LOCALTIMESTAMP","INTERVAL arithmetic","Datetime result"];}
+ const nodeHtml=nodes.map((x,i)=>'<div class="int306-node" data-step="'+i+'"><b>'+(i+1)+'</b><span>'+esc(x)+'</span></div>').join("");
+ host.innerHTML='<div class="card int306-visual"><span class="pill">INT306 · DATABASE VISUALIZER</span><h3>'+esc(cur.name)+'</h3><p>'+esc(desc)+'</p><div class="int306-flow">'+nodeHtml+'</div><div class="int306-controls"><button type="button" id="int306Prev">Previous</button><button type="button" id="int306Next">Next step</button><span class="muted" id="int306StepLabel"></span></div><div class="int306-detail" id="int306Detail"></div></div>';
+ let active=0;const draw=()=>{host.querySelectorAll(".int306-node").forEach((el,i)=>el.classList.toggle("active",i===active));host.querySelector("#int306StepLabel").textContent="Step "+(active+1)+" of "+nodes.length;host.querySelector("#int306Detail").textContent=nodes[active];};
+ host.querySelector("#int306Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});
+ host.querySelector("#int306Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
+}
+function int306Practice(host){
+ const qs=["Define and explain "+cur.name+" with an Oracle example.","Write an Oracle SQL / PL/SQL statement or block related to "+cur.name+".","Trace the execution and show the intermediate table or program state.","Explain one common error, constraint or edge case related to "+cur.name+"."];
+ host.innerHTML='<div class="card"><span class="pill">INT306 · TOPIC PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+qs.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"SQL / PL/SQL":"Theory")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Answer using the syllabus terminology, a clear explanation, Oracle syntax, sample output or table state, and one relevant limitation.</p></details>').join("")+'</div>';
+}
+const int306LearnPrevious=learn,int306CodePrevious=codeView,int306VisualPrevious=visual,int306ComplexityPrevious=complexity,int306PracticePrevious=practice,int306LabsPrevious=labView,int306PseudoPrevious=pseudoView,int306HasPseudoPrevious=hasPseudocode;
+learn=function(host){return activeSubjectCode==="INT306"?int306Learn(host):int306LearnPrevious(host)};
+codeView=function(host){return activeSubjectCode==="INT306"?int306Code(host):int306CodePrevious(host)};
+visual=function(host){return activeSubjectCode==="INT306"?int306Visual(host):int306VisualPrevious(host)};
+complexity=function(host){return activeSubjectCode==="INT306"?int306ComplexityPrevious(host):int306ComplexityPrevious(host)};
+practice=function(host){return activeSubjectCode==="INT306"?int306Practice(host):int306PracticePrevious(host)};
+labView=function(host){return activeSubjectCode==="INT306"?int306Practice(host):int306LabsPrevious(host)};
+hasPseudocode=function(name){return activeSubjectCode==="INT306"?true:int306HasPseudoPrevious(name)};
+pseudoView=function(host){return activeSubjectCode==="INT306"?int306Pseudo(host):int306PseudoPrevious(host)};
+(function addINT306Styles(){
+ const style=document.createElement("style");style.id="int306-dbms-visual-styles";
+ style.textContent=`
+ .int306-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+ .int306-node{display:flex;align-items:center;gap:9px;min-height:54px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:transform .18s,border-color .18s}
+ .int306-node b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:11px}
+ .int306-node.active{border-color:var(--accent-strong);transform:translateY(-2px);box-shadow:0 5px 18px rgba(70,60,40,.08)}
+ .int306-node.active b{background:var(--accent-strong);color:white}
+ .int306-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .int306-detail{margin-top:12px;padding:14px;border-radius:10px;background:var(--soft);font-weight:600}
+ @media(max-width:600px){.int306-node{width:100%}}
+ `;
+ document.head.append(style);
+})();
+</script>
+
 </body></html>
