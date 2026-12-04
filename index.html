@@ -2345,7 +2345,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 <style id="tracelab-study-notes-link">.study-notes-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}.study-notes-link:hover{border-color:var(--accent);color:var(--accent)}@media(max-width:620px){.study-notes-link{min-height:36px}}</style>
 <style id="tracelab-opening-animation">
 /* TraceLab — bright, student-first launch experience */
-#tracelab-intro{--navy:#17233f;--muted:#66738b;--blue:#4263eb;--violet:#8057e8;--coral:#ff8b72;position:fixed;inset:0;z-index:99999;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;background:#fbfaf7;color:var(--navy);opacity:1;visibility:visible;transition:opacity .7s cubic-bezier(.22,.7,.2,1),visibility .7s}
+#tracelab-intro{animation:tlEmergencyHide 5.2s forwards;--navy:#17233f;--muted:#66738b;--blue:#4263eb;--violet:#8057e8;--coral:#ff8b72;position:fixed;inset:0;z-index:99999;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;background:#fbfaf7;color:var(--navy);opacity:1;visibility:visible;transition:opacity .7s cubic-bezier(.22,.7,.2,1),visibility .7s}
 #tracelab-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#cbd3e3 0.8px,transparent .8px);background-size:22px 22px;opacity:.25;mask-image:linear-gradient(90deg,transparent 35%,#000 100%)}
 #tracelab-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 #tracelab-intro .intro-visual{position:relative;display:grid;place-items:center;min-height:100vh;overflow:hidden;background:linear-gradient(145deg,#dce7ff 0%,#dce6ff 40%,#eee5ff 100%)}
@@ -2382,7 +2382,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 #tracelab-intro .intro-status{color:#8993a7;font:750 9px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 #tracelab-intro .intro-credit{margin-top:62px;padding-top:17px;border-top:1px solid #e8ebf2;color:#7b8497;font:600 10px/1.7 system-ui,sans-serif;letter-spacing:.015em}
 #tracelab-intro .intro-credit b{color:#34446d;font-weight:800}
-@keyframes tlOrbitIn{from{opacity:0;transform:scale(.78) rotate(-16deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes tlEmergencyHide{0%,82%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}\n@keyframes tlOrbitIn{from{opacity:0;transform:scale(.78) rotate(-16deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes tlCoreIn{from{opacity:0;transform:scale(.55) rotate(16deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes tlCopyIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @keyframes tlSpin{to{transform:rotate(360deg)}}
@@ -2390,7 +2390,7 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 @keyframes tlBadge{50%{transform:translateY(-9px)}}
 @keyframes tlProgress{to{transform:scaleX(1)}}
 @media(max-width:760px){#tracelab-intro{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:4vh 0 7vh}#tracelab-intro .intro-visual{min-height:0;align-self:end}#tracelab-intro .intro-orbit{width:min(43vh,65vw)}#tracelab-intro .intro-core{width:94px;height:94px;border-radius:28px}#tracelab-intro .intro-core img{width:58px;height:58px}#tracelab-intro .intro-float{padding:8px 10px;font-size:8px}#tracelab-intro .intro-float.f1{top:15%;left:5%}#tracelab-intro .intro-float.f2{right:4%;bottom:14%}#tracelab-intro .intro-index{left:6%;bottom:1%;font-size:7px}#tracelab-intro .intro-copy{padding:3vh 9vw 0;align-self:start}#tracelab-intro .intro-eyebrow{margin-bottom:18px}#tracelab-intro .intro-name{font-size:clamp(58px,16vw,82px)!important}#tracelab-intro .intro-tag{margin-top:15px;font-size:14px}#tracelab-intro .intro-bottom{margin-top:25px}#tracelab-intro .intro-credit{margin-top:28px;padding-top:12px}}
-@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-track span{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#tracelab-intro{transition:none;animation:tlEmergencyHide 1.2s forwards}#tracelab-intro *{animation:none!important}#tracelab-intro .intro-track span{transform:scaleX(1)}}
 </style></head><body data-theme="light">
 <div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
  <div class="intro-visual" aria-hidden="true">
@@ -2406,6 +2406,18 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
   <div class="intro-credit">An independent student project.<br><b>From one learner to another.</b></div>
  </div>
 </div>
+<script id="tracelab-intro-controller">
+(function(){
+ const intro=document.getElementById("tracelab-intro");
+ if(!intro)return;
+ let closed=false;
+ const finish=()=>{if(closed)return;closed=true;intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),760)};
+ intro.addEventListener("click",finish,{once:true});
+ window.setTimeout(finish,3600);
+ if(document.readyState==="complete")window.setTimeout(finish,1800);
+ else window.addEventListener("load",()=>window.setTimeout(finish,1500),{once:true});
+})();
+</script>
 
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><img class="brand-mark" src="assets/tracelab-mark.svg?v=7" alt="" width="42" height="42"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
@@ -5800,18 +5812,7 @@ html:`<!doctype html>
 
 
 
-<script>
-(function(){
- const intro=document.getElementById("tracelab-intro");
- if(!intro)return;
- let closed=false;
- const finish=()=>{if(closed)return;closed=true;intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),750)};
- if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
- intro.addEventListener("click",finish,{once:true});
- window.addEventListener("load",()=>window.setTimeout(finish,2800),{once:true});
- window.setTimeout(finish,5200);
-})();
-</script>
+
 </body>
 </html>`,
 form:`<form id="registration" action="#" method="post">
