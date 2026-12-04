@@ -41,3 +41,24 @@ Because all seven imported subject versions are drafts:
 - `GET /health` should report `database: connected` and `subjectRecords: 7`.
 
 No course should be published until a separate approval.
+
+
+## Cloudflare Access admin gate
+
+Configured and read-back verified on 2026-12-04:
+
+- Zero Trust organization: `TraceLab Admin`
+- Authentication domain: `orange-term-fe90.cloudflareaccess.com`
+- Identity provider: `TraceLab Admin Email OTP` (`onetimepin`)
+- Access application: `TraceLab Test Admin API`
+- Application ID: `8d220ba7-87b4-45d3-af4e-c98caf56535e`
+- Protected path scope: `tracelab-course-api-test.jyothiradithya6675.workers.dev/admin/*`
+- Reusable allow policy: `TraceLab Admin - jyothiradithya6675`
+- Policy ID: `5933adf2-5667-46ab-b02a-536ed11759f6`
+- Only included email: `jyothiradithya6675@gmail.com`
+- Session duration: 8 hours
+- The application is restricted to the configured email OTP identity provider and automatically redirects to it.
+
+The Access application is path-scoped to `/admin/*`; the existing `/health` and `/v1/*` read-only routes are outside this path scope. No admin API route exists yet. When admin endpoints are implemented, they must be mounted only beneath `/admin/*` and the Worker must independently validate the Cloudflare Access JWT (signature, issuer, audience, expiry) and allowlist the verified identity. Do not rely solely on the Access dashboard policy or a client-supplied email/header.
+
+The Access application, policy, and identity provider were read back successfully from the Cloudflare API. The login email flow itself has not been exercised with a delivered OTP, so a successful end-user login is not yet claimed.
