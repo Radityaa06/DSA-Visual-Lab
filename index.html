@@ -4417,7 +4417,7 @@ int main() {
      const wanted=standard.value.replace("c++","");
      choice=opts.find(o=>new RegExp("(?:gnu\\+\\+|c\\+\\+|C\\+\\+)"+wanted,"i").test([o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ")));
      if(!choice)choice=opts.find(o=>/default/i.test(String(o.name||"")+" "+String(o["display-name"]||"")));
-    }else choice=opts.find(o=>o.default===true||o.default===o.name);
+    }else choice=opts.find(o=>o.name===sw.default)||opts.find(o=>o.default===true)||opts.find(o=>o.default===o.name);
     if(choice&&choice.name)selected.push(choice.name);
    }
   }
@@ -4425,12 +4425,15 @@ int main() {
  }
 
  function renderCodeFromLesson(){
+  const scratch=document.createElement("div");
+  scratch.style.cssText="position:fixed;left:-10000px;top:0;width:900px;visibility:hidden;pointer-events:none";
+  document.body.appendChild(scratch);
   try{
-   const scratch=document.createElement("div");
    if(typeof codeView==="function")codeView(scratch);
    const pre=scratch.querySelector("pre code")||scratch.querySelector("pre");
    return pre?pre.textContent:"";
   }catch(_e){return "";}
+  finally{scratch.remove();}
  }
  function openCompiler(){
   overlay.classList.add("open");open.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";
@@ -4458,7 +4461,7 @@ int main() {
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
   try{
    const res=await fetch("https://wandbox.org/api/compile.json",{method:"POST",mode:"cors",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
-   if(!res.ok)throw new Error("Compiler returned HTTP "+res.status);
+   if(!res.ok){const detail=await res.text().catch(()=> "");throw new Error("Compiler returned HTTP "+res.status+(detail?" · "+detail.slice(0,500):""));}
    const result=await res.json();
    const sections=[];
    if(result.compiler_message)sections.push("COMPILER\\n"+result.compiler_message);
