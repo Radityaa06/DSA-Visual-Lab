@@ -46,3 +46,28 @@ CREATE INDEX IF NOT EXISTS idx_admin_audit_created
 -- it references subject_content_versions, while that table already references
 -- subjects. The Worker must enforce that the selected version belongs to the
 -- same subject and has status='published' in one D1 batch operation.
+
+
+-- Test admin controls (applied only to tracelab-course-test on 2026-12-04).
+ALTER TABLE subjects ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1));
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key TEXT PRIMARY KEY,
+  setting_json TEXT NOT NULL CHECK (json_valid(setting_json)),
+  updated_by TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS announcements (
+  announcement_id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  audience TEXT NOT NULL DEFAULT 'all',
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  starts_at TEXT,
+  ends_at TEXT,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_announcements_active ON announcements(is_active, starts_at, ends_at);
