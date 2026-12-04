@@ -4376,7 +4376,7 @@ int main() {
  };
  const fileNames={"C++":"main.cpp","C":"main.c","Python":"main.py","Java":"Main.java"};
  function setStatus(label,kind=""){status.textContent=label;dot.className="compiler-status-dot"+(kind?" "+kind:"");}
- function chooseCompiler(){
+ function chooseCompiler(preferredName){
   const language=lang.value;
   const list=compilers.filter(c=>c.language===language);
   const stable=list.filter(c=>!/head|trunk|snapshot|experimental/i.test(c.name+" "+c.version));
@@ -4394,7 +4394,8 @@ int main() {
    option.textContent=(compiler["display-name"]||compiler.name)+" · "+compiler.version;
    version.appendChild(option);
   }
-  currentCompiler=candidates[0];
+  currentCompiler=candidates.find(c=>c.name===preferredName)||candidates[0];
+  version.value=currentCompiler.name;
   const standardSwitch=(currentCompiler.switches||[]).find(sw=>sw.type==="select"&&/std|standard/i.test((sw.name||"")+" "+(sw["display-name"]||"")));
   if(language==="C++"){
    standard.parentElement.hidden=false;standard.disabled=false;
@@ -4471,7 +4472,7 @@ int main() {
  overlay.addEventListener("click",e=>{if(e.target===overlay)closeCompiler();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open"))closeCompiler();if((e.metaKey||e.ctrlKey)&&e.key==="Enter"&&overlay.classList.contains("open")){e.preventDefault();run.click();}});
  lang.addEventListener("change",()=>{code.value=starters[lang.value];$("compilerFileName").textContent=fileNames[lang.value];chooseCompiler();});
- version.addEventListener("change",()=>{currentCompiler=compilers.find(c=>c.name===version.value)||currentCompiler;});
+ version.addEventListener("change",()=>{chooseCompiler(version.value);});
  standard.addEventListener("change",()=>{runtime.textContent="C++ · "+standard.value.toUpperCase()+" · "+(currentCompiler?.version||"");});
  $("compilerLoadLesson").addEventListener("click",()=>{const lesson=renderCodeFromLesson();if(!lesson.trim()){output.textContent="No code example is available for this topic yet. Open a topic's Code tab first.";return;}lastLessonCode=lesson;lang.value=activeSubjectCode==="CSE202"?"C++":"C++";code.value=lesson;$("compilerFileName").textContent=fileNames[lang.value];chooseCompiler();setStatus("Lesson code loaded","ok");});
  $("compilerReset").addEventListener("click",()=>{code.value=starters[lang.value];stdin.value="";output.textContent="Editor reset to the "+lang.value+" starter template.";setStatus("Ready");});
