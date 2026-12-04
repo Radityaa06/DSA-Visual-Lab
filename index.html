@@ -417,20 +417,21 @@ function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,m
 function stop(){if(timer)clearInterval(timer);timer=null;if(window.__dsaTimelineStop){window.__dsaTimelineStop();window.__dsaTimelineStop=null}}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
  const n=cur.name.toLowerCase();
- if(n.includes("basic concepts")||n.includes("basic data structures")){renderFoundationsModel(c,n);return}
- if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("time and space")){renderComplexityModel(c,n);return}
- if(n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search")){renderArrayModule(c,n);return}
- if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")){renderListModule(c,n);return}
- if(n.includes("polish")||n.includes("expression")){renderExpressionModel(c,n);return}
- if(n.includes("stack")){renderLinearModule(c,"stack",n);return}
- if(n.includes("queue")||n.includes("deque")||n.includes("priority")){renderQueueModel(c,n);return}
- if(n.includes("recursion")||n.includes("hanoi")){renderRecursionModule(c,n);return}
- if(n.includes("binary tree")||n.includes("tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder")){renderTreeModule(c,n);return}
- if(n.includes("heap")){renderHeapModule(c,n);return}
- if(n.includes("hash")){renderHashModule(c,n);return}
- if(n.includes("graph")||n.includes("bfs")||n.includes("dfs")||n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd")){renderGraphModule(c,n);return}
+ if(n.includes("basic concepts")||n.includes("basic data structures"))return renderFoundationsModel(c,n);
+ if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("time and space"))return renderComplexityModel(c,n);
+ if(n.includes("merge sort")||n.includes("quick sort")||n.includes("heap sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
+ if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header"))return renderListModule(c,n);
+ if(n.includes("polish")||n.includes("expression"))return renderExpressionModel(c,n);
+ if(n.includes("stack"))return renderLinearModule(c,"stack",n);
+ if(n.includes("queue")||n.includes("deque")||n.includes("priority"))return renderQueueModel(c,n);
+ if(n.includes("recursion")||n.includes("hanoi"))return renderRecursionModule(c,n);
+ if(n.includes("binary tree")||n.includes("tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder"))return renderTreeModule(c,n);
+ if(n.includes("heap"))return renderHeapModule(c,n);
+ if(n.includes("hash"))return renderHashModule(c,n);
+ if(n.includes("graph")||n.includes("bfs")||n.includes("dfs")||n.includes("dijkstra")||n.includes("bellman")||n.includes("floyd"))return renderGraphModule(c,n);
  renderFoundationsModel(c,n);
 }
+
 function renderFoundationsModel(c,n){
  const concepts=[
  ["Array","Contiguous memory · indexed access · fixed capacity in a basic static array","Example: A = [12, 25, 37]. A[1] returns 25 directly."],
@@ -971,11 +972,22 @@ const cppExamples = {
 };
 function codeView(c){
  const n=cur.name.toLowerCase();let key="array";
- if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("notation"))key="complexity";
- else if(n.includes("doubly")||n.includes("two-way"))key="doubly";
+ if(/omega|theta|big o|complexity|notation/.test(n))key="complexity";
+ else if(n.includes("bubble sort"))key="bubbleSort";
+ else if(n.includes("insertion sort"))key="insertionSort";
+ else if(n.includes("selection sort"))key="selectionSort";
+ else if(n.includes("merge sort"))key="mergeSort";
+ else if(n.includes("quick sort"))key="quickSort";
+ else if(n.includes("heap sort"))key="heap";
+ else if(n.includes("array merging"))key="arrayMerge";
+ else if(n.includes("array")||n.includes("memory representation"))key="array";
+ else if(n.includes("linear search"))key="linearSearch";
+ else if(n.includes("binary search")&&!n.includes("tree"))key="binarySearch";
  else if(n.includes("doubly")||n.includes("two-way"))key="doubly";
  else if(n.includes("linked")||n.includes("header"))key="linked";
+ else if(n.includes("stack")&&n.includes("list representation"))key="stackList";
  else if(n.includes("stack")||n.includes("polish")||n.includes("expression"))key="stack";
+ else if(n.includes("queue")&&n.includes("list representation"))key="queueList";
  else if(n.includes("queue")||n.includes("deque")||n.includes("priority"))key="queue";
  else if(n.includes("recurs")||n.includes("hanoi"))key="recursion";
  else if(n.includes("bst")||n.includes("binary search tree"))key="bst";
@@ -991,9 +1003,10 @@ function codeView(c){
  else if(n.includes("search"))key="search";
  else if(n.includes("sort"))key="sort";
  const src=cppExamples[key]||cppExamples.array;
- c.innerHTML='<div class="card"><div class="row"><b>C++17 · '+esc(cur.name)+'</b><button id="copy">Copy code</button></div><pre>'+esc(src)+'</pre><small class="muted">Reference implementation for this topic family. Compile with g++ -std=c++17 main.cpp -o main.</small></div>';
+ c.innerHTML='<div class="card code-card"><div class="row" style="justify-content:space-between"><div><span class="pill">C++17 · '+esc(key)+'</span><p class="muted" style="margin:6px 0 0">Topic-specific reference implementation · formatted and ready to compile</p></div><button id="copy" class="primary">Copy code</button></div><pre><code>'+esc(src)+'</code></pre><div class="row" style="justify-content:space-between"><small class="muted">Compile: g++ -std=c++17 main.cpp -o main</small><small class="muted">'+src.split("\n").length+' lines</small></div></div>';
  $("#copy").onclick=()=>navigator.clipboard?.writeText(src).then(()=>$("#copy").textContent="Copied").catch(()=>alert("Clipboard unavailable."));
 }
+
 function complexity(c){
  const n=cur.name.toLowerCase();let rows=[];
  const add=(op,b,a,w,s="O(1)")=>rows.push([op,b,a,w,s]);
