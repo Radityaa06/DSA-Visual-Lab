@@ -1,31 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-<title id="title">TraceLab orbital T mark</title>
+<title id="title">TraceLab geometric trace mark</title>
 <defs>
- <linearGradient id="gold" x1="18" y1="8" x2="105" y2="118" gradientUnits="userSpaceOnUse">
-  <stop stop-color="#fff0cf"/><stop offset=".32" stop-color="#e5c18a"/><stop offset=".68" stop-color="#b58a4b"/><stop offset="1" stop-color="#76552e"/>
- </linearGradient>
- <linearGradient id="shine" x1="22" y1="26" x2="90" y2="90" gradientUnits="userSpaceOnUse">
-  <stop stop-color="#fff9e9"/><stop offset="1" stop-color="#c49a58"/>
- </linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-  <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
-  <feOffset dy="2" result="offset"/>
-  <feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer>
-  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
- </filter>
+  <linearGradient id="gold" x1="20" y1="18" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#F4DDB5"/><stop offset=".48" stop-color="#D1AC72"/><stop offset="1" stop-color="#A77D43"/>
+  </linearGradient>
 </defs>
-<!-- orbital trace -->
-<path d="M15 79C20 43 48 17 83 17c12 0 22 3 30 10" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/>
-<path d="M17 80c4 12 14 18 28 18" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/>
-<path d="M112 27l5 7-8 1" fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<!-- dimensional T -->
-<g filter="url(#shadow)">
- <path d="M27 34 43 12h74L102 34H27Z" fill="url(#shine)"/>
- <path d="m58 35 27-1-23 81H35l23-80Z" fill="url(#gold)"/>
- <path d="m43 12 74 0-8 10H35Z" fill="#fff4dc" opacity=".42"/>
-</g>
-<!-- algorithm brackets -->
-<path d="m89 47 7 6-7 6m24-12-7 6 7 6" fill="none" stroke="#f5e5c8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="16" cy="80" r="4" fill="#e6c18a"/>
-<path d="M94 14l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5 2.5-6Z" fill="#fff0cf"/>
+<!-- A precise T monogram built from a continuous algorithm path -->
+<path d="M25 31H103" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+<path d="M64 31V91" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+<!-- Trace branches -->
+<path d="M64 91L39 108M64 91L89 108" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="31" r="7" fill="#F0D6A8"/>
+<circle cx="103" cy="31" r="7" fill="#F0D6A8"/>
+<circle cx="64" cy="91" r="7" fill="#F0D6A8"/>
+<circle cx="39" cy="108" r="5" fill="#C49A58"/>
+<circle cx="89" cy="108" r="5" fill="#C49A58"/>
 </svg>
