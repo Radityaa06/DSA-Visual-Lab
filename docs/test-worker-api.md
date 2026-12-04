@@ -70,4 +70,17 @@ The Access application is path-scoped to `/admin/*`; the existing `/health` and 
 
 The initial admin API is deliberately read-only. It exposes identity, subject metadata, and version snapshots to the allowlisted admin, but has no draft-write, delete, or publish endpoint. All imported versions remain drafts and all subjects remain unpublished. Admin write workflows require a separate review and approval.
 
-The Access application, policy, and identity provider were read back successfully from the Cloudflare API. The login email flow itself has not been exercised with a delivered OTP, so a successful end-user login is not yet claimed.
+The Access application, policy, and identity provider were read back successfully from the Cloudflare API. The application AUD is `7ece9615c2c766e47b73d5559ef411b036b8e296ae4c1419b7f7b774fc245cf0`. The deployed Worker settings were read back and confirm the D1 `DB` binding still points to `tracelab-course-test`. The login email flow itself has not been exercised with a delivered OTP, so a successful end-user login is not yet claimed.
+
+
+## Admin API deployment and verification — 2026-12-04
+
+- Deployed Access-verified admin GET routes to the test Worker only.
+- JWT verification uses the fixed team issuer and JWKS URL, requires RS256, matches the signing key by `kid`, verifies the signature with Web Crypto, validates issuer, application AUD, expiry and applicable time claims, then checks the signed JWT email against the single admin allowlist.
+- The Worker does not trust a user-supplied email header, query parameter, or request body for identity.
+- Public routes remain unchanged and read-only.
+- Admin routes are also read-only. There are no draft create/update, delete, publish, or audit mutation endpoints.
+- Cloudflare deployment succeeded and the Worker settings read-back confirms the D1 binding. D1 read-back confirms all seven subjects still have exactly one draft version, zero published versions, and `is_published=0`.
+- An external HTTP smoke test could not be performed from the tool environment because outbound requests to the Worker hostname are blocked. Therefore the OTP redirect, email delivery, signed-token validation at runtime, and browser route responses still require an end-user test.
+- Manual test URL: `https://tracelab-course-api-test.jyothiradithya6675.workers.dev/admin/whoami`. Open it in a browser, complete the email OTP flow for the allowlisted account, and confirm the JSON response reports `authenticated: true`. Then test `/admin/subjects`.
+- Expected unauthenticated behavior is Cloudflare Access challenge/redirect; after successful authentication, `/admin/whoami` returns the verified email and token expiry.
