@@ -2717,7 +2717,8 @@ function renderListModule(c,n){
  };
  timelinePanel($("#listTrace"),[{values:initial,active:-1,visited:[],phase:"READY",message:"HEAD points to the first node. Each node is separately allocated and connected by a pointer."}],renderer);
  $("#listRun").onclick=()=>{
-  const op=$("#listOp").value,valueText=$("#listValue").value.trim(),indexText=$("#listIndex").value.trim(),val=Number(valueText),at=Number(indexText),a=working.slice(),frames=[];\n  if((op==="insert"||op==="search")&&!valueText)return alert("Enter a node value / search key.");\n  if((op==="insert"||op==="delete")&&!indexText)return alert("Enter the index for this operation.");
+  const op=$("#listOp").value,valueText=$("#listValue").value.trim(),indexText=$("#listIndex").value.trim(),val=Number(valueText),at=Number(indexText),a=working.slice(),frames=[];
+  if((op==="insert"||op==="search")&&!valueText)return alert("Enter a node value / search key.");\n  if((op==="insert"||op==="delete")&&!indexText)return alert("Enter the index for this operation.");
   const snap=(values,active,visited,phase,message)=>frames.push({values:values.slice(),active,visited:visited.slice(),phase,message});
   snap(a,-1,[],"START","Begin with HEAD pointing to the first node.");
   if(op==="insert"){
@@ -2812,7 +2813,8 @@ function renderTreeModule(c,n){
  const makeFrame=(values,active,visited,phase,message)=>({values:values.slice(),active,visited:visited.slice(),phase,message});
  timelinePanel($("#treeTrace"),[makeFrame(working,null,[],"READY",isBST?"The root is the first inserted key. Every left descendant is smaller; every right descendant is larger.":"A binary tree node can have up to two children. Select a traversal to follow its visit order.")],renderFrame);
  $("#treeRun").onclick=()=>{
-  const op=$("#treeOperation").value,keyText=$("#treeKey")?.value.trim()??"",key=Number(keyText),order=$("#treeOrder").value,a=working.slice(),frames=[];\n  if(op!=="traverse"&&!keyText)return alert("Enter an integer key for "+op+".");
+  const op=$("#treeOperation").value,keyText=$("#treeKey")?.value.trim()??"",key=Number(keyText),order=$("#treeOrder").value,a=working.slice(),frames=[];
+  if(op!=="traverse"&&!keyText)return alert("Enter an integer key for "+op+".");
   const snap=(values,active,visited,phase,message)=>frames.push(makeFrame(values,active,visited,phase,message));
   if(op==="traverse"){
    const root=buildTree(a),events=[];
