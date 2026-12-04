@@ -5437,4 +5437,207 @@ if(typeof visual==="function"&&typeof activeSubjectCode!=="undefined"){
 })();
 </script>
 
+
+<style id="global-topic-heading-gap-v1">
+/* Keep a clear, consistent gap between the topic badge and title. */
+.topic-heading-copy #crumb{
+ display:inline-flex!important;
+ margin:0 0 7px!important;
+}
+.topic-heading-copy #title{
+ display:block!important;
+ margin:0 0 5px!important;
+}
+</style>
+<script id="cse310-course-quality-v1">
+(function(){
+ const oldHasPseudocode=hasPseudocode;
+ const oldPseudoView=pseudoView;
+
+ /* CSE310 examples are kept topic-specific and use standard Java syntax. */
+ CSE310_CODES.variables=`public class Main {
+    public static void main(String[] args) {
+        String item = "Notebook";
+        int quantity = 3;
+        double unitPrice = 49.50;
+        double total = quantity * unitPrice;
+        System.out.printf("Item: %s%nQuantity: %d%nTotal: %.2f%n",
+                item, quantity, total);
+    }
+}`;
+ CSE310_CODES.conditionals=`public class Main {
+    public static void main(String[] args) {
+        int marks = 78;
+        if (marks >= 90) {
+            System.out.println("Grade A");
+        } else if (marks >= 75) {
+            System.out.println("Grade B");
+        } else if (marks >= 50) {
+            System.out.println("Grade C");
+        } else {
+            System.out.println("Needs improvement");
+        }
+
+        String day = "MONDAY";
+        switch (day) {
+            case "MONDAY":
+                System.out.println("Start of the week");
+                break;
+            default:
+                System.out.println("Another day");
+        }
+    }
+}`;
+ CSE310_CODES.multipleItems=`public class Main {
+    public static void main(String[] args) {
+        String[] items = {"Book", "Pen", "Bag"};
+        int[] quantities = {2, 0, 3};
+        int totalItems = 0;
+
+        for (int i = 0; i < items.length; i++) {
+            if (quantities[i] > 0) {
+                System.out.println(items[i] + ": " + quantities[i]);
+                totalItems += quantities[i];
+            }
+        }
+        System.out.println("Total available items: " + totalItems);
+    }
+}`;
+ CSE310_CODES.interfaces=`interface Greeting {
+    void sayHello(String name);
+}
+class FriendlyGreeting implements Greeting {
+    @Override
+    public void sayHello(String name) {
+        System.out.println("Hello, " + name);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Greeting greeting = new FriendlyGreeting();
+        greeting.sayHello("Java");
+    }
+}`;
+ CSE310_CODES.lambda=`@FunctionalInterface
+interface Greeting {
+    void sayHello(String name);
+}
+public class Main {
+    public static void main(String[] args) {
+        Greeting greeting = name -> System.out.println("Hello, " + name);
+        greeting.sayHello("Java");
+    }
+}`;
+ CSE310_CODES.abstract=`abstract class Appliance {
+    abstract void turnOn();
+    void plugIn() {
+        System.out.println("Power connected");
+    }
+    static class Label {
+        void print() {
+            System.out.println("Home appliance");
+        }
+    }
+}
+class Fan extends Appliance {
+    @Override
+    void turnOn() {
+        System.out.println("Fan is running");
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Appliance item = new Fan();
+        item.plugIn();
+        item.turnOn();
+        Appliance.Label label = new Appliance.Label();
+        label.print();
+    }
+}`;
+ CSE310_CODES.polymorphism=`class Shape {
+    double area() { return 0.0; }
+    static class Info {
+        static void show() {
+            System.out.println("Shape hierarchy");
+        }
+    }
+}
+class Circle extends Shape {
+    private final double radius;
+    Circle(double radius) { this.radius = radius; }
+    @Override
+    double area() { return Math.PI * radius * radius; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Shape shape = new Circle(3);
+        System.out.printf("Area: %.2f%n", shape.area());
+        Shape.Info.show();
+    }
+}`;
+ const originalC310Key=c310Key;
+ c310Key=function(name){
+  const n=String(name).toLowerCase();
+  if(n.includes("data in the cart"))return "variables";
+  if(n.includes("managing multiple items"))return "multipleItems";
+  if(n.includes("more on conditionals"))return "conditionals";
+  if(n.includes("using interfaces"))return "interfaces";
+  if(n.includes("lambda"))return "lambda";
+  return originalC310Key(name);
+ };
+
+ /* Topic-specific pseudocode for every CSE310 syllabus entry. */
+ const JAVA_PSEUDO={
+  "Java Platform Overview":["JAVA-PROGRAM-LIFECYCLE","Write source code in a .java file","Compile source using javac","Generate .class bytecode","JVM loads and verifies bytecode","Execute the program and display output"],
+  "What Is a Java Program?":["RUN-JAVA-PROGRAM","Declare a class","Declare public static void main(String[] args)","Write statements inside main","Compile the class","Run the class using the JVM"],
+  "Creating a Java Main Class":["CREATE-MAIN-CLASS","Create Main.java","Declare public class Main","Declare public static void main(String[] args)","Add required statements","Compile and run Main"],
+  "Data In the Cart":["CALCULATE-CART-TOTAL","Read item name, quantity and unit price","Validate quantity and price","total ← quantity × unitPrice","Display item, quantity and total"],
+  "Managing Multiple Items":["PROCESS-AVAILABLE-ITEMS","Read item names and quantities","total ← 0","FOR each item"," IF quantity > 0: display item and quantity"," total ← total + quantity","Display total"],
+  "Manipulating and Formatting the Data in Your Program":["FORMAT-PROGRAM-DATA","Create or read text data","Apply required String or StringBuilder operation","Prepare formatted values","Display the formatted result"],
+  "More on Conditionals":["SELECT-CONDITION-BRANCH","Read the input value","Evaluate the first condition","IF true: execute its branch","ELSE IF another condition is true: execute that branch","ELSE: execute the default branch","Continue after the conditional"],
+  "More on Arrays and Loops":["TRAVERSE-ARRAY","Initialize array","FOR index ← 0 to array.length − 1","Read array[index]","Process the current element","Display or store the result"],
+  "Describing Objects and Classes":["CREATE-AND-USE-OBJECT","Define a class and its fields","Define a constructor and methods","Create an object using new","Initialize its state","Call a method through the object reference"],
+  "Creating and Using Methods":["CALL-JAVA-METHOD","Declare method name, parameters and return type","Pass arguments to the method","Execute method statements","Return a value if required","Use the returned value in the caller"],
+  "Using Encapsulation":["ENCAPSULATE-OBJECT-STATE","Declare data fields as private","Provide public methods for controlled access","Validate incoming values","Update private state only when valid","Return permitted information through accessors"],
+  "Using Inheritance":["USE-INHERITANCE","Declare a superclass","Declare a subclass using extends","Call the superclass constructor using super when required","Add or override subclass behaviour","Create subclass object and use inherited members"],
+  "Overriding Methods, Polymorphism, and Static Classes":["DEMONSTRATE-POLYMORPHISM","Declare a superclass instance method","Override the method in a subclass","Create a subclass object","Store it in a superclass reference","Call the overridden method","Declare and access a static nested class member"],
+  "Abstract and Nested Classes":["USE-ABSTRACT-AND-NESTED-CLASSES","Declare an abstract class","Declare an abstract method","Create a concrete subclass","Implement the abstract method","Declare a nested class inside the outer class","Create the nested class object using the outer type"],
+  "Using Interfaces":["IMPLEMENT-INTERFACE","Declare an interface contract","Create a class using implements","Implement every required abstract method","Create an interface reference","Assign an implementing object","Call the implemented method"],
+  "Interfaces and Lambda Expressions":["USE-FUNCTIONAL-INTERFACE-LAMBDA","Declare an interface with one abstract method","Create a lambda expression for that method","Assign the lambda to the interface reference","Invoke the functional method"],
+  "Exceptions and Assertions":["HANDLE-EXCEPTION","Enter the try block","Execute statements that may fail","IF an exception occurs: transfer control to matching catch","Execute finally when control leaves try/catch","Evaluate assertions when enabled"],
+  "I/O Fundamentals":["READ-AND-WRITE-TEXT-FILE","Open a writer using try-with-resources","Write text to the file","Close the writer automatically","Open a buffered reader using try-with-resources","Read and display the text","Handle IOException"],
+  "Collections and Generics":["USE-GENERICS-AND-COLLECTIONS","Declare a generic type parameter","Create a typed collection","Add elements of the permitted type","Perform collection operations","Iterate through elements","Display the results"]
+ };
+ const pseudoFor=name=>JAVA_PSEUDO[name]||["STUDY-JAVA-TOPIC","Identify the required input and expected output","Select the Java language feature for this topic","Write the ordered processing steps","Handle invalid or boundary cases","Display or return the result"];
+ hasPseudocode=function(name){
+  return activeSubjectCode==="CSE310" ? true : oldHasPseudocode(name);
+ };
+ pseudoView=function(host){
+  if(activeSubjectCode!=="CSE310")return oldPseudoView(host);
+  const lines=pseudoFor(cur.name);
+  host.innerHTML='<div class="card"><span class="pill">CSE310 · JAVA PSEUDOCODE</span><h3>'+esc(cur.name)+'</h3><p class="muted">Language-independent logic for the selected Java topic. This is an algorithm outline, not Java source code.</p><pre class="code-block">'+lines.map((line,i)=>'<span class="code-line"><span class="line-no">'+String(i+1).padStart(2,"0")+'</span>'+esc(line)+'</span>').join("\n")+'</pre><p class="muted">Use the Code tab to compare these steps with the corresponding Java implementation.</p></div>';
+ };
+ const learnBase=c310Learn;
+ c310Learn=function(host){
+  const n=cur.name.toLowerCase();
+  if(n.includes("data in the cart")){
+   host.innerHTML='<div class="card"><span class="pill">LPU CSE310 · UNIT I · JAVA</span><h3>'+esc(cur.name)+'</h3><p>Variables store the values used by a program. A cart calculation combines item data, quantity and price.</p><h4>Key concepts</h4><ul class="study-list"><li>Declare variables with a type such as String, int or double.</li><li>Use meaningful names for item, quantity and unitPrice.</li><li>Calculate total using quantity × unitPrice.</li><li>Use printf format specifiers such as %s, %d and %.2f.</li></ul><h4>Study steps</h4><ol class="study-list"><li>Initialize the item details.</li><li>Calculate the total amount.</li><li>Format and print the result.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Do not store decimal prices in an int.</li><li>Check the format specifier matches the supplied value type.</li></ul></div>';
+   return;
+  }
+  if(n.includes("managing multiple items")){
+   host.innerHTML='<div class="card"><span class="pill">LPU CSE310 · UNIT I · JAVA</span><h3>'+esc(cur.name)+'</h3><p>Process a collection of items by combining arrays, loops and conditions.</p><h4>Key concepts</h4><ul class="study-list"><li>Use arrays to keep corresponding item names and quantities.</li><li>Use a for loop to visit each item.</li><li>Use if to include only items that meet a condition.</li><li>Maintain an accumulator for the total quantity.</li></ul><h4>Study steps</h4><ol class="study-list"><li>Initialize the item and quantity arrays with matching lengths.</li><li>Traverse both arrays using the same index.</li><li>Check whether the quantity is positive.</li><li>Display valid items and update the total.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Do not use different indexes for matching item and quantity entries.</li><li>Keep array lengths consistent.</li></ul></div>';
+   return;
+  }
+  if(n.includes("more on conditionals")){
+   host.innerHTML='<div class="card"><span class="pill">LPU CSE310 · UNIT II · JAVA</span><h3>'+esc(cur.name)+'</h3><p>Conditional statements choose which block executes based on a boolean expression.</p><h4>Key concepts</h4><ul class="study-list"><li>if executes a block when its condition is true.</li><li>else if checks another condition when earlier conditions are false.</li><li>else provides the fallback branch.</li><li>switch selects among matching cases.</li><li>break prevents fall-through in traditional switch statements.</li></ul><h4>Study steps</h4><ol class="study-list"><li>Read the input.</li><li>Evaluate conditions in order.</li><li>Execute the first matching branch.</li><li>Continue after the conditional block.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Use == for primitive equality tests, not =.</li><li>Order overlapping ranges from most specific to least specific.</li></ul></div>';
+   return;
+  }
+  if(n==="using interfaces"){
+   host.innerHTML='<div class="card"><span class="pill">LPU CSE310 · UNIT IV · JAVA</span><h3>Using Interfaces</h3><p>An interface defines a contract. A concrete class implements the interface and provides the required method bodies.</p><h4>Key concepts</h4><ul class="study-list"><li>Declare an interface with the interface keyword.</li><li>A class uses implements to adopt the interface.</li><li>The implementing class must implement inherited abstract methods unless it is abstract.</li><li>A variable of interface type can refer to any compatible implementation.</li><li>A class can implement more than one interface.</li></ul><h4>Study steps</h4><ol class="study-list"><li>Declare the interface method.</li><li>Implement the interface in a class.</li><li>Create an object of the implementing class.</li><li>Call the method through an interface reference.</li></ol><h4>Common mistakes</h4><ul class="study-list"><li>Do not confuse implements with extends for class inheritance.</li><li>Do not leave required interface methods unimplemented in a concrete class.</li></ul></div>';
+   return;
+  }
+  return learnBase(host);
+ };
+})();
+</script>
 </body></html>
