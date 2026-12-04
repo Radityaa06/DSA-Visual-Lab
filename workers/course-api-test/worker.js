@@ -166,7 +166,7 @@ async function handleAdmin(request, env, url) {
     return json({ error: "access_denied" }, 403);
   }
 
-  if (request.method !== "GET" && request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!["GET", "POST", "PUT", "PATCH"].includes(request.method)) return json({ error: "method_not_allowed" }, 405);
   if (url.pathname === "/admin" || url.pathname === "/admin/") return new Response(ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "same-origin" } });
 
   const createMatch = url.pathname.match(/^\/admin\/subjects\/([A-Za-z0-9_-]+)\/versions$/);
