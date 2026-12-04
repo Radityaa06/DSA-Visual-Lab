@@ -147,3 +147,17 @@ The Access application, policy, and identity provider were read back successfull
 - Deployment ID: `11c7eeaaec4f4f5d86f4bbe3e11e00f8`.
 - Post-deployment settings read-back confirms `DB` is still bound to the isolated test database. D1 remains at 7 subjects, 7 versions, 0 published versions, 0 published subjects, and 0 audit events. No course content was published or modified during deployment.
 - End-to-end browser publishing and student-site integration have not yet been tested. The production frontend remains unchanged.
+
+
+## Super Admin controls — 2026-12-04
+
+- Expanded the test-only admin UI with Overview, Subjects, Audit log, Website controls, and Student management sections.
+- Course subject lifecycle: create a subject with a starter draft and archive an active subject without deleting its immutable versions. Archiving removes it from the active subject list. Detailed course structure remains edited through the JSON editor, preserving the nested original declarations for units/topics, labs, video mappings/timestamps, code examples, and visualizer configuration.
+- Version control: existing draft creation and test publishing remain available; restore an older snapshot creates a new draft copy rather than overwriting prior versions.
+- Full backup: downloads a JSON snapshot of subjects, all versions, settings, announcements, and audit records from the isolated test database.
+- Website controls: persist test-only site title, banner text, and maintenance-mode settings; create and activate/deactivate announcements by audience. These settings are not yet consumed by the production GitHub Pages frontend.
+- Student management is deliberately marked pending because only admin identity is configured. No student accounts or progress are created, and local student progress remains in the existing website.
+- Additional D1 tables: `site_settings`, `announcements`; `subjects.is_active` supports archival. These schema changes were applied only to `tracelab-course-test`.
+- Latest deployment ID: `2af5b4c8a6544ac4b05c5fbc81820e17`.
+- Post-deployment read-back: DB binding still points to test D1; 7 subjects, 7 versions, 0 published, 0 settings, 0 announcements, 0 audit events. No course data was altered during deployment.
+- The new browser workflows and their POST/PATCH routes still need real browser interaction tests. The production site is not connected to this API.
