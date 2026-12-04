@@ -7995,4 +7995,55 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  }
 }
 </style>
+<style id="tracelab-course-map-viewport-pin">
+/* Desktop only: pin the syllabus rail to the viewport, not the content grid. */
+@media(min-width:1101px){
+ .layout#appLayout{
+  display:grid!important;
+  grid-template-columns:300px minmax(0,1fr)!important;
+  align-items:start!important;
+  min-height:calc(100vh - 72px)!important;
+ }
+ #courseMapSidebar{
+  position:fixed!important;
+  z-index:35!important;
+  top:72px!important;
+  bottom:0!important;
+  left:50px!important;
+  width:300px!important;
+  min-width:300px!important;
+  max-width:300px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:auto!important;
+  overflow:hidden!important;
+  padding:18px 12px 16px!important;
+  margin:0!important;
+ }
+ #courseMapSidebar>.muted{
+  flex:0 0 auto!important;
+  padding:4px 9px 13px!important;
+ }
+ #courseMapSidebar>#tree{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  scrollbar-gutter:stable!important;
+  padding:0 3px 12px!important;
+ }
+ #courseMapSidebar>#tree .unit{flex:0 0 auto!important}
+ .layout#appLayout>main{
+  grid-column:2!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+}
+</style>
 </body></html>
