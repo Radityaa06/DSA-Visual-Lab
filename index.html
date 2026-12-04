@@ -5842,23 +5842,8 @@ const student = {
 };
 
 console.log(passed, doubled, student.average());`,
-dom:`const button = document.querySelector("#add");\nconst list = document.querySelector("#topics");\nlet count = 0;\n\nbutton.addEventListener("click", () => {\n  count += 1;\n  const item = document.createElement("li");\n  item.textContent = "Completed topic " + count;\n  list.append(item);\n});`,
-validation:`const form = document.querySelector("#registration");
-const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
-
-form.addEventListener("submit", event => {
-  const email = form.elements.email.value.trim();
-  const message = document.querySelector("#formMessage");
-
-  if (!emailPattern.test(email)) {
-    event.preventDefault();
-    message.textContent = "Enter a valid email address.";
-    form.elements.email.setAttribute("aria-invalid", "true");
-  } else {
-    message.textContent = "";
-    form.elements.email.removeAttribute("aria-invalid");
-  }
-});`,
+dom:"let button = document.querySelector(\"#add\");\nlet list = document.querySelector(\"#topics\");\nif (!button || !list) {\n  const panel = document.createElement(\"section\");\n  panel.innerHTML = '<button id=\"add\" type=\"button\">Add completed topic</button><ul id=\"topics\"></ul>';\n  document.body.append(panel);\n  button = panel.querySelector(\"#add\");\n  list = panel.querySelector(\"#topics\");\n}\nlet count = 0;\nbutton.addEventListener(\"click\", () => {\n  count += 1;\n  const item = document.createElement(\"li\");\n  item.textContent = \"Completed topic \" + count;\n  list.append(item);\n});",
+validation:"const form = document.querySelector(\"#registration\");\nconst emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nif (form) {\n  const message = document.querySelector(\"#formMessage\");\n  form.addEventListener(\"submit\", event => {\n    const email = form.elements.email.value.trim();\n    if (!emailPattern.test(email)) {\n      event.preventDefault();\n      if (message) message.textContent = \"Enter a valid email address.\";\n      form.elements.email.setAttribute(\"aria-invalid\", \"true\");\n    } else {\n      if (message) message.textContent = \"\";\n      form.elements.email.removeAttribute(\"aria-invalid\");\n    }\n  });\n}",
 storage:`const settings = { theme: "dark", fontSize: 16 };
 
 // localStorage persists after the browser is closed.
@@ -5885,18 +5870,7 @@ const formatted = new Intl.DateTimeFormat("en-IN", {
   timeStyle: "short"
 }).format(now);
 console.log(formatted);`,
-drag:`const card = document.querySelector("#draggable");
-const target = document.querySelector("#dropzone");
-
-card.addEventListener("dragstart", event => {
-  event.dataTransfer.setData("text/plain", card.id);
-});
-target.addEventListener("dragover", event => event.preventDefault());
-target.addEventListener("drop", event => {
-  event.preventDefault();
-  const id = event.dataTransfer.getData("text/plain");
-  target.append(document.getElementById(id));
-});`,
+drag:"let card = document.querySelector(\"#draggable\");\nlet target = document.querySelector(\"#dropzone\");\nif (!card || !target) {\n  const panel = document.createElement(\"section\");\n  panel.innerHTML = '<div id=\"draggable\" draggable=\"true\" tabindex=\"0\">Drag this card</div><div id=\"dropzone\">Drop here</div>';\n  document.body.append(panel);\n  card = panel.querySelector(\"#draggable\");\n  target = panel.querySelector(\"#dropzone\");\n}\ncard.addEventListener(\"dragstart\", event => {\n  event.dataTransfer.setData(\"text/plain\", card.id);\n});\ntarget.addEventListener(\"dragover\", event => event.preventDefault());\ntarget.addEventListener(\"drop\", event => {\n  event.preventDefault();\n  const id = event.dataTransfer.getData(\"text/plain\");\n  const dragged = document.getElementById(id);\n  if (dragged) target.append(dragged);\n});",
 validationHtml:`<form>
   <label for="email">Email</label>
   <input id="email" name="email" type="email" required>
@@ -5931,7 +5905,7 @@ motion:CSE326_CODE.css,
 "js-basics":CSE326_CODE.js,
 functions:CSE326_CODE.functions,
 dom:CSE326_CODE.dom,
-validation:CSE326_CODE.form+"\n\n"+CSE326_CODE.validation,
+validation:CSE326_CODE.form+"\n\n<scr"+"ipt>\n"+CSE326_CODE.validation+"\n</scr"+"ipt>",
 "advanced-js":`function createCounter() {
   let count = 0;
   return function increment() {
@@ -6022,12 +5996,12 @@ function c326CodeForTopic(){
  const n=cur.name.toLowerCase();
  if(n.includes("tables and data representation"))return "<table>\n  <caption>Student assessment results</caption>\n  <thead><tr><th scope=\"col\">Student</th><th scope=\"col\">Marks</th></tr></thead>\n  <tbody>\n    <tr><th scope=\"row\">Asha</th><td>88</td></tr>\n    <tr><th scope=\"row\">Ravi</th><td>76</td></tr>\n  </tbody>\n</table>";
  if(n.includes("loops and iterative programming"))return "for (let number = 1; number <= 10; number += 1) {\n  if (number % 2 === 0) continue;\n  console.log(\"Odd:\", number);\n}";
- if(n.includes("javascript accessibility practices"))return "const button = document.querySelector(\"#save\");\nconst status = document.querySelector(\"#status\");\n\nbutton.addEventListener(\"click\", () => {\n  status.textContent = \"Changes saved\";\n});\n\ndocument.addEventListener(\"keydown\", event => {\n  if (event.key === \"Escape\") {\n    console.log(\"Close the current dialog or menu\");\n  }\n});";
+ if(n.includes("javascript accessibility practices"))return "const panel = document.createElement(\"section\");\nconst button = document.createElement(\"button\");\nconst status = document.createElement(\"p\");\nbutton.id = \"save\";\nbutton.type = \"button\";\nbutton.textContent = \"Save changes\";\nstatus.id = \"status\";\nstatus.setAttribute(\"aria-live\", \"polite\");\npanel.append(button, status);\ndocument.body.append(panel);\nbutton.addEventListener(\"click\", () => {\n  status.textContent = \"Changes saved\";\n});\ndocument.addEventListener(\"keydown\", event => {\n  if (event.key === \"Escape\") status.textContent = \"Escape pressed\";\n});"
  if(n.includes("website performance fundamentals"))return "<!-- Defer non-critical JavaScript and lazy-load below-the-fold images. -->\n<img\n  src=\"product-640.webp\"\n  srcset=\"product-640.webp 640w, product-1280.webp 1280w\"\n  sizes=\"(max-width: 700px) 100vw, 50vw\"\n  loading=\"lazy\"\n  width=\"640\"\n  height=\"480\"\n  alt=\"Product displayed on a plain background\">\n<script src=\"app.js\" defer></script>";
  if(n.includes("web development best practices"))return "<main>\n  <h1>Accessible page structure</h1>\n  <nav aria-label=\"Primary navigation\">\n    <a href=\"#content\">Skip to content</a>\n  </nav>\n  <section id=\"content\" aria-labelledby=\"section-title\">\n    <h2 id=\"section-title\">Meaningful content</h2>\n    <img src=\"diagram.png\" alt=\"Diagram showing the page workflow\">\n    <button type=\"button\">Continue</button>\n  </section>\n</main>";
  if(n.includes("form styling"))return ".form-control { width:100%; padding:.7rem .85rem; border:1px solid #94a3b8; border-radius:.5rem; font:inherit; }\n.form-control:focus-visible { outline:3px solid #3157a4; outline-offset:2px; }\nlabel { display:block; margin-block:.75rem .25rem; }";
- if(n.includes("form validation")||n.includes("regular expression"))return CSE326_CODE.validation;
- if(n.includes("audio and video events"))return "const media = document.querySelector(\"video, audio\");\nif (media) {\n  media.addEventListener(\"play\", () => console.log(\"Playback started\"));\n  media.addEventListener(\"pause\", () => console.log(\"Playback paused\"));\n  media.addEventListener(\"ended\", () => console.log(\"Playback completed\"));\n}";
+ if(n.includes("form validation")||n.includes("regular expression"))return CSE326_CODE.form+"\n\n<scr"+"ipt>\n"+CSE326_CODE.validation+"\n</scr"+"ipt>";
+ if(n.includes("audio and video events"))return "const media = document.createElement(\"video\");\nmedia.controls = true;\nmedia.width = 320;\nmedia.setAttribute(\"aria-label\", \"Sample video player\");\ndocument.body.append(media);\nmedia.addEventListener(\"play\", () => console.log(\"Playback started\"));\nmedia.addEventListener(\"pause\", () => console.log(\"Playback paused\"));\nmedia.addEventListener(\"ended\", () => console.log(\"Playback completed\"));\n// Add a valid video source to trigger playback events."
  if(n.includes("registration")||n.includes("forms and form controls")||n.includes("input types"))return CSE326_CODE.form;
  if(n.includes("multimedia")||n.includes("audio")||n.includes("video")||n.includes("iframe")||n.includes("svg"))return CSE326_CODE.media;
  if(n.includes("flexbox"))return CSE326_CODE.flex;
