@@ -6350,7 +6350,7 @@ const INT108_VIDEOS={};
 function int108Video(name,start,end,focus,id="eWRfhZUzrAc",title="Python for Beginners – Full Course [Programming Tutorial]",channel="freeCodeCamp.org"){
  INT108_VIDEOS[name]=[{id,title,channel,start,end,focus,basis:"timestamps listed in the published video chapter description"}];
 }
-const int108Map=(names,start,end,focus)=>names.forEach(name=>int108Video(name,start,end,focus));
+const int108Map=(names,start,end,focus,id="eWRfhZUzrAc",title="Python for Beginners – Full Course [Programming Tutorial]",channel="freeCodeCamp.org")=>names.forEach(name=>int108Video(name,start,end,focus,id,title,channel));
 int108Map(INT108_UNITS[0][1].slice(0,3),"00:43:52","00:48:45","Install Python locally, open a Python REPL and run your first program");
 int108Map(["Variables and Naming Rules","Values and Types"],"00:48:45","01:00:16","Variables, expressions, statements, comments and data types");
 int108Map(["Statements, Operators and Operands","Order of Operations"],"01:00:16","01:09:40","Arithmetic, comparison, Boolean and other operators");
