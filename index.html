@@ -2477,7 +2477,7 @@ function visual(c){
  if(n.includes("binary search tree")||n.includes("bst"))return renderTreeModule(c,n);
  if(n.includes("stack")||n.includes("push and pop"))return renderLinearModule(c,"stack",n);
  if(n.includes("queue")||n.includes("deque"))return renderQueueModel(c,n);
- if(n.includes("merge sort")||n.includes("quick sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
+ if(n.includes("merge sort")||n.includes("quick sort")||n.includes("heap sort")||n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search"))return renderArrayModule(c,n);
  if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")||n.includes("memory representation and allocation"))return renderListModule(c,n);
  if(n.includes("polish")||n.includes("expression"))return renderExpressionModel(c,n);
  if(n.includes("stack")||n.includes("push and pop"))return renderLinearModule(c,"stack",n);
@@ -3911,6 +3911,7 @@ function codeView(c){
  else if(n.includes("recurs")||n.includes("hanoi"))key="recursion";
  else if(n.includes("graph"))key="graph";
  else if(n.includes("tree")||n.includes("traversal"))key="tree";
+ else if(n.includes("heap sort"))key="sort";
  else if(n.includes("heap"))key="heap";
  else if(n.includes("hash")||n.includes("probing"))key="hash";
  else if(n.includes("dijkstra"))key="dijkstra";
@@ -3937,6 +3938,9 @@ function complexity(c){
  else if(n.includes("quick sort"))add("Quick sort","O(n log n)","O(n log n)","O(n²)","O(log n) average; O(n) worst");
  else if(n.includes("binary search"))add("Binary search","O(1)","O(log n)","O(log n)");
  else if(n.includes("linear search")||n.includes("searching"))add("Linear search","O(1)","O(n)","O(n)");
+ else if(n.includes("stack"))add("Push / pop / peek","O(1)","O(1)","O(1)");
+ else if(n.includes("priority")){add("Peek highest priority (binary heap)","O(1)","O(1)","O(1)");add("Insert / extract highest (binary heap)","O(log n)","O(log n)","O(log n)","O(1)")}
+ else if(n.includes("queue")||n.includes("deque"))add("Enqueue / dequeue (circular queue)","O(1)","O(1)","O(1)");
  else if(n.includes("array")){add("Access","O(1)","O(1)","O(1)");add("Insert/delete at arbitrary index","O(1) end insert with capacity","O(n)","O(n)");add("Traversal","O(n)","O(n)","O(n)")}
  else if(n.includes("linked")||n.includes("two-way")){add("Search / access by position","O(1) at head","O(n)","O(n)");add("Insert/delete when node known","O(1)","O(1)","O(1)");add("Insert/delete by value","O(1)","O(n)","O(n)")}
  else if(n.includes("stack"))add("Push / pop / peek","O(1)","O(1)","O(1)");
@@ -4309,7 +4313,7 @@ codeView=function(c){
  if(/cin and cout|input\/output/.test(n))key="io";
  else if(/manipulator/.test(n))key="manipulators";
  else if(/structure|union|enumeration/.test(n))key="structures";
- else if(/friend|function overloading|default arguments|reference variables|call by value|call by address|call by reference|scope rules|inline and non-inline|static data members/.test(n))key="functions";
+ else if(/friend|function overloading|reference variables|call by value|call by address|call by reference|scope rules|inline and non-inline|static data members/.test(n)||(/default arguments/.test(n)&&!n.includes("constructor")))key="functions";
  else if(/recursion/.test(n))key="recursion";
  else if(/self-referential/.test(n))key="selfReference";
  else if(/pointer to data member/.test(n))key="pointers";
