@@ -97,3 +97,18 @@ The Access application, policy, and identity provider were read back successfull
 - D1 read-back after deployment confirms all seven subjects still have one version each, every subject remains unpublished, and there are zero published versions.
 - The dashboard URL is `https://tracelab-course-api-test.jyothiradithya6675.workers.dev/admin/`.
 - The deployment and D1 configuration are verified through Cloudflare API read-back. A browser render of the new dashboard still requires the administrator to open the URL and confirm the page loads.
+
+
+## Draft editing and immutable version creation — 2026-12-04
+
+- Added a browser-based JSON draft editor to the `/admin/` dashboard.
+- Saving creates a **new** `subject_content_versions` row with status `draft`; existing baseline and prior versions are not overwritten.
+- The write endpoint is `POST /admin/subjects/{subjectCode}/versions`. It requires a valid Access JWT for the allowlisted admin, same-origin browser request checks, `application/json`, a JSON object whose `content.subjectCode` matches the path, and a maximum 1 MiB payload.
+- The client submits `expectedLatestVersion`; the Worker rejects stale writes with HTTP 409. The unique subject/version constraint protects against concurrent version-number collisions.
+- Each successful save batches the version insert and an `admin_audit_log` insert, recording actor identity, action, subject, version, content SHA-256, byte count, and previous version ID.
+- `GET /admin/audit` and `GET /admin/audit?subjectCode={subjectCode}` return up to 100 recent audit events for the admin.
+- There is no endpoint to mutate or delete an existing version. Editing a snapshot creates a new version. No publish endpoint or publish UI exists.
+- Test Worker deployment ID: `ff427f19759f49768a41e530b5366130`.
+- Worker settings read-back confirms binding `DB` still points to isolated D1 database `tracelab-course-test` (`d628cec1-396c-4a2a-9384-3b64f467fe49`).
+- Immediately after deployment and before any administrator save, D1 read-back showed 7 subjects, 7 versions, 0 published versions, 0 published subjects, and 0 audit events. No data rows were written during deployment.
+- Browser execution of the save workflow still requires the admin to test the editor and save a draft; no draft version has been created by this deployment.
