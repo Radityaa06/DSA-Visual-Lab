@@ -6863,6 +6863,7 @@ const CSE101_UNITS=[
 ];
 const CSE101_VIDEOS={};
 function c101Add(names,start,end,focus,video="KJgsSFOSQv0",title="C Programming Tutorial for Beginners",channel="freeCodeCamp.org"){
+ if(start===end)return;
  names.forEach(name=>CSE101_VIDEOS[name]=[{id:video,title,channel,start,end,focus,basis:"Published chapter timestamps"}]);
 }
 const u1=CSE101_UNITS[0][1];
