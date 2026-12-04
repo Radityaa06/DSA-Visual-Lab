@@ -37,9 +37,127 @@ $("#search").oninput=sidebar;$("#theme").onclick=()=>{document.body.dataset.them
 const pseudo={"Bubble sort":["for each pass i","for j = 0 to n-i-2","compare A[j] and A[j+1]","if A[j] > A[j+1]","swap adjacent values","end if","fix final item"],"Insertion sort":["for i = 1 to n-1","key = A[i]","j = i-1","while j >= 0 and A[j] > key","shift A[j] right","j = j-1","place key at A[j+1]"],"Selection sort":["for i = 0 to n-2","min = i","for j = i+1 to n-1","if A[j] < A[min], min = j","swap A[i] and A[min]","end loop","fix A[i]"],"Linear search":["i = 0","while i < n","inspect A[i]","if A[i] == key return i","i++","return not found"],"Binary search":["low=0; high=n-1","while low <= high","mid=(low+high)/2","if A[mid]==key return mid","if A[mid]<key low=mid+1","else high=mid-1","return not found"]};
 function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,mark=[],done=[]){s.push({a:A.slice(),line,msg,mark,done,cmp,sw})}put(0,"Initial state is captured.");if(name==="Bubble sort"||name==="Insertion sort"||name==="Selection sort"){if(name==="Bubble sort"){for(let i=0;i<A.length;i++){for(let j=0;j<A.length-i-1;j++){cmp++;put(2,`Compare ${A[j]} and ${A[j+1]}.`,[j,j+1]);if(A[j]>A[j+1]){[A[j],A[j+1]]=[A[j+1],A[j]];sw++;put(4,"Swap adjacent values.",[j,j+1])}}put(6,"One value is now fixed.",[],[A.length-i-1])}}else if(name==="Insertion sort"){for(let i=1;i<A.length;i++){let k=A[i],j=i-1;put(1,`Select key ${k}.`,[i]);while(j>=0){cmp++;put(3,`Compare ${k} with ${A[j]}.`,[j,i]);if(A[j]>k){A[j+1]=A[j];sw++;put(4,"Shift larger value right.",[j,j+1]);j--}else break}A[j+1]=k;put(6,"Insert key into sorted prefix.",[j+1])}}else{for(let i=0;i<A.length-1;i++){let m=i;for(let j=i+1;j<A.length;j++){cmp++;put(2,`Compare ${A[m]} and ${A[j]}.`,[m,j]);if(A[j]<A[m])m=j}if(m!==i){[A[i],A[m]]=[A[m],A[i]];sw++;put(4,"Move minimum into place.",[i,m])}put(6,"Fix this position.",[],[i])}}}else if(name==="Linear search"||name==="Binary search"){if(name==="Binary search")A.sort((x,y)=>x-y);let l=0,r=A.length-1;while(l<=r){let m=name==="Binary search"?Math.floor((l+r)/2):l;cmp++;put(2,`Inspect index ${m}, value ${A[m]}.`,[l,m,r]);if(A[m]===key){put(4,`Found ${key} at index ${m}.`,[m],[m]);break}if(name==="Binary search"){if(A[m]<key)l=m+1;else r=m-1}else l++}}put(99,"Trace complete.",[],A.map((_,i)=>i));return s}
 function stop(){if(timer)clearInterval(timer);timer=null}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
-function visual(c){if(!steps.length)steps=build(a,cur.name);let s=steps[idx],max=Math.max(1,...s.a.map(Math.abs));c.innerHTML=`<div class="grid"><div class="card"><div class="row"><b>Step ${idx+1} / ${steps.length}</b><select id="sample"><option value="0">Normal</option><option value="1">Edge</option><option value="2">Worst</option></select><input id="arr" value="${a.join(',')}" aria-label="Custom comma-separated numbers"><button id="load" class="primary">Load input</button><button id="random">Random</button></div><div class="stage"><div class="bars">${s.a.map((v,i)=>`<div class="bar ${s.done.includes(i)?'done':s.mark.includes(i)?'compare':''}" style="height:${Math.max(22,Math.abs(v)/max*150)}px">${v}</div>`).join("")}</div></div><div class="legend"><span><i class="dot" style="background:var(--amber)"></i>Compared</span><span><i class="dot" style="background:var(--red)"></i>Moved</span><span><i class="dot" style="background:var(--green)"></i>Done</span><span><i class="dot" style="background:var(--blue)"></i>Current</span></div><div class="row"><button class="primary" id="play">▶ Play</button><button id="pause">Ⅱ Pause</button><button id="back">← Back</button><button id="next">Next →</button><button id="reset">Reset</button><label class="muted">Speed <input id="speed" type="range" min="150" max="1400" value="${delay}"></label></div></div><div><div class="card"><b>Explanation</b><p class="explain">${esc(s.msg)}</p><div class="stats"><div class="stat"><b>${s.cmp}</b><small>Comparisons</small></div><div class="stat"><b>${s.sw}</b><small>Moves</small></div><div class="stat"><b>${idx+1}</b><small>Steps</small></div></div></div><div class="card"><b>Operation input</b><div class="row"><input id="op" type="number" placeholder="Value / key"><button id="find">Search</button><button id="insert">Insert</button><button id="delete">Delete</button></div><small class="muted">Array operation controls rebuild the trace. Dedicated structure-specific interactions are being added in subsequent iterations.</small></div></div></div>`;
-let ex={"Bubble sort":[[5,1,4,2,8],[1],[9,8,7,6,5]],"Insertion sort":[[5,2,4,6,1,3],[4],[9,7,5,3,1]],"Selection sort":[[64,25,12,22,11],[1],[9,8,7,6,5]],"Linear search":[[7,2,9,4,1],[5],[1,2,3,4,5,6,7]],"Binary search":[[2,4,7,10,13,18],[5],[1,2,3,4,5,6,7,8]]}[cur.name]||[[8,3,5,1],[4],[9,8,7,6,5]];$("#sample").onchange=e=>load(ex[+e.target.value]);$("#load").onclick=()=>{let p=$("#arr").value.trim().split(",");if(!p.length||p.length>16||p.some(x=>x.trim()===""||!Number.isFinite(Number(x))))return alert("Enter 1–16 comma-separated numbers.");load(p.map(Number))};$("#random").onclick=()=>load(Array.from({length:7},()=>1+Math.floor(Math.random()*25)));$("#play").onclick=()=>{stop();timer=setInterval(()=>{if(idx>=steps.length-1){stop();return}idx++;content()},delay)};$("#pause").onclick=stop;$("#back").onclick=()=>go(idx-1);$("#next").onclick=()=>go(idx+1);$("#reset").onclick=()=>go(0);$("#speed").oninput=e=>delay=+e.target.value;$("#find").onclick=()=>{key=Number($("#op").value);if(!Number.isFinite(key))return alert("Enter a numeric key.");steps=build(a,cur.name);idx=0;content()};$("#insert").onclick=()=>{let v=Number($("#op").value);if(!Number.isFinite(v))return alert("Enter a number.");load([...a,v])};$("#delete").onclick=()=>{let v=Number($("#op").value),b=a.slice(),i=b.indexOf(v);if(i<0)return alert("Value not found.");b.splice(i,1);load(b)}}
-function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
+function visual(c){
+  const n=cur.name.toLowerCase();
+  const isSort=/bubble|insertion sort|selection sort|merge sort|quick sort|heap sort/.test(n);
+  const isSearch=/search/.test(n);
+  const isArray=/array|linear array|memory representation|basic data structure|complexity|notation|trade.off/.test(n)||isSort||isSearch;
+  const isList=/linked list|two-way|doubly|header linked/.test(n);
+  const isStack=/stack|polish|expression/.test(n);
+  const isQueue=/queue|deque/.test(n);
+  const isRec=/recurs|hanoi/.test(n);
+  const isHeap=/heap/.test(n);
+  const isHash=/hash|probing/.test(n);
+  const isGraph=/graph|breadth|depth|dijkstra|bellman|floyd/.test(n);
+  const isTree=/tree|traversal/.test(n);
+  if(isSort||isSearch||isArray){renderArrayModule(c,n);return}
+  if(isList){renderListModule(c,n);return}
+  if(isStack){renderLinearModule(c,"stack",n);return}
+  if(isQueue){renderLinearModule(c,"queue",n);return}
+  if(isRec){renderRecursionModule(c,n);return}
+  if(isHeap){renderHeapModule(c,n);return}
+  if(isHash){renderHashModule(c,n);return}
+  if(isGraph){renderGraphModule(c,n);return}
+  if(isTree){renderTreeModule(c,n);return}
+  renderArrayModule(c,n);
+}
+function visualShell(title,description,body,controls){
+  return '<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+title+'</b><div class="muted">'+description+'</div></div><span class="pill">Interactive model</span></div>'+body+controls+'</div>';
+}
+function moduleButtons(items){return '<div class="row" style="margin-top:12px">'+items+'</div>'}
+function renderArrayModule(c,n){
+  const sortName=n.includes("insertion sort")?"Insertion sort":n.includes("selection sort")?"Selection sort":n.includes("merge sort")?"Merge sort":n.includes("quick sort")?"Quick sort":n.includes("heap sort")?"Heap sort":"Bubble sort";
+  const searchName=n.includes("binary")?"Binary search":"Linear search";
+  const mode=/sort/.test(n)?"sort":/search/.test(n)?"search":n.includes("deletion")?"delete":n.includes("insertion")?"insert":"array";
+  if(!window.__arrayModel)window.__arrayModel=[8,3,5,1,9];
+  const values=window.__arrayModel;
+  let display=values.map((v,i)=>'<div class="stat" style="min-width:48px;text-align:center"><b>'+v+'</b><small>index '+i+'</small></div>').join("");
+  let operation=mode==="sort"?'<button id="runSort" class="primary">Run '+sortName+'</button>':mode==="search"?'<input id="arrayKey" type="number" value="5" placeholder="Search key"><button id="runSearch" class="primary">Run '+searchName+'</button>':mode==="insert"||mode==="delete"?'<input id="arrayValue" type="number" placeholder="Value"><input id="arrayIndex" type="number" min="0" placeholder="Index"><button id="arrayApply" class="primary">'+(mode==="insert"?"Insert at index":"Delete at index")+'</button>':'<button id="arrayTraverse" class="primary">Traverse array</button><button id="arrayMerge" >Merge example</button>';
+  c.innerHTML=visualShell("Array / "+(mode==="sort"?sortName:mode==="search"?searchName:cur.name),"Index-based contiguous storage · edit the data and run the operation.",'<div class="row" style="margin:16px 0">'+display+'</div><div class="explain" id="arrayStatus">Each cell stores one value. Indexing starts at 0; valid indices are 0 to '+(values.length-1)+'.</div><div class="row" style="margin-top:12px"><input id="arrayData" value="'+values.join(",")+'" aria-label="Array values"><button id="arraySet">Set array</button></div>',moduleButtons(operation+'<button id="arrayReset">Reset example</button>'));
+  const status=$("#arrayStatus");
+  $("#arraySet").onclick=()=>{let p=$("#arrayData").value.split(",").map(x=>Number(x.trim()));if(!p.length||p.length>12||p.some(x=>!Number.isFinite(x)))return alert("Enter up to 12 comma-separated numbers.");window.__arrayModel=p;renderArrayModule(c,n)};
+  $("#arrayReset").onclick=()=>{window.__arrayModel=[8,3,5,1,9];renderArrayModule(c,n)};
+  if($("#runSort"))$("#runSort").onclick=()=>{let a=values.slice(),log=[];if(sortName==="Bubble sort"){for(let i=0;i<a.length-1;i++)for(let j=0;j<a.length-i-1;j++){log.push("Compare "+a[j]+" and "+a[j+1]);if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];log.push("Swap → "+a.join(", "))}}}else if(sortName==="Insertion sort"){for(let i=1;i<a.length;i++){let k=a[i],j=i-1;while(j>=0&&a[j]>k){a[j+1]=a[j];j--}a[j+1]=k;log.push("Insert "+k+" → "+a.join(", "))}}else{a.sort((x,y)=>x-y);log.push(sortName+" result (ascending): "+a.join(", "))}window.__arrayModel=a;status.textContent=log.slice(0,8).join(" · ")+" · Final: "+a.join(", ");renderArrayModule(c,n)};
+  if($("#runSearch"))$("#runSearch").onclick=()=>{let key=Number($("#arrayKey").value),a=values.slice(),lo=0,hi=a.length-1,found=-1,log=[];if(searchName==="Binary search"){a.sort((x,y)=>x-y);while(lo<=hi){let m=Math.floor((lo+hi)/2);log.push("Check index "+m+" ("+a[m]+")");if(a[m]===key){found=m;break}if(a[m]<key)lo=m+1;else hi=m-1}}else{for(let i=0;i<a.length;i++){log.push("Check index "+i+" ("+a[i]+")");if(a[i]===key){found=i;break}}}status.textContent=log.join(" → ")+" · "+(found<0?"Not found":"Found at index "+found)};
+  if($("#arrayApply"))$("#arrayApply").onclick=()=>{let a=values.slice(),v=Number($("#arrayValue").value),i=Number($("#arrayIndex").value);if(!Number.isInteger(i)||i<0||i>(mode==="insert"?a.length:a.length-1))return alert("Index is outside the valid range.");if(mode==="insert"){if(a.length>=12)return alert("Maximum 12 values.");if(!Number.isFinite(v))return alert("Enter a value.");a.splice(i,0,v)}else a.splice(i,1);window.__arrayModel=a;renderArrayModule(c,n)};
+  if($("#arrayTraverse"))$("#arrayTraverse").onclick=()=>status.textContent="Traversal visits indices 0 → "+(values.length-1)+": "+values.join(" → ");
+  if($("#arrayMerge"))$("#arrayMerge").onclick=()=>status.textContent="Merge two sorted arrays [1,4,7] and [2,3,8] → [1,2,3,4,7,8].";
+}
+function renderListModule(c,n){
+  if(!window.__listModel)window.__listModel=[10,20,30];
+  let a=window.__listModel;
+  let nodes=a.map((v,i)=>'<span class="node">'+v+'</span>'+(i<a.length-1?'<span class="edge">→</span>':'')).join("")+'<span class="edge">→ NULL</span>';
+  c.innerHTML=visualShell("Linked-list pointer model","Nodes are separate objects; each link stores the address of the next node.",'<div class="row" style="margin:24px 0;justify-content:center;flex-wrap:wrap">'+nodes+'</div><div class="explain" id="listStatus">HEAD points to '+(a.length?a[0]:"NULL")+'. '+(n.includes("doubly")||n.includes("two-way")?"A doubly linked node also stores a previous pointer.":"A singly linked node stores data and next.")+'</div>',moduleButtons('<input id="listValue" type="number" placeholder="Node value"><input id="listIndex" type="number" min="0" placeholder="Index"><button id="listInsert" class="primary">Insert</button><button id="listDelete">Delete index</button><button id="listFind">Search value</button><button id="listTraverse">Traverse</button><button id="listReset">Reset</button>'));
+  const msg=$("#listStatus");
+  $("#listInsert").onclick=()=>{let v=Number($("#listValue").value),i=Number($("#listIndex").value);if(!Number.isFinite(v)||!Number.isInteger(i)||i<0||i>a.length)return alert("Enter a value and an index from 0 to "+a.length+".");a.splice(i,0,v);window.__listModel=a;renderListModule(c,n)};
+  $("#listDelete").onclick=()=>{let i=Number($("#listIndex").value);if(!Number.isInteger(i)||i<0||i>=a.length)return alert("Choose an existing node index.");a.splice(i,1);window.__listModel=a;renderListModule(c,n)};
+  $("#listFind").onclick=()=>{let v=Number($("#listValue").value),i=a.indexOf(v);msg.textContent=i<0?"Value not found.":"Found "+v+" at node index "+i+". Search checks nodes one by one."};
+  $("#listTraverse").onclick=()=>msg.textContent="HEAD → "+a.join(" → ")+" → NULL";
+  $("#listReset").onclick=()=>{window.__listModel=[10,20,30];renderListModule(c,n)};
+}
+function renderLinearModule(c,type,n){
+  const isStack=type==="stack";
+  if(!window.__linearModel)window.__linearModel=isStack?[10,20]:[10,20];
+  let a=window.__linearModel;
+  let boxes=a.map((v,i)=>'<div class="stat" style="min-width:55px;text-align:center"><b>'+v+'</b><small>'+(isStack?(i===a.length-1?"TOP":""):(i===0?"FRONT":i===a.length-1?"REAR":""))+'</small></div>').join("");
+  c.innerHTML=visualShell(isStack?"Stack · LIFO":"Queue · FIFO",isStack?"Last In, First Out. Push and pop operate at TOP.":"First In, First Out. Enqueue at REAR; dequeue at FRONT.",'<div class="row" style="justify-content:center;margin:22px 0">'+boxes+'</div><div class="explain" id="linearStatus">'+(isStack?"TOP = ":"FRONT = ")+(a.length?a[isStack?a.length-1:0]:"empty")+'</div>',moduleButtons('<input id="linearValue" type="number" placeholder="Value"><button id="linearAdd" class="primary">'+(isStack?"Push":"Enqueue")+'</button><button id="linearRemove">'+(isStack?"Pop":"Dequeue")+'</button><button id="linearPeek">Peek</button><button id="linearReset">Reset</button>'));
+  const status=$("#linearStatus");
+  $("#linearAdd").onclick=()=>{let v=Number($("#linearValue").value);if(!Number.isFinite(v))return alert("Enter a numeric value.");if(a.length>=8)return alert("Capacity reached (8 items).");a=isStack?[...a,v]:[...a,v];window.__linearModel=a;renderLinearModule(c,type,n);$("#linearStatus").textContent=(isStack?"Pushed ":"Enqueued ")+v};
+  $("#linearRemove").onclick=()=>{if(!a.length)return status.textContent="Underflow: structure is empty.";let v=isStack?a[a.length-1]:a[0];a=isStack?a.slice(0,-1):a.slice(1);window.__linearModel=a;renderLinearModule(c,type,n);$("#linearStatus").textContent=(isStack?"Popped ":"Dequeued ")+v};
+  $("#linearPeek").onclick=()=>status.textContent=a.length?(isStack?"TOP = "+a[a.length-1]:"FRONT = "+a[0]):"Structure is empty.";
+  $("#linearReset").onclick=()=>{window.__linearModel=[10,20];renderLinearModule(c,type,n)};
+}
+function renderRecursionModule(c,n){
+  if(!window.__hanoi)window.____hanoi=0;
+  const count=3,all=[];function h(k,from,aux,to){if(!k)return;h(k-1,from,to,aux);all.push({disk:k,from,to});h(k-1,aux,from,to)}
+  h(count,"A","B","C");let at=Math.min(window.__hanoi||0,all.length);
+  let towers={A:[],B:[],C:[]};for(let d=count;d>=1;d--)towers.A.push(d);for(let i=0;i<at;i++){let m=all[i],p=towers[m.from].indexOf(m.disk);if(p>=0)towers[m.from].splice(p,1);towers[m.to].push(m.disk)}
+  let picture=["A","B","C"].map(k=>'<div class="card" style="min-width:90px;text-align:center"><b>'+k+'</b><div style="height:100px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start">'+towers[k].map(d=>'<div style="height:16px;width:'+(24+d*18)+'px;background:var(--accent);border-radius:5px;margin:2px;color:white">'+d+'</div>').join("")+'</div></div>').join("");
+  c.innerHTML=visualShell("Recursion · Tower of Hanoi","Each call solves a smaller problem; base case n = 0 stops recursion.",'<div class="row" style="justify-content:center;align-items:end">'+picture+'</div><div class="explain" id="hanoiStatus">Move '+at+' of 7. '+(at?all[at-1].disk+" moved from "+all[at-1].from+" to "+all[at-1].to:"Initial arrangement.")+'</div>',moduleButtons('<button id="hanoiBack">← Previous</button><button id="hanoiNext" class="primary">Next recursive move →</button><button id="hanoiReset">Reset</button>'));
+  $("#hanoiBack").onclick=()=>{window.__hanoi=Math.max(0,at-1);renderRecursionModule(c,n)};
+  $("#hanoiNext").onclick=()=>{window.__hanoi=Math.min(7,at+1);renderRecursionModule(c,n)};
+  $("#hanoiReset").onclick=()=>{window.__hanoi=0;renderRecursionModule(c,n)};
+}
+function renderTreeModule(c,n){
+  if(!window.__treeModel)window.__treeModel=[50,30,70,20,40,60,80];
+  let vals=window.__treeModel;
+  let order=n.includes("preorder")?"Preorder":n.includes("postorder")?"Postorder":"Inorder";
+  let levels=[[50],[30,70],[20,40,60,80]];
+  let diagram=levels.map((row,i)=>'<div class="row" style="justify-content:center">'+row.map(v=>'<span class="node">'+(vals.includes(v)?v:"·")+'</span>').join("")+'</div>').join("");
+  c.innerHTML=visualShell(n.includes("binary search")||n.includes("bst")?"Binary search tree":"Binary tree", "Parent-child relationships · "+order+" visits nodes in "+(order==="Inorder"?"left, root, right":order==="Preorder"?"root, left, right":"left, right, root")+" order.",'<div style="padding:16px">'+diagram+'</div><div class="explain" id="treeStatus">Example tree. Inorder result: 20, 30, 40, 50, 60, 70, 80.</div>',moduleButtons('<input id="treeValue" type="number" placeholder="BST key"><button id="treeInsert" class="primary">Insert key</button><button id="treeDelete">Delete key</button><button id="treeTraverse">Show '+order+'</button><button id="treeReset">Reset tree</button>'));
+  $("#treeInsert").onclick=()=>{let v=Number($("#treeValue").value);if(!Number.isFinite(v))return alert("Enter a key.");if(vals.includes(v))return alert("Duplicate key.");vals=[...vals,v].sort((a,b)=>a-b);window.__treeModel=vals;renderTreeModule(c,n);$("#treeStatus").textContent="Inserted "+v+" into the example BST. Sorted keys: "+vals.join(", ")};
+  $("#treeDelete").onclick=()=>{let v=Number($("#treeValue").value);if(!vals.includes(v))return alert("Key not present.");vals=vals.filter(x=>x!==v);window.__treeModel=vals;renderTreeModule(c,n);$("#treeStatus").textContent="Removed key "+v+". Remaining keys: "+vals.join(", ")};
+  $("#treeTraverse").onclick=()=>{let out=vals.slice().sort((a,b)=>a-b);if(order==="Preorder")out=[50,30,20,40,70,60,80].filter(x=>vals.includes(x));if(order==="Postorder")out=[20,40,30,60,80,70,50].filter(x=>vals.includes(x));$("#treeStatus").textContent=order+": "+out.join(" → ")};
+  $("#treeReset").onclick=()=>{window.__treeModel=[50,30,70,20,40,60,80];renderTreeModule(c,n)};
+}
+function renderHeapModule(c,n){
+  if(!window.__heapModel)window.__heapModel=[50,30,40,10,20];
+  let a=window.__heapModel.slice();
+  function down(i){let m=i,l=2*i+1,r=2*i+2;if(l<a.length&&a[l]>a[m])m=l;if(r<a.length&&a[r]>a[m])m=r;if(m!==i){[a[i],a[m]]=[a[m],a[i]];down(m)}}
+  let levels=[],i=0;while(i<a.length){let width=Math.pow(2,levels.length);levels.push(a.slice(i,i+width));i+=width}
+  let diagram=levels.map(row=>'<div class="row" style="justify-content:center">'+row.map(v=>'<span class="node">'+v+'</span>').join("")+'</div>').join("");
+  c.innerHTML=visualShell("Max heap · complete binary tree","Parent value is greater than or equal to its children. Array indices: left = 2i+1, right = 2i+2.",'<div style="padding:14px">'+diagram+'</div><div class="explain" id="heapStatus">Array representation: ['+a.join(", ")+'] · maximum at root.</div>',moduleButtons('<input id="heapValue" type="number" placeholder="Value"><button id="heapInsert" class="primary">Insert</button><button id="heapRemove">Delete maximum</button><button id="heapReset">Reset</button>'));
+  $("#heapInsert").onclick=()=>{let v=Number($("#heapValue").value);if(!Number.isFinite(v))return alert("Enter a value.");a.push(v);let k=a.length-1;while(k>0){let p=Math.floor((k-1)/2);if(a[p]>=a[k])break;[a[p],a[k]]=[a[k],a[p]];k=p}window.__heapModel=a;renderHeapModule(c,n)};
+  $("#heapRemove").onclick=()=>{if(!a.length)return alert("Heap is empty.");let max=a[0];a[0]=a[a.length-1];a.pop();if(a.length)down(0);window.__heapModel=a;renderHeapModule(c,n);$("#heapStatus").textContent="Deleted maximum "+max+". Heap array: "+a.join(", ")};
+  $("#heapReset").onclick=()=>{window.__heapModel=[50,30,40,10,20];renderHeapModule(c,n)};
+}
+function renderHashModule(c,n){
+  if(!window.__hashModel)window.__hashModel=[null,null,null,null,null,null,null];
+  let a=window.__hashModel.slice(),size=7;
+  c.innerHTML=visualShell("Hash table · collision resolution","Hash function h(key) = key mod 7. Choose a collision strategy, then insert a key.",'<div class="row" style="justify-content:center;margin:18px 0">'+a.map((v,i)=>'<div class="stat" style="min-width:55px;text-align:center"><b>'+(v===null?"—":v)+'</b><small>index '+i+'</small></div>').join("")+'</div><div class="explain" id="hashStatus">Empty slots are available. A collision occurs when two keys map to the same index.</div>',moduleButtons('<input id="hashKey" type="number" placeholder="Key"><select id="hashMode"><option value="linear">Linear probing</option><option value="quadratic">Quadratic probing</option><option value="double">Double hashing</option></select><button id="hashInsert" class="primary">Insert key</button><button id="hashReset">Clear table</button>'));
+  $("#hashInsert").onclick=()=>{let k=Number($("#hashKey").value);if(!Number.isInteger(k))return alert("Enter an integer key.");let start=((k%size)+size)%size,idx=-1,attempt=0;while(attempt<size){let pos;if($("#hashMode").value==="linear")pos=(start+attempt)%size;else if($("#hashMode").value==="quadratic")pos=(start+attempt*attempt)%size;else pos=(start+attempt*(1+(k%5)))%size;if(a[pos]===null){idx=pos;break}attempt++}if(idx<0)return $("#hashStatus").textContent="Table full or probe sequence exhausted.";a[idx]=k;window.__hashModel=a;renderHashModule(c,n);$("#hashStatus").textContent="h("+k+") = "+start+". Stored at index "+idx+" after "+attempt+" collision probe(s)."};
+  $("#hashReset").onclick=()=>{window.__hashModel=[null,null,null,null,null,null,null];renderHashModule(c,n)};
+}
+function renderGraphModule(c,n){
+  const edges=[[0,1],[0,2],[1,3],[2,3],[3,4],[2,4]];
+  const adj=[[1,2],[0,3],[0,3,4],[1,2,4],[2,3]];
+  let algo=n.includes("depth")||n.includes("dfs")?"DFS":n.includes("dijkstra")?"Dijkstra":n.includes("bellman")?"Bellman-Ford":n.includes("floyd")?"Floyd-Warshall":"BFS";
+  let order=[],seen=new Set();if(algo==="DFS"){function dfs(v){seen.add(v);order.push(v);adj[v].forEach(w=>{if(!seen.has(w))dfs(w)})}dfs(0)}else{let q=[0];seen.add(0);while(q.length){let v=q.shift();order.push(v);adj[v].forEach(w=>{if(!seen.has(w)){seen.add(w);q.push(w)}})}}
+  let pos=[[50,10],[20,40],[80,40],[35,80],[70,80]];
+  let svg='<svg viewBox="0 0 100 100" style="width:100%;max-height:260px">'+edges.map(([u,v])=>'<line x1="'+pos[u][0]+'" y1="'+pos[u][1]+'" x2="'+pos[v][0]+'" y2="'+pos[v][1]+'" stroke="var(--muted)" stroke-width="1.2"/>').join("")+pos.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+(order.indexOf(i)>=0?"var(--green)":"var(--accent)")+'"/><text x="'+p[0]+'" y="'+(p[1]+2)+'" text-anchor="middle" font-size="6" fill="white">'+i+'</text>').join("")+'</svg>';
+  c.innerHTML=visualShell("Graph · "+algo,"Undirected adjacency-list example with five vertices. Start vertex = 0.",svg+'<div class="explain" id="graphStatus">Traversal order: '+order.join(" → ")+'.</div>',moduleButtons('<button id="graphStep" class="primary">Reveal next visit</button><button id="graphReset">Reset traversal</button>'));
+  let at=0;$("#graphStep").onclick=()=>{$("#graphStatus").textContent=algo+" visits vertex "+order[at]+" (step "+(at+1)+" of "+order.length+").";at=Math.min(at+1,order.length-1)};$("#graphReset").onclick=()=>{at=0;$("#graphStatus").textContent="Traversal order: "+order.join(" → ")};
+}function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
 function learn(c){c.innerHTML=`<div class="card"><h3>${esc(cur.name)}</h3><p>${esc(cur.name)} belongs to Unit ${cur.i+1}. Understand its representation, supported operations and state changes. Trace a small example by hand. Check empty, single-element and boundary cases. Explain the invariant after each operation. State time and space complexity in terms of input size.</p><b>Mnemonic</b><p>R-O-T-C: Representation → Operation → Trace → Complexity.</p><b>Common mistakes</b><ul><li>Skipping boundary conditions.</li><li>Changing links before saving references.</li><li>Using binary search on unsorted data.</li><li>Confusing stack LIFO with queue FIFO.</li></ul></div>`}
 function pseudoView(c){let lines=pseudo[cur.name]||["initialize structure","read current item","check operation condition","update index or pointer","repeat until complete"],hot=steps[idx]?.line||0;c.innerHTML='<div class="card"><h3>Pseudocode · current step highlighted</h3><pre>'+lines.map((x,i)=>(i===hot?'▶ ':'  ')+(i+1)+'. '+esc(x)).join('\n')+'</pre></div>'}
 const cppExamples = {
