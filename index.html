@@ -2116,7 +2116,8 @@ body[data-theme="dark"] .course-map-reopen{background:var(--panel)!important;col
 @media(prefers-reduced-motion:reduce){
  #tree .unithead .course-map-toggle,.course-map-reopen{transition:none!important}
 }
-</style></head><body data-theme="light">
+</style><!-- learn-first-startup-v20 -->
+</head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
  <div class="brand"><span class="brand-mark" aria-hidden="true">D</span><span class="brand-copy"><strong>DSA Visual Lab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
@@ -3978,7 +3979,7 @@ function render(){
  $("#desc").textContent="Syllabus topic · interactive study module";
  $("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";
  $("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";
- const tabItems=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice", "Video clarification"];
+ const tabItems=["Learn","Visualize",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice","Video clarification"];
  $("#tabs").innerHTML=tabItems.map(label=>{const key=label==="Video clarification"?"Watch Video":label;return '<button class="tab '+(key===tab?'active':'')+(key==="Watch Video"?' video-clarification-tab':'')+'" data-t="'+key+'">'+(key==="Watch Video"?'▶ ':'')+label+'</button>'}).join("");
  $("#tabs").onclick=e=>{const button=e.target.closest("[data-t]");if(button){stop();tab=button.dataset.t;render()}};
  content();
@@ -3986,5 +3987,16 @@ function render(){
 $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent="CSE205 practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent=""};
 $("#markDone").onclick=()=>{let k=cur.i+"-"+cur.j;done.has(k)?done.delete(k):done.add(k);sidebar();$("#topicState").textContent=done.has(k)?"Completed":"Not completed";$("#markDone").textContent=done.has(k)?"↶ Mark incomplete":"✓ Mark topic complete"};
 document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();timer?stop():$("#play")?.click()}if(e.key==="ArrowRight"&&steps.length)go(idx+1);if(e.key==="ArrowLeft"&&steps.length)go(idx-1)});
-sidebar();render();
+// Always enter the course workspace in Learn on a fresh page load.
+tab="Learn";
+sidebar();
+render();
+// A browser back-forward-cache restore is also treated as a fresh site entry.
+window.addEventListener("pageshow",event=>{
+ if(event.persisted){
+  stop();
+  tab="Learn";
+  render();
+ }
+});
 </script></body></html>
