@@ -47,7 +47,7 @@ Use a Cloudflare Worker as the API and static-asset host, with D1 as the structu
 The first migration should preserve the existing JavaScript data structures as canonical JSON documents, one document per subject. This avoids prematurely flattening unknown nested fields and protects exact syllabus wording, ordering, video IDs, timestamps, code, examples, and visualizer configuration.
 
 1. Export each subject from the baseline commit without transforming its nested records.
-2. Store a source manifest with subject key, source commit, byte length, record counts by detected collection, and SHA-256 checksum for each exported document.
+2. Store a source manifest with subject key, source file blob SHA, byte length, record counts by detected collection, and SHA-256 checksum for each exported document.
 3. Validate the exported JSON parses and that the seven expected subject keys are present.
 4. Import into a non-production D1 database as draft content.
 5. Read each document back from D1 and compare canonical JSON/checksums to the export.
@@ -60,7 +60,7 @@ Do not rename, normalize, reorder, re-time, or “correct” content during impo
 
 The accompanying `migrations/0001_initial.sql` creates:
 - `subjects`: stable subject identifiers and publication state.
-- `subject_content_versions`: immutable JSON snapshots, source commit and checksum.
+- `subject_content_versions`: immutable JSON snapshots, source file blob SHA and checksum.
 - `admin_audit_log`: append-only record of admin mutations.
 
 A subject's current published version is referenced by `subjects.published_version_id`. Keep historical versions for rollback and audit. The first import is draft-only; publication is a separate action.
