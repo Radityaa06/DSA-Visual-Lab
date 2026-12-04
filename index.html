@@ -4404,18 +4404,26 @@ int main() {
    chooseCompiler();setStatus("Compiler catalogue loaded","ok");
   }catch(e){version.innerHTML='<option value="">Compiler list unavailable</option>';setStatus("Compiler service unavailable","err");output.textContent="Could not load compiler versions. Check your connection and reopen the compiler.\n"+e.message;}
  }
- function standardOption(){
-  if(!currentCompiler||lang.value!=="C++")return "";
+ function selectedCompilerOptions(){
+  if(!currentCompiler)return [];
   const switches=currentCompiler.switches||[];
+  const selected=[];
   for(const sw of switches){
+   if(sw.type==="single"&&sw.default===true)selected.push(sw.name);
    if(sw.type==="select"){
-    const options=sw.options||[];
-    const found=options.find(o=>/c\+\+17|gnu\+\+17/.test((o.name||"")+" "+(o["display-name"]||"")+" "+(o.value||"")));
-    if(found)return sw.name;
+    const opts=sw.options||[];
+    let choice=null;
+    if(lang.value==="C++"&&/std|standard/i.test(sw.name||"")){
+     const wanted=standard.value.replace("c++","");
+     choice=opts.find(o=>new RegExp("(?:gnu\\+\\+|c\\+\\+|C\\+\\+)"+wanted,"i").test([o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ")));
+     if(!choice)choice=opts.find(o=>/default/i.test(String(o.name||"")+" "+String(o["display-name"]||"")));
+    }else choice=opts.find(o=>o.default===true||o.default===o.name);
+    if(choice&&choice.name)selected.push(choice.name);
    }
   }
-  return "";
+  return [...new Set(selected)];
  }
+
  function renderCodeFromLesson(){
   try{
    const scratch=document.createElement("div");
@@ -4445,19 +4453,22 @@ int main() {
   if(!code.value.trim()){setStatus("Editor is empty","err");return;}
   run.disabled=true;run.textContent="Compiling…";setStatus("Compiling and running","busy");output.textContent="Sending source to the isolated compiler sandbox…";
   const payload={compiler:currentCompiler.name,code:code.value,stdin:stdin.value,save:false};
-  if(lang.value==="C++"){const opt=standardOption();if(opt)payload.options=opt+","+standard.value.replace("c++","gnu++");}
+  const selectedOptions=selectedCompilerOptions();
+  if(selectedOptions.length)payload.options=selectedOptions.join(",");
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
   try{
    const res=await fetch("https://wandbox.org/api/compile.json",{method:"POST",mode:"cors",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
    if(!res.ok)throw new Error("Compiler returned HTTP "+res.status);
    const result=await res.json();
    const sections=[];
-   if(result.compiler_output)sections.push("COMPILER OUTPUT\n"+result.compiler_output);
-   if(result.compiler_error)sections.push("COMPILER ERRORS\n"+result.compiler_error);
-   if(result.program_output)sections.push("PROGRAM OUTPUT\n"+result.program_output);
-   if(result.program_error)sections.push("RUNTIME ERRORS\n"+result.program_error);
-   if(!sections.length)sections.push(result.status==="0"?"Program finished successfully with no output.":"The compiler returned no output.");
-   output.textContent=sections.join("\n\n");
+   if(result.compiler_message)sections.push("COMPILER\\n"+result.compiler_message);
+   if(result.compiler_output)sections.push("COMPILER OUTPUT\\n"+result.compiler_output);
+   if(result.compiler_error)sections.push("COMPILER ERRORS\\n"+result.compiler_error);
+   if(result.program_message)sections.push("PROGRAM\\n"+result.program_message);
+   if(result.program_output)sections.push("PROGRAM OUTPUT\\n"+result.program_output);
+   if(result.program_error)sections.push("RUNTIME ERRORS\\n"+result.program_error);
+   if(!sections.length)sections.push(String(result.status)==="0"?"Program finished successfully with no output.":"The compiler returned no output or diagnostic message.");
+   output.textContent=sections.join("\\n\\n");
    const ok=String(result.status)==="0"&&!result.compiler_error&&!result.program_error;
    setStatus(ok?"Finished successfully":"Finished with errors",ok?"ok":"err");
    runtime.textContent=lang.value+" · "+(currentCompiler.version||"")+(result.signal?" · "+result.signal:"");
