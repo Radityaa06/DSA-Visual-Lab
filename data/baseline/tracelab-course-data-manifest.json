@@ -143,5 +143,19 @@
     "nonPositiveTimeRanges": 0,
     "videoRecords": 354,
     "timestampFields": 708
+  },
+  "testImport": {
+    "databaseName": "tracelab-course-test",
+    "databaseId": "d628cec1-396c-4a2a-9384-3b64f467fe49",
+    "region": "APAC",
+    "subjectsImported": 7,
+    "versionsImported": 7,
+    "status": "verified",
+    "allVersionsDraft": true,
+    "exactJsonMatches": 7,
+    "jsonValid": 7,
+    "sha256Matches": 7,
+    "productionChanged": false,
+    "existingDatabaseChanged": false
   }
 }
