@@ -97,10 +97,51 @@ summary{cursor:pointer;font-weight:800;line-height:1.5}
 #content .card{animation:riseIn .25s ease both}@keyframes riseIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .study-hero{padding:20px;border-radius:16px;background:linear-gradient(120deg,var(--soft),var(--panel));border:1px solid var(--line);margin-bottom:14px}.study-kicker{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
 .study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.study-point{padding:14px;border:1px solid var(--line);border-radius:13px}.study-point b{display:block;margin-bottom:5px}.study-point p{margin:0;color:var(--muted);font-size:12px}.study-list{padding-left:19px}.study-list li{margin:7px 0}.exam-q{padding:14px 0;border-bottom:1px solid var(--line)}.exam-tag{padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:9px;font-weight:850}.code-note{font-size:11px;color:var(--muted)}@media(max-width:650px){.study-grid{grid-template-columns:1fr}}
+</style><style id="ux-v4">
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+:root{--bg:#f4f5fb;--panel:#fff;--ink:#172033;--muted:#68738a;--line:#e5e8f1;--accent:#635bdb;--soft:#efefff;--shadow:0 16px 42px rgba(32,39,73,.07)}
+body{font-family:"DM Sans",system-ui,sans-serif;letter-spacing:0}
+h1,h2,h3,.brand,.unithead{font-family:Manrope,"DM Sans",sans-serif;letter-spacing:-.035em}
+pre,code,.mono{font-family:"DM Mono",ui-monospace,monospace}
+.top{display:grid;grid-template-columns:auto minmax(180px,1fr) auto;align-items:center;gap:18px;position:sticky;top:0;z-index:20;box-shadow:0 3px 20px rgba(20,30,60,.035)}
+.topActions{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:112px}
+.topActions select,.topActions button{width:100%;font-size:11px}
+.topActions #labs{padding:7px 10px;border-radius:10px}
+.layout{grid-template-columns:300px minmax(0,1fr)}
+aside{top:76px;height:calc(100vh - 76px);padding:18px 14px}
+.unit{background:var(--panel);border-radius:14px;margin:10px 0;box-shadow:0 4px 16px rgba(20,30,60,.025)}
+.unithead{font-size:12px;padding:12px 12px 8px}
+.topic-groups{padding:0 8px 8px}
+.topic-group{border-top:1px solid var(--line);padding:4px 0}
+.topic-group summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:8px 5px;color:var(--muted);font:800 10px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+.topic-group summary::-webkit-details-marker{display:none}
+.topic-group summary:after{content:"＋";font-size:12px;color:var(--accent)}
+.topic-group[open] summary:after{content:"−"}
+.topic{display:flex;align-items:center;gap:8px;margin:2px 0;padding:8px 9px;border-radius:9px;font-size:12px;cursor:grab;transition:background .15s,transform .15s;color:var(--muted)}
+.topic:active{cursor:grabbing}.topic span{flex:1}.topic.active{background:var(--soft);color:var(--accent);font-weight:700}.topic.dragging{opacity:.35;transform:scale(.98)}.topic.drop-target{outline:1px dashed var(--accent);background:var(--soft)}
+.topic .drag-grip{font-size:13px;opacity:.35;cursor:grab}
+main{max-width:1500px;padding:30px clamp(16px,3vw,44px)}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.15}
+#desc{margin-top:5px}
+.topic-actions{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+.topic-actions button{font-size:11px}
+#labs{font-weight:800}
+#content .card{box-shadow:var(--shadow);border-radius:17px}
+#content .stage{min-height:245px}
+#content .explain{line-height:1.65}
+#content button.primary{box-shadow:0 5px 13px rgba(99,91,219,.18)}
+#content .stat{transition:transform .18s,box-shadow .18s}
+#content .stat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+#content pre{font-size:12px;line-height:1.75;border:1px solid #28334a}
+.tabs{gap:7px;margin:18px 0 20px;padding-bottom:5px}
+.tab{border-radius:10px;padding:9px 13px;font-weight:650}
+.tab.active{box-shadow:inset 0 0 0 1px rgba(99,91,219,.12)}
+@media(max-width:800px){.top{grid-template-columns:1fr auto;gap:8px}.top .search{grid-column:1/-1;grid-row:2}.topActions{min-width:100px}.layout{grid-template-columns:1fr}aside{top:0;height:auto;max-height:42vh;padding:10px}.topic-group{min-width:0}main{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head><body data-theme="light">
-<a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></header>
-<div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div></div><button id="labs" class="primary">Lab Practicals</button></aside>
-<main><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
+<a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
+<div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
+<main><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
 <script>
 const units=[
 ["Unit I · Foundations",["Basic concepts and notations","Time and space complexity","Omega notation","Theta notation","Big O notation","Basic data structures","Array memory representation","Array traversal","Array insertion","Array deletion","Array sorting","Array searching","Array merging","Bubble sort","Insertion sort","Selection sort","Linear search","Binary search"]],
@@ -125,10 +166,42 @@ const labs=[
 ];
 let topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j}))),cur=topics[0],tab="Visualize",done=new Set(),a=[5,1,4,2,8],steps=[],idx=0,timer=null,delay=650,key=4;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function sidebar(){let q=$("#search").value.toLowerCase(),out="";units.forEach((u,i)=>{let t=u[1].map((n,j)=>({n,j})).filter(x=>x.n.toLowerCase().includes(q));if(!t.length)return;let count=t.filter(x=>done.has(i+"-"+x.j)).length;out+=`<section class="unit"><div class="unithead">${u[0]} · ${count}/${u[1].length}</div><div class="progress"><i style="width:${count/u[1].length*100}%"></i></div>${t.map(x=>`<div class="topic ${cur.i===i&&cur.j===x.j?'active':''}" data-i="${i}" data-j="${x.j}"><span>${esc(x.n)}</span><input type="checkbox" ${done.has(i+"-"+x.j)?"checked":""}></div>`).join("")}</section>`});$("#tree").innerHTML=out;let p=Math.round(done.size/topics.length*100);$("#pct").textContent=p+"%";$("#progress").style.width=p+"%"}
-$("#tree").onclick=e=>{let t=e.target.closest(".topic");if(!t)return;let i=+t.dataset.i,j=+t.dataset.j;if(e.target.type==="checkbox"){let k=i+"-"+j;e.target.checked?done.add(k):done.delete(k);sidebar();return}cur=topics.find(x=>x.i===i&&x.j===j);stop();render()};
-$("#search").oninput=sidebar;$("#theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="dark"?"light":"dark";$("#theme").textContent=document.body.dataset.theme==="dark"?"☀":"☾"};
-const pseudo={"Bubble sort":["for each pass i","for j = 0 to n-i-2","compare A[j] and A[j+1]","if A[j] > A[j+1]","swap adjacent values","end if","fix final item"],"Insertion sort":["for i = 1 to n-1","key = A[i]","j = i-1","while j >= 0 and A[j] > key","shift A[j] right","j = j-1","place key at A[j+1]"],"Selection sort":["for i = 0 to n-2","min = i","for j = i+1 to n-1","if A[j] < A[min], min = j","swap A[i] and A[min]","end loop","fix A[i]"],"Linear search":["i = 0","while i < n","inspect A[i]","if A[i] == key return i","i++","return not found"],"Binary search":["low=0; high=n-1","while low <= high","mid=(low+high)/2","if A[mid]==key return mid","if A[mid]<key low=mid+1","else high=mid-1","return not found"]};
+function groupName(unitIndex,name){
+ const n=name.toLowerCase();
+ if(unitIndex===0){if(/basic concepts|notations|time and space|omega|theta|big o|basic data structures/.test(n))return "Foundations & analysis";if(/array/.test(n))return "Arrays & operations";if(/sort/.test(n))return "Sorting algorithms";if(/search/.test(n))return "Searching algorithms";return "Foundations";}
+ if(unitIndex===1)return /header|two-way|doubly/.test(n)?"Header & doubly lists": "Singly linked lists";
+ if(unitIndex===2)return /queue|deque|priority/.test(n)?"Queues & variants":/polish|expression/.test(n)?"Expressions": "Stacks";
+ if(unitIndex===3)return /tree|bst|traversal/.test(n)?"Trees & BST":/hanoi|recurs/.test(n)?"Recursion": "Recursive sorting";
+ if(unitIndex===4)return /hash|probing/.test(n)?"Hashing & collision handling":"Heaps";
+ return /dijkstra|bellman|floyd/.test(n)?"Shortest-path algorithms":"Graph traversal & representation";
+}
+function sidebar(){
+ let q=$("#search").value.toLowerCase(),out="";
+ units.forEach((u,i)=>{
+  let visible=u[1].map((name,j)=>({name,j})).filter(x=>x.name.toLowerCase().includes(q));
+  if(!visible.length)return;
+  let count=visible.filter(x=>done.has(i+"-"+x.j)).length;
+  let groups={};visible.forEach(x=>(groups[groupName(i,x.name)]??=[]).push(x));
+  out+='<section class="unit"><div class="unithead">'+u[0]+' · '+count+'/'+visible.length+'</div><div class="progress"><i style="width:'+count/visible.length*100+'%"></i></div><div class="topic-groups">';
+  Object.entries(groups).forEach(([g,items],gi)=>{
+   out+='<details class="topic-group" '+(q||gi===0?'open':'')+'><summary>'+g+' <span>'+items.length+'</span></summary>';
+   items.forEach(x=>{let active=cur.i===i&&cur.j===x.j;out+='<div class="topic '+(active?'active':'')+'" draggable="true" data-i="'+i+'" data-j="'+x.j+'" title="Drag to reorder within this unit"><span class="drag-grip">⠿</span><span>'+esc(x.name)+'</span>'+(done.has(i+"-"+x.j)?'<span aria-label="Completed">✓</span>':'')+'</div>'});
+   out+='</details>';
+  });
+  out+='</div></section>';
+ });
+ $("#tree").innerHTML=out;
+ let p=Math.round(done.size/topics.length*100);$("#pct").textContent=p+"%";$("#progress").style.width=p+"%";
+}
+let dragTopic=null;
+$("#tree").addEventListener("dragstart",e=>{const t=e.target.closest(".topic");if(!t)return;dragTopic=t;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",t.dataset.j);t.classList.add("dragging")});
+$("#tree").addEventListener("dragover",e=>{const t=e.target.closest(".topic");if(!t||!dragTopic||t.dataset.i!==dragTopic.dataset.i)return;e.preventDefault();t.classList.add("drop-target")});
+$("#tree").addEventListener("dragleave",e=>e.target.closest(".topic")?.classList.remove("drop-target"));
+$("#tree").addEventListener("drop",e=>{const t=e.target.closest(".topic");if(!t||!dragTopic||t.dataset.i!==dragTopic.dataset.i)return;e.preventDefault();const unit=units[+t.dataset.i][1],from=+dragTopic.dataset.j,to=+t.dataset.j;if(from!==to){const moved=unit.splice(from,1)[0];unit.splice(to,0,moved);cur=topics.find(x=>x.i===+t.dataset.i&&x.name===moved);topics=units.flatMap((u,i)=>u[1].map((name,j)=>({name,i,j})));}dragTopic=null;sidebar();render()});
+$("#tree").addEventListener("dragend",()=>{dragTopic=null;$("#tree").querySelectorAll(".topic").forEach(x=>x.classList.remove("dragging","drop-target"))});
+$("#tree").onclick=e=>{let t=e.target.closest(".topic");if(!t)return;cur=topics.find(x=>x.i===+t.dataset.i&&x.j===+t.dataset.j);stop();tab="Visualize";render()};
+$("#search").oninput=sidebar;
+$("#theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="dark"?"light":"dark";$("#theme").textContent=document.body.dataset.theme==="dark"?"☀":"☾"};
 function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,mark=[],done=[]){s.push({a:A.slice(),line,msg,mark,done,cmp,sw})}put(0,"Initial state is captured.");if(name==="Bubble sort"||name==="Insertion sort"||name==="Selection sort"){if(name==="Bubble sort"){for(let i=0;i<A.length;i++){for(let j=0;j<A.length-i-1;j++){cmp++;put(2,`Compare ${A[j]} and ${A[j+1]}.`,[j,j+1]);if(A[j]>A[j+1]){[A[j],A[j+1]]=[A[j+1],A[j]];sw++;put(4,"Swap adjacent values.",[j,j+1])}}put(6,"One value is now fixed.",[],[A.length-i-1])}}else if(name==="Insertion sort"){for(let i=1;i<A.length;i++){let k=A[i],j=i-1;put(1,`Select key ${k}.`,[i]);while(j>=0){cmp++;put(3,`Compare ${k} with ${A[j]}.`,[j,i]);if(A[j]>k){A[j+1]=A[j];sw++;put(4,"Shift larger value right.",[j,j+1]);j--}else break}A[j+1]=k;put(6,"Insert key into sorted prefix.",[j+1])}}else{for(let i=0;i<A.length-1;i++){let m=i;for(let j=i+1;j<A.length;j++){cmp++;put(2,`Compare ${A[m]} and ${A[j]}.`,[m,j]);if(A[j]<A[m])m=j}if(m!==i){[A[i],A[m]]=[A[m],A[i]];sw++;put(4,"Move minimum into place.",[i,m])}put(6,"Fix this position.",[],[i])}}}else if(name==="Linear search"||name==="Binary search"){if(name==="Binary search")A.sort((x,y)=>x-y);let l=0,r=A.length-1;while(l<=r){let m=name==="Binary search"?Math.floor((l+r)/2):l;cmp++;put(2,`Inspect index ${m}, value ${A[m]}.`,[l,m,r]);if(A[m]===key){put(4,`Found ${key} at index ${m}.`,[m],[m]);break}if(name==="Binary search"){if(A[m]<key)l=m+1;else r=m-1}else l++}}put(99,"Trace complete.",[],A.map((_,i)=>i));return s}
 function stop(){if(timer)clearInterval(timer);timer=null}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
@@ -814,9 +887,14 @@ const practicalKeys=["array","search","sort","linked","doubly","stack","queue","
 c.innerHTML='<div class="card"><h3>CSE205 lab practicals</h3><p class="muted">Programs are formatted with indentation and comments for easier reading. Review the aim, algorithm and sample output for each experiment.</p>'+labs.map((p,i)=>'<details><summary>'+ (i+1)+'. '+esc(p[0])+' — '+esc(p[1])+'</summary><p><b>Aim:</b> '+esc(p[1])+'</p><p><b>Algorithm:</b> '+esc(p[2])+'</p><b>C++17 program</b><pre>'+esc(cppExamples[practicalKeys[i]])+'</pre><p><b>Sample I/O:</b> '+esc(p[4])+'</p><button data-copy="'+i+'">Copy program</button></details>').join("")+'</div>';
 c.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(cppExamples[practicalKeys[+b.dataset.copy]]).then(()=>b.textContent="Copied"));
 }
-function content(){let c=$("#content");if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c)}
-function render(){sidebar();$("#crumb").textContent="CSE205 / "+units[cur.i][0];$("#title").textContent=cur.name;$("#desc").textContent="Syllabus topic · interactive study module";$("#tabs").innerHTML=["Visualize","Learn","Pseudocode","Code","Complexity","Practice"].map(t=>`<button class="tab ${t===tab?'active':''}" data-t="${t}">${t}</button>`).join("");$("#tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab))}};content()}
-$("#labs").onclick=()=>{stop();labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent="CSE205 practical experiments and sample programs."};
+function hasPseudocode(name){
+ const n=name.toLowerCase();
+ return /array traversal|array insertion|array deletion|array merging|bubble sort|insertion sort|selection sort|linear search|binary search|linked list traversal|linked list insertion|linked list deletion|stack|push and pop|polish notation|expression evaluation|expression transformation|queue|priority queue|deque|recursion|tower of hanoi|merge sort|quick sort|binary search tree|bst searching|bst insertion|bst deletion|inorder traversal|preorder traversal|postorder traversal|heap|hash|graph traversal|breadth-first|depth-first|dijkstra|bellman|floyd-warshall/.test(n);
+}
+function content(){let c=$("#content");if(tab==="Pseudocode"&&!hasPseudocode(cur.name))tab="Visualize";if(tab==="Visualize")visual(c);if(tab==="Learn")learn(c);if(tab==="Pseudocode")pseudoView(c);if(tab==="Code")codeView(c);if(tab==="Complexity")complexity(c);if(tab==="Practice")practice(c)}
+function render(){sidebar();$("#crumb").textContent="CSE205 / "+units[cur.i][0];$("#title").textContent=cur.name;$("#desc").textContent="Syllabus topic · interactive study module";$("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";$("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";$("#tabs").innerHTML=["Visualize","Learn",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice"].map(t=>`<button class="tab ${t===tab?'active':''}" data-t="${t}">${t}</button>`).join("");$("#tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab))}};content()}
+$("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent="CSE205 practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent=""};
+$("#markDone").onclick=()=>{let k=cur.i+"-"+cur.j;done.has(k)?done.delete(k):done.add(k);sidebar();$("#topicState").textContent=done.has(k)?"Completed":"Not completed";$("#markDone").textContent=done.has(k)?"↶ Mark incomplete":"✓ Mark topic complete"};
 document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();timer?stop():$("#play")?.click()}if(e.key==="ArrowRight"&&steps.length)go(idx+1);if(e.key==="ArrowLeft"&&steps.length)go(idx-1)});
 sidebar();render();
 </script></body></html>
