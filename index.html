@@ -736,31 +736,53 @@ function renderHashModule(c,n){
 }
 
 function renderGraphModule(c,n){
-  const edges=[[0,1,2],[0,2,4],[1,3,3],[2,3,1],[2,4,5],[3,4,2]];
-  const adj=[[1,2],[0,3],[0,3,4],[1,2,4],[2,3]];
-  const algo=n.includes("depth")||n.includes("dfs")?"DFS":n.includes("dijkstra")?"Dijkstra":n.includes("bellman")?"Bellman-Ford":n.includes("floyd")?"Floyd-Warshall":"BFS";
-  const pos=[[50,10],[20,40],[80,40],[35,80],[70,80]];
-  let explanation="",order=[];
+ const algo=n.includes("dijkstra")?"Dijkstra":n.includes("bellman")?"Bellman-Ford":n.includes("floyd")?"Floyd-Warshall":n.includes("depth")||n.includes("dfs")?"DFS":"BFS";
+ const defaults=[[0,1,2],[0,2,4],[1,3,3],[2,3,1],[2,4,5],[3,4,2]];
+ const parseEdges=value=>value.split(",").map(part=>{const m=part.trim().match(/^(\d+)\s*-\s*(\d+)\s*:\s*(-?\d+)$/);return m?{u:Number(m[1]),v:Number(m[2]),w:Number(m[3])}:null}).filter(Boolean);
+ c.innerHTML=visualShell("Graph algorithm workbench","Edit weighted edges, select a source and inspect each traversal or shortest-path decision.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+algo.toUpperCase()+'</span><span class="muted">5 vertices · editable edge list</span></div><div id="graphTrace"></div><div class="viz-panel"><h4>Graph input</h4><div class="row"><input id="graphEdges" style="min-width:250px" value="'+defaults.map(e=>e[0]+"-"+e[1]+":"+e[2]).join(", ")+'" aria-label="Graph edge list"><select id="graphSource"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select><label class="muted"><input id="graphDirected" type="checkbox"> Directed</label><button id="graphRun" class="primary">Run '+algo+'</button><button id="graphReset">Reset</button></div><small class="muted">Format: 0-1:4, 1-2:7. Vertices are numbered 0–4. Dijkstra requires non-negative weights.</small></div></div>',"");
+ const renderer=f=>{
+  const pos=[[50,9],[17,35],[83,35],[29,76],[71,76]];
+  const edgeSvg=f.edges.map(e=>{const active=f.activeEdge&&((f.activeEdge[0]===e.u&&f.activeEdge[1]===e.v)||(f.activeEdge[0]===e.v&&f.activeEdge[1]===e.u));return '<line x1="'+pos[e.u][0]+'" y1="'+pos[e.u][1]+'" x2="'+pos[e.v][0]+'" y2="'+pos[e.v][1]+'" stroke="'+(active?'var(--amber)':'var(--line)')+'" stroke-width="'+(active?1.6:.8)+'"/><text x="'+((pos[e.u][0]+pos[e.v][0])/2)+'" y="'+((pos[e.u][1]+pos[e.v][1])/2-1)+'" text-anchor="middle" font-size="3.5" fill="var(--muted)">'+e.w+'</text>'}).join("");
+  const nodes=pos.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6.5" fill="'+(f.current===i?'var(--amber)':f.visited.includes(i)?'var(--green)':'var(--accent)')+'" stroke="var(--panel)" stroke-width="1.2"/><text x="'+p[0]+'" y="'+(p[1]+2)+'" text-anchor="middle" font-size="5" fill="white">'+i+'</text>').join("");
+  const svg='<svg viewBox="0 0 100 88" class="viz-graph-svg">'+edgeSvg+nodes+'</svg>';
+  let lower="";
+  if(f.dist)lower='<div class="viz-distance-grid">'+f.dist.map((d,i)=>'<div class="viz-distance"><small>d('+i+')</small><b>'+(Number.isFinite(d)?d:"∞")+'</b></div>').join("")+'</div>';
+  if(f.matrix)lower='<div style="overflow:auto"><table><tr><th></th>'+f.matrix.map((_,i)=>'<th>'+i+'</th>').join("")+'</tr>'+f.matrix.map((row,i)=>'<tr><th>'+i+'</th>'+row.map(v=>'<td>'+(!Number.isFinite(v)?"∞":v)+'</td>').join("")+'</tr>').join("")+'</table></div>';
+  return '<div class="viz-stage" style="display:block;min-height:235px">'+svg+'</div><div class="viz-message">'+esc(f.message)+'</div>'+lower+vizStats([["Vertices",5],["Edges",f.edges.length],["Visited / settled",f.visited.length],["Step",f.stepLabel]]);
+ };
+ const defaultFrame=()=>({edges:defaults.map(e=>({u:e[0],v:e[1],w:e[2]})),current:null,visited:[],activeEdge:null,dist:null,matrix:null,stepLabel:"READY",message:"Sample graph loaded. Edit the edge list and run the algorithm."});
+ const loadDefault=()=>timelinePanel($("#graphTrace"),[defaultFrame()],renderer);
+ $("#graphRun").onclick=()=>{
+  const edges=parseEdges($("#graphEdges").value),source=Number($("#graphSource").value),directed=$("#graphDirected").checked;
+  if(!edges.length)return alert("Enter edges like 0-1:4, 1-2:7.");
+  if(edges.some(e=>e.u<0||e.u>4||e.v<0||e.v>4||e.u===e.v))return alert("Use different vertices numbered 0 through 4.");
+  if(algo==="Dijkstra"&&edges.some(e=>e.w<0))return alert("Dijkstra requires non-negative weights. Use Bellman-Ford for negative edges.");
+  const adj=Array.from({length:5},()=>[]),allEdges=[];
+  edges.forEach(e=>{adj[e.u].push({v:e.v,w:e.w});allEdges.push(e);if(!directed){adj[e.v].push({v:e.u,w:e.w});allEdges.push({u:e.v,v:e.u,w:e.w})}});
+  const frames=[],snap=(message,current=null,visited=[],activeEdge=null,dist=null,matrix=null,stepLabel="")=>frames.push({message,current,visited:visited.slice(),activeEdge,dist:dist?dist.slice():null,matrix:matrix?matrix.map(row=>row.slice()):null,edges,stepLabel});
   if(algo==="BFS"||algo==="DFS"){
-    let seen=new Set();if(algo==="DFS"){function dfs(v){seen.add(v);order.push(v);adj[v].forEach(w=>{if(!seen.has(w))dfs(w)})}dfs(0)}else{let q=[0];seen.add(0);while(q.length){let v=q.shift();order.push(v);adj[v].forEach(w=>{if(!seen.has(w)){seen.add(w);q.push(w)}})}}
-    explanation="Visit order from vertex 0: "+order.join(" → ");
+   const visited=[],seen=new Set();snap("Start at vertex "+source+". Mark it discovered.",source,[]);
+   if(algo==="BFS"){const queue=[source];seen.add(source);while(queue.length){const u=queue.shift();visited.push(u);snap("Dequeue "+u+" and visit it. Queue: ["+queue.join(", ")+"]",u,visited.slice());for(const e of adj[u])if(!seen.has(e.v)){seen.add(e.v);queue.push(e.v);snap("Discover neighbour "+e.v+" from "+u+" and enqueue it.",e.v,visited.slice(),[u,e.v])}}}
+   else{function dfs(u){seen.add(u);visited.push(u);snap("Enter DFS("+u+"). Mark "+u+" visited.",u,visited.slice());for(const e of adj[u]){snap("Inspect edge "+u+" → "+e.v+".",u,visited.slice(),[u,e.v]);if(!seen.has(e.v))dfs(e.v)}snap("Return from vertex "+u+".",u,visited.slice())}dfs(source)}
+   snap("Traversal complete. Visit order: "+visited.join(" → "),null,visited);
   }else if(algo==="Dijkstra"){
-    let d=[0,Infinity,Infinity,Infinity,Infinity],prev=[null,null,null,null,null],used=new Set(),log=[];
-    for(let z=0;z<5;z++){let v=-1;for(let i=0;i<5;i++)if(!used.has(i)&&(v<0||d[i]<d[v]))v=i;if(v<0||d[v]===Infinity)break;used.add(v);log.push("Settle "+v+" at distance "+d[v]);edges.forEach(([a,b,w])=>{if(a===v&&!used.has(b)&&d[a]+w<d[b]){d[b]=d[a]+w;prev[b]=a}if(b===v&&!used.has(a)&&d[b]+w<d[a]){d[a]=d[b]+w;prev[a]=b}})}
-    explanation="Shortest distances from 0: "+d.join(", ")+". "+log.join(" · ");
+   const dist=Array(5).fill(Infinity),visited=[];dist[source]=0;snap("Initialize source distance to 0 and all others to ∞.",null,visited,null,dist);
+   for(let pass=0;pass<5;pass++){let u=-1;for(let i=0;i<5;i++)if(!visited.includes(i)&&(u<0||dist[i]<dist[u]))u=i;if(u<0||!Number.isFinite(dist[u]))break;visited.push(u);snap("Settle the unvisited vertex with the smallest tentative distance: "+u+".",u,visited,null,dist);for(const e of adj[u]){const candidate=dist[u]+e.w;snap("Relax "+u+" → "+e.v+": "+dist[u]+" + "+e.w+" = "+candidate+".",u,visited,[u,e.v],dist);if(candidate<dist[e.v]){dist[e.v]=candidate;snap("Update distance to vertex "+e.v+" to "+candidate+".",e.v,visited,[u,e.v],dist)}}}
+   snap("Dijkstra complete. Distances from "+source+": "+dist.map(x=>Number.isFinite(x)?x:"∞").join(", ")+".",null,visited,null,dist);
   }else if(algo==="Bellman-Ford"){
-    let d=[0,Infinity,Infinity,Infinity,Infinity],log=[];for(let i=0;i<4;i++){let changed=false;edges.forEach(([a,b,w])=>{if(d[a]+w<d[b]){d[b]=d[a]+w;changed=true}if(d[b]+w<d[a]){d[a]=d[b]+w;changed=true}});log.push("Pass "+(i+1)+": "+d.join(", "));if(!changed)break}
-    explanation="Distances from 0 after edge relaxations: "+d.join(", ")+". "+log.join(" · ");
+   const dist=Array(5).fill(Infinity);dist[source]=0;snap("Initialize source distance to 0 and all others to ∞.",null,[],null,dist);
+   for(let p=1;p<=4;p++){let changed=false;for(const e of allEdges){if(!Number.isFinite(dist[e.u]))continue;const candidate=dist[e.u]+e.w;snap("Pass "+p+": inspect "+e.u+" → "+e.v+". Candidate = "+candidate+".",e.u,[],[e.u,e.v],dist);if(candidate<dist[e.v]){dist[e.v]=candidate;changed=true;snap("Relax the edge. Distance to "+e.v+" becomes "+candidate+".",e.v,[],[e.u,e.v],dist)}}if(!changed){snap("No distance changed in this pass; early exit is safe.",null,[],null,dist);break}}
+   const neg=allEdges.some(e=>Number.isFinite(dist[e.u])&&dist[e.u]+e.w<dist[e.v]);snap(neg?"Reachable negative-weight cycle detected.":"Bellman–Ford complete. No reachable negative cycle.",null,[],null,dist);
   }else{
-    let d=Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>i===j?0:Infinity));edges.forEach(([a,b,w])=>{d[a][b]=w;d[b][a]=w});
-    for(let k=0;k<5;k++)for(let i=0;i<5;i++)for(let j=0;j<5;j++)d[i][j]=Math.min(d[i][j],d[i][k]+d[k][j]);
-    explanation="All-pairs shortest-distance matrix (rows/columns 0–4): "+d.map(row=>row.map(x=>x===Infinity?"∞":x).join("  ")).join(" | ");
+   const matrix=Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>i===j?0:Infinity));allEdges.forEach(e=>matrix[e.u][e.v]=Math.min(matrix[e.u][e.v],e.w));snap("Initialize direct-edge distances; missing edges are ∞.",null,[],null,null,matrix);
+   for(let k=0;k<5;k++){for(let i=0;i<5;i++)for(let j=0;j<5;j++)if(Number.isFinite(matrix[i][k])&&Number.isFinite(matrix[k][j])&&matrix[i][k]+matrix[k][j]<matrix[i][j]){matrix[i][j]=matrix[i][k]+matrix[k][j];snap("Using vertex "+k+" as an intermediate improves d("+i+","+j+") to "+matrix[i][j]+".",k,[],[i,j],null,matrix,"k = "+k)}snap("Finished intermediate vertex "+k+".",k,[],null,null,matrix,"k = "+k)}
+   snap("Floyd–Warshall complete. The matrix contains all-pairs shortest distances.",null,[],null,null,matrix);
   }
-  const svg='<svg viewBox="0 0 100 100" style="width:100%;max-height:260px">'+edges.map(([u,v,w])=>'<line x1="'+pos[u][0]+'" y1="'+pos[u][1]+'" x2="'+pos[v][0]+'" y2="'+pos[v][1]+'" stroke="var(--muted)" stroke-width="1.2"/><text x="'+((pos[u][0]+pos[v][0])/2)+'" y="'+((pos[u][1]+pos[v][1])/2)+'" font-size="5" fill="var(--ink)">'+w+'</text>').join("")+pos.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="var(--accent)"/><text x="'+p[0]+'" y="'+(p[1]+2)+'" text-anchor="middle" font-size="6" fill="white">'+i+'</text>').join("")+'</svg>';
-  c.innerHTML=visualShell("Weighted graph · "+algo,"Five vertices, undirected positive weighted edges. The selected algorithm is actually executed on this graph.",svg+'<div class="explain" id="graphStatus">'+explanation+'</div>',moduleButtons('<button id="graphStep" class="primary">Show algorithm result</button><button id="graphReset">Reset</button>'));
-  $("#graphStep").onclick=()=>$("#graphStatus").textContent=explanation;
-  $("#graphReset").onclick=()=>$("#graphStatus").textContent="Start vertex 0. "+explanation;
-}function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
+  timelinePanel($("#graphTrace"),frames,renderer);
+ };
+ $("#graphReset").onclick=loadDefault;loadDefault();
+}
+function load(b){stop();a=b;steps=build(a,cur.name);idx=0;content()}
 function learn(c){
  const n=cur.name.toLowerCase(),g=(()=>{
  if(/omega|theta|big o|complexity|notations|time and space/.test(n))return["Algorithm analysis measures how time and memory grow with input size.",["Big-O is an asymptotic upper bound.","Omega is an asymptotic lower bound.","Theta is a tight bound when both bounds match.","Analyse best, average and worst cases separately.","Auxiliary space excludes the input but includes recursion stack.","Time-space trade-off exchanges memory for execution work."],["Choose n as input size.","Count dominant operations.","Form T(n) or S(n).","Drop constants and lower-order terms.","State assumptions and case."],["Big-O is not exact running time.","Do not omit recursion-stack space."]];
