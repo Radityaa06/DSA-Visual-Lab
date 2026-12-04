@@ -223,6 +223,14 @@ button,.tab,
 #tabs .tab:hover{background:transparent!important;color:var(--text)!important}
 #tabs .tab.active{color:var(--accent)!important;font-weight:600!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
 @media(max-width:560px){#tabs.tabs{gap:14px!important;margin:13px 0!important}#tabs .tab{font-size:11px!important}}
+</style><style id="sidebar-functionality-v12">
+#tree .topic-group>.topic{appearance:none!important;-webkit-appearance:none!important;width:calc(100% - 14px)!important;font:inherit!important;font-family:"Inter","Avenir Next","Segoe UI",sans-serif!important;font-size:12px!important;font-weight:400!important;line-height:1.45!important;text-align:left!important;cursor:pointer!important}
+#tree .topic-group>.topic.active{font-weight:550!important}
+#tree .topic-group>.topic:focus-visible,#tree .topic-group>summary:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+#tree .topic-group>summary{cursor:pointer!important}
+#tree .empty-topics{padding:14px;color:var(--muted);font-size:12px}
+#tree .topic-complete{flex:0 0 auto;color:var(--green);font-weight:650}
+#tree .unithead{user-select:none}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
@@ -261,24 +269,41 @@ function groupName(unitIndex,name){
  return /dijkstra|bellman|floyd/.test(n)?"Shortest-path algorithms":"Graph traversal & representation";
 }
 function sidebar(){
- let q=$("#search").value.toLowerCase(),out="";
+ const q=$("#search").value.trim().toLocaleLowerCase();
+ let out="",shown=0;
  units.forEach((u,i)=>{
-  let visible=u[1].map((name,j)=>({name,j})).filter(x=>x.name.toLowerCase().includes(q));
+  const all=u[1].map((name,j)=>({name,j}));
+  const visible=all.filter(x=>x.name.toLocaleLowerCase().includes(q));
   if(!visible.length)return;
-  let count=visible.filter(x=>done.has(i+"-"+x.j)).length;
-  let groups={};visible.forEach(x=>(groups[groupName(i,x.name)]??=[]).push(x));
-  out+='<section class="unit"><div class="unithead">'+u[0]+' · '+count+'/'+visible.length+'</div><div class="progress"><i style="width:'+count/visible.length*100+'%"></i></div><div class="topic-groups">';
+  shown+=visible.length;
+  const completed=all.filter(x=>done.has(i+"-"+x.j)).length;
+  const groups={};
+  visible.forEach(x=>(groups[groupName(i,x.name)]??=[]).push(x));
+  out+='<section class="unit" data-unit="'+i+'"><div class="unithead">'+esc(u[0])+' · '+completed+'/'+all.length+'</div><div class="progress" aria-label="Unit completion"><i style="width:'+(completed/all.length*100)+'%"></i></div><div class="topic-groups">';
   Object.entries(groups).forEach(([g,items],gi)=>{
-   out+='<details class="topic-group" '+(q||gi===0?'open':'')+'><summary>'+g+' <span>'+items.length+'</span></summary>';
-   items.forEach(x=>{let active=cur.i===i&&cur.j===x.j;out+='<div class="topic '+(active?'active':'')+'" data-i="'+i+'" data-j="'+x.j+'"><span>'+esc(x.name)+'</span>'+(done.has(i+"-"+x.j)?'<span aria-label="Completed">✓</span>':'')+'</div>'});
+   const groupCompleted=items.filter(x=>done.has(i+"-"+x.j)).length;
+   out+='<details class="topic-group" '+(q||gi===0?'open':'')+'><summary>'+esc(g)+' <span>'+groupCompleted+'/'+items.length+'</span></summary>';
+   items.forEach(x=>{
+    const active=cur.i===i&&cur.j===x.j,complete=done.has(i+"-"+x.j);
+    out+='<button type="button" class="topic '+(active?'active':'')+'" data-i="'+i+'" data-j="'+x.j+'" aria-current="'+(active?'page':'false')+'" aria-pressed="'+active+'"><span>'+esc(x.name)+'</span>'+(complete?'<span class="topic-complete" aria-label="Completed">✓</span>':'')+'</button>';
+   });
    out+='</details>';
   });
   out+='</div></section>';
  });
- $("#tree").innerHTML=out;
- let p=Math.round(done.size/topics.length*100);$("#pct").textContent=p+"%";$("#progress").style.width=p+"%";
+ $("#tree").innerHTML=out||'<div class="empty-topics">No matching topics. Try a different search.</div>';
+ const p=Math.round(done.size/topics.length*100);
+ $("#pct").textContent=p+"%";
+ $("#progress").style.width=p+"%";
+ $("#progress").parentElement.setAttribute("aria-label","Course completion "+p+" percent");
 }
-$("#tree").onclick=e=>{let t=e.target.closest(".topic");if(!t)return;cur=topics.find(x=>x.i===+t.dataset.i&&x.j===+t.dataset.j);stop();tab="Visualize";render()};
+$("#tree").onclick=e=>{
+ const t=e.target.closest("button.topic");
+ if(!t||!$("#tree").contains(t))return;
+ const next=topics.find(x=>x.i===Number(t.dataset.i)&&x.j===Number(t.dataset.j));
+ if(!next)return;
+ cur=next;stop();tab="Visualize";idx=0;steps=[];render();
+};
 $("#search").oninput=sidebar;
 $("#theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="dark"?"light":"dark";$("#theme").textContent=document.body.dataset.theme==="dark"?"☀":"☾"};
 function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,mark=[],done=[]){s.push({a:A.slice(),line,msg,mark,done,cmp,sw})}put(0,"Initial state is captured.");if(name==="Bubble sort"||name==="Insertion sort"||name==="Selection sort"){if(name==="Bubble sort"){for(let i=0;i<A.length;i++){for(let j=0;j<A.length-i-1;j++){cmp++;put(2,`Compare ${A[j]} and ${A[j+1]}.`,[j,j+1]);if(A[j]>A[j+1]){[A[j],A[j+1]]=[A[j+1],A[j]];sw++;put(4,"Swap adjacent values.",[j,j+1])}}put(6,"One value is now fixed.",[],[A.length-i-1])}}else if(name==="Insertion sort"){for(let i=1;i<A.length;i++){let k=A[i],j=i-1;put(1,`Select key ${k}.`,[i]);while(j>=0){cmp++;put(3,`Compare ${k} with ${A[j]}.`,[j,i]);if(A[j]>k){A[j+1]=A[j];sw++;put(4,"Shift larger value right.",[j,j+1]);j--}else break}A[j+1]=k;put(6,"Insert key into sorted prefix.",[j+1])}}else{for(let i=0;i<A.length-1;i++){let m=i;for(let j=i+1;j<A.length;j++){cmp++;put(2,`Compare ${A[m]} and ${A[j]}.`,[m,j]);if(A[j]<A[m])m=j}if(m!==i){[A[i],A[m]]=[A[m],A[i]];sw++;put(4,"Move minimum into place.",[i,m])}put(6,"Fix this position.",[],[i])}}}else if(name==="Linear search"||name==="Binary search"){if(name==="Binary search")A.sort((x,y)=>x-y);let l=0,r=A.length-1;while(l<=r){let m=name==="Binary search"?Math.floor((l+r)/2):l;cmp++;put(2,`Inspect index ${m}, value ${A[m]}.`,[l,m,r]);if(A[m]===key){put(4,`Found ${key} at index ${m}.`,[m],[m]);break}if(name==="Binary search"){if(A[m]<key)l=m+1;else r=m-1}else l++}}put(99,"Trace complete.",[],A.map((_,i)=>i));return s}
