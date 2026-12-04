@@ -4472,11 +4472,18 @@ int main() {
   document.body.appendChild(scratch);
   try{
    if(typeof codeView==="function")codeView(scratch);
+   const lines=[...scratch.querySelectorAll("pre .code-line")];
+   if(lines.length)return lines.map(line=>{
+    const copy=line.cloneNode(true);
+    copy.querySelectorAll(".line-no").forEach(number=>number.remove());
+    return copy.textContent.replace(/\\u00a0/g," ");
+   }).join("\\n");
    const pre=scratch.querySelector("pre code")||scratch.querySelector("pre");
    return pre?pre.textContent:"";
   }catch(_e){return "";}
   finally{scratch.remove();}
  }
+
  function openCompiler(){
   overlay.classList.add("open");open.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";
   if(!compilers.length)loadCompilers();
