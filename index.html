@@ -493,65 +493,94 @@ function visualShell(title,description,body,controls){
 }
 function moduleButtons(items){return '<div class="row" style="margin-top:12px">'+items+'</div>'}
 function renderArrayModule(c,n){
-  const sortName=n.includes("insertion sort")?"Insertion sort":n.includes("selection sort")?"Selection sort":n.includes("merge sort")?"Merge sort":n.includes("quick sort")?"Quick sort":n.includes("heap sort")?"Heap sort":"Bubble sort";
-  const searchName=n.includes("binary")?"Binary search":"Linear search";
-  const mode=/sort/.test(n)?"sort":/search/.test(n)?"search":n.includes("deletion")?"delete":n.includes("insertion")?"insert":"array";
-  if(!window.__arrayModel)window.__arrayModel=[8,3,5,1,9];
-  const values=window.__arrayModel;
-  let display=values.map((v,i)=>'<div class="stat" style="min-width:48px;text-align:center"><b>'+v+'</b><small>index '+i+'</small></div>').join("");
-  let operation=mode==="sort"?'<button id="runSort" class="primary">Run '+sortName+'</button>':mode==="search"?'<input id="arrayKey" type="number" value="5" placeholder="Search key"><button id="runSearch" class="primary">Run '+searchName+'</button>':mode==="insert"||mode==="delete"?'<input id="arrayValue" type="number" placeholder="Value"><input id="arrayIndex" type="number" min="0" placeholder="Index"><button id="arrayApply" class="primary">'+(mode==="insert"?"Insert at index":"Delete at index")+'</button>':'<button id="arrayTraverse" class="primary">Traverse array</button><button id="arrayMerge" >Merge example</button>';
-  c.innerHTML=visualShell("Array / "+(mode==="sort"?sortName:mode==="search"?searchName:cur.name),"Index-based contiguous storage · edit the data and run the operation.",'<div class="row" style="margin:16px 0">'+display+'</div><div class="explain" id="arrayStatus">Each cell stores one value. Indexing starts at 0; valid indices are 0 to '+(values.length-1)+'.</div><div class="row" style="margin-top:12px"><input id="arrayData" value="'+values.join(",")+'" aria-label="Array values"><button id="arraySet">Set array</button></div>',moduleButtons(operation+'<button id="arrayReset">Reset example</button>'));
-  const status=$("#arrayStatus");
-  $("#arraySet").onclick=()=>{let p=$("#arrayData").value.split(",").map(x=>Number(x.trim()));if(!p.length||p.length>12||p.some(x=>!Number.isFinite(x)))return alert("Enter up to 12 comma-separated numbers.");window.__arrayModel=p;renderArrayModule(c,n)};
-  $("#arrayReset").onclick=()=>{window.__arrayModel=[8,3,5,1,9];renderArrayModule(c,n)};
-  function showTrace(trace,label){
-    window.__arrayTrace={trace,label,index:0,playing:false};
-    const host=$("#arrayStatus");
-    function paint(){
-      const tr=window.__arrayTrace,frame=tr.trace[tr.index];
-      host.innerHTML='<div class="row" style="justify-content:space-between"><b>'+esc(tr.label)+' · Step '+(tr.index+1)+' / '+tr.trace.length+'</b><span class="muted">Comparisons: '+frame.comparisons+' · Moves: '+frame.moves+'</span></div><div class="row" style="align-items:end;gap:6px;min-height:150px;margin:12px 0">'+frame.values.map((v,i)=>'<div style="flex:1;max-width:72px;text-align:center"><div style="height:'+Math.max(18,Number(v)*5)+'px;max-height:120px;border-radius:7px 7px 2px 2px;background:'+(frame.done.includes(i)?'var(--green)':frame.active.includes(i)?'var(--amber)':'var(--accent)')+';color:white;display:flex;align-items:center;justify-content:center;font-weight:800">'+v+'</div><small>['+i+']</small></div>').join("")+'</div><div class="explain">'+esc(frame.message)+'</div><div class="row" style="margin-top:10px"><button id="tracePrev">← Previous</button><button id="tracePlay" class="primary">'+(tr.playing?'Pause':'▶ Play')+'</button><button id="traceNext">Next →</button><label class="muted">Speed <select id="traceSpeed"><option value="1200">0.5×</option><option value="650" selected>1×</option><option value="300">2×</option><option value="100">4×</option></select></label><button id="traceReset">Reset trace</button></div>';
-      $("#tracePrev").onclick=()=>{tr.index=Math.max(0,tr.index-1);tr.playing=false;clearInterval(window.__traceTimer);paint()};
-      $("#traceNext").onclick=()=>{tr.index=Math.min(tr.trace.length-1,tr.index+1);tr.playing=false;clearInterval(window.__traceTimer);paint()};
-      $("#traceReset").onclick=()=>{tr.index=0;tr.playing=false;clearInterval(window.__traceTimer);paint()};
-      $("#tracePlay").onclick=()=>{tr.playing=!tr.playing;clearInterval(window.__traceTimer);if(tr.playing)window.__traceTimer=setInterval(()=>{if(tr.index>=tr.trace.length-1){tr.playing=false;clearInterval(window.__traceTimer);paint();return}tr.index++;paint()},Number($("#traceSpeed").value));paint()};
-      $("#traceSpeed").onchange=()=>{if(tr.playing){tr.playing=false;clearInterval(window.__traceTimer);$("#tracePlay").click()}};
-    }
-    paint();
+ const mode=/sort/.test(n)?"sort":/search/.test(n)?"search":n.includes("merging")?"merge":n.includes("deletion")?"delete":n.includes("insertion")?"insert":"array";
+ if(!Array.isArray(window.__arrayModel))window.__arrayModel=[8,3,5,1,9];
+ let values=window.__arrayModel.slice();
+ const sortOptions=["Bubble sort","Insertion sort","Selection sort","Merge sort","Quick sort","Heap sort"];
+ const initialSort=n.includes("insertion sort")?"Insertion sort":n.includes("selection sort")?"Selection sort":n.includes("merge sort")?"Merge sort":n.includes("quick sort")?"Quick sort":n.includes("heap sort")?"Heap sort":"Bubble sort";
+ const initialSearch=n.includes("binary")?"Binary search":"Linear search";
+ const header=mode==="sort"?"Sorting laboratory":mode==="search"?"Search laboratory":mode==="merge"?"Merge two sorted arrays":mode==="insert"?"Array insertion":mode==="delete"?"Array deletion":cur.name;
+ const operation=mode==="sort"?'<select id="sortAlgo">'+sortOptions.map(x=>'<option '+(x===initialSort?'selected':'')+'>'+x+'</option>').join("")+'</select><button id="runSort" class="primary">Run sort</button>':
+ mode==="search"?'<select id="searchAlgo"><option '+(initialSearch==="Linear search"?'selected':'')+'>Linear search</option><option '+(initialSearch==="Binary search"?'selected':'')+'>Binary search</option></select><input id="arrayKey" type="number" value="5" placeholder="Search key"><button id="runSearch" class="primary">Search</button>':
+ mode==="merge"?'<div class="row"><label class="muted">Sorted A</label><input id="mergeA" value="1,4,7"><label class="muted">Sorted B</label><input id="mergeB" value="2,3,8"><button id="runMerge" class="primary">Merge arrays</button></div>':
+ mode==="insert"||mode==="delete"?'<input id="arrayValue" type="number" placeholder="Value"><input id="arrayIndex" type="number" min="0" placeholder="Index"><button id="arrayApply" class="primary">'+(mode==="insert"?"Insert at index":"Delete at index")+'</button>':
+ '<button id="arrayTraverse" class="primary">Traverse array</button><button id="arrayAddress">Show address formula</button>';
+ const currentCells=values.map((v,i)=>'<div class="stat" style="min-width:54px;text-align:center"><b>'+esc(String(v))+'</b><small>index '+i+'</small></div>').join("");
+ c.innerHTML=visualShell(header,"Contiguous memory · direct index access · operation-level animation.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">ARRAY · '+values.length+' ELEMENTS</span><span class="muted">0-based indexing · element width 4 bytes (int32 model)</span></div><div class="viz-panel"><h4>Current array state</h4><div class="row">'+currentCells+'</div></div><div class="row"><input id="arrayData" value="'+values.join(",")+'" aria-label="Array values"><button id="arraySet">Load array</button><button id="arrayReset">Reset sample</button></div><div id="arrayTrace"></div><div class="viz-panel"><h4>Operation console</h4><div class="row">'+operation+'</div></div></div>',"");
+ const host=$("#arrayTrace");
+ const barTrace=(frames,label)=>{
+  const renderer=(f,i,total)=>{
+   if(f.kind==="merge"){
+    const cells=(arr,active)=>arr.map((v,j)=>'<span class="viz-node '+(active===j?'is-active':'')+'">'+esc(String(v))+'<span class="viz-node-index">'+j+'</span></span>').join("");
+    return '<div class="viz-toolbar"><span class="pill">'+esc(f.phase||"MERGE")+'</span><span class="viz-step-label">'+(i+1)+' / '+total+'</span></div><div class="viz-panel"><h4>Input A</h4><div class="row">'+cells(f.left,f.i)+'</div><div class="muted">Input pointer i = '+f.i+'</div><h4 style="margin-top:12px">Input B</h4><div class="row">'+cells(f.right,f.j)+'</div><div class="muted">Input pointer j = '+f.j+'</div><h4 style="margin-top:12px">Merged output</h4><div class="row">'+cells(f.output,-1)+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Comparisons",f.comparisons],["Writes",f.moves],["Output size",f.output.length],["Phase",f.phase]]) ;
+   }
+   const min=Math.min(0,...f.values),max=Math.max(1,...f.values),span=Math.max(1,max-min);
+   const bars=f.values.map((v,j)=>{const height=28+(Math.abs(v-min)/span)*112;return '<div style="flex:1;max-width:76px;min-width:22px;text-align:center"><div class="viz-bar" style="height:'+height+'px;background:'+(f.done.includes(j)?'var(--green)':f.active.includes(j)?'var(--amber)':'var(--accent)')+'">'+esc(String(v))+'</div><small class="muted">['+j+']</small></div>'}).join("");
+   return '<div class="viz-toolbar"><span class="pill">'+esc(label)+'</span><span class="viz-step-label">Step '+(i+1)+' / '+total+'</span></div><div class="viz-stage" style="display:flex;align-items:end;min-height:205px"><div class="viz-bars">'+bars+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Comparisons",f.comparisons],["Moves / writes",f.moves],["Active index",f.active.length?f.active.join(", "):"—"],["Step",i+1]]);
+  };
+  timelinePanel(host,frames,renderer);
+ };
+ $("#arraySet").onclick=()=>{const vals=$("#arrayData").value.split(",").map(x=>Number(x.trim()));if(!vals.length||vals.length>16||vals.some(x=>!Number.isFinite(x)))return alert("Enter up to 16 comma-separated numbers.");values=vals;window.__arrayModel=vals.slice();renderArrayModule(c,n)};
+ $("#arrayReset").onclick=()=>{window.__arrayModel=[8,3,5,1,9];renderArrayModule(c,n)};
+ if($("#runSort"))$("#runSort").onclick=()=>{
+  const algorithm=$("#sortAlgo").value,x=values.slice(),frames=[];let comparisons=0,moves=0;
+  const snap=(message,active=[],done=[],phase="PROCESS")=>frames.push({values:x.slice(),active,done,comparisons,moves,message,phase});
+  snap("Initial array. The algorithm will preserve the input values while sorting in ascending order.",[] ,[],"INITIAL");
+  if(algorithm==="Bubble sort"){
+   for(let p=0;p<x.length-1;p++){let swapped=false;for(let j=0;j<x.length-p-1;j++){comparisons++;snap("Compare adjacent values "+x[j]+" and "+x[j+1]+".",[j,j+1],[],"COMPARE");if(x[j]>x[j+1]){[x[j],x[j+1]]=[x[j+1],x[j]];moves++;swapped=true;snap("Swap because the left item is larger.",[j,j+1],[],"SWAP")}}snap("Pass "+(p+1)+" complete. The largest unsorted value is fixed at the end.",[],Array.from({length:p+1},(_,k)=>x.length-1-k),"PASS");if(!swapped){snap("No swaps occurred. The array is already sorted; stop early.",[],x.map((_,k)=>k),"EARLY EXIT");break}}
+  }else if(algorithm==="Insertion sort"){
+   for(let p=1;p<x.length;p++){const key=x[p];let j=p-1;snap("Hold key "+key+" aside and inspect the sorted prefix.",[p],[],"SELECT KEY");while(j>=0){comparisons++;snap("Compare key "+key+" with "+x[j]+".",[j,p],[],"COMPARE");if(x[j]>key){x[j+1]=x[j];moves++;snap("Shift "+x[j]+" one position to the right.",[j,j+1],[],"SHIFT");j--}else break}x[j+1]=key;moves++;snap("Place key "+key+" into index "+(j+1)+".",[j+1],[],"INSERT")}
+  }else if(algorithm==="Selection sort"){
+   for(let p=0;p<x.length-1;p++){let min=p;for(let j=p+1;j<x.length;j++){comparisons++;snap("Compare current minimum "+x[min]+" with "+x[j]+".",[min,j],[],"COMPARE");if(x[j]<x[min])min=j}if(min!==p){[x[p],x[min]]=[x[min],x[p]];moves++;snap("Swap the minimum into sorted position "+p+".",[p,min],[],"SWAP")}snap("The left prefix through index "+p+" is sorted.",[],Array.from({length:p+1},(_,k)=>k),"PASS")}
+  }else if(algorithm==="Quick sort"){
+   const quick=(l,r)=>{if(l>=r)return;const pivot=x[r];let i=l;snap("Choose "+pivot+" as the pivot for range ["+l+", "+r+"].",[r],[],"PIVOT");for(let j=l;j<r;j++){comparisons++;snap("Compare "+x[j]+" with pivot "+pivot+".",[j,r],[],"COMPARE");if(x[j]<pivot){if(i!==j){[x[i],x[j]]=[x[j],x[i]];moves++;}snap("Move a smaller item to the left partition.",[i,j],[],"PARTITION");i++}}[x[i],x[r]]=[x[r],x[i]];moves++;snap("Place the pivot at its final position "+i+".",[i],[],"PIVOT FIXED");quick(l,i-1);quick(i+1,r)};quick(0,x.length-1);
+  }else if(algorithm==="Merge sort"){
+   const merge=(l,r)=>{if(r-l<2)return;const mid=Math.floor((l+r)/2);merge(l,mid);merge(mid,r);const left=x.slice(l,mid),right=x.slice(mid,r);let i=0,j=0,k=l;snap("Merge the sorted subranges ["+l+", "+(mid-1)+"] and ["+mid+", "+(r-1)+"].",Array.from({length:r-l},(_,z)=>l+z),[],"MERGE");while(i<left.length&&j<right.length){comparisons++;x[k++]=left[i]<=right[j]?left[i++]:right[j++];moves++;snap("Write the smaller front value into the merged range.",[k-1],[],"WRITE")}while(i<left.length){x[k++]=left[i++];moves++;snap("Copy remaining value from left range.",[k-1],[],"COPY")}while(j<right.length){x[k++]=right[j++];moves++;snap("Copy remaining value from right range.",[k-1],[],"COPY")}};merge(0,x.length);
+  }else{
+   const h=x.slice(),down=(i,size)=>{let max=i,l=2*i+1,r=l+1;if(l<size){comparisons++;if(h[l]>h[max])max=l}if(r<size){comparisons++;if(h[r]>h[max])max=r}if(max!==i){[h[i],h[max]]=[h[max],h[i]];moves++;x.splice(0,x.length,...h);snap("Sift the larger child upward to restore max-heap order.",[i,max],[],"SIFT");down(max,size)}};
+   for(let i=Math.floor(h.length/2)-1;i>=0;i--)down(i,h.length);
+   for(let size=h.length-1;size>0;size--){[h[0],h[size]]=[h[size],h[0]];moves++;x.splice(0,x.length,...h);snap("Move the maximum to its final sorted position.",[0,size],Array.from({length:h.length-size},(_,j)=>size+j),"EXTRACT");down(0,size)}
+   x.splice(0,x.length,...h);
   }
-  if($("#runSort"))$("#runSort").onclick=()=>{
-    let x=values.slice(),trace=[],comparisons=0,moves=0;
-    const snap=(message,active=[],done=[])=>trace.push({values:x.slice(),message,active,done,comparisons,moves});
-    snap("Start with the unsorted array.");
-    if(sortName==="Bubble sort"){
-      for(let i=0;i<x.length-1;i++){for(let j=0;j<x.length-i-1;j++){comparisons++;snap("Compare "+x[j]+" and "+x[j+1]+".", [j,j+1]);if(x[j]>x[j+1]){[x[j],x[j+1]]=[x[j+1],x[j]];moves++;snap("Swap the adjacent values because the left value is larger.",[j,j+1]);}}snap("Pass "+(i+1)+" complete. The largest remaining value is fixed at the end.",[],Array.from({length:i+1},(_,k)=>x.length-1-k));}
-    }else if(sortName==="Insertion sort"){
-      for(let i=1;i<x.length;i++){let key=x[i],j=i-1;snap("Take "+key+" as the key.",[i]);while(j>=0){comparisons++;snap("Compare key "+key+" with "+x[j]+".",[j,i]);if(x[j]>key){x[j+1]=x[j];moves++;snap("Shift "+x[j]+" one position to the right.",[j,j+1]);j--;}else break;}x[j+1]=key;moves++;snap("Place key "+key+" into its correct sorted-prefix position.",[j+1]);}
-    }else if(sortName==="Selection sort"){
-      for(let i=0;i<x.length-1;i++){let m=i;for(let j=i+1;j<x.length;j++){comparisons++;snap("Compare current minimum "+x[m]+" with "+x[j]+".",[m,j]);if(x[j]<x[m])m=j;}if(m!==i){[x[i],x[m]]=[x[m],x[i]];moves++;snap("Swap the smallest remaining value into position "+i+".",[i,m]);}snap("Position "+i+" is now fixed.",[],Array.from({length:i+1},(_,k)=>k));}
-    }else if(sortName==="Quick sort"){
-      function q(l,r){if(l>=r)return;let pivot=x[r],i=l;snap("Choose "+pivot+" as the pivot.",[r]);for(let j=l;j<r;j++){comparisons++;snap("Compare "+x[j]+" with pivot "+pivot+".",[j,r]);if(x[j]<pivot){if(i!==j){[x[i],x[j]]=[x[j],x[i]];moves++;}snap("Move values smaller than the pivot to its left.",[i,j,r]);i++;}}[x[i],x[r]]=[x[r],x[i]];moves++;snap("Place pivot at its final partition index.",[i]);q(l,i-1);q(i+1,r);}q(0,x.length-1);
-    }else if(sortName==="Merge sort"){
-      function merge(l,r){if(r-l<2)return;let m=Math.floor((l+r)/2);merge(l,m);merge(m,r);let left=x.slice(l,m),right=x.slice(m,r),i=0,j=0,k=l;snap("Merge sorted ranges ["+l+","+ (m-1)+"] and ["+m+","+(r-1)+"].",Array.from({length:r-l},(_,z)=>l+z));while(i<left.length&&j<right.length){comparisons++;x[k++]=left[i]<=right[j]?left[i++]:right[j++];moves++;snap("Choose the smaller front item and write it into the merged range.",[k-1]);}while(i<left.length){x[k++]=left[i++];moves++;snap("Copy the remaining left item.",[k-1]);}while(j<right.length){x[k++]=right[j++];moves++;snap("Copy the remaining right item.",[k-1]);}}merge(0,x.length);
-    }else{
-      let h=x.slice();function down(i,n){let m=i,l=2*i+1,r=l+1;if(l<n){comparisons++;if(h[l]>h[m])m=l;}if(r<n){comparisons++;if(h[r]>h[m])m=r;}if(m!==i){[h[i],h[m]]=[h[m],h[i]];moves++;x=h.slice();snap("Restore max-heap order by swapping with the larger child.",[i,m]);down(m,n);}}for(let i=Math.floor(h.length/2)-1;i>=0;i--)down(i,h.length);for(let n=h.length-1;n>0;n--){[h[0],h[n]]=[h[n],h[0]];moves++;x=h.slice();snap("Move the maximum to its final sorted position.",[0,n],Array.from({length:h.length-n},(_,k)=>n+k));down(0,n);}x=h;
-    }
-    snap("Sorting complete. The array is now in ascending order.",[],x.map((_,i)=>i));
-    showTrace(trace,sortName);
-  };
-  if($("#runSearch"))$("#runSearch").onclick=()=>{
-    let key=Number($("#arrayKey").value),x=values.slice(),trace=[],comparisons=0;
-    if(searchName==="Binary search")x.sort((a,b)=>a-b);
-    const snap=(message,active=[])=>trace.push({values:x.slice(),message,active,done:[],comparisons,moves:0});
-    snap(searchName==="Binary search"?"Sorted input is required. The visualizer sorts this sample before binary search.":"Start at the first element.");
-    let found=-1;
-    if(searchName==="Binary search"){let lo=0,hi=x.length-1;while(lo<=hi){let m=lo+Math.floor((hi-lo)/2);comparisons++;snap("Check middle index "+m+" (value "+x[m]+"). Search range is ["+lo+", "+hi+"].",[lo,m,hi]);if(x[m]===key){found=m;snap("Key found at index "+m+".",[m]);break;}if(x[m]<key){lo=m+1;snap("Middle value is smaller. Discard the left half.",[m]);}else{hi=m-1;snap("Middle value is larger. Discard the right half.",[m]);}}}else{for(let i=0;i<x.length;i++){comparisons++;snap("Compare key "+key+" with A["+i+"] = "+x[i]+".",[i]);if(x[i]===key){found=i;snap("Key found at index "+i+".",[i]);break;}}}
-    if(found<0)snap("Key not found. All possible positions were checked.");
-    showTrace(trace,searchName);
-  };
-  if($("#arrayApply"))$("#arrayApply").onclick=()=>{let a=values.slice(),v=Number($("#arrayValue").value),i=Number($("#arrayIndex").value);if(!Number.isInteger(i)||i<0||i>(mode==="insert"?a.length:a.length-1))return alert("Index is outside the valid range.");if(mode==="insert"){if(a.length>=12)return alert("Maximum 12 values.");if(!Number.isFinite(v))return alert("Enter a value.");a.splice(i,0,v)}else a.splice(i,1);window.__arrayModel=a;renderArrayModule(c,n)};
-  if($("#arrayTraverse"))$("#arrayTraverse").onclick=()=>status.textContent="Traversal visits indices 0 → "+(values.length-1)+": "+values.join(" → ");
-  if($("#arrayMerge"))$("#arrayMerge").onclick=()=>status.textContent="Merge two sorted arrays [1,4,7] and [2,3,8] → [1,2,3,4,7,8].";
+  snap("Sorting complete. The output is in ascending order.",[],x.map((_,i)=>i),"COMPLETE");
+  window.__arrayModel=x.slice();barTrace(frames,algorithm);
+ };
+ if($("#runSearch"))$("#runSearch").onclick=()=>{
+  const algorithm=$("#searchAlgo").value,key=Number($("#arrayKey").value);if(!Number.isFinite(key))return alert("Enter a numeric search key.");
+  let x=values.slice(),frames=[],comparisons=0,found=-1;
+  if(algorithm==="Binary search")x.sort((a,b)=>a-b);
+  const snap=(message,active=[],phase="COMPARE")=>frames.push({values:x.slice(),active,done:found>=0?[found]:[],comparisons,moves:0,message,phase});
+  snap(algorithm==="Binary search"?"Binary search requires sorted input. This visualization sorts a copy before searching.":"Linear search works on the array in its current order.",[],"INITIAL");
+  if(algorithm==="Binary search"){let lo=0,hi=x.length-1;while(lo<=hi){const mid=lo+Math.floor((hi-lo)/2);comparisons++;snap("Inspect middle index "+mid+" with value "+x[mid]+". Current interval: ["+lo+", "+hi+"].",[lo,mid,hi]);if(x[mid]===key){found=mid;snap("Key found at index "+mid+".",[mid],"FOUND");break}if(x[mid]<key){lo=mid+1;snap("Middle value is smaller. Discard the left half.",[mid],"NARROW RANGE")}else{hi=mid-1;snap("Middle value is larger. Discard the right half.",[mid],"NARROW RANGE")}}}
+  else for(let i=0;i<x.length;i++){comparisons++;snap("Compare "+key+" with element "+x[i]+" at index "+i+".",[i]);if(x[i]===key){found=i;snap("Key found at index "+i+".",[i],"FOUND");break}}
+  if(found<0)snap("Key "+key+" was not found.",[],"NOT FOUND");
+  barTrace(frames,algorithm);
+ };
+ if($("#arrayApply"))$("#arrayApply").onclick=()=>{
+  const val=Number($("#arrayValue").value),at=Number($("#arrayIndex").value),a=values.slice(),frames=[];
+  if(!Number.isInteger(at)||at<0||at>(mode==="insert"?a.length:a.length-1))return alert("Index is outside the valid range.");
+  if(mode==="insert"){if(a.length>=16)return alert("Maximum 16 values.");if(!Number.isFinite(val))return alert("Enter a value.");frames.push({values:a.slice(),active:at,done:[],comparisons:0,moves:0,message:"Make room at index "+at+".",phase:"START"});for(let j=a.length-1;j>=at;j--){a[j+1]=a[j];frames.push({values:a.slice(),active:[j,j+1],done:[],comparisons:0,moves:a.length-j,message:"Shift value "+a[j]+" from index "+j+" to "+(j+1)+".",phase:"SHIFT"})}a[at]=val;frames.push({values:a.slice(),active:[at],done:[],comparisons:0,moves:1,message:"Write "+val+" at index "+at+".",phase:"INSERT"})}
+  else{const removed=a[at];frames.push({values:a.slice(),active:[at],done:[],comparisons:0,moves:0,message:"Select "+removed+" for deletion at index "+at+".",phase:"SELECT"});for(let j=at;j<a.length-1;j++){a[j]=a[j+1];frames.push({values:a.slice(),active:[j,j+1],done:[],comparisons:0,moves:j-at+1,message:"Shift "+a[j+1]+" from index "+(j+1)+" to "+j+".",phase:"SHIFT"})}a.pop();frames.push({values:a.slice(),active:[],done:[],comparisons:0,moves:1,message:"Decrease logical array size. Removed "+removed+".",phase:"COMPLETE"})}
+  values=a;window.__arrayModel=a.slice();barTrace(frames,mode==="insert"?"Array insertion":"Array deletion");
+ };
+ if($("#arrayTraverse"))$("#arrayTraverse").onclick=()=>{const frames=values.map((v,i)=>({values:values.slice(),active:[i],done:Array.from({length:i},(_,j)=>j),comparisons:0,moves:0,message:"Visit A["+i+"] = "+v+". Move to the next index.",phase:"VISIT"}));frames.unshift({values:values.slice(),active:[],done:[],comparisons:0,moves:0,message:"Traversal begins at index 0.",phase:"START"});barTrace(frames,"Array traversal")};
+ if($("#arrayAddress"))$("#arrayAddress").onclick=()=>{const bytes=4,base=4096;$("#arrayTrace").innerHTML='<div class="viz-message">For a 32-bit integer array: LOC(A[i]) = base + i × width = '+base+' + i × '+bytes+'. Example: A[3] is stored at byte address '+(base+3*bytes)+'. Addresses are illustrative, not actual browser memory addresses.</div>'};
+ if($("#runMerge"))$("#runMerge").onclick=()=>{
+  const parse=id=>$("#"+id).value.split(",").map(x=>Number(x.trim()));
+  const left=parse("mergeA"),right=parse("mergeB");
+  if(!left.length||!right.length||left.some(x=>!Number.isFinite(x))||right.some(x=>!Number.isFinite(x)))return alert("Enter comma-separated numeric arrays.");
+  if(left.some((x,i)=>i>0&&left[i-1]>x)||right.some((x,i)=>i>0&&right[i-1]>x))return alert("Both input arrays must already be sorted in ascending order.");
+  let i=0,j=0,output=[],comparisons=0,moves=0,frames=[];
+  const snap=(message,phase)=>frames.push({kind:"merge",left:left.slice(),right:right.slice(),output:output.slice(),i,j,comparisons,moves,message,phase});
+  snap("Both input arrays are sorted. Compare the front elements.","INITIAL");
+  while(i<left.length&&j<right.length){comparisons++;if(left[i]<=right[j]){output.push(left[i]);snap("A["+i+"] = "+left[i]+" is smaller or equal. Append it to output, then advance i.","TAKE A");i++}else{output.push(right[j]);snap("B["+j+"] = "+right[j]+" is smaller. Append it to output, then advance j.","TAKE B");j++}}
+  while(i<left.length){output.push(left[i]);snap("B is exhausted. Copy remaining A["+i+"] = "+left[i]+".","COPY A");i++}
+  while(j<right.length){output.push(right[j]);snap("A is exhausted. Copy remaining B["+j+"] = "+right[j]+".","COPY B");j++}
+  snap("Merge complete: ["+output.join(", ")+"]","COMPLETE");frames[frames.length-1].output=output.slice();barTrace(frames,"Merge two sorted arrays");
+ };
 }
+
+
 function timelinePanel(host,frames,renderer){
  if(window.__dsaTimelineStop)window.__dsaTimelineStop();
  frames=frames&&frames.length?frames:[{message:"No steps available."}];
