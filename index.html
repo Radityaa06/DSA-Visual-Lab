@@ -528,7 +528,7 @@ function renderQueueModel(c,n){
  $("#queueIn").onclick=()=>operation(isDeque?"enqueue":"enqueue");
  $("#queueOut").onclick=()=>operation("dequeue");
  if(isDeque){$("#queueFront").onclick=()=>operation("front");$("#queueRear").onclick=()=>operation("rear")}
- $("#queueReset").onclick=()=>{window.__queueModel=[12,25,7];renderQueueModel(c,n)};
+ $("#queueReset").onclick=()=>{window.__queueModel=[12,25,7];window.__queueHead=0;renderQueueModel(c,n)};
 }
 
 
@@ -669,7 +669,7 @@ function renderListModule(c,n){
    for(let j=0;j<=at;j++)snap(a,j,Array.from({length:j},(_,k)=>k),"LOCATE","Walk the list until the target node at index "+at+" is reached.");
    const result=a.slice(),removed=result.splice(at,1)[0];
    snap(result,Math.min(at,result.length-1),[],"BYPASS","Reconnect predecessor to successor, then release node "+removed+". Update HEAD if the first node was removed.");
-   snap(result,-1,[],"COMPLETE","Deleted "+removed+". The list now contains "+result.length+" nodes.");window.__listModel=result;
+   snap(result,-1,[],"COMPLETE","Deleted "+removed+". The list now contains "+result.length+" nodes.");working=result;window.__listModel=result;
   }else if(op==="search"){
    if(!Number.isFinite(val))return alert("Enter the value to search.");let found=-1;
    a.forEach((x,j)=>{if(found<0){snap(a,j,Array.from({length:j},(_,k)=>k),"COMPARE","Compare node "+x+" with key "+val+".");if(x===val)found=j}});
@@ -682,18 +682,22 @@ function renderListModule(c,n){
 
 
 function renderLinearModule(c,type,n){
+ const isStack=type==="stack",isLinked=n.includes("list representation")||n.includes("linked stack"),capacity=8;
  if(!Array.isArray(window.__linearModel))window.__linearModel=[10,20];
- let working=window.__linearModel.slice();const capacity=8;
- c.innerHTML=visualShell("Stack · LIFO","Push adds at TOP; pop removes the most recently added item. Follow every pointer change.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">ARRAY STACK · CAPACITY '+capacity+'</span><span class="muted">TOP ↕</span></div><div id="stackTrace"></div><div class="viz-panel"><h4>Stack operations</h4><div class="row"><input id="linearValue" type="number" placeholder="Value to push"><button id="linearAdd" class="primary">Push</button><button id="linearRemove">Pop</button><button id="linearPeek">Peek</button><button id="linearReset">Reset</button></div></div></div>',"");
- const draw=f=>'<div class="viz-stage" style="min-height:245px;align-items:center;display:flex;flex-direction:column;justify-content:flex-end"><div class="muted" style="font-size:10px;margin-bottom:8px">TOP POINTER ↓</div><div style="display:flex;flex-direction:column-reverse;gap:5px;width:min(260px,90%)">'+Array.from({length:capacity},(_,i)=>{const v=f.values[i];return '<div style="height:28px;border:1px solid '+(i===f.active?'var(--accent)':'var(--line)')+';border-radius:7px;background:'+(i===f.active?'var(--soft)':v!==undefined?'var(--panel)':'transparent')+';display:flex;align-items:center;justify-content:center;font-size:11px">'+(v===undefined?'—':esc(String(v)))+'</div>'}).join("")+'</div></div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Items",f.values.length],["Capacity",capacity],["TOP",f.values.length?f.values.length-1:"−1"],["Phase",f.phase]]) ;
- const ready={values:working,active:working.length-1,phase:"READY",message:"TOP = "+(working.length-1)+". The top value is "+(working.length?working[working.length-1]:"empty")+". An empty stack has TOP = −1."};
- timelinePanel($("#stackTrace"),[ready],draw);
- $("#linearAdd").onclick=()=>{const val=Number($("#linearValue").value);if(!Number.isFinite(val))return alert("Enter a numeric value.");if(working.length>=capacity)return $("#stackTrace").innerHTML='<div class="viz-message">Overflow: stack capacity is '+capacity+'.</div>';const current=working.slice(),next=current.concat(val),frames=[{values:current,active:current.length-1,phase:"START",message:"Prepare to push "+val+"."},{values:next,active:next.length-1,phase:"WRITE TOP",message:"Increment TOP to "+(next.length-1)+" and store "+val+" at that index."},{values:next,active:next.length-1,phase:"COMPLETE",message:"PUSH complete. "+val+" is now the top element."}];working=next;window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
- $("#linearRemove").onclick=()=>{const current=working.slice();if(!current.length)return $("#stackTrace").innerHTML='<div class="viz-message">Underflow: cannot pop from an empty stack.</div>';const removed=current[current.length-1],next=current.slice(0,-1),frames=[{values:current,active:current.length-1,phase:"READ TOP",message:"Read the current top value "+removed+"."},{values:next,active:next.length-1,phase:"DECREMENT TOP",message:"Decrement TOP. The removed slot is no longer in the stack."},{values:next,active:next.length-1,phase:"COMPLETE",message:"POP returns "+removed+". New TOP = "+(next.length-1)+"."}];window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
- $("#linearPeek").onclick=()=>{$("#stackTrace").innerHTML='<div class="viz-message">'+(working.length?"PEEK returns "+working[working.length-1]+" without changing TOP.":"The stack is empty; PEEK is invalid.")+'</div>'};
+ let working=window.__linearModel.slice();
+ c.innerHTML=visualShell(isLinked?"Linked stack · LIFO":"Array stack · LIFO",isLinked?"TOP is the head pointer. Push and pop allocate or release the head node.":"TOP is the array index of the most recently pushed item.",'<div class="viz-shell"><div class="viz-toolbar"><span class="pill">'+(isLinked?"LINKED STACK · DYNAMIC NODES":"ARRAY STACK · CAPACITY "+capacity)+'</span><span class="muted">TOP ↓</span></div><div id="stackTrace"></div><div class="viz-panel"><h4>Stack operations</h4><div class="row"><input id="linearValue" type="number" placeholder="Value to push"><button id="linearAdd" class="primary">Push</button><button id="linearRemove">Pop</button><button id="linearPeek">Peek</button><button id="linearReset">Reset</button></div></div></div>',"");
+ const draw=f=>{
+  let slots;
+  if(isLinked){slots=f.values.length?'<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="pill">TOP / HEAD</span>'+f.values.slice().reverse().map((v,i)=>'<div class="viz-node '+(i===0&&f.active?'is-active':'')+'">'+esc(String(v))+'</div>'+ (i<f.values.length-1?'<span class="viz-arrow">↓</span>':'') ).join("")+'<span class="muted" style="font-size:10px">NULL</span></div>':'<span class="muted">TOP → NULL · empty stack</span>';}
+  else slots='<div style="display:flex;flex-direction:column-reverse;gap:5px;width:min(260px,90%)">'+Array.from({length:capacity},(_,i)=>{const v=f.values[i];return '<div style="height:28px;border:1px solid '+(i===f.active?'var(--accent)':'var(--line)')+';border-radius:7px;background:'+(i===f.active?'var(--soft)':v!==undefined?'var(--panel)':'transparent')+';display:flex;align-items:center;justify-content:center;font-size:11px">'+(v===undefined?'—':esc(String(v)))+'</div>'}).join("")+'</div>';
+  return '<div class="viz-stage" style="min-height:240px;display:flex;align-items:center;justify-content:center;flex-direction:column"><div class="muted" style="font-size:10px;margin-bottom:8px">TOP POINTER ↓</div>'+slots+'</div><div class="viz-message">'+esc(f.message)+'</div>'+vizStats([["Items",f.values.length],["Capacity",isLinked?"Dynamic":capacity],["TOP",f.values.length?f.values.length-1:"−1"],["Representation",isLinked?"Linked":"Array"]]);
+ };
+ timelinePanel($("#stackTrace"),[{values:working,active:working.length-1,phase:"READY",message:"TOP = "+(working.length-1)+". The top item is "+(working.length?working[working.length-1]:"empty")+". Empty stack: TOP = −1."}],draw);
+ $("#linearAdd").onclick=()=>{const val=Number($("#linearValue").value);if(!Number.isFinite(val))return alert("Enter a numeric value.");if(!isLinked&&working.length>=capacity)return $("#stackTrace").innerHTML='<div class="viz-message">Overflow: array stack capacity is '+capacity+'.</div>';if(isLinked&&working.length>=30)return alert("Keep the linked stack to 30 nodes for a readable visualization.");const current=working.slice(),next=current.concat(val),frames=[{values:current,active:current.length-1,phase:"START",message:"Prepare to push "+val+" onto TOP."},{values:next,active:next.length-1,phase:isLinked?"ALLOCATE NODE":"INCREMENT TOP",message:isLinked?"Allocate a node containing "+val+" and set its NEXT pointer to the current TOP.":"Increment TOP to "+(next.length-1)+" and store "+val+" at that array index."},{values:next,active:next.length-1,phase:"COMPLETE",message:"PUSH complete. "+val+" is now the top element."}];working=next;window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
+ $("#linearRemove").onclick=()=>{const current=working.slice();if(!current.length)return $("#stackTrace").innerHTML='<div class="viz-message">Underflow: cannot pop from an empty stack.</div>';const removed=current[current.length-1],next=current.slice(0,-1),frames=[{values:current,active:current.length-1,phase:"READ TOP",message:"Read the top element "+removed+"."},{values:next,active:next.length-1,phase:isLinked?"RELINK HEAD":"DECREMENT TOP",message:isLinked?"Move TOP to the next node, then release the removed head node.":"Decrement TOP. The removed slot is no longer part of the stack."},{values:next,active:next.length-1,phase:"COMPLETE",message:"POP returns "+removed+". New TOP = "+(next.length-1)+"."}];working=next;window.__linearModel=next;timelinePanel($("#stackTrace"),frames,draw)};
+ $("#linearPeek").onclick=()=>{$("#stackTrace").innerHTML='<div class="viz-message">'+(working.length?"PEEK returns "+working[working.length-1]+" without changing TOP or the stack.":"The stack is empty; PEEK is invalid.")+'</div>'};
  $("#linearReset").onclick=()=>{window.__linearModel=[10,20];renderLinearModule(c,type,n)};
 }
-
 
 function renderRecursionModule(c,n){
  const buildFrames=count=>{
