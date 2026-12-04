@@ -6854,6 +6854,19 @@ function int306Visual(host){
  host.querySelector("#int306Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});
  host.querySelector("#int306Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
 }
+function int306Labs(host){
+ host.innerHTML="<div class=\"card\"><span class=\"pill\">INT306 · PRACTICALS</span><h3>No official practical list mapped</h3><p class=\"muted\">The current INT306 data contains the SQL / PL/SQL theory syllabus and topic examples, but no prescribed practical list. Use the Practice tab for topic questions; no experiments are being presented as official.</p></div>";
+}
+function int306Complexity(host){
+ const n=cur.name.toLowerCase();let rows;
+ if(n.includes("index"))rows=[["B-tree index lookup","Typically O(log N)","Depends on index type, selectivity and execution plan."],["Full table scan","O(N) row visits","N is the number of rows scanned."]];
+ else if(n.includes("join"))rows=[["Nested-loop join","Can be O(N × M)","Naive bound; indexes and optimizer choices can change actual work."],["Hash join","Expected O(N + M)","Build and probe inputs, subject to memory and spill behaviour."],["Sort-merge join","O(N log N + M log M)","Includes sorting when inputs are not already ordered."]];
+ else if(n.includes("group")||n.includes("having")||n.includes("aggregate"))rows=[["Hash aggregation","Expected O(N)","N input rows; memory and spill behaviour matter."],["Sort-based grouping","O(N log N)","If rows must be sorted before grouping."]];
+ else if(n.includes("subquer"))rows=[["Subquery execution","Plan-dependent","Oracle may unnest, transform or repeatedly evaluate parts of a query."],["Correlated lookup","Can repeat per outer row","Indexes and optimizer transformations affect the cost."]];
+ else if(n.includes("transaction")||n.includes("serializ")||n.includes("concurrency")||n.includes("recover"))rows=[["Transaction cost","Workload-dependent","Locking, logging, I/O, contention and commit frequency matter."],["Conflict checking in a schedule","O(V + E)","For a precedence graph with V transactions and E conflict edges."]];
+ else rows=[["Table scan","O(N) row visits","N is the number of rows examined."],["Indexed lookup","Typically O(log N)","B-tree-style index; actual plan and selectivity matter."],["Sort","O(N log N)","N rows sorted."],["Query execution","Plan-dependent","Indexes, joins, filters, statistics and data volume affect runtime."]];
+ host.innerHTML='<div class="card"><h3>Database operation costs · '+esc(cur.name)+'</h3><p class="muted">These are conceptual algorithmic references, not guaranteed Oracle execution times. The optimizer and execution plan determine the actual work.</p><table class="data-table"><thead><tr><th>Operation</th><th>Typical cost</th><th>Assumption</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
 function int306Practice(host){
  const qs=["Define and explain "+cur.name+" with an Oracle example.","Write an Oracle SQL / PL/SQL statement or block related to "+cur.name+".","Trace the execution and show the intermediate table or program state.","Explain one common error, constraint or edge case related to "+cur.name+"."];
  host.innerHTML='<div class="card"><span class="pill">INT306 · TOPIC PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+qs.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"SQL / PL/SQL":"Theory")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Answer using the syllabus terminology, a clear explanation, Oracle syntax, sample output or table state, and one relevant limitation.</p></details>').join("")+'</div>';
@@ -6862,9 +6875,9 @@ const int306LearnPrevious=learn,int306CodePrevious=codeView,int306VisualPrevious
 learn=function(host){return activeSubjectCode==="INT306"?int306Learn(host):int306LearnPrevious(host)};
 codeView=function(host){return activeSubjectCode==="INT306"?int306Code(host):int306CodePrevious(host)};
 visual=function(host){return activeSubjectCode==="INT306"?int306Visual(host):int306VisualPrevious(host)};
-complexity=function(host){return activeSubjectCode==="INT306"?int306ComplexityPrevious(host):int306ComplexityPrevious(host)};
+complexity=function(host){return activeSubjectCode==="INT306"?int306Complexity(host):int306ComplexityPrevious(host)};
 practice=function(host){return activeSubjectCode==="INT306"?int306Practice(host):int306PracticePrevious(host)};
-labView=function(host){return activeSubjectCode==="INT306"?int306Practice(host):int306LabsPrevious(host)};
+labView=function(host){return activeSubjectCode==="INT306"?int306Labs(host):int306LabsPrevious(host)};
 hasPseudocode=function(name){return activeSubjectCode==="INT306"?true:int306HasPseudoPrevious(name)};
 pseudoView=function(host){return activeSubjectCode==="INT306"?int306Pseudo(host):int306PseudoPrevious(host)};
 (function addINT306Styles(){
