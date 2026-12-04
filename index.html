@@ -6620,7 +6620,7 @@ function int306CodeForTopic(){
  if(n.includes("records and %rowtype"))return "DECLARE\n  v_employee employees%ROWTYPE;\nBEGIN\n  SELECT *\n  INTO v_employee\n  FROM employees\n  WHERE employee_id = 100;\n\n  DBMS_OUTPUT.PUT_LINE(v_employee.last_name);\nEND;\n/";
  if(n.includes("associative arrays"))return "DECLARE\n  TYPE name_map IS TABLE OF VARCHAR2(100)\n    INDEX BY PLS_INTEGER;\n  v_names name_map;\nBEGIN\n  v_names(1) := 'Asha';\n  v_names(2) := 'Ravi';\n  DBMS_OUTPUT.PUT_LINE(v_names(1));\nEND;\n/";
  if(n.includes("for update")||n.includes("where current of"))return "DECLARE\n  CURSOR c_emp IS\n    SELECT employee_id, salary\n    FROM employees\n    WHERE department_id = 80\n    FOR UPDATE;\nBEGIN\n  FOR rec IN c_emp LOOP\n    UPDATE employees\n    SET salary = rec.salary * 1.02\n    WHERE CURRENT OF c_emp;\n  END LOOP;\n  COMMIT;\nEND;\n/";
- if(n.includes("raise_application_error"))return "BEGIN\n  IF :new_salary < 0 THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Salary cannot be negative');\n  END IF;\nEND;\n/";
+ if(n.includes("raise_application_error"))return "DECLARE\n  v_salary NUMBER := -10;\nBEGIN\n  IF v_salary < 0 THEN\n    RAISE_APPLICATION_ERROR(-20001, 'Salary cannot be negative');\n  END IF;\nEND;\n/";
  if(n.includes("in parameters"))return "CREATE OR REPLACE PROCEDURE greet_user(\n  p_name IN VARCHAR2\n) AS\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('Hello, ' || p_name);\nEND;\n/\n\nBEGIN\n  greet_user('Asha');\nEND;\n/";
  if(n.includes("normal")||n.includes("functional depend")||n.includes("database design")||n.includes("integrity"))return `-- Example: normalize order data into related tables
 CREATE TABLE customers (
