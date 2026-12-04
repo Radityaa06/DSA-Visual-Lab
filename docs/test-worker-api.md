@@ -112,3 +112,16 @@ The Access application, policy, and identity provider were read back successfull
 - Worker settings read-back confirms binding `DB` still points to isolated D1 database `tracelab-course-test` (`d628cec1-396c-4a2a-9384-3b64f467fe49`).
 - Immediately after deployment and before any administrator save, D1 read-back showed 7 subjects, 7 versions, 0 published versions, 0 published subjects, and 0 audit events. No data rows were written during deployment.
 - Browser execution of the save workflow still requires the admin to test the editor and save a draft; no draft version has been created by this deployment.
+
+
+## Admin Studio UI refresh — 2026-12-04
+
+- Replaced the basic dashboard layout with a responsive admin workspace featuring sidebar navigation for Overview, Subjects, and Audit Log.
+- Added dashboard refresh, subject search, draft/published status filtering, summary metrics, version selection, and per-version JSON export.
+- Added JSON editor controls: edit selected snapshot, format JSON, validate JSON, cancel, and save as a new immutable draft. Format/validate controls are only visible while the editor is open.
+- Added an Audit Log view with subject filtering, showing actor, action, subject, version, timestamp, and event details using the admin-only audit API.
+- Preserved the Access identity verification, same-origin draft write protections, version conflict check, audit insert, and D1 binding.
+- Deployment ID: `bc537e87b38c4963845f5f6e5e773120`.
+- Post-deployment Cloudflare settings read-back confirms `DB` remains bound to isolated database `tracelab-course-test`.
+- Post-deployment D1 read-back: 7 subjects, 7 versions, 0 published versions, 0 audit events; no rows were written by this UI deployment.
+- Browser-level visual and interaction testing of the refreshed interface remains pending user confirmation. Production frontend and production data remain untouched.
