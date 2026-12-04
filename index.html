@@ -2885,7 +2885,7 @@ function videoView(c){
    setStatus("SEEKED WITHIN TOPIC SEGMENT");
    updateControls(target);
   });
-  $("#topicSegmentVolume").addEventListener("input",e=>{if(runtime.player)runtime.player.setVolume(Number(e.target.value))});
+  $("#topicSegmentVolume").addEventListener("input",e=>{const volume=Number(e.target.value);e.target.style.setProperty("--volume-fill",volume+"%");if(runtime.player)runtime.player.setVolume(volume)});
 
   loadTopicYouTubeAPI().then(YT=>{
    if(runtime.token!==window.__topicVideoToken||!document.getElementById("topicVideoHost"))return;
@@ -2899,7 +2899,7 @@ function videoView(c){
       event.target.cueVideoById({videoId:v.id,startSeconds:start,endSeconds:end});
       const loading=$("#topicVideoLoading");if(loading)loading.style.display="none";
       ["topicSegmentPlay","topicSegmentRestart","topicSegmentBack","topicSegmentForward","topicSegmentSeek","topicSegmentVolume"].forEach(id=>{const el=$("#"+id);if(el)el.disabled=false});
-      event.target.setVolume(85);
+      event.target.setVolume(85);const volumeControl=$("#topicSegmentVolume");if(volumeControl)volumeControl.style.setProperty("--volume-fill","85%");
       setStatus("READY · "+clock(duration)+" TOPIC CLIP");
       updateControls(start);
       runtime.timer=setInterval(()=>{
