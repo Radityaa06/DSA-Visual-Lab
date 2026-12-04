@@ -7718,7 +7718,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 (function(){
  const nav=document.getElementById("tracelab-mobile-app-nav"),backdrop=document.getElementById("tracelab-mobile-map-backdrop"),sidebar=document.getElementById("courseMapSidebar");
  if(!nav||!sidebar||!backdrop)return;
- const mobile=()=>window.matchMedia("(max-width:760px)").matches;
+ const mobile=()=>window.matchMedia("(max-width:600px)").matches;
  const closeMap=()=>{document.body.classList.remove("mobile-map-open");backdrop.setAttribute("aria-hidden","true");};
  const openMap=()=>{document.body.classList.add("mobile-map-open");backdrop.setAttribute("aria-hidden","false");};
  nav.addEventListener("click",e=>{
@@ -7737,8 +7737,12 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 })();
 </script>
 <style id="tracelab-mobile-app-design">
+/* Mobile-only controls must never leak into desktop/tablet layouts. */
+#tracelab-mobile-app-nav,#tracelab-mobile-map-backdrop{display:none!important}
 /* TraceLab mobile v3 — focused study workspace */
-@media(max-width:760px){
+@media(max-width:600px){
+ #tracelab-mobile-app-nav{display:grid!important}
+ #tracelab-mobile-map-backdrop{display:block!important}
  :root{--bg:#f4f6fa;--panel:#fff;--ink:#182235;--muted:#68758b;--line:#e4e9f1;--accent:#5269e8;--accent-strong:#4058d5;--soft:#eef1ff;--shadow:0 8px 24px rgba(28,42,72,.06)}
  html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden!important;background:var(--bg)!important;-webkit-tap-highlight-color:transparent}
  body{padding:0 0 calc(82px + env(safe-area-inset-bottom))!important;font-size:14px!important}
