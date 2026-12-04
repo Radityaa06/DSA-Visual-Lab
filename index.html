@@ -6001,7 +6001,7 @@ function c326Language(){
 function c326CodeForTopic(){
  const n=cur.name.toLowerCase();
  if(n.includes("variables and constants"))return `let studentName = "Asha";\nconst maxAttempts = 3;\nlet attempts = 0;\nattempts += 1;\nconsole.log(studentName, attempts, maxAttempts);`;
- if(n.includes("responsive web design")||n.includes("responsive content structuring"))return `.container { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem; }\n@media (max-width:700px) {\n  .container { grid-template-columns:1fr; }\n}`;
+ if(n.includes("responsive content structuring"))return `<main>\n  <section aria-labelledby="featured-title">\n    <h1 id="featured-title">Featured learning resources</h1>\n    <article><h2>HTML fundamentals</h2><p>Structured content adapts to the available screen width.</p></article>\n    <article><h2>CSS layout</h2><p>Use semantic sections and responsive layout rules.</p></article>\n  </section>\n</main>`;\n if(n.includes("responsive web design"))return `.container { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem; }\n@media (max-width:700px) {\n  .container { grid-template-columns:1fr; }\n}`;
  if(n.includes("css selectors and specificity"))return ".card { color: #172033; }\n.card h2 { color: #3157a4; }\n.card > p { line-height: 1.6; }\n.card:hover { border-color: #3157a4; }\n/* Higher-specificity selectors override lower-specificity matches. */";
  if(n.includes("positioning techniques"))return ".parent { position: relative; min-height: 12rem; }\n.badge {\n  position: absolute;\n  top: .75rem;\n  right: .75rem;\n}\n.sticky-nav {\n  position: sticky;\n  top: 0;\n  z-index: 10;\n}";
  if(n.includes("pseudo classes")||n.includes("pseudo elements")||n.includes("attribute selectors"))return "button:hover { filter: brightness(.92); }\nbutton:focus-visible { outline: 3px solid #3157a4; }\n.required-field::after { content: \" *\"; color: #b42318; }\ninput[required] { border-inline-start: 3px solid #3157a4; }";
@@ -6023,7 +6023,7 @@ function c326CodeForTopic(){
  if(n.includes("flexbox"))return CSE326_CODE.flex;
  if(n.includes("grid"))return CSE326_CODE.grid;
  if(n.includes("responsive"))return CSE326_CODE.grid;
- if(n.includes("css")||n.includes("selector")||n.includes("color")||n.includes("background")||n.includes("unit")||n.includes("typography")||n.includes("box model")||n.includes("position")||n.includes("pseudo")||n.includes("attribute")||n.includes("animation")||n.includes("transition"))return CSE326_CODE.css;
+ if(n.includes("css")||n.includes("selector")||n.includes("color")||n.includes("background")||n.includes("unit")||n.includes("typography")||n.includes("box model")||n.includes("position")||n.includes("pseudo")||n.includes("attribute selectors")||n.includes("animation")||n.includes("transition"))return CSE326_CODE.css;
  if(n.includes("validation")||n.includes("regular expression"))return CSE326_CODE.validation;
  if(n.includes("date")||n.includes("time"))return CSE326_CODE.date;
  if(n.includes("storage"))return CSE326_CODE.storage;
