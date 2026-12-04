@@ -6170,20 +6170,7 @@ const student = {
 };
 
 console.log(passed, doubled, student.average());`,
-dom:`<button id="add">Add topic</button>
-<ul id="topics" aria-live="polite"></ul>
-<script>
-  const button = document.querySelector("#add");
-  const list = document.querySelector("#topics");
-  let count = 0;
-
-  button.addEventListener("click", () => {
-    count += 1;
-    const item = document.createElement("li");
-    item.textContent = "Completed topic " + count;
-    list.append(item);
-  });
-<\/script>`,
+dom:`const button = document.querySelector("#add");\nconst list = document.querySelector("#topics");\nlet count = 0;\n\nbutton.addEventListener("click", () => {\n  count += 1;\n  const item = document.createElement("li");\n  item.textContent = "Completed topic " + count;\n  list.append(item);\n});`,
 validation:`const form = document.querySelector("#registration");
 const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 
