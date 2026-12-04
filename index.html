@@ -2562,8 +2562,9 @@ function sidebar(){
   Object.entries(groups).forEach(([g,items],gi)=>{
    const groupCompleted=items.filter(x=>done.has(i+"-"+x.j)).length;
    const groupKey=i+"::"+g;
-   const isOpen=!!q||expandedCourseGroups.has(groupKey);
-   out+='<details class="topic-group" data-group-key="'+esc(groupKey)+'" '+(isOpen?'open':'')+'><summary>'+esc(g)+' <span>'+groupCompleted+'/'+items.length+'</span></summary>';
+   const isPinnedFirstGroup=i===0&&gi===0;
+   const isOpen=isPinnedFirstGroup||!!q||expandedCourseGroups.has(groupKey);
+   out+='<details class="topic-group" data-group-key="'+esc(groupKey)+'" data-pinned="'+(isPinnedFirstGroup?'true':'false')+'" '+(isOpen?'open':'')+'><summary>'+esc(g)+' <span>'+groupCompleted+'/'+items.length+'</span></summary>';
    items.forEach(x=>{
     const active=cur.i===i&&cur.j===x.j,complete=done.has(i+"-"+x.j);
     out+='<button type="button" class="topic '+(active?'active':'')+'" data-i="'+i+'" data-j="'+x.j+'" aria-current="'+(active?'page':'false')+'" aria-pressed="'+active+'"><span>'+esc(x.name)+'</span>'+(complete?'<span class="topic-complete" aria-label="Completed">✓</span>':'')+'</button>';
@@ -2578,6 +2579,7 @@ function sidebar(){
   group.addEventListener("toggle",()=>{
    const key=group.dataset.groupKey;
    if(!key)return;
+   if(group.dataset.pinned==="true"&&!group.open){group.open=true;return;}
    if(group.open)expandedCourseGroups.add(key);else expandedCourseGroups.delete(key);
   });
  });
