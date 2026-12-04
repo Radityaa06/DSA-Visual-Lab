@@ -2529,7 +2529,7 @@ function renderExpressionModel(c,n){
    if(t===")"){while(stack.length&&stack[stack.length-1]!=="(")output.push(stack.pop());if(!stack.length)return alert("Mismatched closing parenthesis.");stack.pop();expectsOperand=false;snap(t,"Pop operators until the matching opening parenthesis is removed.","CLOSE PARENTHESIS");continue}
    if((t==="-"||t==="+")&&expectsOperand){if(t==="+")continue;t="u-"}
    if(!precedence[t])return alert("Operator "+raw+" is not supported here.");
-   while(stack.length&&stack[stack.length-1]!=="("&&(precedence[stack[stack.length-1]]>precedence[t]||(precedence[stack[stack.length-1]]===precedence[t]&&!rightAssoc.has(t))))output.push(stack.pop());
+   while(t!=="u-"&&stack.length&&stack[stack.length-1]!=="("&&(precedence[stack[stack.length-1]]>precedence[t]||(precedence[stack[stack.length-1]]===precedence[t]&&!rightAssoc.has(t))))output.push(stack.pop());
    stack.push(t);expectsOperand=true;snap(raw,"Push operator "+(t==="u-"?"unary minus":t)+" after applying precedence and associativity.","PUSH OPERATOR");
   }
   if(expectsOperand)return alert("Expression cannot end with an operator.");
