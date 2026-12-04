@@ -2083,9 +2083,42 @@ button.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY
 @media(prefers-reduced-motion:reduce){
  .layout,.layout>aside,#tree details.topic-group[open]>*:not(summary),.course-map-toggle{animation:none!important;transition:none!important}
 }
+</style><style id="course-map-toggle-in-unit-v19">
+#tree .unithead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:9px!important}
+#tree .unithead>span{min-width:0;flex:1 1 auto}
+#tree .unithead .course-map-toggle{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+ flex:0 0 auto!important;width:auto!important;min-width:82px!important;height:29px!important;min-height:29px!important;
+ padding:0 8px!important;margin:0 0 0 auto!important;
+ border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line))!important;
+ border-radius:8px!important;background:var(--panel)!important;color:var(--accent-strong)!important;
+ box-shadow:var(--shadow-xs)!important;font:650 9px var(--font-ui)!important;white-space:nowrap!important;
+}
+#tree .unithead .course-map-toggle:hover{background:var(--accent-soft)!important;border-color:var(--accent)!important;box-shadow:var(--shadow-sm)!important;transform:translateY(-1px)!important}
+#tree .unithead .course-map-toggle-icon{font:650 17px/1 var(--font-ui)!important;transform:translateY(-1px)}
+.course-map-reopen{
+ position:fixed!important;z-index:75!important;left:12px!important;top:84px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ min-height:37px!important;padding:0 12px!important;
+ border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))!important;
+ border-radius:10px!important;background:var(--panel)!important;color:var(--accent-strong)!important;
+ box-shadow:var(--shadow-md)!important;font:700 10px var(--font-ui)!important;
+ opacity:1;transform:translateX(0);transition:opacity .2s,transform .22s,background .18s!important;
+}
+.course-map-reopen[hidden]{display:none!important}
+.course-map-reopen>span{font-size:18px;line-height:1}
+.course-map-reopen:hover{background:var(--accent-soft)!important;transform:translateY(-1px)!important}
+body[data-theme="dark"] .course-map-reopen{background:var(--panel)!important;color:var(--accent-strong)!important;border-color:var(--line-strong)!important}
+@media(max-width:900px){
+ #tree .unithead .course-map-toggle{min-width:75px!important}
+ .course-map-reopen{top:75px!important;left:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #tree .unithead .course-map-toggle,.course-map-reopen{transition:none!important}
+}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top">
- <div class="brand"><button type="button" id="courseMapToggle" class="course-map-toggle" aria-controls="courseMapSidebar" aria-expanded="true" aria-label="Collapse course map" title="Collapse course map"><span class="course-map-toggle-icon" aria-hidden="true">‹</span></button><span class="brand-mark" aria-hidden="true">D</span><span class="brand-copy"><strong>DSA Visual Lab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
+ <div class="brand"><span class="brand-mark" aria-hidden="true">D</span><span class="brand-copy"><strong>DSA Visual Lab</strong><small>CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
  <div class="topActions">
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
@@ -2093,7 +2126,7 @@ button.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY
   <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-icon" aria-hidden="true">☾</span></button>
  </div>
 </header>
-<div class="layout" id="appLayout"><aside id="courseMapSidebar"><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside>
+<div class="layout" id="appLayout"><aside id="courseMapSidebar"><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Use “Mark complete” in a topic to track progress.</small></div></aside><button type="button" id="courseMapReopen" class="course-map-reopen" aria-controls="courseMapSidebar" aria-expanded="false" aria-label="Open course map" title="Open course map" hidden><span aria-hidden="true">›</span> Course map</button>
 <main><div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p></div></div><div class="topic-actions"><button id="markDone">✓ Mark topic complete</button><span class="muted" id="topicState"></span></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
 <script>
 const units=[
@@ -2140,7 +2173,7 @@ function sidebar(){
   const completed=all.filter(x=>done.has(i+"-"+x.j)).length;
   const groups={};
   visible.forEach(x=>(groups[groupName(i,x.name)]??=[]).push(x));
-  out+='<section class="unit" data-unit="'+i+'"><div class="unithead">'+esc(u[0])+' · '+completed+'/'+all.length+'</div><div class="progress" aria-label="Unit completion"><i style="width:'+(completed/all.length*100)+'%"></i></div><div class="topic-groups">';
+  out+='<section class="unit" data-unit="'+i+'"><div class="unithead"><span>'+esc(u[0])+' · '+completed+'/'+all.length+'</span>'+(i===0?'<button type="button" id="courseMapToggle" class="course-map-toggle" data-course-map-toggle aria-controls="courseMapSidebar" aria-expanded="true" aria-label="Collapse course map" title="Collapse course map"><span class="course-map-toggle-icon" aria-hidden="true">‹</span><span class="course-map-toggle-label">Hide map</span></button>':'')+'</div><div class="progress" aria-label="Unit completion"><i style="width:'+(completed/all.length*100)+'%"></i></div><div class="topic-groups">';
   Object.entries(groups).forEach(([g,items],gi)=>{
    const groupCompleted=items.filter(x=>done.has(i+"-"+x.j)).length;
    const groupKey=i+"::"+g;
@@ -2155,6 +2188,7 @@ function sidebar(){
   out+='</div></section>';
  });
  $("#tree").innerHTML=out||'<div class="empty-topics">No matching topics. Try a different search.</div>';
+ syncCourseMapControls();
  $("#tree").querySelectorAll("details.topic-group").forEach(group=>{
   group.addEventListener("toggle",()=>{
    const key=group.dataset.groupKey;
@@ -2168,6 +2202,8 @@ function sidebar(){
  $("#progress").parentElement.setAttribute("aria-label","Course completion "+p+" percent");const topPct=$("#topPct"),topFill=$("#topProgressFill");if(topPct)topPct.textContent=p+"%";if(topFill)topFill.style.width=p+"%";
 }
 $("#tree").onclick=e=>{
+ const mapToggle=e.target.closest("[data-course-map-toggle]");
+ if(mapToggle){e.preventDefault();setCourseMapCollapsed(true);return;}
  const t=e.target.closest("button.topic");
  if(!t||!$("#tree").contains(t))return;
  const next=topics.find(x=>x.i===Number(t.dataset.i)&&x.j===Number(t.dataset.j));
@@ -2177,24 +2213,32 @@ $("#tree").onclick=e=>{
 $("#search").oninput=sidebar;
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#search").focus();$("#search").select()}if(e.key==="Escape"&&document.activeElement===$("#search")){$("#search").blur();$("#search").value="";sidebar()}});
 const COURSE_MAP_STORAGE_KEY="dsa-course-map-collapsed";
+function syncCourseMapControls(){
+ const layout=$("#appLayout"),panel=$("#courseMapSidebar");
+ if(!layout||!panel)return;
+ const isCollapsed=layout.classList.contains("course-map-collapsed");
+ document.querySelectorAll("#courseMapToggle").forEach(button=>{
+  button.setAttribute("aria-expanded",String(!isCollapsed));
+  button.setAttribute("aria-label",isCollapsed?"Course map is hidden":"Hide course map");
+  button.title=isCollapsed?"Course map is hidden":"Hide course map";
+ });
+ const reopen=$("#courseMapReopen");
+ if(reopen){reopen.hidden=!isCollapsed;reopen.setAttribute("aria-expanded",String(!isCollapsed));}
+}
 function setCourseMapCollapsed(collapsed,persist=true){
- const layout=$("#appLayout"),panel=$("#courseMapSidebar"),button=$("#courseMapToggle");
- if(!layout||!panel||!button)return;
+ const layout=$("#appLayout"),panel=$("#courseMapSidebar");
+ if(!layout||!panel)return;
  const isCollapsed=!!collapsed;
  layout.classList.toggle("course-map-collapsed",isCollapsed);
  panel.inert=isCollapsed;
  panel.setAttribute("aria-hidden",String(isCollapsed));
- button.setAttribute("aria-expanded",String(!isCollapsed));
- button.setAttribute("aria-label",isCollapsed?"Expand course map":"Collapse course map");
- button.title=isCollapsed?"Expand course map":"Collapse course map";
- const icon=button.querySelector(".course-map-toggle-icon");
- if(icon)icon.textContent=isCollapsed?"›":"‹";
+ syncCourseMapControls();
  if(persist){try{localStorage.setItem(COURSE_MAP_STORAGE_KEY,isCollapsed?"true":"false")}catch(_e){}}
 }
 let courseMapCollapsed=false;
 try{courseMapCollapsed=localStorage.getItem(COURSE_MAP_STORAGE_KEY)==="true"}catch(_e){}
 setCourseMapCollapsed(courseMapCollapsed,false);
-$("#courseMapToggle").addEventListener("click",()=>setCourseMapCollapsed(!$("#appLayout").classList.contains("course-map-collapsed")));
+$("#courseMapReopen").addEventListener("click",()=>setCourseMapCollapsed(false));
 const THEME_STORAGE_KEY="dsa-visual-lab-theme";
 function applyTheme(theme,persist=true){
  const next=theme==="dark"?"dark":"light";
