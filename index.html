@@ -4402,7 +4402,7 @@ int main() {
    if(standardSwitch&&Array.isArray(standardSwitch.options)){
     const choices=standardSwitch.options.map(o=>{
      const raw=[o.name,o["display-name"],o["display-flags"]].filter(Boolean).join(" ");
-     const match=raw.match(/(?:gnu\\+\\+|c\\+\\+|C\\+\\+)\\s*(11|14|17|20|23|26)/i);
+     const match=raw.match(/(?:gnu\+\+|c\+\+|C\+\+)\s*(11|14|17|20|23|26)/i);
      return match?{value:"c++"+match[1],label:"C++"+match[1],name:o.name}:null;
     }).filter(Boolean);
     const unique=[...new Map(choices.map(x=>[x.value,x])).values()];
