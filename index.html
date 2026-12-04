@@ -133,14 +133,13 @@ function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,m
 function stop(){if(timer)clearInterval(timer);timer=null}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
  const n=cur.name.toLowerCase();
- // Every official syllabus subtopic is routed to a structure- or algorithm-specific model.
- if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("trade-off")||n.includes("notations")){renderComplexityModel(c,n);return}
  if(n.includes("basic concepts")||n.includes("basic data structures")){renderFoundationsModel(c,n);return}
+ if(n.includes("omega")||n.includes("theta")||n.includes("big o")||n.includes("complexity")||n.includes("time and space")){renderComplexityModel(c,n);return}
  if(n.includes("array")||n.includes("bubble sort")||n.includes("insertion sort")||n.includes("selection sort")||n.includes("linear search")||n.includes("binary search")){renderArrayModule(c,n);return}
- if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")){renderListModule(c,n);return}
+ if(n.includes("linked")||n.includes("two-way")||n.includes("doubly")||n.includes("header")){renderListModule(c,n);return}
  if(n.includes("polish")||n.includes("expression")){renderExpressionModel(c,n);return}
  if(n.includes("stack")){renderLinearModule(c,"stack",n);return}
- if(n.includes("queue")||n.includes("deque")){renderQueueModel(c,n);return}
+ if(n.includes("queue")||n.includes("deque")||n.includes("priority")){renderQueueModel(c,n);return}
  if(n.includes("recursion")||n.includes("hanoi")){renderRecursionModule(c,n);return}
  if(n.includes("binary tree")||n.includes("tree")||n.includes("bst")||n.includes("inorder")||n.includes("preorder")||n.includes("postorder")){renderTreeModule(c,n);return}
  if(n.includes("heap")){renderHeapModule(c,n);return}
@@ -149,9 +148,16 @@ function visual(c){
  renderFoundationsModel(c,n);
 }
 function renderFoundationsModel(c,n){
- const concepts=[["Data","A value stored by a structure"],["Operation","An action such as insert, search or delete"],["Invariant","A condition that remains true after operations"],["Cost","Time and extra memory used"]];
- c.innerHTML=visualShell(cur.name,"Core DSA concepts · select a concept to inspect its role.",'<div class="grid">'+concepts.map((x,i)=>'<button class="card" data-concept="'+i+'"><b>'+x[0]+'</b><p>'+x[1]+'</p></button>').join("")+'</div><div class="explain" id="foundationStatus">A data structure organizes data so operations can be performed correctly and efficiently.</div>',"");
- c.querySelectorAll("[data-concept]").forEach(b=>b.onclick=()=>$("#foundationStatus").textContent=concepts[+b.dataset.concept][1]+". Example: arrays use contiguous indexed storage; linked lists connect separately allocated nodes.");
+ const concepts=[
+ ["Array","Contiguous memory · indexed access · fixed capacity in a basic static array","Example: A = [12, 25, 37]. A[1] returns 25 directly."],
+ ["Linked list","Separate nodes connected by pointers · dynamic size · sequential access","Example: HEAD → 12 → 25 → 37 → NULL."],
+ ["Stack","LIFO · insertion and deletion at TOP","Example: push 10, push 20, pop returns 20."],
+ ["Queue","FIFO · enqueue at REAR and dequeue at FRONT","Example: enqueue 10, enqueue 20, dequeue returns 10."],
+ ["Tree","Hierarchical parent-child relationship · root and subtrees","Example: binary tree nodes have at most two children."],
+ ["Graph","Vertices connected by edges · directed/undirected and weighted/unweighted","Example: BFS explores neighbours level by level."]
+ ];
+ c.innerHTML=visualShell("Basic data structures","Choose a structure to compare its representation, strengths and common operations.",'<div class="study-grid">'+concepts.map((x,i)=>'<button class="study-point" data-concept="'+i+'" style="text-align:left"><b>'+x[0]+'</b><p>'+x[1]+'</p></button>').join("")+'</div><div class="explain" id="foundationStatus">Select a structure. The best choice depends on the operations required by the problem.</div>',"");
+ c.querySelectorAll("[data-concept]").forEach(b=>b.onclick=()=>{const x=concepts[+b.dataset.concept];$("#foundationStatus").innerHTML="<b>"+x[0]+"</b><br>"+x[2]});
 }
 function renderComplexityModel(c,n){
  const labels=["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"],heights=[12,32,65,110,175];
