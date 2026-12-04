@@ -290,7 +290,7 @@ function sidebar(){
   out+='</div></section>';
  });
  $("#tree").innerHTML=out;
- let p=Math.round(done.size/topics.length*100);$("#pct").textContent=p+"%";$("#progress").style.width=p+"%";
+ // Topic completion is displayed in the course map and per-topic learning tracker.
 }
 $("#tree").onclick=e=>{let t=e.target.closest(".topic");if(!t)return;cur=topics.find(x=>x.i===+t.dataset.i&&x.j===+t.dataset.j);stop();tab="Visualize";render()};
 $("#search").oninput=sidebar;
