@@ -5841,7 +5841,7 @@ dom:`<button id="add">Add topic</button>
   });
 <\/script>`,
 validation:`const form = document.querySelector("#registration");
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 
 form.addEventListener("submit", event => {
   const email = form.elements.email.value.trim();
