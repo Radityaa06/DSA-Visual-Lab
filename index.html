@@ -4315,7 +4315,7 @@ codeView=function(c){
  else if(/operator|conversion/.test(n))key="operators";
  else if(/inherit|base|derived|aggregation|composition|ambigu/.test(n))key="inheritance";
  else if(/dynamic memory|new and delete|dynamic constructors|memory leaks|allocation failures/.test(n))key="memory";
- else if(/polymorph|virtual function|abstract|pure virtual|binding|overrid/.test(n))key="polymorphism";
+ else if(/polymorph|virtual function|virtual destructor|abstract|pure virtual|binding|overrid/.test(n))key="polymorphism";
  else if(/exception|throw|catch|rethrow/.test(n))key="exceptions";
  else if(/template|stl|vector|list container|iterator|algorithm/.test(n))key="templates";
  const src=CSE202_CODES[key],lines=src.split("\n");
@@ -5378,7 +5378,7 @@ function modelForTopic(name){
  if(/array|multidimensional|string class|std::string/.test(n))return "arrays";
  if(/constructor|destructor|initializer list/.test(n))return "constructors";
  if(/inherit|base and derived|aggregation|composition|ambigu/.test(n))return "inheritance";
- if(/polymorph|virtual function|abstract|pure virtual|binding|overrid/.test(n))return "polymorphism";
+ if(/polymorph|virtual function|virtual destructor|abstract|pure virtual|binding|overrid/.test(n))return "polymorphism";
  if(/dynamic memory|new and delete|memory leak|allocation failure|dynamic constructor/.test(n))return "memory";
  if(/exception|throw|catch|rethrow/.test(n))return "exceptions";
  if(/template|stl|vector|list container|iterator|algorithm/.test(n))return "templates";
@@ -5738,6 +5738,7 @@ form:`<form id="registration" action="#" method="post">
          minlength="8" required>
 
   <button type="submit">Create account</button>
+  <p id="formMessage" aria-live="polite"></p>
 </form>`,
 media:`<main>
   <h1>HTML5 Media Gallery</h1>
@@ -5925,7 +5926,7 @@ motion:CSE326_CODE.css,
 "js-basics":CSE326_CODE.js,
 functions:CSE326_CODE.functions,
 dom:CSE326_CODE.dom,
-validation:CSE326_CODE.validation,
+validation:CSE326_CODE.form+"\n\n"+CSE326_CODE.validation,
 "advanced-js":`function createCounter() {
   let count = 0;
   return function increment() {
@@ -6014,7 +6015,10 @@ function c326Language(){
 }
 function c326CodeForTopic(){
  const n=cur.name.toLowerCase();
- if(n.includes("registration")||n.includes("form")||n.includes("input types"))return CSE326_CODE.form;
+ if(n.includes("form styling"))return ".form-control { width:100%; padding:.7rem .85rem; border:1px solid #94a3b8; border-radius:.5rem; font:inherit; }\n.form-control:focus-visible { outline:3px solid #3157a4; outline-offset:2px; }\nlabel { display:block; margin-block:.75rem .25rem; }";
+ if(n.includes("form validation")||n.includes("regular expression"))return CSE326_CODE.validation;
+ if(n.includes("audio and video events"))return "const media = document.querySelector(\"video, audio\");\nif (media) {\n  media.addEventListener(\"play\", () => console.log(\"Playback started\"));\n  media.addEventListener(\"pause\", () => console.log(\"Playback paused\"));\n  media.addEventListener(\"ended\", () => console.log(\"Playback completed\"));\n}";
+ if(n.includes("registration")||n.includes("forms and form controls")||n.includes("input types"))return CSE326_CODE.form;
  if(n.includes("multimedia")||n.includes("audio")||n.includes("video")||n.includes("iframe")||n.includes("svg"))return CSE326_CODE.media;
  if(n.includes("flexbox"))return CSE326_CODE.flex;
  if(n.includes("grid"))return CSE326_CODE.grid;
