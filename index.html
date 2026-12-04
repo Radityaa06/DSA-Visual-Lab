@@ -2436,6 +2436,8 @@ header.top>.topActions{grid-column:4;grid-row:1;justify-self:end;white-space:now
 @keyframes tlGradientFlow{to{background-position:100% 50%}}
 @keyframes tlLightSweep{to{transform:translateX(130%)}}
 @keyframes tlExitFlash{0%{opacity:0;transform:translateX(-120%)}35%{opacity:.75}100%{opacity:0;transform:translateX(120%)}}
+#tracelab-intro{animation:tlScreenIn .85s cubic-bezier(.16,1,.3,1) both!important}
+@media(prefers-reduced-motion:reduce){#tracelab-intro{animation:none!important}}
 
 /* TRACE LAB / FUTURISTIC 3D INTRO */
 #tracelab-intro{perspective:1400px;transform-style:preserve-3d;overflow:hidden;clip-path:inset(0 0 0 0);transition:opacity .65s ease,filter .65s ease,clip-path .8s cubic-bezier(.7,0,.2,1)!important}
