@@ -5836,10 +5836,10 @@ dom:`<button id="add">Add topic</button>
   button.addEventListener("click", () => {
     count += 1;
     const item = document.createElement("li");
-    item.textContent = `Completed topic ${count}`;
+    item.textContent = "Completed topic " + count;
     list.append(item);
   });
-</script>`,
+<\/script>`,
 validation:`const form = document.querySelector("#registration");
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
