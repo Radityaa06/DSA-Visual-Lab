@@ -120,7 +120,7 @@ function printAllNotes(){document.body.removeAttribute('data-print-unit');window
 </script>
 <script>
 (()=>{const selector=document.querySelector('.unit-selector');if(!selector)return;const items=[...selector.querySelectorAll('.unit-option')];const params=new URLSearchParams(location.search);const requested=params.get('unit');const valid=/^(u[1-6]|practicals)$/.test(requested||'');
-if(valid){const section=document.getElementById(requested);if(section){document.body.classList.add('document-page');section.dataset.unitActive='true';const nav=document.querySelector('header nav');if(nav&&!nav.querySelector('.return-study')){const back=document.createElement('a');back.className='return-study';back.href=location.pathname;back.textContent='← Return to Study Notes';nav.prepend(back);}const title=section.querySelector('h2');if(title)document.title=title.textContent+' | TraceLab Study Notes';}}
+if(valid){const section=document.getElementById(requested);if(section){document.body.classList.add('document-page');section.dataset.unitActive='true';const title=section.querySelector('h2');if(title)document.title=title.textContent+' | TraceLab Study Notes';}}
 function openUnit(id){if(!/^(u[1-6]|practicals)$/.test(id))return;location.href=location.pathname+'?unit='+encodeURIComponent(id);}
 items.forEach(button=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
 })();
