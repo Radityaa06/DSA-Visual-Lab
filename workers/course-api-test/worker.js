@@ -311,11 +311,11 @@ async function handleAdmin(request, env, url) {
 
   if (url.pathname === "/admin/subjects") {
     const { results } = await env.DB.prepare(
-      "SELECT s.subject_code AS subjectCode, s.display_name AS displayName, s.is_published AS isPublished, " +
+      "SELECT s.subject_code AS subjectCode, s.display_name AS displayName, s.is_active AS isActive, s.is_published AS isPublished, " +
       "s.published_version_id AS publishedVersionId, " +
       "(SELECT COUNT(*) FROM subject_content_versions v WHERE v.subject_code = s.subject_code) AS versionCount, " +
       "(SELECT MAX(v.version_number) FROM subject_content_versions v WHERE v.subject_code = s.subject_code) AS latestVersion " +
-      "FROM subjects s ORDER BY s.subject_code"
+      "FROM subjects s WHERE s.is_active = 1 ORDER BY s.subject_code"
     ).all();
     return json({ subjects: results ?? [], count: results?.length ?? 0 });
   }
