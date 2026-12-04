@@ -226,6 +226,25 @@ main{padding-top:27px}
 #content .pill,#content .exam-tag{font-weight:550}
 .muted{font-weight:400}
 @media(max-width:700px){main{padding:18px 14px}.brand{font-size:13px}}
+</style><style id="compact-topic-tracker">
+.topic-tracker{padding:13px 16px!important;margin:12px 0 14px!important;border-radius:13px!important;box-shadow:0 2px 10px rgba(25,34,58,.025)!important}
+.tracker-compact-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tracker-compact-head>div:first-child{display:flex;align-items:baseline;gap:10px;min-width:0}
+.tracker-compact-head strong{font-size:13px;font-weight:600;letter-spacing:-.015em}
+.tracker-kicker{font-size:9px;font-weight:650;letter-spacing:.09em;color:var(--accent)}
+.tracker-compact-score{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.tracker-compact-score b{font-size:17px;font-weight:650;letter-spacing:-.03em}
+.tracker-compact-score small{font-size:10px;color:var(--muted)}
+.tracker-progress{height:4px!important;margin:9px 0 10px!important}
+.tracker-steps{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}
+.tracker-step{min-width:0;display:flex;align-items:center;gap:7px;padding:6px 8px!important;border-radius:9px!important;background:var(--bg)}
+.tracker-check{width:22px!important;height:22px!important;flex:0 0 22px!important;border-radius:7px!important;font-size:9px!important;padding:0!important}
+.tracker-open{min-width:0;flex:1;text-align:left;padding:3px 0!important;font-size:10px!important;font-weight:550!important;color:var(--text)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tracker-open span{color:var(--accent);font-size:10px}
+.tracker-step.is-done .tracker-open{color:var(--muted)!important}
+.tracker-foot{display:none!important}
+@media(max-width:900px){.tracker-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:560px){.topic-tracker{padding:11px!important}.tracker-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tracker-compact-head>div:first-child{display:block}.tracker-kicker{display:block;margin-bottom:2px}}
 </style></head><body data-theme="light">
 <a href="#content" class="skip-link">Skip to study content</a><header class="top"><div class="brand">DSA VISUAL LAB<small>CSE205 · DATA STRUCTURES & ALGORITHMS</small></div><input id="search" class="search" placeholder="⌕  Search topics, algorithms and concepts" aria-label="Search syllabus topics"><div class="topActions"><select disabled aria-label="Selected course"><option>CSE205</option></select><button id="labs" class="primary">▤ Lab Practicals</button><button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div></header>
 <div class="layout"><aside><b class="muted">COURSE MAP · SIX UNITS</b><div id="tree"></div></aside>
@@ -260,9 +279,8 @@ function syncDone(){done.clear();topics.forEach(t=>{let k=t.i+"-"+t.j,required=t
 function trackerItemsFor(name){return ["Learn","Visualize",...(hasPseudocode(name)?["Pseudocode"]:[]),"Code","Complexity","Practice"]}
 function renderTracker(){
  const k=topicKey(),items=trackerItems(),completed=tracker[k]||[],count=items.filter(x=>completed.includes(x[0])).length,pct=Math.round(count/items.length*100);
- $("#topicTracker").innerHTML='<div class="tracker-head"><div><span class="tracker-kicker">YOUR STUDY CHECKLIST</span><h2>Master this topic</h2><p>Work through the learning resources, then mark each one complete.</p></div><div class="tracker-score"><b>'+pct+'%</b><small>'+count+' of '+items.length+' resources</small></div></div><div class="tracker-progress"><i style="width:'+pct+'%"></i></div><div class="tracker-steps">'+items.map(([label],i)=>'<div class="tracker-step '+(completed.includes(label)?'is-done':'')+'"><button class="tracker-check" data-check="'+esc(label)+'" aria-label="'+(completed.includes(label)?'Unmark ':'Mark ')+esc(label)+' complete">'+(completed.includes(label)?'✓':String(i+1).padStart(2,"0"))+'</button><div class="tracker-copy"><b>'+esc(label)+'</b><small>'+(completed.includes(label)?'Completed':label==="Visualize"?'Explore the interactive model':label==="Learn"?'Study key concepts and exam points':label==="Pseudocode"?'Understand the algorithm steps':label==="Code"?'Review and understand the C++ implementation':label==="Complexity"?'Check time and space analysis':'Attempt the topic practice questions')+'</small></div><button class="tracker-open" data-open="'+esc(label)+'">Open resource ↗</button></div>').join("")+'</div><div class="tracker-foot">'+(pct===100?'Topic mastered. Move to the next topic when ready.':'Complete each resource after studying it. Your progress is saved on this device.')+'</div>';
+ $("#topicTracker").innerHTML='<div class="tracker-compact-head"><div><span class="tracker-kicker">TOPIC PROGRESS</span><strong>Learning checklist</strong></div><div class="tracker-compact-score"><b>'+pct+'%</b><small>'+count+'/'+items.length+' done</small></div></div><div class="tracker-progress"><i style="width:'+pct+'%"></i></div><div class="tracker-steps">'+items.map(([label],i)=>'<div class="tracker-step '+(completed.includes(label)?'is-done':'')+'"><button class="tracker-check" data-check="'+esc(label)+'" aria-label="'+(completed.includes(label)?'Unmark ':'Mark ')+esc(label)+' complete">'+(completed.includes(label)?'✓':String(i+1).padStart(2,"0"))+'</button><button class="tracker-open" data-open="'+esc(label)+'">'+esc(label)+' <span>↗</span></button></div>').join('')+'</div>';
 }
-
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("#topicTracker").onclick=e=>{const check=e.target.closest("[data-check]"),open=e.target.closest("[data-open]");if(check){const label=check.dataset.check,k=topicKey();tracker[k]=tracker[k]||[];tracker[k]=tracker[k].includes(label)?tracker[k].filter(x=>x!==label):[...tracker[k],label];saveTracker();syncDone();renderTracker();sidebar();return}if(open){tab=open.dataset.open;content();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===tab));window.scrollTo({top:0,behavior:"smooth"})}};
