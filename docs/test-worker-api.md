@@ -136,3 +136,14 @@ The Access application, policy, and identity provider were read back successfull
 - Deployment ID: `ba7198c83a6f4e7ebc37b22259fea8b7`.
 - Post-deployment read-back confirms the D1 binding still points to `tracelab-course-test`; database counts remain 7 subjects, 7 versions, and 0 audit events. No course rows were written by deployment.
 - Browser file-picker interaction and a real upload/save have not yet been exercised by the administrator.
+
+
+## Test-only publishing control — 2026-12-04
+
+- Added an explicit `Publish selected draft to test API` control to the subject snapshot view. It appears only when the selected version is a draft and requires a browser confirmation.
+- `POST /admin/subjects/{subjectCode}/publish` requires the authenticated Access identity, same-origin request, JSON payload, `confirmPublish: true`, and a version ID belonging to that subject. Only draft versions can be published.
+- Publishing atomically archives any previously published version for that subject, marks the selected draft published, updates the subject pointer, and writes an audit event. The public `GET /v1/subjects` and `GET /v1/subjects/{code}` endpoints then expose only the published version.
+- This publishing control affects **only the isolated test D1 and test API**. It does not deploy content to GitHub Pages or change the production student website.
+- Deployment ID: `11c7eeaaec4f4f5d86f4bbe3e11e00f8`.
+- Post-deployment settings read-back confirms `DB` is still bound to the isolated test database. D1 remains at 7 subjects, 7 versions, 0 published versions, 0 published subjects, and 0 audit events. No course content was published or modified during deployment.
+- End-to-end browser publishing and student-site integration have not yet been tested. The production frontend remains unchanged.
