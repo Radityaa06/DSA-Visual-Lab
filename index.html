@@ -7183,6 +7183,17 @@ function c101Visual(host){
  let active=0;const draw=()=>{host.querySelectorAll(".c101-node").forEach((el,i)=>el.classList.toggle("active",i===active));host.querySelector("#c101Label").textContent="Step "+(active+1)+" of "+nodes.length;host.querySelector("#c101Detail").textContent=nodes[active];};
  host.querySelector("#c101Prev").addEventListener("click",()=>{active=(active+nodes.length-1)%nodes.length;draw()});host.querySelector("#c101Next").addEventListener("click",()=>{active=(active+1)%nodes.length;draw()});draw();
 }
+function c101Complexity(host){
+ const n=cur.name.toLowerCase();let rows;
+ if(n.includes("binary search"))rows=[["Binary search","O(log N)","Input must be sorted."],["Auxiliary space","O(1)","Iterative implementation."]];
+ else if(n.includes("linear search"))rows=[["Linear search","O(N) worst case","May inspect every element."],["Auxiliary space","O(1)","Iterative implementation."]];
+ else if(n.includes("bubble sort"))rows=[["Best case","O(N)","Early-exit flag on already sorted input."],["Average / worst case","O(N²)","Nested adjacent comparisons."],["Auxiliary space","O(1)","In-place implementation."]];
+ else if(n.includes("array"))rows=[["Indexed access","O(1)","Valid index."],["Traversal / copy","O(N)","N elements."],["Insertion / deletion","O(N)","May shift elements."]];
+ else if(n.includes("pointer"))rows=[["Dereference / address access","O(1)","Pointer refers to a live object."],["Array traversal through pointer","O(N)","N elements visited."]];
+ else if(n.includes("string"))rows=[["Character access","O(1)","Valid index."],["Traversal / copy","O(N)","N characters."],["Concatenation","O(N)","Depends on resulting length."]];
+ else rows=[["Scalar arithmetic / comparison","O(1)","Fixed-size operands."],["Single loop over N items","O(N)","One pass."],["Nested loops over N items","O(N²)","Both loops scale with N."]];
+ host.innerHTML='<div class="card"><h3>C operation costs · '+esc(cur.name)+'</h3><p class="muted">Typical algorithmic costs for the selected C topic. State the input size and assumptions in exam answers.</p><table class="data-table"><thead><tr><th>Operation</th><th>Typical cost</th><th>Assumption</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
 function c101Labs(host){
  host.innerHTML="<div class=\"card\"><span class=\"pill\">CSE101 · PRACTICALS</span><h3>No official practical list mapped</h3><p class=\"muted\">The current CSE101 data contains the theory syllabus and topic-linked C examples, but no prescribed practical list. Use the Practice tab for topic questions; no lab experiments are being presented as official.</p></div>";
 }
@@ -7190,13 +7201,14 @@ function c101Practice(host){
  const qs=["Explain "+cur.name+" with a small C example.","Write an algorithm and C program related to "+cur.name+".","Trace the program and show intermediate values or memory changes.","Test boundary cases and explain likely errors in "+cur.name+"."];
  host.innerHTML='<div class="card"><span class="pill">CSE101 · PRACTICAL / TEST-CASE PRACTICE</span><h3>'+esc(cur.name)+'</h3>'+qs.map((q,i)=>'<details class="exam-q"><summary><span class="exam-tag">'+(i===1?"Programming":"Concept")+'</span> Q'+(i+1)+'. '+esc(q)+'</summary><p>Use standard C syntax, explain the logic, show expected output and test at least one boundary case.</p></details>').join("")+'</div>';
 }
-const c101OldLearn=learn,c101OldCode=codeView,c101OldVisual=visual,c101OldPseudo=pseudoView,c101OldPractice=practice,c101OldLabs=labView,c101OldHasPseudo=hasPseudocode,c101OldVideo=videoView;
+const c101OldLearn=learn,c101OldCode=codeView,c101OldVisual=visual,c101OldPseudo=pseudoView,c101OldPractice=practice,c101OldLabs=labView,c101OldHasPseudo=hasPseudocode,c101OldVideo=videoView,c101OldComplexity=complexity;
 learn=function(host){return activeSubjectCode==="CSE101"?c101Learn(host):c101OldLearn(host)};
 codeView=function(host){return activeSubjectCode==="CSE101"?c101Code(host):c101OldCode(host)};
 visual=function(host){return activeSubjectCode==="CSE101"?c101Visual(host):c101OldVisual(host)};
 pseudoView=function(host){return activeSubjectCode==="CSE101"?c101Pseudo(host):c101OldPseudo(host)};
 practice=function(host){return activeSubjectCode==="CSE101"?c101Practice(host):c101OldPractice(host)};
 labView=function(host){return activeSubjectCode==="CSE101"?c101Labs(host):c101OldLabs(host)};
+complexity=function(host){return activeSubjectCode==="CSE101"?c101Complexity(host):c101OldComplexity(host)};
 hasPseudocode=function(name){return activeSubjectCode==="CSE101"?true:c101OldHasPseudo(name)};
 videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.name]){host.innerHTML='<div class="card"><span class="pill">VIDEO RESOURCE · CSE101</span><h3>'+esc(cur.name)+'</h3><p>A topic-specific lecture timestamp has not yet been verified. Avoid treating the whole course video as an exact chapter for this topic.</p><a target="_blank" rel="noopener noreferrer" href="https://www.nesoacademy.org/pl/02-c-programming">Open Neso Academy C Programming lecture index ↗</a></div>';return}return c101OldVideo(host)};
 (function addCSE101Styles(){const style=document.createElement("style");style.id="cse101-visual-styles";style.textContent=`
