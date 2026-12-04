@@ -68,5 +68,77 @@
     "INT108": 52,
     "CSE101": 59
   },
-  "notes": "Runtime-generated video maps were evaluated from the original source mapping functions and included in the baseline JSON."
+  "notes": "Runtime-generated video maps were evaluated from the original source mapping functions and included in the baseline JSON.",
+  "contentAudit": {
+    "subjects": {
+      "CSE205": {
+        "units": 6,
+        "topics": 69,
+        "labs": 12,
+        "videoTopicMappings": 69,
+        "videoRecords": 79,
+        "codeExamples": 39
+      },
+      "CSE202": {
+        "units": 6,
+        "topics": 71,
+        "labs": 9,
+        "videoTopicMappings": 69,
+        "videoRecords": 69,
+        "codeExamples": 19
+      },
+      "CSE310": {
+        "units": 6,
+        "topics": 19,
+        "labs": 12,
+        "videoTopicMappings": 19,
+        "videoRecords": 20,
+        "codeExamples": 15
+      },
+      "CSE326": {
+        "units": 6,
+        "topics": 75,
+        "labs": 10,
+        "videoTopicMappings": 75,
+        "videoRecords": 75,
+        "codeExamples": 17
+      },
+      "INT108": {
+        "units": 6,
+        "topics": 52,
+        "labs": 15,
+        "videoTopicMappings": 52,
+        "videoRecords": 52,
+        "codeExamples": 15
+      },
+      "INT306": {
+        "units": 6,
+        "topics": 116,
+        "labs": 0,
+        "videoTopicMappings": 0,
+        "videoRecords": 0,
+        "codeExamples": 0
+      },
+      "CSE101": {
+        "units": 6,
+        "topics": 69,
+        "labs": 0,
+        "videoTopicMappings": 59,
+        "videoRecords": 59,
+        "codeExamples": 0
+      }
+    },
+    "totals": {
+      "units": 42,
+      "topics": 471,
+      "labs": 58,
+      "videoTopicMappings": 343,
+      "videoRecords": 354,
+      "codeExamples": 105
+    },
+    "uniqueVideoIds": 38,
+    "videoRecordsMissingFields": 0,
+    "invalidTimestampFormats": 0,
+    "nonPositiveTimeRanges": 0
+  }
 }
