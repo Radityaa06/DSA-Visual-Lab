@@ -7444,4 +7444,81 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 `;document.head.append(style)})();
 </script>
 
+<script id="tracelab-course-home">
+(function(){
+ const valid=["CSE205","CSE202","CSE310","CSE326","INT108","INT306","CSE101"];
+ const baseSwitch=switchSubject;
+ let showCourseHome=true;
+ const topicRender=render;
+ const titleFor=()=>activeSubjectTitle||"Course workspace";
+ const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function showHome(){
+  sidebar();
+  const main=document.querySelector("main");
+  if(!main)return;
+  const total=topics.length,completed=done.size,percent=total?Math.round(completed/total*100):0;
+  const code=activeSubjectCode||"COURSE",name=titleFor();
+  const unitCards=units.map((u,i)=>{
+   const count=u[1].length,finished=u[1].filter((_,j)=>done.has(i+"-"+j)).length;
+   return '<article class="tl-home-unit"><span>UNIT '+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(u[0].replace(/^Unit\s+[IVX]+\s*[·:-]\s*/i,""))+'</strong><small>'+count+' topics · '+finished+' completed</small></article>';
+  }).join("");
+  main.innerHTML='<section class="tl-course-home"><div class="tl-home-kicker"><span class="tl-live-dot"></span> YOUR LEARNING WORKSPACE</div><div class="tl-home-hero"><div><div class="tl-course-code">'+escapeHtml(code)+'</div><h1>'+escapeHtml(name)+'</h1><p>Explore your syllabus, learn concepts step by step, and practise with interactive visualisations.</p><div class="tl-home-actions"><button type="button" class="tl-start-btn" id="tlStartLearning">Start learning <span aria-hidden="true">→</span></button><span class="tl-home-hint">Choose a topic from the course map anytime</span></div></div><div class="tl-home-progress"><div class="tl-progress-ring" style="--progress:'+percent+'"><strong>'+percent+'%</strong></div><span>COURSE PROGRESS</span><small>'+completed+' of '+total+' topics completed</small></div></div><div class="tl-home-stats"><div><strong>'+units.length+'</strong><span>SYLLABUS UNITS</span></div><div><strong>'+total+'</strong><span>LEARNING TOPICS</span></div><div><strong>'+completed+'</strong><span>COMPLETED</span></div></div><div class="tl-units-heading"><div><span>COURSE STRUCTURE</span><h2>What you’ll learn</h2></div><small>'+escapeHtml(code)+' · '+escapeHtml(name)+'</small></div><div class="tl-home-units">'+unitCards+'</div></section>';
+  const start=document.getElementById("tlStartLearning");
+  if(start)start.addEventListener("click",()=>{showCourseHome=false;cur=topics[0];tab="Learn";steps=[];idx=0;topicRender();});
+  const mark=document.querySelector(".topic-actions");if(mark)mark.hidden=true;
+ }
+ render=function(){if(showCourseHome){showHome();return;}topicRender();};
+ const originalSwitch=baseSwitch;
+ switchSubject=function(code){
+  if(!valid.includes(code))return;
+  showCourseHome=true;
+  try{localStorage.setItem("tracelab-active-subject",code);}catch(_e){}
+  originalSwitch(code);
+  $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
+  $("#subjectSwitchCode").textContent=activeSubjectCode;
+ };
+ const tree=document.getElementById("tree");
+ if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic"))showCourseHome=false;},true);
+ const style=document.createElement("style");
+ style.id="tl-course-home-styles";
+ style.textContent=`
+ .tl-course-home{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,54px);color:var(--ink)}
+ .tl-home-kicker{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.18em}
+ .tl-live-dot{width:8px;height:8px;border-radius:50%;background:#648b68;box-shadow:0 0 0 5px rgba(100,139,104,.12)}
+ .tl-home-hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:36px;align-items:center;margin-top:22px;padding:clamp(26px,4vw,52px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(125deg,var(--panel),var(--soft));box-shadow:0 14px 40px rgba(35,40,55,.045)}
+ .tl-course-code{display:inline-flex;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--accent-strong);font:800 12px/1 ui-monospace,monospace;letter-spacing:.12em}
+ .tl-home-hero h1{margin:20px 0 12px;font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.055em;color:var(--ink)}
+ .tl-home-hero p{max-width:610px;margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+ .tl-home-actions{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:30px}
+ .tl-start-btn{display:inline-flex;align-items:center;gap:22px;padding:14px 20px;border:0;border-radius:12px;background:var(--accent-strong);color:white;font:750 13px system-ui;cursor:pointer;box-shadow:0 8px 22px rgba(145,112,59,.18);transition:transform .2s,box-shadow .2s}
+ .tl-start-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(145,112,59,.25)}
+ .tl-home-hint{color:var(--muted);font-size:11px}
+ .tl-home-progress{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+ .tl-progress-ring{--progress:0;width:132px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--accent-strong) calc(var(--progress)*1%),var(--line) 0);position:relative}
+ .tl-progress-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--panel)}
+ .tl-progress-ring strong{position:relative;font-size:26px;letter-spacing:-.04em}
+ .tl-home-progress>span,.tl-home-stats span,.tl-units-heading>div>span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.14em}
+ .tl-home-progress small{color:var(--muted);font-size:11px}
+ .tl-home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 44px}
+ .tl-home-stats>div{display:flex;flex-direction:column;gap:7px;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+ .tl-home-stats strong{font-size:27px;letter-spacing:-.05em}
+ .tl-units-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:17px}
+ .tl-units-heading h2{margin:7px 0 0;font-size:24px;letter-spacing:-.04em}
+ .tl-units-heading>small{color:var(--muted);font-size:11px}
+ .tl-home-units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .tl-home-unit{display:flex;flex-direction:column;gap:10px;min-height:120px;padding:19px;border:1px solid var(--line);border-radius:15px;background:var(--panel);transition:transform .2s,border-color .2s}
+ .tl-home-unit:hover{transform:translateY(-2px);border-color:var(--accent-strong)}
+ .tl-home-unit>span{color:var(--accent-strong);font:800 9px ui-monospace,monospace;letter-spacing:.13em}
+ .tl-home-unit strong{font-size:15px}
+ .tl-home-unit small{color:var(--muted);font-size:11px}
+ .topic-actions[hidden]{display:none!important}
+ @media(max-width:760px){.tl-home-hero{grid-template-columns:1fr}.tl-home-progress{align-items:flex-start;text-align:left}.tl-progress-ring{width:105px}.tl-home-units{grid-template-columns:1fr}.tl-home-stats{gap:8px}.tl-home-stats>div{padding:14px}.tl-home-stats strong{font-size:22px}.tl-units-heading{align-items:flex-start;flex-direction:column}}
+ `;
+ document.head.appendChild(style);
+ let saved="";try{saved=localStorage.getItem("tracelab-active-subject")||"";}catch(_e){}
+ if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
+ showCourseHome=true;
+ render();
+})();
+</script>
 </body></html>
