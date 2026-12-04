@@ -22,6 +22,16 @@ header,main{position:relative;z-index:1}
 @media(max-width:520px){.radial-wheel{--wheel-size:300px}.radial-item{width:76px;min-height:65px;margin:-32px 0 0 -38px;border-radius:12px}.radial-item .radial-label{font-size:11px}.radial-item .radial-icon{font-size:18px}.radial-core{width:38%}}
 @media(prefers-reduced-motion:reduce){.radial-wheel,.radial-item{animation:none!important;transition:none!important}}
 @media print{.radial-wrap{display:none!important}}
+/* Focus mode: show only the unit chosen in the radial selector */
+body.unit-focus main > section[id^="u"]{display:none}
+body.unit-focus main > section[id^="u"][data-unit-active="true"]{display:block}
+body.unit-focus main > section[id="practicals"]{display:none}
+body.unit-focus main > section[id="practicals"][data-unit-active="true"]{display:block}
+body.unit-focus main > [id^="u"]{display:none}
+body.unit-focus main > [id^="u"][data-unit-active="true"]{display:block}
+body.unit-focus main > [id="practicals"]{display:none}
+body.unit-focus main > [id="practicals"][data-unit-active="true"]{display:block}
+@media print{body.unit-focus main > section[id^="u"],body.unit-focus main > [id^="u"]{display:block!important}body.unit-focus main > section[id="practicals"],body.unit-focus main > [id="practicals"]{display:block!important}}
 </style></head><body><header><b>TRACELAB</b><span>CSE205 · DATA STRUCTURES AND ALGORITHMS · NOTES</span><nav><a class="btn" href="./index.html">All notes</a><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Theme</button><button onclick="printAllNotes()">Print full notes / Save PDF</button></nav></header><main><div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Data Structures and Algorithms</h1><p class="muted">CSE205 · L:3 · T:0 · P:2 · Credits:4</p><p>Six syllabus units with definitions, representations, operation walkthroughs, algorithm patterns and complexity analysis.</p></div><div class="radial-wrap"><div class="radial-wheel" role="group" aria-label="Choose a unit of notes">
 <button class="radial-item" style="--angle:0deg" data-target="u1" data-label="Unit 1" aria-pressed="true"><span class="radial-icon">Ⅰ</span><span class="radial-label">Unit 1</span></button>
 <button class="radial-item" style="--angle:51.43deg" data-target="u2" data-label="Unit 2" aria-pressed="false"><span class="radial-icon">Ⅱ</span><span class="radial-label">Unit 2</span></button>
@@ -227,9 +237,9 @@ function printAllNotes(){document.body.removeAttribute('data-print-unit');window
 </script>
 <script>
 (()=>{const wheel=document.querySelector('.radial-wheel');if(!wheel)return;const items=[...wheel.querySelectorAll('.radial-item')],label=document.getElementById('radial-current');let active=0;
-function choose(i,go=true){active=(i+items.length)%items.length;items.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===active)));label.textContent=items[active].dataset.label;if(go){const target=document.getElementById(items[active].dataset.target);if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}}
-items.forEach((b,i)=>b.addEventListener('click',()=>choose(i,true)));
-wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();choose(active+1,true);items[active].focus()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();choose(active-1,true);items[active].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(active,true)}});
-const initial=location.hash.match(/^#(u[1-6]|practicals)$/);if(initial){const idx=items.findIndex(b=>b.dataset.target===initial[1]);if(idx>=0)choose(idx,false)}else choose(0,false);
+function select(i,go=true){active=(i+items.length)%items.length;const id=items[active].dataset.target;items.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===active)));label.textContent=items[active].dataset.label;document.body.classList.add('unit-focus');document.querySelectorAll('main > [id^="u"],main > [id="practicals"]').forEach(el=>el.dataset.unitActive=String(el.id===id));if(go){const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}}
+items.forEach((b,i)=>b.addEventListener('click',()=>select(i,true)));
+wheel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();select(active+1,true);items[active].focus()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();select(active-1,true);items[active].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();select(active,true)}});
+const initial=location.hash.match(/^#(u[1-6]|practicals)$/);if(initial){const idx=items.findIndex(b=>b.dataset.target===initial[1]);select(idx>=0?idx:0,false)}else select(0,false);
 })();
 </script></body></html>
