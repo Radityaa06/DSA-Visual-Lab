@@ -1,20 +1,19 @@
 # Lossless course-data export
 
-This exporter is intentionally separate from the production entry point. It reads the original top-level JavaScript constants and downloads two files:
-- `tracelab-course-data-baseline.json`: all source data declarations, preserved as JSON values.
-- `tracelab-course-data-manifest.json`: source commit, SHA-256, byte length, declaration list and structural counts.
+The baseline JSON was generated from the exact `index.html` source file identified by the blob SHA in the manifest. The export includes the original data declarations and the runtime-populated video maps for CSE326, INT108 and CSE101.
 
-## Run against the pinned baseline
+## Reproduce the export in the browser
 
-1. Check out commit `ce5bc9e95f04a70cc80a4e43e8af4cf7af89ad8a` (or download its `index.html`).
-2. Open the unchanged `index.html` in a modern browser.
-3. After the page finishes loading, open Developer Tools → Console.
-4. Paste the complete contents of `tools/export-course-data.js` into the console and run it.
-5. Save both downloaded JSON files. Do not edit them.
-6. Record the manifest SHA-256 and compare it after every import/read-back operation.
+1. Open the original repository page at the source version recorded in the manifest.
+2. Open Developer Tools → Console after the page has fully loaded.
+3. Paste and run the complete `tools/export-course-data.js` script.
+4. Save the generated JSON and manifest.
+5. Run `node tools/validate-course-export.mjs <baseline.json> <manifest.json>`.
 
-The script must be run in the same page realm after the original scripts have executed because the source data is held in top-level `const` declarations. It does not modify the source page, localStorage, course content, visualizers, or compiler.
+The browser exporter reads top-level course data declarations after the page has initialized. It does not modify the page, localStorage, course content, visualizers or compiler.
 
-## Important
+## Current verified export
 
-The manifest's structural counts are a mechanical inventory. They do not prove that a video timestamp is syllabus-correct or that a code example compiles. Those require separate content-specific validation. Do not import until the export succeeds and the generated files have been reviewed.
+The checked-in baseline export and audit report are already generated. The manifest records the source blob SHA, byte length and SHA-256 of the JSON. Do not manually edit the export; regenerate and revalidate it if source content changes.
+
+The inventory covers structured course datasets and populated video maps. Procedural learning/visualizer functions remain in the application source and are not part of the D1 content-document import.
