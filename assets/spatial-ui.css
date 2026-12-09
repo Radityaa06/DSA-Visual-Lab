@@ -1,0 +1,159 @@
+<style id="spatial-ui-v6">
+/* Spatial UI v6 — additive visual layer. Existing markup, routes and interactions remain intact. */
+:root{
+  --sp-bg:#f4f2ed;
+  --sp-glass:color-mix(in srgb,var(--panel) 88%,transparent);
+  --sp-edge:color-mix(in srgb,var(--accent) 22%,var(--line));
+  --sp-glow:color-mix(in srgb,var(--accent) 16%,transparent);
+  --sp-shadow:0 18px 48px rgba(40,34,24,.075),0 2px 8px rgba(40,34,24,.035);
+  --sp-float:0 24px 60px rgba(40,34,24,.11),0 5px 16px rgba(40,34,24,.05);
+}
+[data-theme=dark]{
+  --sp-bg:#14130f;
+  --sp-glass:rgba(39,34,25,.82);
+  --sp-edge:rgba(236,213,174,.16);
+  --sp-glow:rgba(236,213,174,.11);
+  --sp-shadow:0 22px 58px rgba(0,0,0,.27),0 2px 8px rgba(0,0,0,.18);
+  --sp-float:0 28px 70px rgba(0,0,0,.36),0 6px 18px rgba(0,0,0,.2);
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 4%,var(--sp-glow),transparent 34rem),
+    radial-gradient(ellipse at 88% 24%,color-mix(in srgb,var(--blue) 8%,transparent),transparent 38rem),
+    var(--bg);
+  background-attachment:fixed;
+}
+.top{
+  background:var(--sp-glass);
+  border-bottom-color:var(--sp-edge);
+  box-shadow:0 8px 34px rgba(30,26,19,.045);
+  backdrop-filter:blur(22px) saturate(145%);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.brand{position:relative}
+.brand:before{
+  width:9px;height:9px;border-radius:3px;
+  box-shadow:0 0 0 5px var(--sp-glow),0 0 22px var(--sp-glow);
+}
+.search{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(40,34,24,.025);
+}
+.layout{isolation:isolate}
+aside{
+  background:var(--sp-glass);
+  border-right-color:var(--sp-edge);
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+}
+#tree .unit{
+  position:relative;
+  background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--soft) 28%,var(--panel)));
+  border-color:var(--sp-edge);
+  box-shadow:var(--sp-shadow);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#tree .unit:before,.card:before{
+  content:"";
+  position:absolute;inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 34%);
+  opacity:.38;
+}
+#tree .unit:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  box-shadow:var(--sp-float);
+}
+#tree .unithead{
+  background:linear-gradient(115deg,color-mix(in srgb,var(--soft) 92%,var(--accent) 8%),var(--panel));
+}
+#tree .topic-group{
+  background:color-mix(in srgb,var(--sp-glass) 90%,var(--panel));
+  border-color:var(--sp-edge);
+}
+#tree .topic-group>summary{
+  background:linear-gradient(100deg,color-mix(in srgb,var(--soft) 92%,var(--accent) 8%),var(--bg));
+}
+#tree .topic-group>.topic.active{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent),0 5px 18px var(--sp-glow);
+}
+#content .card{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,var(--sp-glass),var(--panel));
+  border-color:var(--sp-edge);
+  box-shadow:var(--sp-shadow);
+  backdrop-filter:blur(14px) saturate(125%);
+  -webkit-backdrop-filter:blur(14px) saturate(125%);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#content .card:hover{
+  border-color:color-mix(in srgb,var(--accent) 34%,var(--line));
+  box-shadow:var(--sp-float);
+}
+#content .stage{
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 100%,var(--sp-glow),transparent 55%),
+    linear-gradient(145deg,var(--bg),color-mix(in srgb,var(--soft) 68%,var(--bg)));
+  border-color:var(--sp-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -16px 38px rgba(40,34,24,.025);
+}
+#content .bar{
+  box-shadow:0 9px 20px rgba(45,37,23,.09),inset 0 1px 0 rgba(255,255,255,.28);
+  transform-origin:bottom;
+}
+#content .bar.compare{
+  box-shadow:0 10px 24px color-mix(in srgb,var(--amber) 28%,transparent);
+}
+#content .stat{
+  background:linear-gradient(145deg,var(--panel),var(--bg));
+  border-color:var(--sp-edge);
+  box-shadow:0 5px 18px rgba(40,34,24,.035);
+}
+#content .explain{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.tabs{
+  scrollbar-width:thin;
+  scrollbar-color:var(--sp-edge) transparent;
+}
+.tab.active{
+  box-shadow:inset 0 0 0 1px var(--sp-edge),0 5px 16px var(--sp-glow);
+}
+button,.topic,summary,.unit,.stat{
+  -webkit-tap-highlight-color:transparent;
+}
+button:active{transform:scale(.985)}
+#content button.primary{
+  box-shadow:0 8px 22px var(--sp-glow),inset 0 1px 0 rgba(255,255,255,.22);
+}
+details{
+  background:var(--sp-glass);
+  border-color:var(--sp-edge);
+  box-shadow:0 4px 16px rgba(40,34,24,.025);
+}
+.pill{box-shadow:inset 0 0 0 1px var(--sp-edge)}
+@media(min-width:1100px){
+  main{padding-top:38px}
+  #content .grid{gap:18px}
+}
+@media(max-width:720px){
+  body{background-attachment:scroll}
+  .top{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  aside{
+    background:var(--sp-glass);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  #tree .unit:hover,#content .card:hover{transform:none}
+  #content .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+  #tree .topic-group>.topic{min-height:44px}
+  button,input,select{min-height:40px}
+  #content .stage{min-height:205px}
+}
+@media(prefers-reduced-motion:reduce){
+  #tree .unit,#content .card,#content .stat{transition:none!important}
+  #tree .unit:hover,#content .card:hover{transform:none!important}
+}
+</style>
