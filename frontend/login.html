@@ -3,16 +3,15 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#4f46e5">
+ <meta name="theme-color" content="#0a84ff">
  <title>Sign in — TraceLab</title>
- <meta name="description" content="Sign in or create your TraceLab account to sync study progress across devices.">
+ <meta name="description" content="Sign in or create your TraceLab account.">
  <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/tracelab-ui.css">
  <link rel="stylesheet" href="css/auth.css">
- <link rel="stylesheet" href="css/studio-editorial.css">
  <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark"){document.documentElement.dataset.theme="dark";}}catch(_e){}</script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/auth.js" defer></script>
@@ -21,21 +20,21 @@
  <main class="auth-layout">
   <a class="auth-brand" href="index.html" aria-label="TraceLab home">
    <img src="assets/tracelab-mark.svg?v=9" alt="" width="42" height="42">
-   <span><strong>TraceLab<span>.</span></strong><small>EDITORIAL LEARNING STUDIO</small></span>
+   <span><strong>TraceLab<span>.</span></strong><small>SPATIAL LEARNING WORKSPACE</small></span>
   </a>
   <button class="auth-theme" id="authTheme" type="button" aria-label="Toggle theme" title="Toggle light and dark mode">◐</button>
   <section class="auth-showcase" aria-label="TraceLab introduction">
    <div class="auth-orbit" aria-hidden="true"><span class="auth-orbit-ring"></span><span class="auth-orbit-ring ring-two"></span><span class="auth-orbit-core"><img src="assets/tracelab-mark.svg?v=9" alt=""></span><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i></div>
    <div class="auth-kicker">LEARN · VISUALISE · MASTER</div>
    <h1>Your next idea<br>starts <em>here.</em></h1>
-   <p>Every topic, visualizer, lab practical, and study note is 100% free without signing in. Sign in optionally to sync progress across devices.</p>
-   <div class="auth-feature-row"><span>↗ 471 free topics</span><span>◇ Live visualisers</span><span>⌘ Cloud D1 sync</span></div>
-   <div class="auth-footnote">TRACELAB STUDIO <span>•</span> OPEN TO ALL STUDENTS</div>
+   <p>One workspace for algorithm visualisation, interactive labs, study notes and your learning progress.</p>
+   <div class="auth-feature-row"><span>↗ 471+ topics</span><span>◇ Live visualisers</span><span>⌘ Practice labs</span></div>
+   <div class="auth-footnote">TRACELAB STUDIO <span>•</span> BUILT FOR CURIOUS MINDS</div>
   </section>
   <section class="auth-card" aria-labelledby="authTitle">
-   <div class="auth-card-top"><span class="auth-eyebrow">OPTIONAL CLOUD SYNC</span><span class="auth-secure"><i></i> SECURE ACCESS</span></div>
+   <div class="auth-card-top"><span class="auth-eyebrow">YOUR LEARNING SPACE</span><span class="auth-secure"><i></i> SECURE ACCESS</span></div>
    <h2 id="authTitle">Welcome back</h2>
-   <p class="auth-subtitle" id="authSubtitle">Sign in to sync your progress, bookmarks, and preferences across devices.</p>
+   <p class="auth-subtitle" id="authSubtitle">Sign in to continue where you left off.</p>
    <button class="auth-google" id="googleSignIn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.06 13.22l7.98 6.19C11.97 13.72 17.49 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.72 7.18l7.62 5.91c4.45-4.1 7.14-10.14 7.14-17.56z"/><path fill="#FBBC05" d="M10.04 28.59A14.5 14.5 0 0 1 9.25 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.57 10.78l7.47-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.89l-7.62-5.91c-2.12 1.43-4.84 2.27-8.29 2.27-6.51 0-12.03-4.22-13.99-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
 
    <button class="auth-google auth-github" id="githubSignIn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.77 2.04 3.2 1.45.1-.73.39-1.23.7-1.51-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.95 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.16 1.77 1.16 2.99 0 4.29-2.61 5.24-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg><span>Continue with GitHub</span></button>

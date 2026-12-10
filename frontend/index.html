@@ -14,11 +14,9 @@
 <meta property="og:description" content="Learn, visualize and practice Data Structures and Algorithms.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <meta name="tracelab-api-base" content="">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/api-client.js"></script>
 <link rel="stylesheet" href="css/tracelab-ui.css">
 <link rel="stylesheet" href="css/tracelab-access.css">
-<link rel="stylesheet" href="css/studio-editorial.css">
 <meta name="google-adsense-account" content="ca-pub-3803346161015494">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3803346161015494"
      crossorigin="anonymous"></script>
@@ -34,18 +32,18 @@
     <div class="intro-ring r2"><span class="intro-node n3"></span></div>
     <div class="intro-core"><img src="assets/tracelab-mark.svg?v=9" alt="" width="64" height="64"></div>
    </div>
-   <div class="intro-float f1">Editorial Studio UI</div>
+   <div class="intro-float f1">Liquid Glass UI</div>
    <div class="intro-float f2">7 CSE Courses</div>
    <div class="intro-float f3">Live Visualizers</div>
-   <div class="intro-index">TRACELAB STUDIO<br>VISUAL ENGINE · v4</div>
+   <div class="intro-index">TRACELAB STUDIO<br>SPATIAL ENGINE · v3</div>
   </div>
   <div class="intro-copy">
-   <div class="intro-eyebrow">Editorial Learning Studio · 100% Free Open Access</div>
+   <div class="intro-eyebrow">Spatial Learning Workspace · LPU</div>
    <h1 class="intro-name">Trace<span>Lab.</span></h1>
-   <p class="intro-tag"><strong>471 topics in interactive visual clarity.</strong><br>Explore algorithms, memory traces, lab practicals, and study notes in a clean, distraction-free Editorial Studio.</p>
+   <p class="intro-tag"><strong>471 topics in interactive visual clarity.</strong><br>Explore algorithms, memory traces, lab practicals, and study notes on a unified Liquid Glass canvas.</p>
    <div class="intro-bottom">
     <div class="intro-track" aria-hidden="true"><span></span></div>
-    <span class="intro-status">Preparing Editorial Studio · Click anywhere or press Esc</span>
+    <span class="intro-status">Preparing Liquid Glass dashboard · Click anywhere or press Esc</span>
    </div>
    <div class="intro-credit">Built by an LPU student, for students · <b>Visualise &rarr; Code &rarr; Master</b></div>
   </div>
@@ -57,6 +55,7 @@
  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="40" height="40"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"></label>
  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
+ <div class="compiler-wrap"><button type="button" id="compilerSwitch" class="compiler-switch compiler-locked" disabled aria-disabled="true" title="The inbuilt compiler is not released yet"><span aria-hidden="true">⌘</span><span>Compiler · Coming soon</span><span class="compiler-lock" aria-hidden="true">🔒</span></button></div>
  <div class="topActions">
   <button type="button" id="homeBtn" class="ghost-pill" title="Course Dashboard Overview">⌂ Overview</button>
   <button type="button" id="walkthroughBtn" class="ghost-pill" title="Interactive Concept Flow studio across all 7 courses">✦ Concept Flow</button>
@@ -5342,7 +5341,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
    return '<div class="tl-home-unit"><div class="tl-unit-top"><span>UNIT '+(ui+1)+'</span><small>'+uDone+'/'+uTotal+' done</small></div><h3>'+escapeHtml(u[0].replace(/^Unit\s+[IVX]+\s*·\s*/i,""))+'</h3><div class="progress"><i style="width:'+(uTotal?uDone/uTotal*100:0)+'%"></i></div><div class="tl-unit-topics">'+chips+moreBtn+'</div></div>';
   }).join("");
   const homeMarkup='<section id="tlCourseHome" class="tl-course-home"><div class="tl-home-hero"><div><div class="tl-course-code">'+escapeHtml(code)+'</div><h1>'+escapeHtml(name)+'</h1><p>Explore syllabus units, launch interactive step-by-step visualizers, inspect source code, and track completion across all 7 CSE courses.</p><div class="tl-home-actions"><button type="button" class="tl-start-btn" id="tlStartLearning">Start learning <span aria-hidden="true">→</span></button>'+(resumeTarget?'<button type="button" class="tl-secondary-btn" id="tlResumeBtn">'+escapeHtml(resumeLabel)+' →</button>':'')+'<button type="button" class="tl-secondary-btn" id="tlQuickViz">Launch visualizer</button><button type="button" class="tl-secondary-btn" id="tlQuickLabs">Lab practicals</button></div></div><div class="tl-home-progress"><div class="tl-progress-ring" style="--progress:'+percent+'"><strong>'+percent+'%</strong></div><span>COURSE PROGRESS</span><small>'+completed+' of '+total+' topics completed</small></div></div><div class="tl-home-stats"><div><strong>'+units.length+'</strong><span>SYLLABUS UNITS</span></div><div><strong>'+total+'</strong><span>COURSE TOPICS</span></div><div><strong>'+allTotal+'</strong><span>STUDIO CURRICULUM</span></div></div><div class="tl-dash-toolbar"><div class="tl-dash-panel tl-spotlight-card"><div class="tl-spotlight-head"><div><span class="tl-section-kicker">DISCOVER &amp; JUMP · '+allTotal+' TOPICS</span><h3>Cross-course spotlight</h3></div><span class="tl-spotlight-badge">7 SUBJECTS</span></div><div class="tl-dash-search-row"><span class="tl-search-glyph" aria-hidden="true">⌕</span><input type="search" id="tlDashSearch" placeholder="Search Dijkstra, AVL, Virtual, SQL across all 7 courses…" aria-label="Search across all 7 subjects"></div><div id="tlDashResults" class="tl-dash-results" hidden></div><div class="tl-pins-dock"><div class="tl-pins-meta"><span class="tl-section-kicker">★ PINNED TOPICS ('+pins.length+')</span>'+(pins.length?'<button type="button" class="tl-clear-pins-btn" id="tlClearPins">Clear all</button>':'')+'</div><div class="tl-pins-row" id="tlPinnedShelf">'+pinsMarkup+'</div></div></div><div class="tl-dash-panel tl-focus-card" id="tlFocusCard"><div class="tl-focus-progress" aria-hidden="true"><i id="tlFocusBar" style="width:0%"></i></div><div class="tl-focus-head"><span class="tl-focus-kicker"><i class="tl-focus-dot" aria-hidden="true"></i>STUDY FOCUS</span><span class="tl-focus-badge" id="tlFocusModeLabel">25m Deep Focus</span></div><div class="tl-focus-center"><span class="tl-timer-display" id="tlTimerDisplay">'+fmtTimer(focusSeconds)+'</span><small>Moves to header when studying a topic</small></div><div class="tl-focus-console"><div class="tl-focus-presets" role="group" aria-label="Timer preset"><button type="button" class="is-active" data-focus-min="25">25m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="5">5m</button></div><div class="tl-focus-actions"><button type="button" class="tl-focus-start" id="tlTimerToggle">Start</button><button type="button" class="tl-focus-reset" id="tlTimerReset" title="Reset timer" aria-label="Reset timer">↻</button></div></div></div></div><div class="tl-bento-head"><div><span class="tl-section-kicker">ALL COURSES · 7 SUBJECTS</span><h2>Switch subject workspace</h2></div></div><div class="tl-subject-grid">'+subjectCards+'</div><div class="tl-bento-head"><div><span class="tl-section-kicker">'+escapeHtml(code)+' SYLLABUS</span><h2>Explore units &amp; jump to any topic</h2></div></div><div class="tl-home-units">'+unitCards+'</div></section>';
-  main.innerHTML='<div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">'+escapeHtml(code)+' / STUDIO OVERVIEW</small><h1 id="title">'+escapeHtml(name)+'</h1><p class="muted" id="desc">Interactive CS &amp; Algorithm Studio · Free Open Access</p></div></div><div class="topic-actions" hidden><div class="topic-actions-left"><button id="markDone" type="button">✓ Mark topic complete</button><button type="button" id="bookmarkBtn" class="topic-nav-btn">☆ Pin</button><span class="muted" id="topicState"></span></div><div class="topic-nav-group"><button type="button" id="prevTopicBtn" class="topic-nav-btn">← Prev topic</button><button type="button" id="nextTopicBtn" class="topic-nav-btn">Next topic →</button></div></div><nav class="tabs" id="tabs" hidden></nav><div id="content"></div>';
+  main.innerHTML='<div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">'+escapeHtml(code)+' / DASHBOARD OVERVIEW</small><h1 id="title">'+escapeHtml(name)+'</h1><p class="muted" id="desc">Spatial Liquid Glass learning dashboard</p></div></div><div class="topic-actions" hidden><div class="topic-actions-left"><button id="markDone" type="button">✓ Mark topic complete</button><button type="button" id="bookmarkBtn" class="topic-nav-btn">☆ Pin</button><span class="muted" id="topicState"></span></div><div class="topic-nav-group"><button type="button" id="prevTopicBtn" class="topic-nav-btn">← Prev topic</button><button type="button" id="nextTopicBtn" class="topic-nav-btn">Next topic →</button></div></div><nav class="tabs" id="tabs" hidden></nav><div id="content"></div>';
   document.getElementById("content").innerHTML=homeMarkup;
   document.getElementById("tlStartLearning")?.addEventListener("click",()=>openTopic(0,0,"Learn"));
   document.getElementById("tlResumeBtn")?.addEventListener("click",()=>{if(resumeTarget)openSubjectTopic(resumeTarget.code,resumeTarget.i,resumeTarget.j,"Learn");});
@@ -5435,21 +5434,6 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
  showCourseHome=true;
  render();
- window.addEventListener("tracelab:cloud-state",event=>{
-  const cloud=event.detail?.state;if(!cloud||typeof cloud!=="object")return;
-  const codes=["CSE205","CSE202","CSE310","CSE326","INT108","INT306","CSE101"],mergedProgress={};
-  codes.forEach(code=>{let local=[];try{local=JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]")}catch(_e){}const remote=Array.isArray(cloud.progress?.[code])?cloud.progress[code]:[];const merged=[...new Set([...local,...remote].filter(x=>typeof x==="string"))];mergedProgress[code]=merged;try{localStorage.setItem("tracelab-progress-"+code,JSON.stringify(merged))}catch(_e){}});
-  let localBookmarks=[];try{localBookmarks=JSON.parse(localStorage.getItem("tracelab-bookmarks")||"[]")}catch(_e){}
-  const allBookmarks=[...(Array.isArray(cloud.bookmarks)?cloud.bookmarks:[]),...localBookmarks];
-  const bookmarks=allBookmarks.filter((item,index,list)=>item&&list.findIndex(x=>x.code===item.code&&x.i===item.i&&x.j===item.j)===index).slice(0,18);
-  try{localStorage.setItem("tracelab-bookmarks",JSON.stringify(bookmarks))}catch(_e){}
-  let localLast=null;try{localLast=JSON.parse(localStorage.getItem("tracelab-last-topic")||"null")}catch(_e){}
-  const lastTopic=cloud.lastTopic||localLast;if(lastTopic)try{localStorage.setItem("tracelab-last-topic",JSON.stringify(lastTopic))}catch(_e){}
-  const theme=cloud.updatedAt&&["light","dark"].includes(cloud.theme)?cloud.theme:null;
-  if(theme&&typeof applyTheme==="function")applyTheme(theme,false);
-  done=new Set(mergedProgress[activeSubjectCode]||[]);
-  if(typeof render==="function")render();
- });
  window.dispatchEvent(new Event("tracelab:app-ready"));
 })();
 </script>
@@ -5461,6 +5445,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  <button type="button" data-mobile-action="notes" id="mobileNotesBtn"><span aria-hidden="true">▤</span><small>Notes</small></button>
  <a href="account.html" class="tl-mobile-account-link" aria-label="Open account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Account</small></a>
 </nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/access-control.js" defer></script>
 <script src="js/walkthrough-studio.js" defer></script>
 <script src="js/mobile-nav.js" defer></script>
