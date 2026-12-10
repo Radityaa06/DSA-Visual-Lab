@@ -5435,7 +5435,23 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
  showCourseHome=true;
  render();
- window.dispatchEvent(new Event("tracelab:app-ready"));
+ window.addEventListener("tracelab:cloud-state",event=>{
+   const cloud=event.detail?.state;if(!cloud||typeof cloud!=="object")return;
+   const codes=["CSE205","CSE202","CSE310","CSE326","INT108","INT306","CSE101"],mergedProgress={};
+   codes.forEach(code=>{let local=[];try{local=JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]")}catch(_e){}const remote=Array.isArray(cloud.progress?.[code])?cloud.progress[code]:[];const merged=[...new Set([...local,...remote].filter(x=>typeof x==="string"))];mergedProgress[code]=merged;try{localStorage.setItem("tracelab-progress-"+code,JSON.stringify(merged))}catch(_e){}});
+   let localBookmarks=[];try{localBookmarks=JSON.parse(localStorage.getItem("tracelab-bookmarks")||"[]")}catch(_e){}
+   const allBookmarks=[...(Array.isArray(cloud.bookmarks)?cloud.bookmarks:[]),...localBookmarks];
+   const bookmarks=allBookmarks.filter((item,index,list)=>item&&list.findIndex(x=>x.code===item.code&&x.i===item.i&&x.j===item.j)===index).slice(0,18);
+   try{localStorage.setItem("tracelab-bookmarks",JSON.stringify(bookmarks))}catch(_e){}
+   let localLast=null;try{localLast=JSON.parse(localStorage.getItem("tracelab-last-topic")||"null")}catch(_e){}
+   const lastTopic=cloud.lastTopic||localLast;if(lastTopic)try{localStorage.setItem("tracelab-last-topic",JSON.stringify(lastTopic))}catch(_e){}
+   const theme=cloud.updatedAt&&["light","dark"].includes(cloud.theme)?cloud.theme:null;
+   if(theme){try{localStorage.setItem("dsa-visual-lab-theme",theme)}catch(_e){}document.documentElement.dataset.theme=theme;document.body.dataset.theme=theme}
+   done=new Set(mergedProgress[activeSubjectCode]||[]);
+   if(typeof render==="function")render();
+   window.TraceLabAPI?.syncState({theme:theme||"light",progress:mergedProgress,bookmarks,lastTopic});
+  });
+  window.dispatchEvent(new Event("tracelab:app-ready"));
 })();
 </script>
 <div id="tracelab-mobile-map-backdrop" aria-hidden="true"></div>
