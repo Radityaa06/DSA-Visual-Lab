@@ -4,13 +4,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -50,10 +50,27 @@ import androidx.webkit.WebViewAssetLoader
 import com.tracelab.app.ui.theme.TraceLabTheme
 import kotlinx.coroutines.launch
 
-private const val LIVE_HOST = "radityaa06.github.io"
-private const val LIVE_SITE_URL = "https://$LIVE_HOST/DSA-Visual-Lab/"
-private const val OFFLINE_HOST = "appassets.androidplatform.net"
-private const val OFFLINE_ENTRY_URL = "https://$OFFLINE_HOST/assets/www/index.html"
+private const val APP_HOST = "appassets.androidplatform.net"
+private const val APP_ENTRY_URL = "https://$APP_HOST/assets/www/index.html"
+
+private class AndroidBridge(
+  private val activity: MainActivity,
+  private val webView: WebView,
+) {
+  @JavascriptInterface
+  fun isStandaloneApp(): Boolean = true
+
+  @JavascriptInterface
+  fun printPage() {
+    activity.runOnUiThread {
+      val printManager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+        ?: return@runOnUiThread
+      val jobName = "TraceLab Study Notes"
+      val adapter = webView.createPrintDocumentAdapter(jobName)
+      printManager.print(jobName, adapter, PrintAttributes.Builder().build())
+    }
+  }
+}
 
 class MainActivity : ComponentActivity() {
   private var webViewRef: WebView? = null
@@ -114,6 +131,7 @@ class MainActivity : ComponentActivity() {
     setContent {
       TraceLabTheme {
         TraceLabWebAppScreen(
+          activity = this,
           onWebViewReady = { wv -> webViewRef = wv },
           onShowCustomView = { view, callback ->
             customViewCallback?.onCustomViewHidden()
@@ -160,17 +178,10 @@ class MainActivity : ComponentActivity() {
   }
 }
 
-private fun isNetworkAvailable(context: Context): Boolean {
-  val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-  val network = cm.activeNetwork ?: return false
-  val caps = cm.getNetworkCapabilities(network) ?: return false
-  return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-}
-
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun TraceLabWebAppScreen(
+  activity: MainActivity,
   onWebViewReady: (WebView) -> Unit,
   onShowCustomView: (View, WebChromeClient.CustomViewCallback) -> Unit,
   onHideCustomView: () -> Unit,
@@ -200,12 +211,9 @@ fun TraceLabWebAppScreen(
       modifier = Modifier.fillMaxSize(),
       factory = { ctx ->
         val assetLoader = WebViewAssetLoader.Builder()
-          .setDomain(OFFLINE_HOST)
+          .setDomain(APP_HOST)
           .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(ctx))
           .build()
-
-        var fellBackOffline = false
-        val startUrl = if (isNetworkAvailable(ctx)) LIVE_SITE_URL else OFFLINE_ENTRY_URL
 
         WebView(ctx).apply {
           layoutParams = ViewGroup.LayoutParams(
@@ -215,6 +223,7 @@ fun TraceLabWebAppScreen(
           overScrollMode = View.OVER_SCROLL_NEVER
           isVerticalScrollBarEnabled = true
           isHorizontalScrollBarEnabled = false
+          addJavascriptInterface(AndroidBridge(activity, this), "TraceLabAndroid")
 
           settings.apply {
             javaScriptEnabled = true
@@ -235,7 +244,7 @@ fun TraceLabWebAppScreen(
               view: WebView,
               request: WebResourceRequest,
             ): WebResourceResponse? {
-              return if (request.url.host == OFFLINE_HOST) {
+              return if (request.url.host == APP_HOST) {
                 assetLoader.shouldInterceptRequest(request.url)
               } else {
                 null
@@ -248,23 +257,12 @@ fun TraceLabWebAppScreen(
             ): Boolean {
               val uri = request.url
               val host = uri.host ?: ""
-              if (host == OFFLINE_HOST || host == LIVE_HOST) return false
+              if (host == APP_HOST) return false
               if (!request.isForMainFrame) return false
               return runCatching {
                 ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
                 true
               }.getOrDefault(false)
-            }
-
-            override fun onReceivedError(
-              view: WebView,
-              request: WebResourceRequest,
-              error: WebResourceError,
-            ) {
-              if (!fellBackOffline && request.isForMainFrame && request.url.host == LIVE_HOST) {
-                fellBackOffline = true
-                view.loadUrl(OFFLINE_ENTRY_URL)
-              }
             }
           }
 
@@ -281,7 +279,7 @@ fun TraceLabWebAppScreen(
           }
 
           onWebViewReady(this)
-          loadUrl(startUrl)
+          loadUrl(APP_ENTRY_URL)
         }
       },
     )

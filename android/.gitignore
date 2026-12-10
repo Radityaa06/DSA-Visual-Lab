@@ -1,7 +1,6 @@
 *.iml
 .gradle
 /local.properties
-/app/src/main/assets/www
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -14,4 +13,3 @@
 .externalNativeBuild
 .cxx
 local.properties
-/app/src/main/assets/www

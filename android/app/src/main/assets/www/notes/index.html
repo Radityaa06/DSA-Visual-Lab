@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TraceLab · Study Notes Library</title>
+<link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(_e){}</script>
+<style id="tracelab-notes-liquidgl-ui">
+:root,
+[data-theme="light"] {
+ --font-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+ --font-display: "Manrope", "SF Pro Display", "DM Sans", system-ui, sans-serif;
+ --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+ --bg: #e9eef6;
+ --glass: rgba(255, 255, 255, 0.62);
+ --glass-strong: rgba(255, 255, 255, 0.84);
+ --glass-subtle: rgba(255, 255, 255, 0.42);
+ --glass-border: rgba(255, 255, 255, 0.72);
+ --ink: #0f172a;
+ --muted: #526077;
+ --line: rgba(15, 23, 42, 0.10);
+ --accent: #0a84ff;
+ --accent-strong: #0066cc;
+ --accent-soft: rgba(10, 132, 255, 0.13);
+ --code-bg: rgba(15, 23, 42, 0.94);
+ --shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+ --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+[data-theme="dark"] {
+ --bg: #070b14;
+ --glass: rgba(17, 24, 42, 0.62);
+ --glass-strong: rgba(24, 34, 58, 0.84);
+ --glass-subtle: rgba(30, 41, 68, 0.46);
+ --glass-border: rgba(255, 255, 255, 0.14);
+ --ink: #eef2ff;
+ --muted: #94a3b8;
+ --line: rgba(148, 163, 184, 0.16);
+ --accent: #2563eb;
+ --accent-strong: #60a5fa;
+ --accent-soft: rgba(59, 130, 246, 0.18);
+ --code-bg: rgba(5, 8, 18, 0.96);
+ --shadow: 0 22px 54px rgba(0, 0, 0, 0.50);
+ --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.36);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+ margin: 0; min-height: 100vh;
+ background: var(--bg);
+ background-image:
+  radial-gradient(at 14% 12%, rgba(10, 132, 255, 0.22) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(56, 189, 248, 0.14) 0px, transparent 52%);
+ background-attachment: fixed;
+ color: var(--ink);
+ font: 15px/1.68 var(--font-ui);
+ -webkit-font-smoothing: antialiased;
+}
+[data-theme="dark"] body {
+ background-image:
+  radial-gradient(at 14% 12%, rgba(59, 130, 246, 0.24) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.22) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(34, 211, 238, 0.14) 0px, transparent 52%);
+}
+.lgl-host { position: relative; isolation: isolate; }
+.lgl-glass-pane { position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none; }
+.lgl-host > :not(.lgl-glass-pane) { position: relative; z-index: 2; }
+header.notes-top {
+ position: sticky; top: 12px; z-index: 100;
+ width: min(1160px, calc(100% - 28px));
+ margin: 12px auto 0; padding: 10px 14px;
+ border-radius: 22px;
+ display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+ background: var(--glass);
+ backdrop-filter: blur(26px) saturate(185%);
+ -webkit-backdrop-filter: blur(26px) saturate(185%);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+}
+.notes-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
+.notes-brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: var(--shadow-sm); }
+.notes-brand b { display: block; font-family: var(--font-display); font-size: 15px; letter-spacing: -0.02em; line-height: 1.1; }
+.notes-brand span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+header.notes-top nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+button, a.btn {
+ display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+ padding: 8px 14px; border-radius: 999px;
+ border: 1px solid var(--glass-border);
+ background: var(--glass-strong); color: var(--ink);
+ font: 650 13px/1 var(--font-ui); text-decoration: none; cursor: pointer;
+ box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+button:hover, a.btn:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent-strong); }
+main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
+.notes-hero {
+ padding: clamp(22px, 3.6vw, 38px);
+ border-radius: 28px;
+ background: var(--glass);
+ backdrop-filter: blur(26px) saturate(185%);
+ -webkit-backdrop-filter: blur(26px) saturate(185%);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+ display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(240px, .85fr); gap: 22px; align-items: end;
+}
+.eyebrow {
+ display: inline-flex; align-items: center; gap: 7px;
+ padding: 5px 11px; border-radius: 999px;
+ background: var(--accent-soft); border: 1px solid rgba(10, 132, 255, 0.22);
+ color: var(--accent-strong); font: 800 10px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.notes-hero h1 { font-family: var(--font-display); font-size: clamp(28px, 4.2vw, 44px); line-height: 1.06; letter-spacing: -0.04em; margin: 12px 0 8px; }
+.muted { color: var(--muted); margin: 0; }
+.notes-search-box { display: flex; flex-direction: column; gap: 8px; }
+.notes-search-box label { font: 700 11px var(--font-mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.notes-search {
+ width: 100%; height: 42px; padding: 0 14px; border-radius: 14px;
+ background: var(--glass-strong); border: 1px solid var(--glass-border);
+ color: var(--ink); font: 500 13.5px var(--font-ui); outline: none;
+}
+.notes-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.notes-grid {
+ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 18px;
+}
+.notes-card {
+ display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+ padding: 22px; border-radius: 22px;
+ background: var(--glass);
+ backdrop-filter: blur(22px) saturate(175%);
+ -webkit-backdrop-filter: blur(22px) saturate(175%);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: transform .18s ease, border-color .18s ease;
+}
+.notes-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.notes-card[hidden] { display: none; }
+.notes-card h2 { font-family: var(--font-display); font-size: 20px; letter-spacing: -0.025em; margin: 10px 0 6px; }
+.notes-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.notes-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.notes-meta { font: 700 11px var(--font-mono); color: var(--muted); }
+.wm { position: fixed; right: 18px; bottom: 14px; opacity: .28; font: 800 10.5px var(--font-mono); letter-spacing: .16em; pointer-events: none; }
+@media (max-width: 780px) {
+ .notes-hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+ header.notes-top { padding: 10px 12px; gap: 10px; }
+ header.notes-top nav { width: 100%; justify-content: flex-end; }
+ .notes-grid { grid-template-columns: 1fr; }
+}
+@media print {
+ header.notes-top, .notes-search-box, .wm { display: none !important; }
+ body { background: #fff !important; color: #111 !important; }
+ .notes-hero, .notes-card { background: #fff !important; border: 1px solid #bbb !important; box-shadow: none !important; backdrop-filter: none !important; }
+}
+</style>
+</head>
+<body data-theme="light">
+<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.body.dataset.theme="dark"}catch(_e){}</script>
+<header class="notes-top lgl-host">
+ <div class="lgl-glass-pane" aria-hidden="true"></div>
+ <a class="notes-brand" href="../index.html" title="Return to TraceLab Dashboard">
+  <img src="../assets/tracelab-mark.svg?v=9" alt="" width="34" height="34">
+  <div><b>TRACELAB</b><span>Study Notes Library</span></div>
+ </a>
+ <nav>
+  <button type="button" id="notesThemeToggle" aria-label="Toggle dark mode">☾ Dark</button>
+  <a class="btn" href="../index.html">← Course Dashboard</a>
+ </nav>
+</header>
+<main>
+ <section class="notes-hero">
+  <div>
+   <div class="eyebrow">TRACELAB STUDY LIBRARY · 7 SUBJECTS</div>
+   <h1>Spatial Subject Notes</h1>
+   <p class="muted">Syllabus-aligned unit notes with code walkthroughs, complexity tables, and print/PDF export synced with your TraceLab dashboard theme.</p>
+  </div>
+  <div class="notes-search-box">
+   <label for="notesSearch">Filter courses</label>
+   <input id="notesSearch" class="notes-search" type="search" placeholder="Search CSE205, Python, SQL, Java...">
+  </div>
+ </section>
+ <div class="notes-grid" id="notesGrid">
+  <article class="notes-card" data-search="cse205 data structures algorithms arrays trees graphs sorting hashing">
+   <div><span class="eyebrow">CSE205</span><h2>Data Structures &amp; Algorithms</h2><p>Asymptotic analysis, linked lists, stacks, queues, BSTs, heaps, hashing, and shortest-path graphs.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE205-data-structures-algorithms.html">Open notes →</a></div>
+  </article>
+  <article class="notes-card" data-search="cse202 object oriented programming c++ classes inheritance polymorphism templates files">
+   <div><span class="eyebrow">CSE202</span><h2>Object Oriented Programming</h2><p>Classes, constructors, operator overloading, inheritance, virtual functions, templates, and C++ file I/O.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE202-object-oriented-programming.html">Open notes →</a></div>
+  </article>
+  <article class="notes-card" data-search="cse310 programming in java jvm oop interfaces exceptions generics collections">
+   <div><span class="eyebrow">CSE310</span><h2>Programming in Java</h2><p>JVM architecture, classes, inheritance, packages, exception handling, collections, and lambdas.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE310-programming-in-java.html">Open notes →</a></div>
+  </article>
+  <article class="notes-card" data-search="cse326 internet programming html5 css flexbox grid javascript dom events">
+   <div><span class="eyebrow">CSE326</span><h2>Internet Programming</h2><p>Semantic HTML5, CSS Box Model, Flexbox &amp; Grid layouts, JavaScript types, functions, and DOM events.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE326-internet-programming.html">Open notes →</a></div>
+  </article>
+  <article class="notes-card" data-search="int108 python programming loops functions lists dictionaries files regex">
+   <div><span class="eyebrow">INT108</span><h2>Python Programming</h2><p>Python syntax, control flow, recursion, lists/tuples/dicts, OOP, file handling, exceptions, and regex.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./INT108-python-programming.html">Open notes →</a></div>
+  </article>
+  <article class="notes-card" data-search="int306 database management systems oracle sql ddl dml joins plsql cursors">
+   <div><span class="eyebrow">INT306</span><h2>Database Management Systems</h2><p>Relational models, Oracle SQL DDL/DML, joins, subqueries, views, PL/SQL cursors, and exceptions.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./INT306-database-management-systems.html">Open notes →</a></div>
+  </article>
+  <article class="notes-card" data-search="cse101 computer programming c pointers arrays strings recursion dynamic memory">
+   <div><span class="eyebrow">CSE101</span><h2>Computer Programming</h2><p>C fundamentals, operators, control statements, arrays, strings, pointers, dynamic memory, and structs.</p></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE101-computer-programming.html">Open notes →</a></div>
+  </article>
+ </div>
+</main>
+<div class="wm">TRACELAB · STUDY NOTES</div>
+<script>
+(function(){
+ const KEY="dsa-visual-lab-theme";
+ const root=document.documentElement,body=document.body,btn=document.getElementById("notesThemeToggle");
+ let initialized=false,refreshTimer=0;
+ function currentTint(){return root.dataset.theme==="dark"?"rgba(10, 16, 32, 0.38)":"rgba(255, 255, 255, 0.16)";}
+ function syncGlass(){
+  const r=window.__liquidGLRenderer__;
+  if(!r||!Array.isArray(r.lenses))return;
+  const tint=currentTint();
+  r.lenses.forEach(l=>{try{if(typeof l.setTint==="function")l.setTint(tint)}catch(_e){}});
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(()=>{try{if(typeof r.captureSnapshot==="function")r.captureSnapshot();r.lenses.forEach(l=>{try{l.updateMetrics()}catch(_e){}});if(typeof r.render==="function")r.render()}catch(_e){}},80);
+ }
+ function apply(t,persist=true){
+  const next=t==="dark"?"dark":"light";
+  root.setAttribute("data-theme",next);
+  body.setAttribute("data-theme",next);
+  root.style.colorScheme=next;
+  if(btn)btn.textContent=next==="dark"?"☼ Light":"☾ Dark";
+  if(persist){try{localStorage.setItem(KEY,next)}catch(_e){}}
+  syncGlass();
+ }
+ let saved="light";
+ try{if(localStorage.getItem(KEY)==="dark")saved="dark"}catch(_e){}
+ apply(saved,false);
+ if(btn)btn.addEventListener("click",()=>apply(root.getAttribute("data-theme")==="dark"?"light":"dark"));
+ window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue)apply(e.newValue,false);});
+ if(window.self!==window.top){document.querySelectorAll('a[href="../index.html"]').forEach(a=>a.addEventListener("click",e=>{if(window.parent&&typeof window.parent.__tracelabGoHome==="function"){e.preventDefault();window.parent.__tracelabGoHome();}}));}
+ const search=document.getElementById("notesSearch"),cards=Array.from(document.querySelectorAll("#notesGrid .notes-card"));
+ if(search)search.addEventListener("input",()=>{
+  const q=search.value.trim().toLowerCase();
+  cards.forEach(c=>{c.hidden=!!q&&!((c.dataset.search||"")+" "+c.textContent.toLowerCase()).includes(q);});
+ });
+ window.addEventListener("load",()=>{
+  if(initialized||typeof window.liquidGL!=="function")return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  initialized=true;
+  try{
+   window.liquidGL({engine:"auto",snapshot:"body",target:"header.notes-top > .lgl-glass-pane",resolution:1.5,zIndex:99,refraction:0.012,aberration:0.01,bevelDepth:0.065,bevelWidth:0.14,frost:2.2,shadow:false,specular:true,reveal:"none",tilt:false,draggable:false,interaction:"none",magnify:1,tint:currentTint()});
+  }catch(_e){}
+ },{once:true});
+})();
+</script>
+</body>
+</html>

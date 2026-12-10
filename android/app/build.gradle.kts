@@ -11,8 +11,8 @@ android {
     applicationId = "com.tracelab.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = System.getenv("TRACELAB_VERSION_CODE")?.toIntOrNull() ?: 2
-    versionName = System.getenv("TRACELAB_VERSION_NAME") ?: "1.0.1"
+    versionCode = System.getenv("TRACELAB_VERSION_CODE")?.toIntOrNull() ?: 3
+    versionName = System.getenv("TRACELAB_VERSION_NAME") ?: "1.2.0"
   }
 
   val keystorePath = System.getenv("TRACELAB_KEYSTORE_FILE")
@@ -29,6 +29,8 @@ android {
         storePassword = keystorePass
         keyAlias = keyAliasName
         keyPassword = keyPassValue
+        enableV1Signing = true
+        enableV2Signing = true
       }
     }
   }
@@ -60,17 +62,6 @@ android {
 
 kotlin {
   jvmToolchain(17)
-}
-
-val syncWebAssets by tasks.registering(Sync::class) {
-  from(rootProject.file("../frontend")) {
-    exclude("assets/liquidGL.js")
-  }
-  into(file("src/main/assets/www"))
-}
-
-tasks.named("preBuild").configure {
-  dependsOn(syncWebAssets)
 }
 
 dependencies {

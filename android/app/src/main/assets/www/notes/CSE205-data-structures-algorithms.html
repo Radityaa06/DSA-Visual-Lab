@@ -1,0 +1,463 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSE205 · Data Structures and Algorithms | TraceLab</title><link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(_e){}</script>
+<style id="tracelab-notes-liquidgl-ui">
+:root,
+[data-theme="light"] {
+ --font-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+ --font-display: "Manrope", "SF Pro Display", "DM Sans", system-ui, sans-serif;
+ --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+ --bg: #e9eef6;
+ --paper: rgba(255, 255, 255, 0.68);
+ --glass: rgba(255, 255, 255, 0.62);
+ --glass-strong: rgba(255, 255, 255, 0.86);
+ --glass-subtle: rgba(255, 255, 255, 0.44);
+ --glass-border: rgba(255, 255, 255, 0.72);
+ --ink: #0f172a;
+ --muted: #526077;
+ --line: rgba(15, 23, 42, 0.10);
+ --accent: #0a84ff;
+ --accent-strong: #0066cc;
+ --soft: rgba(10, 132, 255, 0.11);
+ --code: rgba(15, 23, 42, 0.94);
+ --shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+ --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+[data-theme="dark"] {
+ --bg: #070b14;
+ --paper: rgba(17, 24, 42, 0.68);
+ --glass: rgba(17, 24, 42, 0.62);
+ --glass-strong: rgba(24, 34, 58, 0.86);
+ --glass-subtle: rgba(30, 41, 68, 0.48);
+ --glass-border: rgba(255, 255, 255, 0.14);
+ --ink: #eef2ff;
+ --muted: #94a3b8;
+ --line: rgba(148, 163, 184, 0.16);
+ --accent: #2563eb;
+ --accent-strong: #60a5fa;
+ --soft: rgba(59, 130, 246, 0.16);
+ --code: rgba(5, 8, 18, 0.96);
+ --shadow: 0 22px 54px rgba(0, 0, 0, 0.50);
+ --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.36);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+ margin: 0; min-height: 100vh;
+ background: var(--bg);
+ background-image:
+  radial-gradient(at 14% 12%, rgba(10, 132, 255, 0.22) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(56, 189, 248, 0.14) 0px, transparent 52%);
+ background-attachment: fixed;
+ color: var(--ink);
+ font: 15px/1.7 var(--font-ui);
+ -webkit-font-smoothing: antialiased;
+}
+[data-theme="dark"] body {
+ background-image:
+  radial-gradient(at 14% 12%, rgba(59, 130, 246, 0.24) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.22) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(34, 211, 238, 0.14) 0px, transparent 52%);
+}
+body::before {
+ content: "TRACELAB"; position: fixed; inset: 0;
+ display: flex; align-items: center; justify-content: center;
+ transform: rotate(-32deg);
+ font: 900 clamp(64px, 12vw, 150px)/1 var(--font-display);
+ letter-spacing: .16em; color: currentColor; opacity: .035;
+ pointer-events: none; z-index: 0; white-space: nowrap;
+}
+header.notes-top, main { position: relative; z-index: 1; }
+.lgl-host { position: relative; isolation: isolate; }
+.lgl-glass-pane { position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none; }
+.lgl-host > :not(.lgl-glass-pane) { position: relative; z-index: 2; }
+header.notes-top {
+ position: sticky; top: 12px; z-index: 100;
+ width: min(1140px, calc(100% - 28px));
+ margin: 12px auto 0; padding: 10px 14px;
+ border-radius: 22px;
+ display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+ background: var(--glass);
+ backdrop-filter: blur(26px) saturate(185%);
+ -webkit-backdrop-filter: blur(26px) saturate(185%);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+}
+.notes-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; }
+.notes-brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: var(--shadow-sm); flex: 0 0 auto; }
+.notes-brand-copy { min-width: 0; }
+.notes-brand-copy b { display: block; font-family: var(--font-display); font-size: 14.5px; letter-spacing: .04em; line-height: 1.15; }
+.notes-brand-copy span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+header.notes-top nav { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button, a.btn, .return-study {
+ display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+ border: 1px solid var(--glass-border); border-radius: 999px;
+ padding: 8px 13px;
+ background: var(--glass-strong); color: var(--ink);
+ font: 650 12.5px/1.1 var(--font-ui); text-decoration: none; cursor: pointer;
+ box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: transform .15s ease, border-color .15s ease, color .15s ease;
+ white-space: nowrap;
+}
+button:hover, a.btn:hover, .return-study:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent-strong); }
+main { max-width: 1040px; margin: 26px auto; padding: 0 20px 88px; }
+.hero, section {
+ padding: clamp(20px, 3vw, 30px); margin: 20px 0;
+ background: var(--paper);
+ backdrop-filter: blur(24px) saturate(180%);
+ -webkit-backdrop-filter: blur(24px) saturate(180%);
+ border: 1px solid var(--glass-border); border-radius: 24px;
+ box-shadow: var(--shadow), var(--glass-highlight);
+ scroll-margin-top: 90px;
+}
+.eyebrow {
+ display: inline-flex; align-items: center;
+ padding: 5px 10px; border-radius: 999px;
+ background: var(--soft); border: 1px solid rgba(10, 132, 255, 0.22);
+ color: var(--accent-strong); font: 800 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+}
+.hero h1 { font-family: var(--font-display); font-size: clamp(28px, 4.6vw, 44px); line-height: 1.08; letter-spacing: -0.04em; margin: 12px 0 8px; }
+.muted { color: var(--muted); }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+h2 { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.025em; margin: 6px 0 8px; }
+h3 { font-family: var(--font-display); font-size: 18px; color: var(--accent-strong); margin: 20px 0 6px; }
+h4 { font-size: 15.5px; margin: 16px 0 6px; }
+p { margin: 8px 0 12px; }
+ul, ol { padding-left: 22px; }
+li { margin: 5px 0; }
+.topic { padding: 14px 0; border-top: 1px solid var(--line); }
+.topic:first-of-type { border-top: 0; }
+pre {
+ background: var(--code); color: #f1f5f9;
+ border: 1px solid var(--line);
+ padding: 15px; border-radius: 14px; overflow: auto;
+ font: 13px/1.55 var(--font-mono);
+}
+code { font-family: var(--font-mono); font-size: .92em; background: var(--soft); padding: 2px 5px; border-radius: 5px; }
+pre code { background: transparent; padding: 0; font-size: inherit; }
+.callout {
+ padding: 14px 16px; background: var(--soft);
+ border: 1px solid var(--line); border-left: 4px solid var(--accent);
+ border-radius: 12px; margin: 14px 0;
+}
+.pill { display: inline-flex; align-items: center; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; margin: 3px; font: 650 12px var(--font-ui); }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--accent-strong); font-weight: 700; }
+.wm, .watermark { position: fixed; right: 18px; bottom: 14px; opacity: .28; font: 800 10.5px var(--font-mono); letter-spacing: .16em; pointer-events: none; }
+nav.units { display: flex; gap: 7px; flex-wrap: wrap; margin: 16px 0; }
+nav.units a { padding: 7px 11px; border: 1px solid var(--glass-border); border-radius: 10px; background: var(--glass-subtle); color: var(--ink); text-decoration: none; font-size: 13px; }
+.unit-print { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 14px; padding: 8px 13px; font-size: 12.5px; }
+.unit-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 30px; }
+.unit-option {
+ display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 16px 18px;
+ border: 1px solid var(--glass-border); border-radius: 20px;
+ background: var(--paper); color: var(--ink); text-decoration: none; cursor: pointer;
+ backdrop-filter: blur(20px); box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: border-color .18s ease, transform .18s ease; font: inherit; text-align: left;
+}
+.unit-option:hover, .unit-option:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+.unit-option .unit-number {
+ display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px;
+ border-radius: 13px; background: var(--soft); color: var(--accent-strong);
+ font: 800 15px var(--font-display);
+}
+.unit-option .unit-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; }
+.unit-option .unit-subtitle { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+body.document-page main > .hero, body.document-page main > .unit-selector { display: none !important; }
+body.document-page main { max-width: 1000px; margin: 22px auto; padding-bottom: 60px; }
+body.document-page main > section:not([data-unit-active="true"]) { display: none !important; }
+body.document-page main > section[data-unit-active="true"] { display: block !important; margin: 0; }
+@media (max-width: 768px) {
+ header.notes-top { width: calc(100% - 20px); margin: 10px auto 0; padding: 10px 12px; gap: 10px; }
+ header.notes-top nav { width: 100%; justify-content: space-between; }
+ header.notes-top nav > * { flex: 1 1 auto; text-align: center; white-space: normal; min-height: 40px; }
+}
+@media (max-width: 520px) {
+ .unit-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+ .unit-option { min-height: 72px; padding: 11px; gap: 9px; }
+ .unit-option .unit-number { flex-basis: 34px; width: 34px; height: 34px; font-size: 13px; }
+ .unit-option .unit-name { font-size: 13px; }
+}
+@media print {
+ header.notes-top, nav.units, .wm, .watermark, .unit-selector, .unit-print, .no-print { display: none !important; }
+ body { background: #fff !important; color: #111 !important; }
+ body::before { opacity: .07 !important; color: #777 !important; }
+ body[data-print-unit] section:not([id^="u"]) { display: none !important; }
+ body[data-print-unit="u1"] section:not(#u1),
+ body[data-print-unit="u2"] section:not(#u2),
+ body[data-print-unit="u3"] section:not(#u3),
+ body[data-print-unit="u4"] section:not(#u4),
+ body[data-print-unit="u5"] section:not(#u5),
+ body[data-print-unit="u6"] section:not(#u6) { display: none !important; }
+ section, .hero { break-inside: avoid; background: #fff !important; border: 1px solid #aaa !important; box-shadow: none !important; backdrop-filter: none !important; }
+ section[id^="u"] { break-inside: auto !important; }
+ main { margin: 0; max-width: none; }
+ body.document-page main > section[data-unit-active="true"] { border: 0 !important; padding: 0 !important; }
+}
+</style></head><body><header class="notes-top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div><a class="notes-brand" href="./index.html" title="Return to Study Notes"><img src="../assets/tracelab-mark.svg?v=9" alt="" width="34" height="34"><div class="notes-brand-copy"><b>TRACELAB</b><span>CSE205 · DATA STRUCTURES AND ALGORITHMS · NOTES</span></div></a><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Study Notes</a><button type="button" id="notesThemeToggle" aria-label="Toggle dark mode">☾ Dark</button><button type="button" onclick="printAllNotes()">Print / PDF</button></nav></header><main><div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Data Structures and Algorithms</h1><p class="muted">CSE205 · L:3 · T:0 · P:2 · Credits:4</p><p>Six syllabus units with definitions, representations, operation walkthroughs, algorithm patterns and complexity analysis.</p></div><nav class="unit-selector" aria-label="Select a unit">
+<button class="unit-option" type="button" data-target="u1"><span class="unit-number">1</span><span><span class="unit-name">Unit 1</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u2"><span class="unit-number">2</span><span><span class="unit-name">Unit 2</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u3"><span class="unit-number">3</span><span><span class="unit-name">Unit 3</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u4"><span class="unit-number">4</span><span><span class="unit-name">Unit 4</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u5"><span class="unit-number">5</span><span><span class="unit-name">Unit 5</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u6"><span class="unit-number">6</span><span><span class="unit-name">Unit 6</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="practicals"><span class="unit-number">⌘</span><span><span class="unit-name">Practicals</span><span class="unit-subtitle">Open practical notes</span></span></button>
+</nav>
+<section id="u1"><div class="eyebrow">UNIT I · FOUNDATIONS</div><h2>Introduction, Arrays, Sorting and Searching</h2><button class="unit-print" onclick="printUnit('u1')">Print Unit 1 / Save PDF</button>
+<h3>1.1 Data structures and algorithms</h3><p>A <b>data structure</b> is a way of organizing data so operations such as access, insertion, deletion and search can be performed systematically. An <b>algorithm</b> is a finite, unambiguous sequence of steps that transforms input into the required output. A good algorithm must be correct, terminate, and use resources appropriate to the problem.</p><p>Common classifications: primitive types (int, char, float), linear structures (arrays, linked lists, stacks, queues), non-linear structures (trees, graphs), and associative structures (hash tables). Static structures have a fixed capacity or size; dynamic structures can grow or shrink during execution.</p>
+<h3>1.2 Time and space complexity</h3><p>Let <b>n</b> denote input size. Time complexity describes how the number of basic operations grows with n; space complexity describes memory use, distinguishing input storage from auxiliary space when useful. Analyse the dominant term and ignore constant factors for asymptotic comparison.</p><table><tr><th>Order</th><th>Meaning / example</th><th>Growth</th></tr><tr><td>O(1)</td><td>Constant work; array index access</td><td>Does not grow with n</td></tr><tr><td>O(log n)</td><td>Repeatedly halve search range</td><td>Slow growth</td></tr><tr><td>O(n)</td><td>Visit every array element</td><td>Linear</td></tr><tr><td>O(n log n)</td><td>Efficient comparison sorting</td><td>Near-linearithmic</td></tr><tr><td>O(n²)</td><td>Nested full scans; simple sorts</td><td>Quadratic</td></tr><tr><td>O(2ⁿ)</td><td>Enumerate all subsets</td><td>Exponential</td></tr></table><p><b>Big O</b> gives an asymptotic upper bound; <b>Omega (Ω)</b> gives a lower bound; <b>Theta (Θ)</b> gives a tight bound when upper and lower bounds match. Best, average and worst cases describe input-dependent operation counts. Example: linear search is best-case Θ(1) when the first element matches and worst-case Θ(n) when the key is last or absent.</p>
+<h3>1.3 Arrays: representation and address calculation</h3><p>An array stores elements of the same type in contiguous memory. For a zero-based one-dimensional array, <code>LOC(A[i]) = base(A) + i × w</code>, where w is the number of bytes per element. For a two-dimensional row-major array with C columns, <code>LOC(A[i][j]) = base + ((i × C) + j) × w</code>. This direct calculation makes indexed access O(1).</p><pre>int marks[5] = {72, 81, 65, 90, 77};
+for (int i = 0; i < 5; ++i)
+    printf("marks[%d] = %d\\n", i, marks[i]);</pre><p>Traversal visits n items: O(n). Insertion at index k shifts n−k elements; deletion shifts the later elements left. Thus insertion/deletion are O(n) in the general case, while insertion at the end is O(1) only when spare capacity is available. Merging two sorted arrays of sizes n and m uses two indices and O(n+m) time.</p>
+<h3>1.4 Array insertion, deletion and merging</h3><p><b>Insertion:</b> verify that the position is valid and capacity remains; shift elements from the end down to the insertion index; place the new value; increase logical size. <b>Deletion:</b> save the removed value if needed; shift following elements one position left; decrease size. Always distinguish array capacity from the current number of valid elements.</p><pre>/* Insert x at position pos in array a of size n */
+for (int i = n; i > pos; --i) a[i] = a[i-1];
+a[pos] = x;
+++n;
+/* Delete at pos */
+for (int i = pos; i < n-1; ++i) a[i] = a[i+1];
+--n;</pre><p>For merging sorted arrays, compare the current elements, copy the smaller one to the result, advance that pointer, then append the remaining suffix. This is linear because each input element is copied once.</p>
+<h3>1.5 Sorting algorithms</h3><p><b>Bubble sort:</b> compare adjacent items and swap when out of order. After pass 1, the largest item reaches the last position; after pass 2, the next-largest reaches the second-last position. An early-exit flag gives best-case O(n) for an already sorted array; average and worst cases are O(n²). It is stable when equal values are not swapped.</p><pre>for (int pass=0; pass<n-1; ++pass) {
+    int swapped=0;
+    for (int j=0; j<n-1-pass; ++j)
+        if (a[j] > a[j+1]) {
+            int t=a[j]; a[j]=a[j+1]; a[j+1]=t;
+            swapped=1;
+        }
+    if (!swapped) break;
+}</pre><p><b>Insertion sort:</b> treat the left prefix as sorted; take the next key, shift larger prefix elements right, and insert the key in the gap. It is stable, in-place, adaptive for nearly sorted input, best O(n), average/worst O(n²).</p><p><b>Selection sort:</b> find the minimum in the unsorted suffix and swap it into the next final position. It performs Θ(n²) comparisons regardless of initial order, uses O(1) extra space, and is generally not stable. It makes relatively few swaps.</p><table><tr><th>Algorithm</th><th>Best</th><th>Average / worst</th><th>Stable?</th><th>Extra space</th></tr><tr><td>Bubble (early exit)</td><td>O(n)</td><td>O(n²)</td><td>Yes</td><td>O(1)</td></tr><tr><td>Insertion</td><td>O(n)</td><td>O(n²)</td><td>Yes</td><td>O(1)</td></tr><tr><td>Selection</td><td>O(n²)</td><td>O(n²)</td><td>No, usual version</td><td>O(1)</td></tr></table>
+<h3>1.6 Searching</h3><p><b>Linear search</b> compares the key with each element from left to right. It works on sorted or unsorted data, requires O(1) extra space, and takes O(n) worst-case time. <b>Binary search</b> requires sorted data. Maintain low and high indices, inspect the middle element, and discard the half that cannot contain the key. The interval shrinks by about half each iteration, giving O(log n) time and O(1) iterative space.</p><pre>int binarySearch(int a[], int n, int key) {
+    int low=0, high=n-1;
+    while (low <= high) {
+        int mid = low + (high-low)/2;
+        if (a[mid] == key) return mid;
+        if (a[mid] < key) low = mid+1;
+        else high = mid-1;
+    }
+    return -1;
+}</pre><div class="callout"><b>Worked trace:</b> Search 23 in [4, 9, 15, 23, 31, 42, 58]. First mid index 3 gives 23, so the key is found immediately. For a non-middle key, update only one boundary; do not move both.</div>
+<h3>1.7 Common mistakes and exam checks</h3><ul><li>Applying binary search to unsorted data.</li><li>Using <code>mid=(low+high)/2</code> in environments where integer overflow is a concern; use <code>low+(high-low)/2</code>.</li><li>Off-by-one errors in loop bounds and insertion/deletion shifts.</li><li>Confusing O(n) auxiliary space with O(1) in-place storage.</li><li>Reporting only one complexity case when best, average and worst differ.</li></ul><p><b>Practice:</b> derive the address of A[3][2] for a 4-column row-major array; trace bubble sort on [5, 1, 4, 2]; compare linear and binary search; write insertion and deletion algorithms and state their costs.</p></section>
+<section id="u2"><div class="eyebrow">UNIT II · LINKED LISTS</div><h2>Linked Lists</h2><button class="unit-print" onclick="printUnit('u2')">Print Unit 2 / Save PDF</button>
+<h3>2.1 Concept and memory representation</h3><p>A linked list is a dynamic linear structure made of separately allocated <b>nodes</b>. A node stores data and one or more links (pointers) to other nodes. Unlike arrays, nodes need not occupy adjacent memory locations. The <b>head</b> pointer identifies the first node; an empty list has head = NULL.</p><pre>struct Node {
+    int data;
+    struct Node *next;
+};
+struct Node *head = NULL;</pre><p>In a singly linked list each node points forward. A doubly linked node has both <code>prev</code> and <code>next</code>. A circular singly list links the final node back to the first; a circular doubly list links both directions. A header linked list includes a special first/header node, which may hold metadata or a link to the first data node.</p>
+<h3>2.2 Dynamic memory allocation</h3><p>In C, allocate a node using <code>malloc(sizeof(struct Node))</code>, check that the returned pointer is not NULL, initialize every field, and release removed nodes with <code>free</code>. Never access a node after freeing it. In C++, use <code>new</code> and <code>delete</code> consistently; do not mix allocation families.</p><pre>struct Node *makeNode(int value) {
+    struct Node *p = malloc(sizeof *p);
+    if (p == NULL) return NULL;
+    p->data = value;
+    p->next = NULL;
+    return p;
+}</pre><p>Allocation failure must be handled. Losing the only pointer to an allocated node causes a memory leak. Keeping a pointer to freed memory creates a dangling pointer.</p>
+<h3>2.3 Traversal and searching</h3><p>Start at head and repeatedly follow <code>next</code> until NULL. A traversal visits each node once, so time is O(n) and auxiliary space is O(1) iteratively. Search compares each node's data with the target; worst-case O(n). Random indexed access is not available in O(1) because links must be followed from the beginning.</p><pre>void display(struct Node *p) {
+    while (p != NULL) {
+        printf("%d ", p->data);
+        p = p->next;
+    }
+}</pre>
+<h3>2.4 Insertion operations</h3><p><b>At front:</b> allocate node; set its next to old head; update head. O(1). <b>At end:</b> traverse to the final node and link the new node; O(n) without a tail pointer, O(1) with a maintained tail. <b>After a known node:</b> set new->next to current->next, then current->next to new; O(1) once the position is known. Inserting at a numeric position still requires traversal.</p><pre>void insertFront(struct Node **head, int x) {
+    struct Node *p = makeNode(x);
+    if (p == NULL) return;
+    p->next = *head;
+    *head = p;
+}
+void insertAfter(struct Node *current, int x) {
+    if (current == NULL) return;
+    struct Node *p = makeNode(x);
+    if (p == NULL) return;
+    p->next = current->next;
+    current->next = p;
+}</pre>
+<h3>2.5 Deletion operations</h3><p><b>At front:</b> keep a temporary pointer to head, move head to head->next, then free the old first node. <b>By key:</b> track both current and previous; when found, bypass current and free it. If current is the head, update head separately. Deleting the last node also requires updating tail if one is maintained.</p><pre>int deleteKey(struct Node **head, int key) {
+    struct Node *cur=*head, *prev=NULL;
+    while (cur && cur->data != key) {
+        prev=cur; cur=cur->next;
+    }
+    if (!cur) return 0;
+    if (prev) prev->next=cur->next;
+    else *head=cur->next;
+    free(cur);
+    return 1;
+}</pre>
+<h3>2.6 Header linked lists</h3><p>A header node is a sentinel at the start of the list. It simplifies edge cases because insertion/deletion can be expressed relative to a permanent first node. In a null-terminated header list, the last link is NULL. In a circular header list, the last link points back to the header; traversal must stop when it returns to the header, not when it reaches NULL.</p>
+<h3>2.7 Two-way (doubly) linked lists</h3><p>Each node has <code>prev</code> and <code>next</code>. To insert between A and B, set new.prev=A, new.next=B, A.next=new and B.prev=new, checking boundary cases where A or B is absent. To delete X, connect X.prev to X.next in both directions, then free X. Bidirectional traversal is possible; the cost is extra memory and more pointer updates.</p><pre>struct DNode { int data; struct DNode *prev, *next; };
+/* insert p after x; p is already allocated */
+p->prev = x;
+p->next = x->next;
+if (x->next != NULL) x->next->prev = p;
+x->next = p;</pre>
+<h3>2.8 Operation costs and common errors</h3><table><tr><th>Operation</th><th>Singly list</th><th>Notes</th></tr><tr><td>Access by position</td><td>O(n)</td><td>Must traverse</td></tr><tr><td>Search</td><td>O(n)</td><td>Sequential comparisons</td></tr><tr><td>Insert at head</td><td>O(1)</td><td>Head update</td></tr><tr><td>Insert after known node</td><td>O(1)</td><td>Allocation aside</td></tr><tr><td>Insert at tail</td><td>O(n) / O(1)</td><td>Without / with tail pointer</td></tr><tr><td>Delete known node</td><td>O(n) generally</td><td>Need predecessor in singly list</td></tr></table><p>Frequent bugs: dereferencing NULL, forgetting to update head, not updating tail, freeing before saving the next link, leaving dangling references, and failing to update both links in a doubly linked list. Draw the nodes and arrows before coding pointer manipulation.</p><p><b>Practice:</b> implement create, display, search, insert-at-position and delete-by-key for a singly linked list; repeat insertion/deletion for a doubly linked list; explain header versus circular header lists.</p></section>
+<section id="u3"><div class="eyebrow">UNIT III · STACKS AND QUEUES</div><h2>Stacks and Queues</h2><button class="unit-print" onclick="printUnit('u3')">Print Unit 3 / Save PDF</button>
+<h3>3.1 Stack ADT and LIFO principle</h3><p>A stack is a linear abstract data type that follows <b>Last In, First Out (LIFO)</b>. The most recently inserted element is removed first. Its interface normally includes <code>push(x)</code>, <code>pop()</code>, <code>peek()</code>/<code>top()</code>, <code>isEmpty()</code> and sometimes <code>isFull()</code>. A stack is used in function calls, recursion, expression conversion/evaluation, undo operations and depth-first search.</p>
+<h3>3.2 Array representation</h3><p>Use an array and integer <code>top</code>. Initialize top to −1. Push checks <code>top == capacity−1</code> (overflow), increments top, then stores the value. Pop checks <code>top == −1</code> (underflow), reads the top value and decrements top. Both operations are O(1); the array has fixed capacity unless resized.</p><pre>#define CAP 100
+int st[CAP], top=-1;
+int push(int x) {
+    if (top == CAP-1) return 0; /* overflow */
+    st[++top] = x; return 1;
+}
+int pop(int *out) {
+    if (top == -1) return 0; /* underflow */
+    *out = st[top--]; return 1;
+}</pre>
+<h3>3.3 Linked representation</h3><p>A linked stack uses the head node as the top. Push allocates and links a node at the head; pop removes and frees the head. Each is O(1), with capacity limited by available memory rather than a fixed array. Allocation can fail, so check it.</p>
+<h3>3.4 Stack traversal and applications</h3><p>To display an array stack, scan from top down if you want to show pop order. Traversing a linked stack follows next links from top. Do not confuse display order with insertion order. Parenthesis matching pushes opening delimiters and pops when a matching closing delimiter appears; an empty stack at the end means all delimiters matched.</p>
+<h3>3.5 Polish notation and expression processing</h3><p><b>Infix</b> places an operator between operands (A+B). <b>Prefix / Polish</b> places it before ( + A B). <b>Postfix / Reverse Polish</b> places it after (A B +). Prefix and postfix remove the need for parentheses when operator order is unambiguous. Standard precedence is generally parentheses, unary operators, multiplication/division/modulus, then addition/subtraction; associativity resolves operators of equal precedence.</p><p><b>Infix to postfix:</b> send operands directly to output; push '('; on ')', pop until '('; for an operator, pop operators of higher precedence (and equal precedence when left-associative), then push the current operator; finally pop remaining operators. Never output parentheses.</p><p><b>Postfix evaluation:</b> scan left to right; push operands; on an operator, pop the right operand first, then the left operand, compute left operator right, and push the result. Example: <code>5 2 3 * +</code> gives 2×3=6, then 5+6=11. Reversing the pop order breaks subtraction and division.</p>
+<h3>3.6 Queue ADT and FIFO principle</h3><p>A queue follows <b>First In, First Out (FIFO)</b>. Enqueue adds at rear; dequeue removes at front; peek reads the front. Uses include scheduling, printer queues, buffering and breadth-first search.</p>
+<h3>3.7 Linear and circular array queues</h3><p>A simple linear array queue can waste space after dequeues because rear may reach the final array index even when earlier slots are free. A circular queue treats the array as a ring: next index is <code>(index+1) % capacity</code>. Track front and rear carefully. One common convention uses a count variable: empty when count=0 and full when count=capacity.</p><pre>/* Circular queue with count */
+int q[CAP], front=0, rear=0, count=0;
+int enqueue(int x) {
+    if (count == CAP) return 0;
+    q[rear] = x;
+    rear = (rear+1) % CAP;
+    ++count; return 1;
+}
+int dequeue(int *out) {
+    if (count == 0) return 0;
+    *out = q[front];
+    front = (front+1) % CAP;
+    --count; return 1;
+}</pre>
+<h3>3.8 Linked queue, priority queue and deque</h3><p>A linked queue maintains front and rear pointers. Enqueue links a new node at rear; dequeue removes front; both are O(1) when both pointers are maintained. When the last node is removed, set both front and rear to NULL. A <b>priority queue</b> removes the element with the highest (or lowest) priority rather than strictly the oldest item; ties need a defined policy. A <b>deque</b> (double-ended queue) permits insertion and deletion at both front and rear. Restricted deques may limit insertion or deletion to one end.</p>
+<h3>3.9 Comparison and common mistakes</h3><table><tr><th>Structure</th><th>Order</th><th>Main operations</th><th>Typical use</th></tr><tr><td>Stack</td><td>LIFO</td><td>Push / pop at top</td><td>Expression evaluation, recursion</td></tr><tr><td>Queue</td><td>FIFO</td><td>Enqueue rear / dequeue front</td><td>Scheduling, BFS</td></tr><tr><td>Priority queue</td><td>Priority order</td><td>Insert / remove highest priority</td><td>Task selection</td></tr><tr><td>Deque</td><td>Both ends</td><td>Insert/delete front and rear</td><td>Sliding windows</td></tr></table><p>Common mistakes include off-by-one overflow checks, confusing empty and full circular-queue states, failing to reset rear when the last linked queue node is removed, and reversing operand order in postfix evaluation.</p><p><b>Practice:</b> implement stack using array and linked list; convert <code>(A+B)*C-D</code> to postfix; evaluate <code>8 2 / 3 +</code>; implement circular queue and deque operations.</p></section>
+<section id="u4"><div class="eyebrow">UNIT IV · RECURSION AND TREES</div><h2>Recursion and Trees</h2><button class="unit-print" onclick="printUnit('u4')">Print Unit 4 / Save PDF</button>
+<h3>4.1 Recursion</h3><p>Recursion occurs when a function calls itself directly or indirectly. Every correct recursive solution needs (1) a <b>base case</b> that stops recursion, (2) progress toward that base case, and (3) a recursive case that combines a smaller result. Each call uses stack-frame memory for parameters, local variables and return state.</p><pre>long long factorial(int n) {
+    if (n < 0) return -1;       /* invalid input policy */
+    if (n == 0 || n == 1) return 1;
+    return n * factorial(n-1);
+}</pre><p>For factorial, the recurrence is T(n)=T(n−1)+O(1), giving O(n) time and O(n) call-stack space. Missing a base case causes unbounded recursion/stack overflow. A recursive algorithm may be elegant but can use more stack memory than an iterative equivalent.</p>
+<h3>4.2 Binary trees: terminology and types</h3><p>A tree is a hierarchical structure of nodes connected by edges. The <b>root</b> has no parent; a <b>leaf</b> has no children; a node's <b>degree</b> is its number of children; <b>depth</b> counts edges from root; <b>height</b> is the longest downward path to a leaf. A binary tree has at most two children per node, conventionally left and right.</p><p>A <b>complete binary tree</b> has every level full except possibly the last, which is filled from left to right. A <b>full/strict</b> binary tree has either zero or two children per node. An <b>extended binary tree</b> explicitly represents null child positions using external nodes. Do not use complete and full as synonyms.</p>
+<h3>4.3 Memory representation</h3><p><b>Linked representation:</b> each node stores data and left/right pointers. It suits sparse or dynamically changing trees. <b>Sequential representation:</b> store nodes in an array. With zero-based indexing, left child of i is 2i+1 and right child is 2i+2; parent is floor((i−1)/2). This is efficient for complete trees but can waste space for sparse trees.</p><pre>struct TreeNode {
+    int key;
+    struct TreeNode *left, *right;
+};</pre>
+<h3>4.4 Binary Search Tree (BST)</h3><p>A BST is a binary tree with an ordering rule: keys in the left subtree are less than the node key and keys in the right subtree are greater (or a documented duplicate policy is used). Search compares the target and follows only one child at each step. Insert follows the same path and adds a leaf at the null link. Both take O(h), where h is tree height; balanced trees have h=O(log n), while a skewed tree can have h=O(n).</p><pre>struct TreeNode *search(struct TreeNode *r, int key) {
+    while (r != NULL && r->key != key)
+        r = (key < r->key) ? r->left : r->right;
+    return r;
+}</pre><p><b>BST deletion has three cases:</b> (1) leaf: unlink it; (2) one child: link parent directly to that child; (3) two children: copy/replace with inorder successor (minimum of right subtree) or predecessor (maximum of left subtree), then delete that replacement node from its old position.</p>
+<h3>4.5 Tree traversals</h3><ul><li><b>Inorder:</b> left, root, right. In a BST this visits keys in sorted order.</li><li><b>Preorder:</b> root, left, right. Useful for copying/serializing tree structure.</li><li><b>Postorder:</b> left, right, root. Useful when children must be processed before deleting a node.</li></ul><pre>void inorder(Node *r) {
+    if (r == NULL) return;
+    inorder(r->left);
+    printf("%d ", r->key);
+    inorder(r->right);
+}</pre><p>Each traversal visits every node once: O(n) time. Recursive auxiliary space is O(h).</p>
+<h3>4.6 Tower of Hanoi</h3><p>Move n disks from source to destination using an auxiliary peg, never placing a larger disk on a smaller disk. Recursive plan: move n−1 disks to auxiliary; move largest disk to destination; move n−1 disks from auxiliary to destination. Recurrence T(n)=2T(n−1)+1, so the minimum number of moves is 2ⁿ−1.</p><pre>void hanoi(int n, char from, char aux, char to) {
+    if (n == 0) return;
+    hanoi(n-1, from, to, aux);
+    printf("Move disk %d: %c -> %c\\n", n, from, to);
+    hanoi(n-1, aux, from, to);
+}</pre>
+<h3>4.7 Merge sort and quick sort</h3><p><b>Merge sort:</b> divide the array into halves until single-element arrays remain, then merge sorted halves. Recurrence T(n)=2T(n/2)+O(n), hence O(n log n) time in all cases; standard array implementation uses O(n) auxiliary memory and is stable when ties are taken from the left half first.</p><p><b>Quick sort:</b> choose a pivot, partition values around it, then recursively sort the partitions. Average/best time is O(n log n); worst-case O(n²) occurs with highly unbalanced partitions (for example, consistently choosing an extreme pivot on already sorted input with a poor partition scheme). In-place partitioning uses small auxiliary memory apart from recursion; randomized or median-based pivot selection reduces bad-case likelihood but does not change the worst-case bound.</p><div class="callout"><b>Exam focus:</b> draw all three traversals for a given tree; show all three BST deletion cases; derive 2ⁿ−1 for Hanoi; compare merge sort and quick sort by stability, extra space and worst-case time.</div></section>
+<section id="u5"><div class="eyebrow">UNIT V · HEAPS AND HASHING</div><h2>Heaps and Hashing</h2><button class="unit-print" onclick="printUnit('u5')">Print Unit 5 / Save PDF</button>
+<h3>5.1 Heap fundamentals</h3><p>A binary heap is a <b>complete binary tree</b> that satisfies the heap-order property. In a max-heap, every parent is greater than or equal to its children, so the maximum is at the root. In a min-heap, every parent is less than or equal to its children, so the minimum is at the root. A heap is not a fully sorted tree; siblings and separate subtrees are not necessarily ordered relative to each other.</p><p>Heaps are usually stored in arrays. With zero-based indexing: parent(i)=floor((i−1)/2), left(i)=2i+1, right(i)=2i+2. Completeness makes this representation compact.</p>
+<h3>5.2 Insertion (sift/percolate up)</h3><p>Insert the new key in the next free array position to preserve completeness. Compare it with its parent; while the heap property is violated, swap it upward. At most the tree height is traversed, so O(log n) time and O(1) iterative extra space.</p><pre>void insertMax(int h[], int *n, int x) {
+    int i = (*n)++;
+    h[i] = x;
+    while (i > 0) {
+        int p = (i-1)/2;
+        if (h[p] >= h[i]) break;
+        int t=h[p]; h[p]=h[i]; h[i]=t;
+        i=p;
+    }
+}</pre>
+<h3>5.3 Deletion (sift/percolate down)</h3><p>Deleting the root removes the maximum (max-heap) or minimum (min-heap). Save the root; move the final element to the root; reduce heap size; repeatedly swap it with the higher-priority child until heap order is restored. This takes O(log n). Deleting an arbitrary key may require locating it first, which can take O(n) without an auxiliary index.</p>
+<h3>5.4 Heap construction and HeapSort</h3><p>Bottom-up build-heap starts at the last non-leaf node and sifts down each node toward the root. Its total cost is O(n), not O(n log n), because most nodes are near the leaves. HeapSort repeatedly swaps the root with the last item in the heap, shrinks the heap, and restores heap order. It takes O(n log n), uses O(1) auxiliary array space in the standard in-place version, and is not stable.</p>
+<h3>5.5 Hashing and hash tables</h3><p>Hashing maps a key to an array index using a <b>hash function</b> h(key). A good function distributes likely keys uniformly and is deterministic. A collision occurs when different keys map to the same index. A hash table aims for average O(1) search/insert/delete under a suitable load factor and hash distribution; worst-case operations can be O(n).</p><p>The <b>load factor</b> α = number of stored keys / table capacity. As α rises, collisions and probe lengths usually increase. Resizing/rehashing creates a larger table and reinserts keys using the new capacity.</p>
+<h3>5.6 Separate chaining (open hashing)</h3><p>Each table slot points to a chain (often a linked list) of keys with that hash index. Insert adds to the chain; search scans it; delete unlinks the matching node. Chaining can store more keys than table slots, but needs pointer memory and allocation. Expected operation time depends on the chain length, often described as O(1+α) under uniform hashing.</p>
+<h3>5.7 Open addressing and probing</h3><p>In open addressing all keys are stored in the table itself. On collision, probe another slot according to a sequence; search must follow the same sequence used by insertion. The table needs an explicit empty/deleted state, and the load factor must remain below 1.</p><ul><li><b>Linear probing:</b> hᵢ(k)=(h(k)+i) mod m. Simple and cache-friendly, but causes primary clustering (long contiguous occupied runs).</li><li><b>Quadratic probing:</b> hᵢ(k)=(h(k)+c₁i+c₂i²) mod m. Reduces primary clustering, but parameter/table-size choices matter and a probe sequence may not visit every slot.</li><li><b>Double hashing:</b> hᵢ(k)=(h₁(k)+i×h₂(k)) mod m. A second hash supplies the step size; choose it nonzero and relatively prime to table size so the probe sequence can cover the table.</li></ul><p>Deletion in open addressing usually marks a slot as <b>deleted/tombstone</b>, not empty; marking it empty can break a later search path. During search, continue past tombstones but stop at a genuinely never-used empty slot.</p>
+<h3>5.8 Worked collision example</h3><p>Let table size m=7 and h(k)=k mod 7. Keys 10, 17 and 24 all map to slot 3. With linear probing, 10 occupies 3, 17 probes 4, and 24 probes 5. Searching 24 follows slots 3, 4, 5. Deleting 17 must leave a tombstone at 4 so search for 24 does not stop prematurely.</p><table><tr><th>Method</th><th>Collision handling</th><th>Strength / limitation</th></tr><tr><td>Chaining</td><td>Bucket list per slot</td><td>Flexible; pointer overhead</td></tr><tr><td>Linear probing</td><td>Next slot sequentially</td><td>Simple; primary clustering</td></tr><tr><td>Quadratic probing</td><td>Quadratic offsets</td><td>Less primary clustering; coverage depends on parameters</td></tr><tr><td>Double hashing</td><td>Second hash step</td><td>Good distribution; requires careful h₂ choice</td></tr></table><p><b>Practice:</b> construct a max-heap by successive insertion; delete its root; perform HeapSort; insert keys into a size-7 table using chaining, linear probing, quadratic probing and double hashing; explain tombstones and load factor.</p></section>
+<section id="u6"><div class="eyebrow">UNIT VI · GRAPHS</div><h2>Graphs</h2><button class="unit-print" onclick="printUnit('u6')">Print Unit 6 / Save PDF</button>
+<h3>6.1 Graph terminology and types</h3><p>A graph G=(V,E) consists of a set of vertices V and edges E. In an undirected graph, an edge {u,v} has no direction; in a directed graph, an edge (u,v) points from u to v. A weighted graph assigns a cost/weight to edges. A path is a sequence of connected vertices; a cycle begins and ends at the same vertex. Degree counts incident edges; in a directed graph distinguish indegree and outdegree. A connected undirected graph has a path between every pair of vertices.</p>
+<h3>6.2 Graph representations</h3><p><b>Adjacency matrix:</b> V×V matrix; entry [u][v] indicates edge presence or stores its weight. Space O(V²), edge lookup O(1), convenient for dense graphs. <b>Adjacency list:</b> each vertex stores its neighbors; space O(V+E), efficient for sparse graphs and neighbor traversal. For an undirected graph each edge normally appears in both endpoint lists.</p>
+<h3>6.3 Breadth-First Search (BFS)</h3><p>BFS explores vertices in layers of increasing edge distance from a source. Mark the source visited and enqueue it. Repeatedly dequeue a vertex and enqueue each unvisited neighbor after marking it. The queue ensures first-in-first-out order. BFS finds shortest paths by number of edges in an unweighted graph. With adjacency lists it runs in O(V+E).</p><pre>mark s visited; enqueue(s);
+while queue not empty:
+    u = dequeue()
+    for each neighbor v of u:
+        if v not visited:
+            mark v visited
+            parent[v] = u
+            enqueue(v)</pre><p>To reconstruct a path, follow parent pointers from destination back to source and reverse the sequence. For disconnected graphs, run BFS from each still-unvisited vertex to cover every component.</p>
+<h3>6.4 Depth-First Search (DFS)</h3><p>DFS follows one branch as far as possible before backtracking. It can be implemented recursively (call stack) or iteratively (explicit stack). Mark each vertex before exploring its neighbors to avoid infinite revisits on cycles. With adjacency lists, total time is O(V+E). DFS supports connected-component discovery, cycle detection and topological sorting in directed acyclic graphs (with suitable implementation).</p><pre>void dfs(int u) {
+    visited[u] = 1;
+    for each neighbor v of u)
+        if (!visited[v]) dfs(v);
+}</pre>
+<h3>6.5 Dijkstra's shortest-path algorithm</h3><p>Dijkstra solves the single-source shortest-path problem when all edge weights are non-negative. Initialize dist[source]=0 and all other distances to infinity. Repeatedly select the unfinalized vertex with minimum tentative distance, finalize it, and relax each outgoing edge: if dist[u]+w(u,v) is smaller than dist[v], update dist[v] and its predecessor. A simple array/matrix implementation is O(V²); with adjacency lists and a binary heap it is typically O((V+E)log V). It is not correct for negative-weight edges.</p>
+<h3>6.6 Bellman–Ford algorithm</h3><p>Bellman–Ford also solves single-source shortest paths and permits negative edge weights. Initialize distances as above, then relax every edge up to V−1 times. A shortest simple path contains at most V−1 edges. Stop early if a full pass makes no changes. One additional pass checks for a reachable negative-weight cycle: if any distance can still be reduced, such a cycle exists. Time O(VE), space O(V). Unreachable negative cycles do not affect distances from the selected source.</p>
+<h3>6.7 Floyd–Warshall algorithm</h3><p>Floyd–Warshall computes all-pairs shortest paths using dynamic programming. Let dist[i][j] initially be the direct edge weight, 0 for i=j, and infinity when no edge exists. For each intermediate vertex k, update <code>dist[i][j] = min(dist[i][j], dist[i][k]+dist[k][j])</code>. The order of the three nested loops matters: k is the outer loop. Time O(V³), space O(V²). Negative edges are allowed, but a negative cycle is indicated by a negative diagonal entry after processing.</p><pre>for (int k=0; k<V; ++k)
+  for (int i=0; i<V; ++i)
+    for (int j=0; j<V; ++j)
+      if (d[i][k] != INF && d[k][j] != INF &&
+          d[i][k] + d[k][j] < d[i][j])
+        d[i][j] = d[i][k] + d[k][j];</pre>
+<h3>6.8 Algorithm comparison</h3><table><tr><th>Algorithm</th><th>Problem</th><th>Weights</th><th>Typical complexity</th></tr><tr><td>BFS</td><td>Traversal / unweighted shortest path</td><td>Unweighted</td><td>O(V+E)</td></tr><tr><td>DFS</td><td>Traversal / structure analysis</td><td>Any edge labels</td><td>O(V+E)</td></tr><tr><td>Dijkstra</td><td>Single-source shortest paths</td><td>Non-negative</td><td>O((V+E)log V) with heap</td></tr><tr><td>Bellman–Ford</td><td>Single-source shortest paths + negative-cycle detection</td><td>Negative allowed</td><td>O(VE)</td></tr><tr><td>Floyd–Warshall</td><td>All-pairs shortest paths</td><td>Negative allowed, no negative cycles for finite shortest paths</td><td>O(V³)</td></tr></table><div class="callout"><b>Exam focus:</b> draw BFS and DFS traversal order for a supplied graph; show every distance update in Dijkstra and Bellman–Ford; complete one Floyd–Warshall distance matrix; state why Dijkstra fails with negative edges.</div></section>
+<section id="practicals"><div class="eyebrow">PRACTICALS · EXACT LIST AREAS</div><h2>List of Practical / Experiments</h2><ol><li>Program to implement Array insertion and deletion.</li><li>Program to implement Linear and binary searching.</li><li>Program to implement Bubble, selection and insertion sorting.</li><li>Program to implement Linked-list searching, insertion and deletion.</li><li>Program to implement Doubly linked-list searching, insertion and deletion.</li><li>Program to implement Stack push/pop using arrays and linked list.</li><li>Program to implement Queue enqueue/dequeue using arrays and linked list.</li><li>Program to implement Tower of Hanoi recursion.</li><li>Program to implement Recursive merge sort and quick sort.</li><li>Program to implement Create and recursively traverse a binary tree.</li><li>Program to implement BST insertion and deletion.</li><li>Program to implement Heap insertion/deletion and Heap Sort.</li></ol><p>For each lab, prepare algorithm, program, sample input/output, complexity and boundary tests.</p></section><section><p class="muted">Prepared against the supplied CSE205 2026–27 syllabus. Official topic sequence is retained; explanatory content is original study material.</p><div class="topic expanded-syllabus"><h3>Practical preparation: algorithms, implementation and test cases</h3><ol>
+<li><b>Array insertion and deletion:</b> validate the position; shift elements right before insertion and left after deletion; update the logical size. Test beginning, middle, end, full array and invalid positions.</li>
+<li><b>Linear and binary search:</b> linear search checks each element and works on unsorted data; binary search repeatedly halves a sorted range. Trace low, high and mid updates; test empty input, one element, duplicates and missing keys.</li>
+<li><b>Bubble, selection and insertion sorting:</b> trace passes and swaps. Bubble sort exchanges adjacent out-of-order elements; selection sort selects the minimum remaining element; insertion sort inserts each next value into the sorted prefix. Compare best/average/worst-case time and stability.</li>
+<li><b>Singly linked-list search, insertion and deletion:</b> define a node with data and next; maintain head; handle empty list, insertion at head/tail/position and deletion of first/middle/last node. Search by traversing until match or NULL.</li>
+<li><b>Doubly linked-list operations:</b> include prev and next pointers. Update both directions during insertion/deletion; handle head and tail changes. Verify forward and backward traversal after every operation.</li>
+<li><b>Stack using array and linked list:</b> implement push, pop, peek and isEmpty. Detect overflow for a fixed array and underflow for either representation. State the LIFO rule and give application examples.</li>
+<li><b>Queue using array and linked list:</b> implement enqueue/dequeue and front/rear management. Explain the false-overflow issue in a linear array queue and how a circular queue reuses freed positions. Test empty/full and wrap-around cases.</li>
+<li><b>Tower of Hanoi:</b> use a recursive function with base case n==1; move n-1 disks to auxiliary, move largest disk to destination and move n-1 to destination. Number of moves is 2^n-1; show the sequence for 3 disks.</li>
+<li><b>Recursive merge sort and quick sort:</b> explain divide-and-conquer, base case, partition/merge process and recursion tree. Test already sorted, reverse-sorted, duplicate and one-element arrays; state expected time and auxiliary-space complexity.</li>
+<li><b>Create and recursively traverse a binary tree:</b> construct nodes and demonstrate preorder, inorder and postorder traversal. Trace the exact visit order on a small tree and identify the recursion base case at NULL.</li>
+<li><b>BST insertion and deletion:</b> compare each key while moving left/right. Deletion must handle leaf, one-child and two-child cases (using inorder successor/predecessor for the last case). Test duplicate-key policy and deleting the root.</li>
+<li><b>Heap insertion/deletion and Heap Sort:</b> represent a binary heap in an array; maintain heap order with sift-up/sift-down; remove the root and restore the heap. Build a max heap and trace Heap Sort's repeated root extraction.</li>
+</ol>
+<p>Each practical record should include the ADT/structure definition, algorithm or pseudocode, complete program, dry-run table, sample output, time/space complexity and boundary tests. Explain why each pointer/index update is necessary rather than only presenting code.</p></div></section></main><div class="wm">TRACELAB · STUDY NOTES</div>
+<script>
+function printUnit(id){document.body.setAttribute('data-print-unit',id);window.addEventListener('afterprint',()=>document.body.removeAttribute('data-print-unit'),{once:true});window.print();}
+function printAllNotes(){document.body.removeAttribute('data-print-unit');window.print();}
+</script>
+<script>
+(()=>{const selector=document.querySelector('.unit-selector');if(!selector)return;const items=[...selector.querySelectorAll('.unit-option')];const params=new URLSearchParams(location.search);const requested=params.get('unit');const valid=/^(u[1-6]|practicals)$/.test(requested||'');
+if(valid){const section=document.getElementById(requested);if(section){document.body.classList.add('document-page');section.dataset.unitActive='true';const title=section.querySelector('h2');if(title)document.title=title.textContent+' | TraceLab Study Notes';}}
+function openUnit(id){if(!/^(u[1-6]|practicals)$/.test(id))return;location.href=location.pathname+'?unit='+encodeURIComponent(id);}
+items.forEach(button=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
+})();
+</script><script id="tracelab-notes-theme-liquidgl">
+(function(){
+ const KEY="dsa-visual-lab-theme";
+ const root=document.documentElement,body=document.body,btn=document.getElementById("notesThemeToggle");
+ let initialized=false,refreshTimer=0;
+ function currentTint(){return root.getAttribute("data-theme")==="dark"?"rgba(10, 16, 32, 0.38)":"rgba(255, 255, 255, 0.16)";}
+ function syncGlass(){
+  const r=window.__liquidGLRenderer__;
+  if(!r||!Array.isArray(r.lenses))return;
+  const tint=currentTint();
+  r.lenses.forEach(l=>{try{if(typeof l.setTint==="function")l.setTint(tint)}catch(_e){}});
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(()=>{try{if(typeof r.captureSnapshot==="function")r.captureSnapshot();r.lenses.forEach(l=>{try{l.updateMetrics()}catch(_e){}});if(typeof r.render==="function")r.render()}catch(_e){}},80);
+ }
+ function apply(t,persist=true){
+  const next=t==="dark"?"dark":"light";
+  root.setAttribute("data-theme",next);
+  body.setAttribute("data-theme",next);
+  root.style.colorScheme=next;
+  if(btn)btn.textContent=next==="dark"?"☼ Light":"☾ Dark";
+  if(persist){try{localStorage.setItem(KEY,next)}catch(_e){}}
+  syncGlass();
+ }
+ let saved="light";
+ try{if(localStorage.getItem(KEY)==="dark")saved="dark"}catch(_e){}
+ apply(saved,false);
+ if(btn)btn.addEventListener("click",()=>apply(root.getAttribute("data-theme")==="dark"?"light":"dark"));
+ window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue)apply(e.newValue,false);});
+ window.addEventListener("load",()=>{
+  if(initialized||typeof window.liquidGL!=="function")return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  initialized=true;
+  try{
+   window.liquidGL({engine:"auto",snapshot:"body",target:"header.notes-top > .lgl-glass-pane",resolution:1.5,zIndex:99,refraction:0.012,aberration:0.01,bevelDepth:0.065,bevelWidth:0.14,frost:2.2,shadow:false,specular:true,reveal:"none",tilt:false,draggable:false,interaction:"none",magnify:1,tint:currentTint()});
+  }catch(_e){}
+ },{once:true});
+})();
+</script>
+</body></html>

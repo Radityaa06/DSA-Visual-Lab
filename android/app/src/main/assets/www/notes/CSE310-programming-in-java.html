@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSE310 · Programming in Java | TraceLab Notes</title>
+<link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(_e){}</script>
+<style id="tracelab-notes-liquidgl-ui">
+:root,
+[data-theme="light"] {
+ --font-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+ --font-display: "Manrope", "SF Pro Display", "DM Sans", system-ui, sans-serif;
+ --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+ --bg: #e9eef6;
+ --paper: rgba(255, 255, 255, 0.68);
+ --glass: rgba(255, 255, 255, 0.62);
+ --glass-strong: rgba(255, 255, 255, 0.86);
+ --glass-subtle: rgba(255, 255, 255, 0.44);
+ --glass-border: rgba(255, 255, 255, 0.72);
+ --ink: #0f172a;
+ --muted: #526077;
+ --line: rgba(15, 23, 42, 0.10);
+ --accent: #0a84ff;
+ --accent-strong: #0066cc;
+ --soft: rgba(10, 132, 255, 0.11);
+ --code: rgba(15, 23, 42, 0.94);
+ --shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+ --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+[data-theme="dark"] {
+ --bg: #070b14;
+ --paper: rgba(17, 24, 42, 0.68);
+ --glass: rgba(17, 24, 42, 0.62);
+ --glass-strong: rgba(24, 34, 58, 0.86);
+ --glass-subtle: rgba(30, 41, 68, 0.48);
+ --glass-border: rgba(255, 255, 255, 0.14);
+ --ink: #eef2ff;
+ --muted: #94a3b8;
+ --line: rgba(148, 163, 184, 0.16);
+ --accent: #2563eb;
+ --accent-strong: #60a5fa;
+ --soft: rgba(59, 130, 246, 0.16);
+ --code: rgba(5, 8, 18, 0.96);
+ --shadow: 0 22px 54px rgba(0, 0, 0, 0.50);
+ --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.36);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+ margin: 0; min-height: 100vh;
+ background: var(--bg);
+ background-image:
+  radial-gradient(at 14% 12%, rgba(10, 132, 255, 0.22) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(56, 189, 248, 0.14) 0px, transparent 52%);
+ background-attachment: fixed;
+ color: var(--ink);
+ font: 15px/1.7 var(--font-ui);
+ -webkit-font-smoothing: antialiased;
+}
+[data-theme="dark"] body {
+ background-image:
+  radial-gradient(at 14% 12%, rgba(59, 130, 246, 0.24) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.22) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(34, 211, 238, 0.14) 0px, transparent 52%);
+}
+body::before {
+ content: "TRACELAB"; position: fixed; inset: 0;
+ display: flex; align-items: center; justify-content: center;
+ transform: rotate(-32deg);
+ font: 900 clamp(64px, 12vw, 150px)/1 var(--font-display);
+ letter-spacing: .16em; color: currentColor; opacity: .035;
+ pointer-events: none; z-index: 0; white-space: nowrap;
+}
+header.notes-top, main { position: relative; z-index: 1; }
+.lgl-host { position: relative; isolation: isolate; }
+.lgl-glass-pane { position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none; }
+.lgl-host > :not(.lgl-glass-pane) { position: relative; z-index: 2; }
+header.notes-top {
+ position: sticky; top: 12px; z-index: 100;
+ width: min(1140px, calc(100% - 28px));
+ margin: 12px auto 0; padding: 10px 14px;
+ border-radius: 22px;
+ display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+ background: var(--glass);
+ backdrop-filter: blur(26px) saturate(185%);
+ -webkit-backdrop-filter: blur(26px) saturate(185%);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+}
+.notes-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; }
+.notes-brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: var(--shadow-sm); flex: 0 0 auto; }
+.notes-brand-copy { min-width: 0; }
+.notes-brand-copy b { display: block; font-family: var(--font-display); font-size: 14.5px; letter-spacing: .04em; line-height: 1.15; }
+.notes-brand-copy span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+header.notes-top nav { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button, a.btn, .return-study {
+ display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+ border: 1px solid var(--glass-border); border-radius: 999px;
+ padding: 8px 13px;
+ background: var(--glass-strong); color: var(--ink);
+ font: 650 12.5px/1.1 var(--font-ui); text-decoration: none; cursor: pointer;
+ box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: transform .15s ease, border-color .15s ease, color .15s ease;
+ white-space: nowrap;
+}
+button:hover, a.btn:hover, .return-study:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent-strong); }
+main { max-width: 1040px; margin: 26px auto; padding: 0 20px 88px; }
+.hero, section {
+ padding: clamp(20px, 3vw, 30px); margin: 20px 0;
+ background: var(--paper);
+ backdrop-filter: blur(24px) saturate(180%);
+ -webkit-backdrop-filter: blur(24px) saturate(180%);
+ border: 1px solid var(--glass-border); border-radius: 24px;
+ box-shadow: var(--shadow), var(--glass-highlight);
+ scroll-margin-top: 90px;
+}
+.eyebrow {
+ display: inline-flex; align-items: center;
+ padding: 5px 10px; border-radius: 999px;
+ background: var(--soft); border: 1px solid rgba(10, 132, 255, 0.22);
+ color: var(--accent-strong); font: 800 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+}
+.hero h1 { font-family: var(--font-display); font-size: clamp(28px, 4.6vw, 44px); line-height: 1.08; letter-spacing: -0.04em; margin: 12px 0 8px; }
+.muted { color: var(--muted); }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+h2 { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.025em; margin: 6px 0 8px; }
+h3 { font-family: var(--font-display); font-size: 18px; color: var(--accent-strong); margin: 20px 0 6px; }
+h4 { font-size: 15.5px; margin: 16px 0 6px; }
+p { margin: 8px 0 12px; }
+ul, ol { padding-left: 22px; }
+li { margin: 5px 0; }
+.topic { padding: 14px 0; border-top: 1px solid var(--line); }
+.topic:first-of-type { border-top: 0; }
+pre {
+ background: var(--code); color: #f1f5f9;
+ border: 1px solid var(--line);
+ padding: 15px; border-radius: 14px; overflow: auto;
+ font: 13px/1.55 var(--font-mono);
+}
+code { font-family: var(--font-mono); font-size: .92em; background: var(--soft); padding: 2px 5px; border-radius: 5px; }
+pre code { background: transparent; padding: 0; font-size: inherit; }
+.callout {
+ padding: 14px 16px; background: var(--soft);
+ border: 1px solid var(--line); border-left: 4px solid var(--accent);
+ border-radius: 12px; margin: 14px 0;
+}
+.pill { display: inline-flex; align-items: center; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; margin: 3px; font: 650 12px var(--font-ui); }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--accent-strong); font-weight: 700; }
+.wm, .watermark { position: fixed; right: 18px; bottom: 14px; opacity: .28; font: 800 10.5px var(--font-mono); letter-spacing: .16em; pointer-events: none; }
+nav.units { display: flex; gap: 7px; flex-wrap: wrap; margin: 16px 0; }
+nav.units a { padding: 7px 11px; border: 1px solid var(--glass-border); border-radius: 10px; background: var(--glass-subtle); color: var(--ink); text-decoration: none; font-size: 13px; }
+.unit-print { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 14px; padding: 8px 13px; font-size: 12.5px; }
+.unit-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 30px; }
+.unit-option {
+ display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 16px 18px;
+ border: 1px solid var(--glass-border); border-radius: 20px;
+ background: var(--paper); color: var(--ink); text-decoration: none; cursor: pointer;
+ backdrop-filter: blur(20px); box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: border-color .18s ease, transform .18s ease; font: inherit; text-align: left;
+}
+.unit-option:hover, .unit-option:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+.unit-option .unit-number {
+ display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px;
+ border-radius: 13px; background: var(--soft); color: var(--accent-strong);
+ font: 800 15px var(--font-display);
+}
+.unit-option .unit-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; }
+.unit-option .unit-subtitle { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+body.document-page main > .hero, body.document-page main > .unit-selector { display: none !important; }
+body.document-page main { max-width: 1000px; margin: 22px auto; padding-bottom: 60px; }
+body.document-page main > section:not([data-unit-active="true"]) { display: none !important; }
+body.document-page main > section[data-unit-active="true"] { display: block !important; margin: 0; }
+@media (max-width: 768px) {
+ header.notes-top { width: calc(100% - 20px); margin: 10px auto 0; padding: 10px 12px; gap: 10px; }
+ header.notes-top nav { width: 100%; justify-content: space-between; }
+ header.notes-top nav > * { flex: 1 1 auto; text-align: center; white-space: normal; min-height: 40px; }
+}
+@media (max-width: 520px) {
+ .unit-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+ .unit-option { min-height: 72px; padding: 11px; gap: 9px; }
+ .unit-option .unit-number { flex-basis: 34px; width: 34px; height: 34px; font-size: 13px; }
+ .unit-option .unit-name { font-size: 13px; }
+}
+@media print {
+ header.notes-top, nav.units, .wm, .watermark, .unit-selector, .unit-print, .no-print { display: none !important; }
+ body { background: #fff !important; color: #111 !important; }
+ body::before { opacity: .07 !important; color: #777 !important; }
+ body[data-print-unit] section:not([id^="u"]) { display: none !important; }
+ body[data-print-unit="u1"] section:not(#u1),
+ body[data-print-unit="u2"] section:not(#u2),
+ body[data-print-unit="u3"] section:not(#u3),
+ body[data-print-unit="u4"] section:not(#u4),
+ body[data-print-unit="u5"] section:not(#u5),
+ body[data-print-unit="u6"] section:not(#u6) { display: none !important; }
+ section, .hero { break-inside: avoid; background: #fff !important; border: 1px solid #aaa !important; box-shadow: none !important; backdrop-filter: none !important; }
+ section[id^="u"] { break-inside: auto !important; }
+ main { margin: 0; max-width: none; }
+ body.document-page main > section[data-unit-active="true"] { border: 0 !important; padding: 0 !important; }
+}
+</style></head><body>
+<header class="notes-top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div><a class="notes-brand" href="./index.html" title="Return to Study Notes"><img src="../assets/tracelab-mark.svg?v=9" alt="" width="34" height="34"><div class="notes-brand-copy"><b>TRACELAB</b><span>CSE310 · PROGRAMMING IN JAVA · DETAILED NOTES</span></div></a><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Study Notes</a><button type="button" id="notesThemeToggle" aria-label="Toggle dark mode">☾ Dark</button><button type="button" onclick="printAllNotes()">Print / PDF</button></nav></header>
+<main>
+<div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Programming in Java</h1><p class="muted">CSE310 · Six theory units · L:3 T:0 P:2 · 4 Credits</p><div class="meta"><span class="pill">Unit-by-unit coverage</span><span class="pill">Concepts + examples</span><span class="pill">Exam revision</span></div><p>These notes follow the six units and topic headings in the supplied CSE310 syllabus. Explanations and examples are teaching material; they do not change or add official syllabus headings.</p></div>
+<nav class="unit-selector" aria-label="Select a unit">
+<button class="unit-option" type="button" data-target="u1"><span class="unit-number">1</span><span><span class="unit-name">Unit 1</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u2"><span class="unit-number">2</span><span><span class="unit-name">Unit 2</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u3"><span class="unit-number">3</span><span><span class="unit-name">Unit 3</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u4"><span class="unit-number">4</span><span><span class="unit-name">Unit 4</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u5"><span class="unit-number">5</span><span><span class="unit-name">Unit 5</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="u6"><span class="unit-number">6</span><span><span class="unit-name">Unit 6</span><span class="unit-subtitle">Open unit notes</span></span></button>
+<button class="unit-option" type="button" data-target="practicals"><span class="unit-number">⌘</span><span><span class="unit-name">Practicals</span><span class="unit-subtitle">Open practical notes</span></span></button>
+</nav>
+<section class="unit" id="u1"><div class="eyebrow">UNIT I</div><h2>Java platform, programs, data and collections</h2><button class="unit-print" onclick="printUnit('u1')">Print Unit 1 / Save PDF</button>
+<div class="topic"><h3>1. Java Platform Overview</h3><p><b>Platform independence</b> means Java source is compiled into bytecode rather than directly into one machine's native instructions. A compatible Java Virtual Machine (JVM) executes that bytecode on each operating system.</p><ul><li><b>JDK:</b> development kit containing tools such as the compiler (<code>javac</code>), launcher and runtime components.</li><li><b>JRE:</b> runtime environment conceptually containing the JVM and libraries needed to run Java applications.</li><li><b>JVM:</b> loads, verifies and executes bytecode; it manages runtime memory and garbage collection.</li><li><b>Java SE:</b> core language and standard platform APIs.</li><li><b>Java EE / Jakarta EE:</b> enterprise application specifications and APIs; Java EE is the historical name used in older syllabus material.</li></ul><p><b>Java libraries</b> provide reusable classes and interfaces. The <b>middle tier</b> commonly contains business logic between a client/presentation layer and data storage. A database option is selected according to data model, consistency, scale and application needs.</p><div class="callout"><b>Remember:</b> “Write once, run anywhere” depends on a compatible JVM and supported APIs; it does not mean every Java program runs identically without environment constraints.</div></div>
+<div class="topic"><h3>2. What Is a Java Program?</h3><p>A Java program is source code organized into classes and other language constructs. It is compiled and executed using the Java toolchain.</p><ul><li>Object-oriented, class-based and strongly typed.</li><li>Automatic memory management through garbage collection.</li><li>Exception handling, multithreading support and a rich standard library.</li><li>Bytecode execution through the JVM.</li></ul><p><b>Development environment:</b> install a JDK, choose an editor/IDE, create a <code>.java</code> source file, compile it and run the generated class.</p><pre>javac Hello.java
+java Hello</pre><p>Compilation errors are detected by the compiler; runtime exceptions occur while the program executes; logical errors produce incorrect results despite successful compilation.</p></div>
+<div class="topic"><h3>3. Creating a Java Main Class</h3><p>A class groups fields and methods. The conventional application entry point is <code>public static void main(String[] args)</code>.</p><pre>public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}</pre><ul><li><code>public</code>: accessible to the launcher.</li><li><code>static</code>: callable without creating an instance of the class.</li><li><code>void</code>: returns no value.</li><li><code>String[] args</code>: command-line arguments.</li></ul><p>When a public top-level class is declared, its filename normally matches the class name, including capitalization.</p></div>
+<div class="topic"><h3>4. Data In the Cart</h3><p>This syllabus heading covers variables, strings and numeric data. A variable is a named storage location with a declared type.</p><pre>int quantity = 3;
+double price = 149.50;
+double total = quantity * price;
+String item = "Notebook";
+System.out.println(item + ": " + total);</pre><p><b>Primitive types:</b> <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>boolean</code>. <code>String</code> is a reference type, not a primitive.</p><p>Integer division discards the fractional part: <code>7 / 2</code> is <code>3</code>; <code>7.0 / 2</code> is <code>3.5</code>. Use appropriate types and avoid floating-point types for exact currency calculations.</p></div>
+<div class="topic"><h3>5. Managing Multiple Items</h3><p>Conditions choose which statements execute; a list stores multiple values. A <code>List</code> can grow or shrink and supports indexed access.</p><pre>import java.util.ArrayList;
+import java.util.List;
+
+List<String> cart = new ArrayList<>();
+cart.add("Notebook");
+cart.add("Pen");
+for (String item : cart) {
+    System.out.println(item);
+}</pre><p>Use <code>if</code>/<code>else</code> for decisions and loops to process each item. The enhanced <code>for</code> loop is useful when the index is not required.</p></div><div class="topic expanded-syllabus"><h3>Java development workflow and platform architecture</h3>
+<p>The Java source file is compiled by <code>javac</code> into bytecode stored in class files. The class loader locates and loads classes; the bytecode verifier checks structural and safety properties; the JVM executes bytecode using an interpreter and, where available, a just-in-time compiler. Runtime services include memory management, garbage collection, thread scheduling and exception handling. The JDK supplies development tools; the JVM is the execution engine. Java's portability depends on a compatible runtime and APIs.</p>
+<pre>javac Hello.java
+java Hello</pre>
+<p>A Java source file may contain package declarations, import declarations, classes and interfaces. A public top-level class normally matches the filename. The entry point convention is <code>public static void main(String[] args)</code>. The command-line arguments are strings in the args array. Compilation errors must be corrected before execution; runtime exceptions happen while the program runs; logical errors produce incorrect output despite successful compilation.</p>
+<h3>Variables, data, expressions and collections in a cart-style example</h3>
+<p>Primitive types include byte, short, int, long, float, double, char and boolean. Reference types include String, arrays, classes and interfaces. A variable must be declared with a type. Local variables must be initialized before use; fields receive default values. Integer division truncates the fractional part. Widening conversions are generally automatic; narrowing conversions require a cast and may lose information. Use <code>final</code> for a binding that should not be reassigned.</p>
+<p>A String is immutable: operations such as trim, substring and replace return a new String. Use equals() to compare string content; <code>==</code> compares reference identity. StringBuilder is mutable and useful for repeated modifications. A cart example combines primitive values, strings, conditionals, loops and a collection:</p>
+<pre>String item = "Notebook";
+int quantity = 3;
+double unitPrice = 49.50;
+double total = quantity * unitPrice;
+List&lt;String&gt; cart = new ArrayList&lt;&gt;();
+cart.add(item);
+System.out.println(cart + " total=" + total);</pre>
+<p>Collections are used when the number of items can change. An ArrayList stores an ordered sequence and supports add, get, set, remove and iteration. Select a collection based on the required operations; arrays have fixed length while ArrayList can grow or shrink.</p></div></section>
+<section class="unit" id="u2"><div class="eyebrow">UNIT II</div><h2>Data formatting, conditionals, arrays, objects and methods</h2><button class="unit-print" onclick="printUnit('u2')">Print Unit 2 / Save PDF</button>
+<div class="topic"><h3>1. Manipulating and Formatting the Data in Your Program</h3><p><code>String</code> is immutable: methods return new strings rather than changing the original object. Common methods include <code>length()</code>, <code>charAt()</code>, <code>substring()</code>, <code>equals()</code>, <code>contains()</code>, <code>toUpperCase()</code> and <code>trim()</code>.</p><pre>String name = "  Java ";
+String clean = name.trim();
+System.out.println(clean.toUpperCase()); // JAVA</pre><p><code>StringBuilder</code> is mutable and efficient for repeated concatenation.</p><pre>StringBuilder text = new StringBuilder();
+text.append("Java").append(" ").append("Programming");
+System.out.println(text);</pre><p>Primitive numeric types have different ranges and precision. Widening conversions are generally automatic; narrowing conversions require an explicit cast and may lose information. Operators include arithmetic, relational, logical, assignment, increment/decrement and bitwise operators.</p></div>
+<div class="topic"><h3>2. More on Conditionals</h3><p>Relational operators compare values (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>). Logical operators combine boolean expressions: <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>. Java's <code>&amp;&amp;</code> and <code>||</code> short-circuit.</p><pre>if (marks >= 90) {
+    System.out.println("A");
+} else if (marks >= 75) {
+    System.out.println("B");
+} else {
+    System.out.println("Needs improvement");
+}</pre><p><code>switch</code> selects among cases. Use <code>break</code> in traditional switch statements when fall-through is not intended. Ensure boundary conditions are mutually understood.</p></div>
+<div class="topic"><h3>3. More on Arrays and Loops</h3><p>Arrays have a fixed length and store elements of one declared type. Indexing begins at zero. A two-dimensional array is an array whose elements are arrays.</p><pre>int[][] marks = {
+    {80, 75, 90},
+    {68, 88, 79}
+};
+for (int r = 0; r < marks.length; r++) {
+    for (int c = 0; c < marks[r].length; c++) {
+        System.out.print(marks[r][c] + " ");
+    }
+    System.out.println();
+}</pre><p>Use <code>for</code>, enhanced <code>for</code> and <code>while</code> loops according to whether you need an index, each element, or condition-controlled repetition. The command-line arguments array is <code>args</code>. Nested loops process matrices and tables. <code>ArrayList</code> is a resizable collection; its common operations include <code>add</code>, <code>get</code>, <code>set</code> and <code>remove</code>.</p></div>
+<div class="topic"><h3>4. Describing Objects and Classes</h3><p>A class is a blueprint; an object is an instance. Fields represent state and methods represent behavior. A constructor initializes a new object.</p><pre>class Student {
+    String name;
+    int rollNo;
+
+    Student(String name, int rollNo) {
+        this.name = name;
+        this.rollNo = rollNo;
+    }
+
+    void display() {
+        System.out.println(rollNo + " " + name);
+    }
+}
+Student s = new Student("Asha", 12);
+s.display();</pre><p><code>this</code> refers to the current object. Object references point to objects; assigning one reference to another does not clone the object. Arrays can contain object references.</p></div>
+<div class="topic"><h3>5. Creating and Using Methods</h3><p>A method has a return type, name, parameter list and body. Arguments are passed by value in Java—including object references, whose values are copied.</p><pre>static int add(int a, int b) {
+    return a + b;
+}
+static void printName(String name) {
+    System.out.println(name);
+}</pre><p><b>Static methods</b> belong to the class; instance methods operate on an object. Method overloading uses the same method name with different parameter lists. Return type alone cannot distinguish overloaded methods. A method's local variables have block scope.</p></div><div class="topic expanded-syllabus"><h3>Formatting data and operators</h3>
+<p>String methods include length(), charAt(), substring(), equals(), equalsIgnoreCase(), contains(), startsWith(), endsWith(), trim() and replace(). StringBuilder supports append(), insert(), delete() and reverse(). Numeric types differ in range and precision. Use parentheses to make expression order clear. Arithmetic operators include +, -, *, / and %; relational operators compare values; logical operators combine boolean expressions; assignment operators update variables; increment/decrement change numeric values.</p>
+<p>For exact monetary values, consider BigDecimal rather than binary floating-point. Construct BigDecimal from a string, choose a rounding policy and avoid relying on double conversion for exact decimal values.</p>
+<h3>Conditional statements and arrays</h3>
+<p>Use if/else for ranges or compound conditions. A switch statement selects among discrete alternatives; traditional switch statements may fall through without break. Arrays have a fixed length and zero-based indexing. Accessing an invalid index throws ArrayIndexOutOfBoundsException. A two-dimensional array is an array of arrays and may have rows of different lengths. Enhanced for loops are useful when the index is not needed; nested loops process matrices.</p>
+<pre>int[][] marks={{80,75,90},{68,88,79}};
+for(int[] row:marks){
+  for(int mark:row) System.out.print(mark+" ");
+  System.out.println();
+}</pre>
+<h3>Classes, objects and methods</h3>
+<p>A class defines fields, constructors and methods; an object is an instance. A constructor initializes an object and has the class name with no return type. The <code>new</code> operator creates an object and returns a reference. <code>this</code> refers to the current object and can distinguish fields from parameters. Methods declare a return type, name, parameter list and body. A void method returns no value; a non-void method must return a compatible value on every path.</p>
+<p>Java is always pass-by-value. For objects, the value copied is the object reference, so a method can mutate the referenced object but cannot reassign the caller's reference variable. Static methods belong to the class and do not use an instance's this. Method overloading uses different parameter lists; return type alone does not distinguish overloads. Varargs use <code>Type... values</code> and appear as the final parameter.</p>
+<pre>class Student {
+  private final int roll;
+  private String name;
+  Student(int roll,String name){this.roll=roll;this.name=name;}
+  void display(){System.out.println(roll+" "+name);}
+}</pre></div></section>
+<section class="unit" id="u3"><div class="eyebrow">UNIT III</div><h2>Encapsulation, inheritance, polymorphism and static classes</h2><button class="unit-print" onclick="printUnit('u3')">Print Unit 3 / Save PDF</button>
+<div class="topic"><h3>1. Using Encapsulation</h3><p>Encapsulation bundles data and methods and controls direct access to internal state. Access modifiers include <code>private</code>, package-private (no modifier), <code>protected</code> and <code>public</code>.</p><pre>class Account {
+    private double balance;
+    public void deposit(double amount) {
+        if (amount > 0) balance += amount;
+    }
+    public double getBalance() { return balance; }
+}</pre><p>Constructors initialize objects. Constructor overloading provides multiple initialization options. A well-designed class protects invariants—for example, preventing a negative deposit.</p></div>
+<div class="topic"><h3>2. Using Inheritance</h3><p>Inheritance creates a subclass from a superclass using <code>extends</code>. The subclass inherits accessible members and can add or specialize behavior. Java supports single class inheritance; multiple type inheritance is achieved through interfaces.</p><pre>class Animal {
+    void sound() { System.out.println("Some sound"); }
+}
+class Dog extends Animal {
+    @Override
+    void sound() { System.out.println("Bark"); }
+}</pre><p><code>super</code> refers to superclass members or constructors. Overriding replaces inherited instance-method behavior with a compatible implementation. Polymorphism allows a superclass reference to refer to a subclass object.</p><p>Abstract classes can contain abstract and concrete methods. Use abstraction to define common contracts and hide implementation details. Immutable classes prevent state changes after construction.</p></div>
+<div class="topic"><h3>3. Overriding Methods, Polymorphism, and Static Classes</h3><p>Access levels govern visibility. <b>Overloading</b> is resolved from the method signature at compile time; <b>overriding</b> supports runtime dispatch for instance methods.</p><ul><li><code>private</code> members are accessible only within their declaring class.</li><li><code>protected</code> members are accessible within the package and through subclass rules.</li><li><code>public</code> members are broadly accessible.</li><li><code>static</code> members belong to the class rather than an instance.</li></ul><p><code>final</code> can prevent reassignment of a variable, overriding of a method, or subclassing of a class. A final reference cannot be reassigned, but the referenced object's mutable state may still change.</p><p><code>instanceof</code> tests runtime type compatibility. Upcasting to a superclass is implicit; downcasting requires a cast and should be checked safely. Varargs (<code>Type... values</code>) allow a method to accept a variable number of arguments.</p><pre>static int sum(int... values) {
+    int total = 0;
+    for (int v : values) total += v;
+    return total;
+}</pre><p>A singleton design restricts a class to one shared instance, commonly using a private constructor and a static accessor. Thread safety and serialization need consideration in production designs.</p></div><div class="topic expanded-syllabus"><h3>Encapsulation and access control</h3>
+<p>Encapsulation combines state and behaviour while restricting direct access to internal data. Use private fields and public methods to validate changes and preserve class invariants. Java access levels are public, protected, package-private (no modifier) and private. A getter exposes a value; a setter may validate before updating it. Immutable objects use controlled construction and avoid exposing mutable internal state.</p>
+<h3>Inheritance and overriding</h3>
+<p>A subclass extends one superclass using <code>extends</code>. Java supports single inheritance of classes; a class can implement multiple interfaces. The subclass inherits accessible members and may add or specialize behaviour. <code>super</code> accesses superclass members or invokes a superclass constructor. A superclass constructor executes before the subclass constructor body. Use <code>@Override</code> to request compiler verification of an override.</p>
+<pre>class Animal { void sound(){System.out.println("Sound");} }
+class Dog extends Animal {
+  @Override void sound(){System.out.println("Bark");}
+}</pre>
+<h3>Polymorphism, binding and static classes</h3>
+<p>Polymorphism allows a superclass reference or interface reference to refer to an object of a concrete subtype. An overridden instance method is selected at runtime according to the actual object (dynamic dispatch). Overloaded methods are selected at compile time from the declared argument types. Static methods are hidden rather than overridden and are resolved using the reference's declared type. Fields are also not dynamically dispatched.</p>
+<p>Upcasting a subclass reference to a superclass is safe and implicit. Downcasting requires an explicit cast and may fail at runtime; use <code>instanceof</code> (or pattern matching where supported) before a cast. <code>final</code> can prevent variable reassignment, method overriding or class extension. A final reference cannot be reassigned, but the referenced object's mutable state may still change. Static nested classes belong to the enclosing class and do not require an enclosing instance; a top-level class cannot be declared static.</p>
+<h3>Singleton pattern and design checks</h3>
+<p>A singleton design restricts a class to one shared instance, commonly using a private constructor and static accessor. Consider thread safety, serialization and reflection before using it in production. Do not use a singleton merely to avoid passing dependencies; it can create hidden global state and make testing harder.</p></div></section>
+<section class="unit" id="u4"><div class="eyebrow">UNIT IV</div><h2>Abstract and nested classes, interfaces and lambda expressions</h2><button class="unit-print" onclick="printUnit('u4')">Print Unit 4 / Save PDF</button>
+<div class="topic"><h3>1. Abstract and Nested Classes</h3><p>An abstract class cannot be instantiated directly. It may define abstract methods that concrete subclasses must implement. It can also provide fields, constructors and implemented methods.</p><pre>abstract class Shape {
+    abstract double area();
+}
+class Circle extends Shape {
+    private final double radius;
+    Circle(double radius) { this.radius = radius; }
+    @Override double area() { return Math.PI * radius * radius; }
+}</pre><p>A top-level class is declared independently. A nested class is declared inside another class. A static nested class does not require an enclosing instance; a non-static inner class is associated with an instance of its enclosing class. Local and anonymous classes are declared within methods or expressions.</p><p><code>final</code> prevents extension of a class. Choose abstract classes when related classes share state or implementation; choose interfaces when defining capabilities or contracts.</p></div>
+<div class="topic"><h3>2. Using Interfaces</h3><p>An interface defines a contract that classes implement using <code>implements</code>. A class may implement multiple interfaces. Interfaces can contain abstract methods, constants, default methods, static methods and (in modern Java) private helper methods.</p><pre>interface Printable {
+    void print();
+}
+class Report implements Printable {
+    public void print() {
+        System.out.println("Report");
+    }
+}</pre><p>Polymorphism in JDK foundation classes appears throughout the collections and I/O APIs. The <code>List</code> interface can be implemented by <code>ArrayList</code> or <code>LinkedList</code>. Program to the interface when possible.</p></div>
+<div class="topic"><h3>3. Interfaces and Lambda Expressions</h3><p>Choose class inheritance when there is a genuine “is-a” relationship and shared implementation. Choose interface inheritance when a type should promise a capability. A functional interface has exactly one abstract method and can be implemented with a lambda expression.</p><pre>@FunctionalInterface
+interface Calculator {
+    int apply(int a, int b);
+}
+Calculator add = (a, b) -> a + b;
+System.out.println(add.apply(4, 5));</pre><p>A default interface method supplies an inherited implementation. An anonymous inner class can create a one-off implementation without naming a separate class; lambdas provide concise implementations for functional interfaces.</p></div><div class="topic expanded-syllabus"><h3>Abstract classes and nested classes</h3>
+<p>An abstract class cannot be instantiated directly. It may contain abstract methods, concrete methods, fields and constructors. A concrete subclass must implement inherited abstract methods unless it is also abstract. Abstract classes are useful when related types share state or implementation. A nested class is declared inside another class. A static nested class does not require an enclosing object; a non-static inner class is associated with an instance of its enclosing class. Local classes are declared within a block; anonymous classes create one-off implementations without a named class.</p>
+<pre>abstract class Shape { abstract double area(); }
+class Circle extends Shape {
+  private final double radius;
+  Circle(double r){radius=r;}
+  @Override double area(){return Math.PI*radius*radius;}
+}</pre>
+<h3>Interfaces and interface inheritance</h3>
+<p>An interface defines a contract that a class implements using <code>implements</code>. A class may implement multiple interfaces, which provides multiple type inheritance without multiple class inheritance. Interfaces can declare abstract methods, constants, default methods and static methods; modern Java also supports private helper methods. Program to an interface when possible: use List as a variable type and choose ArrayList or LinkedList as the implementation.</p>
+<pre>interface Printable { void print(); }
+class Report implements Printable {
+  public void print(){System.out.println("Report");}
+}
+Printable p = new Report();
+p.print();</pre>
+<h3>Lambda expressions and functional interfaces</h3>
+<p>A functional interface has exactly one abstract method (it may also have default/static methods). A lambda expression provides an implementation of that functional method. Parameter types may often be inferred. Lambdas are commonly used with collection processing and event callbacks. A lambda captures local variables only when they are final or effectively final.</p>
+<pre>@FunctionalInterface interface Calculator { int apply(int a,int b); }
+Calculator add=(a,b)-&gt;a+b;
+System.out.println(add.apply(4,5));</pre>
+<p>Choose a class when shared state and implementation are central; choose an interface to express a capability or contract. An anonymous inner class can implement an interface for a one-off object, while a lambda is concise for a functional interface.</p></div></section>
+<section class="unit" id="u5"><div class="eyebrow">UNIT V</div><h2>Exceptions, assertions and I/O fundamentals</h2><button class="unit-print" onclick="printUnit('u5')">Print Unit 5 / Save PDF</button>
+<div class="topic"><h3>1. Exceptions and Assertions</h3><p>An exception is an object representing an abnormal condition. Checked exceptions must be caught or declared; unchecked exceptions are subclasses of <code>RuntimeException</code> (or <code>Error</code> for serious JVM conditions).</p><pre>try {
+    int value = Integer.parseInt("42");
+    System.out.println(value);
+} catch (NumberFormatException ex) {
+    System.out.println("Invalid number");
+} finally {
+    System.out.println("Finished");
+}</pre><p><code>throw</code> raises an exception; <code>throws</code> declares possible exceptions in a method signature. Exceptions propagate up the call stack until handled. Use multiple catch clauses from more specific to more general types. Multi-catch uses <code>catch (IOException | SQLException ex)</code> when alternatives are unrelated.</p><p>Try-with-resources automatically closes resources implementing <code>AutoCloseable</code>. Custom exceptions express application-specific failure conditions. Assertions test developer assumptions and are enabled at runtime with <code>-ea</code>; they are not a replacement for validating external input.</p></div>
+<div class="topic"><h3>2. I/O Fundamentals</h3><p>Java I/O supports console input/output, files and streams. Byte streams handle raw bytes; character streams handle text with character encoding. Use buffered streams for efficient reading and writing.</p><pre>import java.io.*;
+
+try (BufferedReader reader =
+         new BufferedReader(new FileReader("input.txt"));
+     BufferedWriter writer =
+         new BufferedWriter(new FileWriter("output.txt"))) {
+    String line;
+    while ((line = reader.readLine()) != null) {
+        writer.write(line);
+        writer.newLine();
+    }
+}</pre><p>Serialization converts an object graph into a byte representation; deserialization reconstructs it. Only serialize trusted data: native Java deserialization of untrusted input is dangerous. For durable data interchange, prefer a well-defined format and explicit schema.</p></div><div class="topic expanded-syllabus"><h3>Exception hierarchy and handling</h3>
+<p>An exception is an object describing an abnormal condition. Throwable has two major branches: Error (serious JVM/system conditions) and Exception. Checked exceptions must be caught or declared; unchecked exceptions are RuntimeException subclasses. Use try/catch to handle expected failures, finally for cleanup when needed and try-with-resources for AutoCloseable resources. Specific catch clauses must precede general ones. The throw keyword raises an exception; throws declares possible exceptions in a method signature. Exceptions propagate up the call stack until handled.</p>
+<pre>try {
+  int value = Integer.parseInt("42");
+  System.out.println(value);
+} catch (NumberFormatException ex) {
+  System.out.println("Invalid number");
+} finally {
+  System.out.println("Finished");
+}</pre>
+<p>Custom exceptions can represent application-specific failure conditions. Do not catch Exception simply to hide an error. Preserve useful diagnostic information and handle errors at the layer that can make a meaningful recovery decision.</p>
+<h3>Assertions</h3><p>Assertions check assumptions made by the programmer during development. They are enabled at runtime with <code>-ea</code>. An assertion can state that an internal condition should be true. Assertions are not a replacement for validating user input, because they may be disabled in normal execution.</p>
+<h3>I/O fundamentals</h3><p>Java I/O supports console, files and streams. Byte streams such as InputStream/OutputStream handle raw bytes; character streams such as Reader/Writer handle text. Use explicit character encodings where text is read or written. Buffered streams reduce small I/O operations. Try-with-resources closes resources even when an exception occurs.</p>
+<pre>try (BufferedReader reader = new BufferedReader(new FileReader("input.txt"));
+     BufferedWriter writer = new BufferedWriter(new FileWriter("output.txt"))) {
+  String line;
+  while ((line = reader.readLine()) != null) {
+    writer.write(line);
+    writer.newLine();
+  }
+}</pre>
+<p>Serialization converts an object graph into a byte representation and deserialization reconstructs it. Only deserialize trusted data: native Java deserialization of untrusted input is dangerous. For durable data interchange, prefer a well-defined data format and validate the input.</p></div></section>
+<section class="unit" id="u6"><div class="eyebrow">UNIT VI</div><h2>Collections and generics</h2><button class="unit-print" onclick="printUnit('u6')">Print Unit 6 / Save PDF</button>
+<div class="topic"><h3>1. Collections and Generics</h3><p>Generics allow classes and methods to work with types while retaining compile-time type checking. A generic class uses a type parameter such as <code>T</code>.</p><pre>class Box<T> {
+    private T value;
+    void set(T value) { this.value = value; }
+    T get() { return value; }
+}
+Box<String> box = new Box<>();
+box.set("TraceLab");</pre><p>The diamond operator (<code>new ArrayList&lt;&gt;()</code>) lets the compiler infer type arguments from context. Java generics use type erasure; primitive types use wrapper classes such as <code>Integer</code> and <code>Double</code>.</p><h4>ArrayList</h4><p>Resizable array implementation of <code>List</code>. Indexed get/set are typically O(1); insertion/removal in the middle requires shifting and is O(n).</p><h4>TreeSet</h4><p>Sorted set of unique elements. Typical operations are O(log n) with the standard balanced-tree implementation. Elements use natural ordering or a supplied comparator.</p><h4>HashMap</h4><p>Stores key-value pairs with unique keys. Average lookup/insert is typically O(1) with good hash distribution; worst-case behavior can be slower. Correct key behavior depends on consistent <code>equals()</code> and <code>hashCode()</code>.</p><h4>Deque</h4><p>Double-ended queue supports insertion/removal at both ends. <code>ArrayDeque</code> is a common implementation for queue and stack use cases.</p><pre>List<String> names = new ArrayList<>();
+names.add("Asha");
+names.add("Ravi");
+
+Set<Integer> ids = new TreeSet<>();
+ids.add(12);
+ids.add(4);
+
+Map<String, Integer> score = new HashMap<>();
+score.put("Asha", 91);
+
+Deque<String> queue = new ArrayDeque<>();
+queue.addLast("first");
+String item = queue.removeFirst();</pre><p>Ordering collections and hash-based collections serve different needs: choose based on whether ordering, uniqueness, key lookup or double-ended operations matter.</p></div><div class="topic expanded-syllabus"><h3>Collections framework and interfaces</h3>
+<p>The Java Collections Framework provides interfaces and implementations for groups of objects. Collection is a root interface for many containers; List preserves order and allows duplicates; Set represents unique elements; Queue supports processing order; Map stores key/value associations and is not a subtype of Collection. Common implementations include ArrayList, LinkedList, HashSet, TreeSet, HashMap and TreeMap.</p>
+<p>ArrayList provides fast indexed access and amortized efficient append. LinkedList supports efficient insertion/removal through an iterator but has slower indexed access. HashSet and HashMap use hashing and do not promise sorted order; TreeSet and TreeMap maintain sorted order. Correct equals() and hashCode() implementations are essential for objects used as hash keys or set elements.</p>
+<h3>Generics and type safety</h3>
+<p>Generics allow classes, interfaces and methods to operate on parameterized types. They provide compile-time type checking and reduce casts. Use type parameters such as <code>&lt;T&gt;</code>; bounded parameters such as <code>&lt;T extends Number&gt;</code> constrain acceptable types. Generic types are invariant: List&lt;Integer&gt; is not a subtype of List&lt;Number&gt;. Wildcards express flexibility: <code>? extends T</code> is useful when reading values as T; <code>? super T</code> is useful when writing T values (PECS: producer extends, consumer super).</p>
+<pre>List&lt;String&gt; names = new ArrayList&lt;&gt;();
+names.add("Asha");
+for (String name : names) System.out.println(name);</pre>
+<h3>Iterators and algorithms</h3>
+<p>An Iterator traverses a collection with hasNext() and next(); remove() may remove the last returned element when supported. Enhanced for loops use iteration behind the scenes. The Collections utility class provides algorithms such as sort, reverse, shuffle, min, max and binarySearch for suitable lists. Comparator defines custom ordering; Comparable defines a type's natural ordering. Always ensure the ordering is consistent and understand that binarySearch requires sorted data.</p>
+<p>When selecting a collection, consider ordering, duplicates, lookup cost, insertion/removal pattern, null support and thread-safety requirements. Use the interface type in variable declarations and select a concrete implementation based on measured needs.</p></div></section>
+<section class="unit" id="practicals"><div class="eyebrow">PRACTICALS · AS LISTED IN THE SUPPLIED SYLLABUS</div><h2>List of Practical</h2><ol><li><b>Creating a Java Main Class:</b> Program to implement a Java class.</li><li><b>Managing Multiple Items:</b> Program to demonstrate the use of list of items.</li><li><b>Manipulating and Formatting the Data in Your Program:</b> Program to demonstrate uses of String and StringBuilder.</li><li><b>Describing Objects and Classes:</b> Program to demonstrate class instantiation and accessing attributes using an object.</li><li><b>Using Inheritance:</b> Program to demonstrate inheritance and its importance.</li><li><b>Overriding Methods, Polymorphism, and Static Classes:</b> Program to implement polymorphism and proper access control.</li><li><b>Abstract and Nested Classes:</b> Program to demonstrate abstract and nested classes.</li><li><b>Interfaces and Lambda Expressions:</b> Program to demonstrate inheritance through interfaces and use of lambda expressions.</li><li><b>Exceptions and Assertions:</b> Program to demonstrate exception-handling keywords and assertions.</li><li><b>I/O Fundamentals:</b> Program to implement read/write operations using console and file.</li><li><b>Generics:</b> Program to define a generic class and create generic collection.</li><li><b>Collections:</b> Program to implement ArrayList, HashMap, TreeSet and Deque.</li></ol><div class="callout"><b>Practical preparation method:</b> For each experiment, write the aim, algorithm, complete program, sample input/output and a short explanation of the main statements. Compile and test normal, boundary and invalid-input cases.</div></section>
+<section class="unit"><div class="eyebrow">REVISION</div><h2>High-value comparisons</h2><table><tr><th>Concepts</th><th>Core distinction</th></tr><tr><td>JDK / JVM</td><td>Development tools / bytecode execution runtime.</td></tr><tr><td>String / StringBuilder</td><td>Immutable text / mutable text builder.</td></tr><tr><td>Overloading / overriding</td><td>Same name, different parameters / subclass redefines inherited method.</td></tr><tr><td>Abstract class / interface</td><td>Shared state or implementation / type contract and multiple implementation inheritance.</td></tr><tr><td>throw / throws</td><td>Actually raises an exception / declares possible exceptions.</td></tr><tr><td>ArrayList / TreeSet / HashMap / Deque</td><td>Indexed list / sorted unique set / key-value map / double-ended queue.</td></tr></table><h3>Self-check questions</h3><ol><li>Explain how Java achieves platform independence and distinguish JDK, JRE and JVM.</li><li>Write a main class and explain each part of the main method signature.</li><li>Compare String and StringBuilder with examples.</li><li>Explain array traversal, nested loops and ArrayList operations.</li><li>Explain encapsulation and the four access levels.</li><li>Differentiate inheritance, overloading, overriding and runtime polymorphism.</li><li>Compare abstract classes and interfaces, including default methods and lambdas.</li><li>Explain checked and unchecked exceptions, try-with-resources and assertions.</li><li>Describe byte streams, character streams and serialization.</li><li>Compare ArrayList, TreeSet, HashMap and Deque with suitable use cases.</li></ol><div class="topic expanded-syllabus"><h3>Practical preparation checklist</h3><ol>
+<li><b>Java environment and main class:</b> create, compile and run a class with main; explain JDK/JVM and correct filename/class-name matching.</li>
+<li><b>Variables and cart data:</b> calculate item totals, format values and process multiple items with conditions and a collection.</li>
+<li><b>Strings, arrays and loops:</b> demonstrate String methods, StringBuilder, one-/two-dimensional arrays, loop traversal and boundary checks.</li>
+<li><b>Classes and methods:</b> create objects with constructors, private fields, getters/setters, static members, overloaded methods and varargs.</li>
+<li><b>Encapsulation and inheritance:</b> build a superclass/subclass example, override a method and demonstrate runtime polymorphism using a base reference.</li>
+<li><b>Abstract classes, interfaces and lambdas:</b> define an abstract class, implement multiple interfaces and use a lambda for a functional interface.</li>
+<li><b>Exceptions and assertions:</b> handle invalid numeric input, create a custom exception, use try-with-resources and demonstrate an assertion with -ea.</li>
+<li><b>File I/O:</b> read a text file line by line, write output with a buffered writer and handle missing files/encoding carefully.</li>
+<li><b>Collections and generics:</b> use List, Set and Map; compare ArrayList/LinkedList; sort with Comparable/Comparator; traverse with an Iterator; write a generic method.</li>
+</ol><p>For each practical, include source code, compile/run commands, sample output, explanation and at least one invalid/boundary test. Keep code consistent with the Java version available in the lab environment.</p></div></section>
+<p class="muted">Source alignment: supplied CSE310 Programming in Java syllabus screenshots (Units I–VI and the separate practical list). Explanations and examples are original study notes. Check the course instructor's Java version and lab environment for version-specific details.</p>
+</main><div class="watermark">TRACELAB · STUDY NOTES</div>
+<script>
+function printUnit(id){document.body.setAttribute('data-print-unit',id);window.addEventListener('afterprint',()=>document.body.removeAttribute('data-print-unit'),{once:true});window.print();}
+function printAllNotes(){document.body.removeAttribute('data-print-unit');window.print();}
+</script>
+<script>
+(()=>{const selector=document.querySelector('.unit-selector');if(!selector)return;const items=[...selector.querySelectorAll('.unit-option')];const params=new URLSearchParams(location.search);const requested=params.get('unit');const valid=/^(u[1-6]|practicals)$/.test(requested||'');
+if(valid){const section=document.getElementById(requested);if(section){document.body.classList.add('document-page');section.dataset.unitActive='true';const title=section.querySelector('h2');if(title)document.title=title.textContent+' | TraceLab Study Notes';}}
+function openUnit(id){if(!/^(u[1-6]|practicals)$/.test(id))return;location.href=location.pathname+'?unit='+encodeURIComponent(id);}
+items.forEach(button=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
+})();
+</script><script id="tracelab-notes-theme-liquidgl">
+(function(){
+ const KEY="dsa-visual-lab-theme";
+ const root=document.documentElement,body=document.body,btn=document.getElementById("notesThemeToggle");
+ let initialized=false,refreshTimer=0;
+ function currentTint(){return root.getAttribute("data-theme")==="dark"?"rgba(10, 16, 32, 0.38)":"rgba(255, 255, 255, 0.16)";}
+ function syncGlass(){
+  const r=window.__liquidGLRenderer__;
+  if(!r||!Array.isArray(r.lenses))return;
+  const tint=currentTint();
+  r.lenses.forEach(l=>{try{if(typeof l.setTint==="function")l.setTint(tint)}catch(_e){}});
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(()=>{try{if(typeof r.captureSnapshot==="function")r.captureSnapshot();r.lenses.forEach(l=>{try{l.updateMetrics()}catch(_e){}});if(typeof r.render==="function")r.render()}catch(_e){}},80);
+ }
+ function apply(t,persist=true){
+  const next=t==="dark"?"dark":"light";
+  root.setAttribute("data-theme",next);
+  body.setAttribute("data-theme",next);
+  root.style.colorScheme=next;
+  if(btn)btn.textContent=next==="dark"?"☼ Light":"☾ Dark";
+  if(persist){try{localStorage.setItem(KEY,next)}catch(_e){}}
+  syncGlass();
+ }
+ let saved="light";
+ try{if(localStorage.getItem(KEY)==="dark")saved="dark"}catch(_e){}
+ apply(saved,false);
+ if(btn)btn.addEventListener("click",()=>apply(root.getAttribute("data-theme")==="dark"?"light":"dark"));
+ window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue)apply(e.newValue,false);});
+ window.addEventListener("load",()=>{
+  if(initialized||typeof window.liquidGL!=="function")return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  initialized=true;
+  try{
+   window.liquidGL({engine:"auto",snapshot:"body",target:"header.notes-top > .lgl-glass-pane",resolution:1.5,zIndex:99,refraction:0.012,aberration:0.01,bevelDepth:0.065,bevelWidth:0.14,frost:2.2,shadow:false,specular:true,reveal:"none",tilt:false,draggable:false,interaction:"none",magnify:1,tint:currentTint()});
+  }catch(_e){}
+ },{once:true});
+})();
+</script>
+</body></html>

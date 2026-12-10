@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="tl-mark-title">
+<title id="tl-mark-title">TraceLab Spatial Liquid Glass Logo</title>
+<defs>
+  <linearGradient id="tl-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0a84ff"/>
+    <stop offset=".52" stop-color="#2563eb"/>
+    <stop offset="1" stop-color="#6d28d9"/>
+  </linearGradient>
+  <radialGradient id="tl-glow" cx="32%" cy="22%" r="72%">
+    <stop offset="0" stop-color="#67e8f9" stop-opacity=".65"/>
+    <stop offset=".55" stop-color="#38bdf8" stop-opacity=".18"/>
+    <stop offset="1" stop-color="#1e1b4b" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="tl-rim" x1="16" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+    <stop offset=".45" stop-color="#bae6fd" stop-opacity=".3"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity=".55"/>
+  </linearGradient>
+  <linearGradient id="tl-glass-sheen" x1="20" y1="12" x2="96" y2="76" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".46"/>
+    <stop offset=".48" stop-color="#ffffff" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="tl-tbar" x1="26" y1="30" x2="102" y2="100" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset=".6" stop-color="#e0f2fe"/>
+    <stop offset="1" stop-color="#bae6fd"/>
+  </linearGradient>
+  <filter id="tl-shadow" x="-16%" y="-16%" width="132%" height="140%">
+    <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#06122c" flood-opacity=".28"/>
+  </filter>
+</defs>
+<g filter="url(#tl-shadow)">
+  <!-- Frosted glass squircle base -->
+  <rect x="8" y="8" width="112" height="112" rx="30" fill="url(#tl-bg)"/>
+  <rect x="8" y="8" width="112" height="112" rx="30" fill="url(#tl-glow)"/>
+  <rect x="9.5" y="9.5" width="109" height="109" rx="28.5" fill="none" stroke="url(#tl-rim)" stroke-width="2.2"/>
+  <!-- Upper specular glass reflection -->
+  <path d="M16 38C16 21 24 14 40 14H88C103 14 111 21 112 36C89 48 44 50 16 44Z" fill="url(#tl-glass-sheen)"/>
+  <!-- Subtle algorithmic trace circuit arc -->
+  <path d="M31 74C37 89 51 98 66 98C84 98 97 84 97 67" fill="none" stroke="#93c5fd" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <!-- Sharp geometric T + Trace node monogram -->
+  <rect x="29" y="34" width="70" height="15" rx="7.5" fill="url(#tl-tbar)"/>
+  <rect x="56.5" y="45" width="15" height="51" rx="7.5" fill="url(#tl-tbar)"/>
+  <!-- Glowing active algorithm nodes -->
+  <circle cx="36.5" cy="41.5" r="4.2" fill="#38bdf8"/>
+  <circle cx="91.5" cy="41.5" r="4.2" fill="#a78bfa"/>
+  <circle cx="64" cy="88.5" r="4.5" fill="#22d3ee"/>
+  <circle cx="64" cy="41.5" r="3.4" fill="#0a84ff"/>
+</g>
+</svg>
