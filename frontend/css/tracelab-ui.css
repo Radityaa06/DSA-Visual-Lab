@@ -1687,3 +1687,6 @@ details summary { cursor: pointer; font-weight: 700; display: flex; align-items:
 @media (prefers-reduced-motion: reduce) {
  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Account entry point */
+.tl-account-nav-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}.tl-mobile-account-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--muted);text-decoration:none;font-size:10px;font-weight:700}.tl-mobile-account-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tl-mobile-account-link:hover,.tl-mobile-account-link:focus-visible{color:var(--accent-strong)}
