@@ -1,0 +1,144 @@
+(() => {
+ "use strict";
+ const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
+ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
+ const $ = (id) => document.getElementById(id);
+ const client = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+ });
+ if (!client) {
+  showMessage("The authentication library did not load. Refresh this page and try again.", "error");
+  return;
+ }
+ let mode = "signin";
+ let recoveryMode = false;
+ const redirectUrl = () => new URL("index.html", window.location.href).toString();
+ function showMessage(message, kind = "") {
+  const box = $("authMessage");
+  box.textContent = message;
+  box.className = "auth-message" + (kind ? " is-" + kind : "");
+  box.hidden = false;
+ }
+ function clearMessage() { $("authMessage").hidden = true; $("authMessage").textContent = ""; }
+ function setBusy(busy, label) {
+  $("submitAuth").disabled = busy;
+  $("googleSignIn").disabled = busy;
+  $("submitAuth").querySelector("span").textContent = busy ? label : (mode === "signup" ? "Create account" : recoveryMode ? "Update password" : "Sign in");
+ }
+ function setMode(next) {
+  mode = next;
+  recoveryMode = false;
+  clearMessage();
+  $("signInTab").classList.toggle("is-active", mode === "signin");
+  $("signUpTab").classList.toggle("is-active", mode === "signup");
+  $("signInTab").setAttribute("aria-selected", String(mode === "signin"));
+  $("signUpTab").setAttribute("aria-selected", String(mode === "signup"));
+  $("nameField").hidden = mode !== "signup";
+  $("confirmField").hidden = mode !== "signup";
+  $("signInMeta").hidden = mode !== "signin";
+  $("googleSignIn").hidden = false;
+  $("authTitle").textContent = mode === "signup" ? "Create your account" : "Welcome back";
+  $("authSubtitle").textContent = mode === "signup" ? "Set up your TraceLab learning identity." : "Sign in to continue where you left off.";
+  $("submitAuth").querySelector("span").textContent = mode === "signup" ? "Create account" : "Sign in";
+  $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("confirmPassword").required = mode === "signup";
+ }
+ $("signInTab").addEventListener("click", () => setMode("signin"));
+ $("signUpTab").addEventListener("click", () => setMode("signup"));
+ $("togglePassword").addEventListener("click", () => {
+  const field = $("password");
+  const visible = field.type === "password";
+  field.type = visible ? "text" : "password";
+  $("togglePassword").textContent = visible ? "Hide" : "Show";
+  $("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+ });
+ $("authTheme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  document.body.dataset.theme = next;
+  try { localStorage.setItem("dsa-visual-lab-theme", next); } catch (_e) {}
+ });
+ $("googleSignIn").addEventListener("click", async () => {
+  clearMessage(); setBusy(true, "Connecting…");
+  try {
+   const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectUrl() } });
+   if (error) throw error;
+  } catch (error) {
+   showMessage(error.message || "Google sign-in could not be started.", "error");
+   setBusy(false);
+  }
+ });
+ $("forgotPassword").addEventListener("click", async () => {
+  clearMessage();
+  const email = $("email").value.trim();
+  if (!email) { showMessage("Enter your email address first, then choose Forgot password.", "error"); $("email").focus(); return; }
+  $("forgotPassword").disabled = true;
+  try {
+   const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: new URL("login.html?recovery=1", window.location.href).toString() });
+   if (error) throw error;
+   showMessage("If an account exists for that address, a password reset link has been sent.", "success");
+  } catch (error) { showMessage(error.message || "Could not send the reset email.", "error"); }
+  finally { $("forgotPassword").disabled = false; }
+ });
+ $("authForm").addEventListener("submit", async (event) => {
+  event.preventDefault(); clearMessage();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) { showMessage("Enter your email address and password.", "error"); return; }
+  if (recoveryMode) {
+   if (password.length < 6) { showMessage("Use a password with at least 6 characters.", "error"); return; }
+   setBusy(true, "Updating…");
+   try {
+    const { error } = await client.auth.updateUser({ password });
+    if (error) throw error;
+    showMessage("Password updated. You can now continue to TraceLab.", "success");
+    recoveryMode = false; mode = "signin"; $("confirmField").hidden = true; $("signInMeta").hidden = false;
+    setTimeout(() => window.location.assign(redirectUrl()), 900);
+   } catch (error) { showMessage(error.message || "Could not update your password.", "error"); }
+   finally { setBusy(false); }
+   return;
+  }
+  if (mode === "signup") {
+   const name = $("fullName").value.trim();
+   if (!name) { showMessage("Enter your name to create an account.", "error"); return; }
+   if (password.length < 6) { showMessage("Use a password with at least 6 characters.", "error"); return; }
+   if (password !== $("confirmPassword").value) { showMessage("The passwords do not match.", "error"); return; }
+   setBusy(true, "Creating account…");
+   try {
+    const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: redirectUrl() } });
+    if (error) throw error;
+    if (data.session) window.location.assign(redirectUrl());
+    else showMessage("Account created. Check your inbox to verify your email before signing in.", "success");
+   } catch (error) { showMessage(error.message || "Account creation failed.", "error"); }
+   finally { setBusy(false); }
+  } else {
+   setBusy(true, "Signing in…");
+   try {
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    window.location.assign(redirectUrl());
+   } catch (error) { showMessage(error.message || "Sign-in failed.", "error"); }
+   finally { setBusy(false); }
+  }
+ });
+ async function init() {
+  const params = new URLSearchParams(window.location.search);
+  const recovery = params.get("recovery") === "1";
+  if (recovery) {
+   recoveryMode = true; mode = "signin";
+   $("signInTab").hidden = true; $("signUpTab").hidden = true;
+   $("authTitle").textContent = "Choose a new password";
+   $("authSubtitle").textContent = "Create a new password for your TraceLab account.";
+   $("signInMeta").hidden = true; $("googleSignIn").hidden = true;
+   $("confirmField").hidden = true;
+   $("submitAuth").querySelector("span").textContent = "Update password";
+   $("password").autocomplete = "new-password";
+   $("password").placeholder = "New password";
+   showMessage("Enter a new password below.", "success");
+   return;
+  }
+  const { data } = await client.auth.getSession();
+  if (data.session) window.location.replace(redirectUrl());
+ }
+ init();
+})();
