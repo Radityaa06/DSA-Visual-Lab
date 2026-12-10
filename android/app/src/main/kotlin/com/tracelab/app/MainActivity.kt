@@ -22,33 +22,25 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
 import com.tracelab.app.ui.theme.TraceLabTheme
-import kotlinx.coroutines.launch
 
 private const val APP_HOST = "appassets.androidplatform.net"
 private const val APP_ENTRY_URL = "https://$APP_HOST/assets/www/index.html"
@@ -187,11 +179,7 @@ fun TraceLabWebAppScreen(
   onHideCustomView: () -> Unit,
 ) {
   val context = LocalContext.current
-  val scope = rememberCoroutineScope()
   var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
-  var isDownloading by remember { mutableStateOf(false) }
-  var downloadProgress by remember { mutableFloatStateOf(0f) }
-  var updateStatusNote by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(Unit) {
     val latest = AppUpdater.checkForUpdate()
@@ -288,64 +276,29 @@ fun TraceLabWebAppScreen(
   val pending = availableUpdate
   if (pending != null) {
     AlertDialog(
-      onDismissRequest = { if (!isDownloading) availableUpdate = null },
+      onDismissRequest = { availableUpdate = null },
       title = { Text("Update Available · v${pending.version}") },
-      text = {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Text(pending.notes)
-          if (isDownloading) {
-            LinearProgressIndicator(
-              progress = { downloadProgress },
-              modifier = Modifier.fillMaxWidth(),
-            )
-            Text("Downloading ${pending.assetName} (${(downloadProgress * 100).toInt()}%)…")
-          }
-          val note = updateStatusNote
-          if (note != null) {
-            Text(note, color = MaterialTheme.colorScheme.primary)
-          }
-        }
-      },
+      text = { Text(pending.notes) },
       confirmButton = {
         TextButton(
-          enabled = !isDownloading,
           onClick = {
-            isDownloading = true
-            updateStatusNote = null
-            scope.launch {
-              val file = AppUpdater.downloadApk(context, pending.apkUrl) { p ->
-                downloadProgress = p
-              }
-              isDownloading = false
-              if (file == null) {
-                updateStatusNote = "Download failed. Opening release page…"
-                runCatching {
-                  context.startActivity(
-                    Intent(
-                      Intent.ACTION_VIEW,
-                      android.net.Uri.parse(pending.apkUrl),
-                    ),
-                  )
-                }
-              } else {
-                val startedInstall = AppUpdater.launchApkInstaller(context, file)
-                if (startedInstall) {
-                  availableUpdate = null
-                } else {
-                  updateStatusNote = "Allow app installs for TraceLab, then tap Update Now again."
-                }
-              }
+            runCatching {
+              context.startActivity(
+                Intent(
+                  Intent.ACTION_VIEW,
+                  android.net.Uri.parse(pending.apkUrl),
+                ),
+              )
             }
+            availableUpdate = null
           },
         ) {
-          Text(if (isDownloading) "Downloading…" else "Update Now")
+          Text("Download Update")
         }
       },
       dismissButton = {
-        if (!isDownloading) {
-          TextButton(onClick = { availableUpdate = null }) {
-            Text("Later")
-          }
+        TextButton(onClick = { availableUpdate = null }) {
+          Text("Later")
         }
       },
     )

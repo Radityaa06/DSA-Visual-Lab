@@ -10,9 +10,9 @@ Spatial Liquid Glass learning workbench for 7 Computer Science subjects (`CSE205
 
 ## Android App Download
 
-- **Fast Direct APK Download:** https://raw.githubusercontent.com/Radityaa06/DSA-Visual-Lab/main/android/release/TraceLab-Android.apk
-- **Latest Release Page (for manual & in-app OTA updates):** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest
-- **Repository APK copy:** [`android/release/TraceLab-Android.apk`](android/release/TraceLab-Android.apk)
+- **Android Phone Direct Install APK (Android 7–16 / Android 13+ compatible):** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest/download/TraceLab-Android.apk
+- **Latest Release Page:** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest
+- **Direct Raw Mirror (if release assets are throttled):** https://raw.githubusercontent.com/Radityaa06/DSA-Visual-Lab/main/android/release/TraceLab-Android.apk
 
 ## Running Locally
 

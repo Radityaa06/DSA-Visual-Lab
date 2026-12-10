@@ -42,8 +42,22 @@ jobs:
         run: |
           export TRACELAB_VERSION_CODE=$(( ${GITHUB_RUN_NUMBER:-1} + 10 ))
           ./gradlew testDebugUnitTest assembleRelease --no-daemon
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          OUT_APK="app/build/outputs/apk/release/app-release.apk"
+          if [ -n "$APKSIGNER" ] && [ -n "${TRACELAB_KEYSTORE_FILE:-}" ] && [ -f "$TRACELAB_KEYSTORE_FILE" ]; then
+            "$APKSIGNER" sign \
+              --ks "$TRACELAB_KEYSTORE_FILE" \
+              --ks-pass "env:TRACELAB_KEYSTORE_PASS" \
+              --ks-key-alias "${TRACELAB_KEY_ALIAS:-tracelab}" \
+              --key-pass "env:TRACELAB_KEY_PASS" \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              "$OUT_APK"
+          fi
           mkdir -p "$RUNNER_TEMP/apk"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/TraceLab-Android-v1.2.${{ github.run_number }}.apk"
+          cp "$OUT_APK" "$RUNNER_TEMP/apk/TraceLab-Android-v1.2.${{ github.run_number }}.apk"
+          cp "$OUT_APK" "$RUNNER_TEMP/apk/TraceLab-Android.apk"
 
       - name: Upload workflow APK artifact
         uses: actions/upload-artifact@v4
@@ -58,11 +72,12 @@ jobs:
           VER="1.2.${{ github.run_number }}"
           TAG="v${VER}"
           APK="$RUNNER_TEMP/apk/TraceLab-Android-${TAG}.apk"
-          gh release create "$TAG" "$APK" \
+          DIRECT_APK="$RUNNER_TEMP/apk/TraceLab-Android.apk"
+          gh release create "$TAG" "$APK" "$DIRECT_APK" \
             -R "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "TraceLab Android ${TAG}" \
-            --notes "Standalone TraceLab Android APK (${TAG}) bundled independently of the website, with APK v2 signing and OTA release updates."
+            --notes "Standalone TraceLab Android APK (${TAG}) for Android 7–16 / Android 13+, signed with APK v1+v2+v3 schemes and zero ads."
 
       - name: Sync direct repository APK mirror
         env:

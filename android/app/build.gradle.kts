@@ -10,7 +10,7 @@ android {
   defaultConfig {
     applicationId = "com.tracelab.app"
     minSdk = 24
-    targetSdk = 36
+    targetSdk = 35
     versionCode = System.getenv("TRACELAB_VERSION_CODE")?.toIntOrNull() ?: 3
     versionName = System.getenv("TRACELAB_VERSION_NAME") ?: "1.2.0"
   }
@@ -31,6 +31,7 @@ android {
         keyPassword = keyPassValue
         enableV1Signing = true
         enableV2Signing = true
+        enableV3Signing = true
       }
     }
   }
