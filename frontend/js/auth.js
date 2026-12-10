@@ -68,6 +68,16 @@
    setBusy(false);
   }
  });
+ $("githubSignIn").addEventListener("click", async () => {
+  clearMessage(); setBusy(true, "Connecting…");
+  try {
+   const { error } = await client.auth.signInWithOAuth({ provider: "github", options: { redirectTo: redirectUrl() } });
+   if (error) throw error;
+  } catch (error) {
+   showMessage(error.message || "GitHub sign-in could not be started.", "error");
+   setBusy(false);
+  }
+ });
  $("forgotPassword").addEventListener("click", async () => {
   clearMessage();
   const email = $("email").value.trim();
