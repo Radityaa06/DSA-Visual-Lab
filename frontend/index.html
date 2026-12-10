@@ -5226,7 +5226,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  }
  function openNotesView(targetCode){
   stop();
-  showCourseHome=false;showWalkthrough=false;showNotes=false;showNotes=true;
+  showCourseHome=false;showWalkthrough=false;showNotes=true;
   document.body.classList.remove("mobile-map-open");
   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   syncMainChrome(false);syncHomeButtonState();
@@ -5256,7 +5256,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  function openTopic(i,j,targetTab="Learn"){
   const next=topics.find(x=>x.i===i&&x.j===j)||topics[0];
   if(!next)return;
-  showCourseHome=false;showWalkthrough=false;
+  showCourseHome=false;showWalkthrough=false;showNotes=false;
   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   syncMainChrome(true);
   cur=next;tab=targetTab;steps=[];idx=0;
