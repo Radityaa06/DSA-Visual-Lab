@@ -25,9 +25,8 @@
  backdrop.addEventListener("click",closeMap);
  sidebar.addEventListener("click",e=>{
   if(e.target.closest("button.topic")&&mobile()&&document.body.classList.contains("mobile-map-open")){
-   sidebar.inert=false;
-   sidebar.setAttribute("aria-hidden","false");
-   nav.querySelectorAll("button").forEach(x=>x.classList.toggle("is-active",x.dataset.mobileAction==="topics"));
+   closeMap();
+   nav.querySelectorAll("button").forEach(x=>x.classList.toggle("is-active",x.dataset.mobileAction==="learn"));
   }
  });
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMap();});

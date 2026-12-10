@@ -1,11 +1,16 @@
 name: TraceLab Cloudflare Staging
-# Automatic staging deployment for migration branch only.
 
 on:
   push:
     branches:
       - migration/cloudflare-full-stack
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to deploy to Cloudflare staging
+        required: true
+        default: migration/cloudflare-full-stack
+        type: string
 
 permissions:
   contents: read
@@ -14,8 +19,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout migration branch
+      - name: Checkout selected migration branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
