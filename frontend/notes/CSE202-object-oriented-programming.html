@@ -1,91 +1,207 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSE202 · Object Oriented Programming | TraceLab Notes</title><style>:root{--bg:#f8f7f4;--paper:#fff;--ink:#24221f;--muted:#716d66;--line:#e8e3da;--accent:#a77b3d;--soft:#f4eee4;--code:#201f1c}[data-theme=dark]{--bg:#191814;--paper:#24221d;--ink:#f4f0e8;--muted:#b8afa1;--line:#403a30;--accent:#e0b978;--soft:#332c21;--code:#111}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,sans-serif}header{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 4%;display:flex;gap:14px;align-items:center;z-index:2}header b{letter-spacing:.14em}header span{color:var(--muted);font-size:12px}header nav{margin-left:auto;display:flex;gap:8px}button,a.btn{border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer}main{max-width:1000px;margin:32px auto;padding:0 22px 90px}.hero,section{padding:25px;margin:24px 0;background:var(--paper);border:1px solid var(--line);border-radius:16px}.eyebrow{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.13em}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:10px 0}.muted{color:var(--muted)}h2{font-size:25px;margin:4px 0}h3{font-size:18px;color:var(--accent);margin:22px 0 5px}li{margin:5px 0}pre{background:var(--code);color:#f4f0e8;padding:14px;border-radius:10px;overflow:auto;font-size:13px}code{background:var(--soft);padding:2px 4px;border-radius:4px}.callout{padding:12px 15px;background:var(--soft);border-left:4px solid var(--accent);border-radius:7px;margin:14px 0}.wm{position:fixed;right:18px;bottom:12px;opacity:.22;font-weight:900;letter-spacing:.18em;font-size:12px;pointer-events:none}.pill{display:inline-block;background:var(--soft);border-radius:20px;padding:4px 9px;margin:3px;font-size:12px}nav.units{display:flex;gap:7px;flex-wrap:wrap}nav.units a{padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px}@media print{header,nav.units,.wm{display:none!important}body{background:white;color:#111}section,.hero{break-inside:avoid;border:1px solid #aaa}main{margin:0;max-width:none}}
-/* TraceLab print controls and diagonal study watermark */
-body::before{content:"TRACELAB";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-32deg);font-size:clamp(64px,12vw,150px);font-weight:900;letter-spacing:.16em;color:currentColor;opacity:.045;pointer-events:none;z-index:0;white-space:nowrap}
-header,main{position:relative;z-index:1}
-.unit-print{display:inline-flex;align-items:center;gap:6px;margin:10px 0 14px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-@media print{body::before{opacity:.07!important;color:#777!important}body[data-print-unit] section:not([id^="u"]){display:none!important}body[data-print-unit="u1"] section:not(#u1),body[data-print-unit="u2"] section:not(#u2),body[data-print-unit="u3"] section:not(#u3),body[data-print-unit="u4"] section:not(#u4),body[data-print-unit="u5"] section:not(#u5),body[data-print-unit="u6"] section:not(#u6){display:none!important}.unit-print{display:none!important}section[id^="u"]{break-inside:auto!important}}
-/* Simple unit selection */
-.unit-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:24px 0 34px}
-.unit-option{display:flex;align-items:center;gap:14px;min-height:82px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;box-shadow:0 4px 14px #00000008;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;font:inherit;text-align:left}
-.unit-option:hover,.unit-option:focus-visible{border-color:var(--accent);background:var(--soft);transform:translateY(-2px);box-shadow:0 8px 22px #00000010;outline:none}
-.unit-option .unit-number{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:var(--soft);color:var(--accent);font-size:16px;font-weight:850}
-.unit-option .unit-name{font-size:15px;font-weight:800}
-.unit-option .unit-subtitle{display:block;margin-top:2px;color:var(--muted);font-size:11px}
-@media(max-width:520px){.unit-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.unit-option{min-height:72px;padding:11px;gap:9px}.unit-option .unit-number{flex-basis:34px;width:34px;height:34px}.unit-option .unit-name{font-size:13px}}
-@media print{.unit-selector{display:none!important}}
-body.document-page main>.hero,body.document-page main>.unit-selector{display:none!important}
-body.document-page main{max-width:1000px;margin:24px auto;padding-bottom:60px}
-body.document-page main>section:not([data-unit-active="true"]){display:none!important}
-body.document-page main>section[data-unit-active="true"]{display:block!important;margin:0;padding:30px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
-.return-study{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
-.return-study:hover{border-color:var(--accent);transform:translateX(-2px)}
-@media(max-width:600px){body.document-page main{margin:12px auto;padding:0 12px 35px}body.document-page main>section[data-unit-active="true"]{padding:18px 15px}header nav{gap:5px}header nav .return-study{font-size:11px;padding:7px 9px}}
-@media print{body.document-page main{margin:0}body.document-page main>section[data-unit-active="true"]{border:0;padding:0}}
-
-/* FINAL responsive notes-header layout — mobile/tablet only */
-@media screen and (max-width: 768px) {
-  body > header {
-    display: grid !important;
-    grid-template-columns: minmax(96px, 0.38fr) minmax(0, 0.62fr) !important;
-    grid-template-rows: auto auto !important;
-    align-items: center !important;
-    column-gap: 12px !important;
-    row-gap: 12px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 12px 16px !important;
-  }
-  body > header > b {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    min-width: 0 !important;
-    white-space: nowrap !important;
-    font-size: 13px !important;
-    letter-spacing: .11em !important;
-    line-height: 1.2 !important;
-  }
-  body > header > span {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    display: block !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    font-size: 11px !important;
-    line-height: 1.4 !important;
-    overflow-wrap: anywhere !important;
-    word-break: normal !important;
-  }
-  body > header > nav {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.12fr) minmax(64px, .62fr) minmax(0, 1fr) !important;
-    align-items: stretch !important;
-    gap: 8px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
-  body > header > nav > * {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 48px !important;
-    padding: 8px 5px !important;
-    margin: 0 !important;
-    border-radius: 10px !important;
-    text-align: center !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    font-size: 11px !important;
-    line-height: 1.3 !important;
-  }
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSE202 · Object Oriented Programming | TraceLab Notes</title><link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="../assets/liquidGL.js" defer></script>
+<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(_e){}</script>
+<style id="tracelab-notes-liquidgl-ui">
+:root,
+[data-theme="light"] {
+ --font-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+ --font-display: "Manrope", "SF Pro Display", "DM Sans", system-ui, sans-serif;
+ --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+ --bg: #e9eef6;
+ --paper: rgba(255, 255, 255, 0.68);
+ --glass: rgba(255, 255, 255, 0.62);
+ --glass-strong: rgba(255, 255, 255, 0.86);
+ --glass-subtle: rgba(255, 255, 255, 0.44);
+ --glass-border: rgba(255, 255, 255, 0.72);
+ --ink: #0f172a;
+ --muted: #526077;
+ --line: rgba(15, 23, 42, 0.10);
+ --accent: #0a84ff;
+ --accent-strong: #0066cc;
+ --soft: rgba(10, 132, 255, 0.11);
+ --code: rgba(15, 23, 42, 0.94);
+ --shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+ --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
-
-</style></head><body><header><b>TRACELAB</b><span>CSE202 · Object Oriented Programming · DETAILED NOTES</span><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Return to Study Notes</a><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'':'dark'">Theme</button><button onclick="printAllNotes()">Print full notes / Save PDF</button></nav></header><main><div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Object Oriented Programming</h1><p class="muted">CSE202 · L:3 · T:0 · P:2 · Credits:4</p><p>The six CSE202 units are reproduced in syllabus order, with C++ examples and the practical list.</p><span class="pill">Exact unit structure</span><span class="pill">Concepts and examples</span><span class="pill">TraceLab watermark</span></div><nav class="unit-selector" aria-label="Select a unit">
+[data-theme="dark"] {
+ --bg: #070b14;
+ --paper: rgba(17, 24, 42, 0.68);
+ --glass: rgba(17, 24, 42, 0.62);
+ --glass-strong: rgba(24, 34, 58, 0.86);
+ --glass-subtle: rgba(30, 41, 68, 0.48);
+ --glass-border: rgba(255, 255, 255, 0.14);
+ --ink: #eef2ff;
+ --muted: #94a3b8;
+ --line: rgba(148, 163, 184, 0.16);
+ --accent: #2563eb;
+ --accent-strong: #60a5fa;
+ --soft: rgba(59, 130, 246, 0.16);
+ --code: rgba(5, 8, 18, 0.96);
+ --shadow: 0 22px 54px rgba(0, 0, 0, 0.50);
+ --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.36);
+ --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+ margin: 0; min-height: 100vh;
+ background: var(--bg);
+ background-image:
+  radial-gradient(at 14% 12%, rgba(10, 132, 255, 0.22) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(56, 189, 248, 0.14) 0px, transparent 52%);
+ background-attachment: fixed;
+ color: var(--ink);
+ font: 15px/1.7 var(--font-ui);
+ -webkit-font-smoothing: antialiased;
+}
+[data-theme="dark"] body {
+ background-image:
+  radial-gradient(at 14% 12%, rgba(59, 130, 246, 0.24) 0px, transparent 50%),
+  radial-gradient(at 86% 18%, rgba(139, 92, 246, 0.22) 0px, transparent 50%),
+  radial-gradient(at 52% 88%, rgba(34, 211, 238, 0.14) 0px, transparent 52%);
+}
+body::before {
+ content: "TRACELAB"; position: fixed; inset: 0;
+ display: flex; align-items: center; justify-content: center;
+ transform: rotate(-32deg);
+ font: 900 clamp(64px, 12vw, 150px)/1 var(--font-display);
+ letter-spacing: .16em; color: currentColor; opacity: .035;
+ pointer-events: none; z-index: 0; white-space: nowrap;
+}
+header.notes-top, main { position: relative; z-index: 1; }
+.lgl-host { position: relative; isolation: isolate; }
+.lgl-glass-pane { position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none; }
+.lgl-host > :not(.lgl-glass-pane) { position: relative; z-index: 2; }
+header.notes-top {
+ position: sticky; top: 12px; z-index: 100;
+ width: min(1140px, calc(100% - 28px));
+ margin: 12px auto 0; padding: 10px 14px;
+ border-radius: 22px;
+ display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+ background: var(--glass);
+ backdrop-filter: blur(26px) saturate(185%);
+ -webkit-backdrop-filter: blur(26px) saturate(185%);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+}
+.notes-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; }
+.notes-brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: var(--shadow-sm); flex: 0 0 auto; }
+.notes-brand-copy { min-width: 0; }
+.notes-brand-copy b { display: block; font-family: var(--font-display); font-size: 14.5px; letter-spacing: .04em; line-height: 1.15; }
+.notes-brand-copy span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+header.notes-top nav { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button, a.btn, .return-study {
+ display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+ border: 1px solid var(--glass-border); border-radius: 999px;
+ padding: 8px 13px;
+ background: var(--glass-strong); color: var(--ink);
+ font: 650 12.5px/1.1 var(--font-ui); text-decoration: none; cursor: pointer;
+ box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: transform .15s ease, border-color .15s ease, color .15s ease;
+ white-space: nowrap;
+}
+button:hover, a.btn:hover, .return-study:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent-strong); }
+main { max-width: 1040px; margin: 26px auto; padding: 0 20px 88px; }
+.hero, section {
+ padding: clamp(20px, 3vw, 30px); margin: 20px 0;
+ background: var(--paper);
+ backdrop-filter: blur(24px) saturate(180%);
+ -webkit-backdrop-filter: blur(24px) saturate(180%);
+ border: 1px solid var(--glass-border); border-radius: 24px;
+ box-shadow: var(--shadow), var(--glass-highlight);
+ scroll-margin-top: 90px;
+}
+.eyebrow {
+ display: inline-flex; align-items: center;
+ padding: 5px 10px; border-radius: 999px;
+ background: var(--soft); border: 1px solid rgba(10, 132, 255, 0.22);
+ color: var(--accent-strong); font: 800 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+}
+.hero h1 { font-family: var(--font-display); font-size: clamp(28px, 4.6vw, 44px); line-height: 1.08; letter-spacing: -0.04em; margin: 12px 0 8px; }
+.muted { color: var(--muted); }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+h2 { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.025em; margin: 6px 0 8px; }
+h3 { font-family: var(--font-display); font-size: 18px; color: var(--accent-strong); margin: 20px 0 6px; }
+h4 { font-size: 15.5px; margin: 16px 0 6px; }
+p { margin: 8px 0 12px; }
+ul, ol { padding-left: 22px; }
+li { margin: 5px 0; }
+.topic { padding: 14px 0; border-top: 1px solid var(--line); }
+.topic:first-of-type { border-top: 0; }
+pre {
+ background: var(--code); color: #f1f5f9;
+ border: 1px solid var(--line);
+ padding: 15px; border-radius: 14px; overflow: auto;
+ font: 13px/1.55 var(--font-mono);
+}
+code { font-family: var(--font-mono); font-size: .92em; background: var(--soft); padding: 2px 5px; border-radius: 5px; }
+pre code { background: transparent; padding: 0; font-size: inherit; }
+.callout {
+ padding: 14px 16px; background: var(--soft);
+ border: 1px solid var(--line); border-left: 4px solid var(--accent);
+ border-radius: 12px; margin: 14px 0;
+}
+.pill { display: inline-flex; align-items: center; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; margin: 3px; font: 650 12px var(--font-ui); }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--accent-strong); font-weight: 700; }
+.wm, .watermark { position: fixed; right: 18px; bottom: 14px; opacity: .28; font: 800 10.5px var(--font-mono); letter-spacing: .16em; pointer-events: none; }
+nav.units { display: flex; gap: 7px; flex-wrap: wrap; margin: 16px 0; }
+nav.units a { padding: 7px 11px; border: 1px solid var(--glass-border); border-radius: 10px; background: var(--glass-subtle); color: var(--ink); text-decoration: none; font-size: 13px; }
+.unit-print { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 14px; padding: 8px 13px; font-size: 12.5px; }
+.unit-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 30px; }
+.unit-option {
+ display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 16px 18px;
+ border: 1px solid var(--glass-border); border-radius: 20px;
+ background: var(--paper); color: var(--ink); text-decoration: none; cursor: pointer;
+ backdrop-filter: blur(20px); box-shadow: var(--shadow-sm), var(--glass-highlight);
+ transition: border-color .18s ease, transform .18s ease; font: inherit; text-align: left;
+}
+.unit-option:hover, .unit-option:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+.unit-option .unit-number {
+ display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px;
+ border-radius: 13px; background: var(--soft); color: var(--accent-strong);
+ font: 800 15px var(--font-display);
+}
+.unit-option .unit-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; }
+.unit-option .unit-subtitle { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+body.document-page main > .hero, body.document-page main > .unit-selector { display: none !important; }
+body.document-page main { max-width: 1000px; margin: 22px auto; padding-bottom: 60px; }
+body.document-page main > section:not([data-unit-active="true"]) { display: none !important; }
+body.document-page main > section[data-unit-active="true"] { display: block !important; margin: 0; }
+@media (max-width: 768px) {
+ header.notes-top { width: calc(100% - 20px); margin: 10px auto 0; padding: 10px 12px; gap: 10px; }
+ header.notes-top nav { width: 100%; justify-content: space-between; }
+ header.notes-top nav > * { flex: 1 1 auto; text-align: center; white-space: normal; min-height: 40px; }
+}
+@media (max-width: 520px) {
+ .unit-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+ .unit-option { min-height: 72px; padding: 11px; gap: 9px; }
+ .unit-option .unit-number { flex-basis: 34px; width: 34px; height: 34px; font-size: 13px; }
+ .unit-option .unit-name { font-size: 13px; }
+}
+@media print {
+ header.notes-top, nav.units, .wm, .watermark, .unit-selector, .unit-print, .no-print { display: none !important; }
+ body { background: #fff !important; color: #111 !important; }
+ body::before { opacity: .07 !important; color: #777 !important; }
+ body[data-print-unit] section:not([id^="u"]) { display: none !important; }
+ body[data-print-unit="u1"] section:not(#u1),
+ body[data-print-unit="u2"] section:not(#u2),
+ body[data-print-unit="u3"] section:not(#u3),
+ body[data-print-unit="u4"] section:not(#u4),
+ body[data-print-unit="u5"] section:not(#u5),
+ body[data-print-unit="u6"] section:not(#u6) { display: none !important; }
+ section, .hero { break-inside: avoid; background: #fff !important; border: 1px solid #aaa !important; box-shadow: none !important; backdrop-filter: none !important; }
+ section[id^="u"] { break-inside: auto !important; }
+ main { margin: 0; max-width: none; }
+ body.document-page main > section[data-unit-active="true"] { border: 0 !important; padding: 0 !important; }
+}
+</style></head><body><header class="notes-top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div><a class="notes-brand" href="./index.html" title="Return to Study Notes"><img src="../assets/tracelab-mark.svg?v=9" alt="" width="34" height="34"><div class="notes-brand-copy"><b>TRACELAB</b><span>CSE202 · Object Oriented Programming · DETAILED NOTES</span></div></a><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Study Notes</a><button type="button" id="notesThemeToggle" aria-label="Toggle dark mode">☾ Dark</button><button type="button" onclick="printAllNotes()">Print / PDF</button></nav></header><main><div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Object Oriented Programming</h1><p class="muted">CSE202 · L:3 · T:0 · P:2 · Credits:4</p><p>The six CSE202 units are reproduced in syllabus order, with C++ examples and the practical list.</p><span class="pill">Exact unit structure</span><span class="pill">Concepts and examples</span><span class="pill">TraceLab watermark</span></div><nav class="unit-selector" aria-label="Select a unit">
 <button class="unit-option" type="button" data-target="u1"><span class="unit-number">1</span><span><span class="unit-name">Unit 1</span><span class="unit-subtitle">Open unit notes</span></span></button>
 <button class="unit-option" type="button" data-target="u2"><span class="unit-number">2</span><span><span class="unit-name">Unit 2</span><span class="unit-subtitle">Open unit notes</span></span></button>
 <button class="unit-option" type="button" data-target="u3"><span class="unit-number">3</span><span><span class="unit-name">Unit 3</span><span class="unit-subtitle">Open unit notes</span></span></button>
@@ -192,4 +308,42 @@ if(valid){const section=document.getElementById(requested);if(section){document.
 function openUnit(id){if(!/^(u[1-6]|practicals)$/.test(id))return;location.href=location.pathname+'?unit='+encodeURIComponent(id);}
 items.forEach(button=>button.addEventListener('click',()=>openUnit(button.dataset.target)));
 })();
-</script></body></html>
+</script><script id="tracelab-notes-theme-liquidgl">
+(function(){
+ const KEY="dsa-visual-lab-theme";
+ const root=document.documentElement,body=document.body,btn=document.getElementById("notesThemeToggle");
+ let initialized=false,refreshTimer=0;
+ function currentTint(){return root.getAttribute("data-theme")==="dark"?"rgba(10, 16, 32, 0.38)":"rgba(255, 255, 255, 0.16)";}
+ function syncGlass(){
+  const r=window.__liquidGLRenderer__;
+  if(!r||!Array.isArray(r.lenses))return;
+  const tint=currentTint();
+  r.lenses.forEach(l=>{try{if(typeof l.setTint==="function")l.setTint(tint)}catch(_e){}});
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(()=>{try{if(typeof r.captureSnapshot==="function")r.captureSnapshot();r.lenses.forEach(l=>{try{l.updateMetrics()}catch(_e){}});if(typeof r.render==="function")r.render()}catch(_e){}},80);
+ }
+ function apply(t,persist=true){
+  const next=t==="dark"?"dark":"light";
+  root.setAttribute("data-theme",next);
+  body.setAttribute("data-theme",next);
+  root.style.colorScheme=next;
+  if(btn)btn.textContent=next==="dark"?"☼ Light":"☾ Dark";
+  if(persist){try{localStorage.setItem(KEY,next)}catch(_e){}}
+  syncGlass();
+ }
+ let saved="light";
+ try{if(localStorage.getItem(KEY)==="dark")saved="dark"}catch(_e){}
+ apply(saved,false);
+ if(btn)btn.addEventListener("click",()=>apply(root.getAttribute("data-theme")==="dark"?"light":"dark"));
+ window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue)apply(e.newValue,false);});
+ window.addEventListener("load",()=>{
+  if(initialized||typeof window.liquidGL!=="function")return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  initialized=true;
+  try{
+   window.liquidGL({engine:"auto",snapshot:"body",target:"header.notes-top > .lgl-glass-pane",resolution:1.5,zIndex:99,refraction:0.012,aberration:0.01,bevelDepth:0.065,bevelWidth:0.14,frost:2.2,shadow:false,specular:true,reveal:"none",tilt:false,draggable:false,interaction:"none",magnify:1,tint:currentTint()});
+  }catch(_e){}
+ },{once:true});
+})();
+</script>
+</body></html>

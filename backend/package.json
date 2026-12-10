@@ -1,0 +1,16 @@
+{
+  "name": "tracelab-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone REST API & Cloudflare Worker backend for TraceLab (DSA Visual Lab)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "start:full": "node server.js --serve-frontend",
+    "test": "node --test test/server.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

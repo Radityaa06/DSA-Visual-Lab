@@ -1,0 +1,5 @@
+.DS_Store
+workers/.DS_Store
+backend/data/user-state.json
+backend/data/*.tmp
+node_modules/

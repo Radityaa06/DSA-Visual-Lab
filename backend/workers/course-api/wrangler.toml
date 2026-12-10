@@ -1,0 +1,9 @@
+name = "tracelab-course-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Bind your Cloudflare D1 database before deploying:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "tracelab_courses"
+# database_id = "<YOUR_D1_DATABASE_ID>"
