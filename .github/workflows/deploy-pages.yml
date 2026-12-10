@@ -34,6 +34,7 @@ jobs:
           node --check frontend/js/intro-splash.js
           node --check frontend/js/liquidgl-init.js
           node --check frontend/js/mobile-nav.js
+          node --check frontend/js/walkthrough-studio.js
 
   deploy:
     needs: test

@@ -55,6 +55,7 @@
  <div class="compiler-wrap"><button type="button" id="compilerSwitch" class="compiler-switch compiler-locked" disabled aria-disabled="true" title="The inbuilt compiler is not released yet"><span aria-hidden="true">⌘</span><span>Compiler · Coming soon</span><span class="compiler-lock" aria-hidden="true">🔒</span></button></div>
  <div class="topActions">
   <button type="button" id="homeBtn" class="ghost-pill" title="Course Dashboard Overview">⌂ Overview</button>
+  <button type="button" id="walkthroughBtn" class="ghost-pill" title="Step-by-step interactive concept walkthroughs for all 7 courses">✦ Walkthroughs</button>
   <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
   <a class="study-notes-link" href="notes/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open TraceLab subject notes in a new tab">Notes</a>
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
@@ -183,7 +184,7 @@ try{const stored=localStorage.getItem(THEME_STORAGE_KEY);if(stored==="light"||st
 applyTheme(savedTheme,false);
 $("#theme").onclick=()=>applyTheme(document.body.dataset.theme==="dark"?"light":"dark");
 function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,mark=[],done=[]){s.push({a:A.slice(),line,msg,mark,done,cmp,sw})}put(0,"Initial state is captured.");if(name==="Bubble sort"||name==="Insertion sort"||name==="Selection sort"){if(name==="Bubble sort"){for(let i=0;i<A.length;i++){for(let j=0;j<A.length-i-1;j++){cmp++;put(2,`Compare ${A[j]} and ${A[j+1]}.`,[j,j+1]);if(A[j]>A[j+1]){[A[j],A[j+1]]=[A[j+1],A[j]];sw++;put(4,"Swap adjacent values.",[j,j+1])}}put(6,"One value is now fixed.",[],[A.length-i-1])}}else if(name==="Insertion sort"){for(let i=1;i<A.length;i++){let k=A[i],j=i-1;put(1,`Select key ${k}.`,[i]);while(j>=0){cmp++;put(3,`Compare ${k} with ${A[j]}.`,[j,i]);if(A[j]>k){A[j+1]=A[j];sw++;put(4,"Shift larger value right.",[j,j+1]);j--}else break}A[j+1]=k;put(6,"Insert key into sorted prefix.",[j+1])}}else{for(let i=0;i<A.length-1;i++){let m=i;for(let j=i+1;j<A.length;j++){cmp++;put(2,`Compare ${A[m]} and ${A[j]}.`,[m,j]);if(A[j]<A[m])m=j}if(m!==i){[A[i],A[m]]=[A[m],A[i]];sw++;put(4,"Move minimum into place.",[i,m])}put(6,"Fix this position.",[],[i])}}}else if(name==="Linear search"||name==="Binary search"){if(name==="Binary search")A.sort((x,y)=>x-y);let l=0,r=A.length-1;while(l<=r){let m=name==="Binary search"?Math.floor((l+r)/2):l;cmp++;put(2,`Inspect index ${m}, value ${A[m]}.`,[l,m,r]);if(A[m]===key){put(4,`Found ${key} at index ${m}.`,[m],[m]);break}if(name==="Binary search"){if(A[m]<key)l=m+1;else r=m-1}else l++}}put(99,"Trace complete.",[],A.map((_,i)=>i));return s}
-function stop(){if(timer)clearInterval(timer);timer=null;if(window.__dsaTimelineStop){window.__dsaTimelineStop();window.__dsaTimelineStop=null}}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
+function stop(){if(timer)clearInterval(timer);timer=null;if(window.__dsaTimelineStop){window.__dsaTimelineStop();window.__dsaTimelineStop=null}if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
  const n=cur.name.toLowerCase();
  if(n.includes("basic concepts")||n.includes("basic data structures"))return renderFoundationsModel(c,n);
@@ -5206,9 +5207,11 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   else{try{const raw=localStorage.getItem("tracelab-progress-"+code);if(raw)count=JSON.parse(raw).length;}catch(_e){}}
   return {total,count,pct:total?Math.round(count/total*100):0};
  }
+ let showWalkthrough=false;
  function syncHomeButtonState(){
-  const hb=document.getElementById("homeBtn");
-  if(hb)hb.classList.toggle("is-active",showCourseHome);
+  const hb=document.getElementById("homeBtn"),wb=document.getElementById("walkthroughBtn");
+  if(hb)hb.classList.toggle("is-active",showCourseHome&&!showWalkthrough);
+  if(wb)wb.classList.toggle("is-active",showWalkthrough);
  }
  function syncMainChrome(inTopic){
   const actions=document.querySelector(".topic-actions"),tabsEl=document.getElementById("tabs"),dock=document.getElementById("tlFloatingDock");
@@ -5219,7 +5222,8 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  function openTopic(i,j,targetTab="Learn"){
   const next=topics.find(x=>x.i===i&&x.j===j)||topics[0];
   if(!next)return;
-  showCourseHome=false;
+  showCourseHome=false;showWalkthrough=false;
+  if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   syncMainChrome(true);
   cur=next;tab=targetTab;steps=[];idx=0;
   syncHomeButtonState();
@@ -5249,6 +5253,8 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   return list;
  }
  function showHome(){
+  showWalkthrough=false;
+  if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   sidebar();
   syncHomeButtonState();
   syncMainChrome(false);
@@ -5341,11 +5347,19 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
   $("#subjectSwitchCode").textContent=activeSubjectCode;
  };
+ window.__tracelabOpenTopicIndex=(idx,targetTab="Learn")=>{const t=topics[idx]||topics[0];if(t)openTopic(t.i,t.j,targetTab);};
  window.__tracelabOpenLearn=()=>{openTopic(cur?.i||0,cur?.j||0,"Learn");};
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"smooth"});};
  document.addEventListener("click",e=>{
+  if(e.target.closest("#walkthroughBtn")){
+   showCourseHome=false;showWalkthrough=true;
+   syncMainChrome(false);syncHomeButtonState();
+   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);
+   window.scrollTo({top:0,behavior:"smooth"});
+  }
   if(e.target.closest("#labs")){
-   showCourseHome=false;
+   showCourseHome=false;showWalkthrough=false;
+   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
    syncMainChrome(false);
    syncHomeButtonState();
    syncFocusUI();
@@ -5358,7 +5372,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   }
  },true);
  const tree=document.getElementById("tree");
- if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
+ if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;showWalkthrough=false;syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
  let saved="";try{saved=localStorage.getItem("tracelab-active-subject")||"";}catch(_e){}
  if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
  showCourseHome=true;
@@ -5373,6 +5387,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  <button type="button" data-mobile-action="labs"><span aria-hidden="true">▤</span><small>Labs</small></button>
  <a href="notes/index.html" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▤</span><small>Notes</small></a>
 </nav>
+<script src="js/walkthrough-studio.js" defer></script>
 <script src="js/mobile-nav.js" defer></script>
 <script src="js/liquidgl-init.js" defer></script>
 </body></html>
