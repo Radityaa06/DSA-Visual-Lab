@@ -3,14 +3,10 @@ name: TraceLab Auth Validation
 on:
   push:
     branches: ["feature/tracelab-supabase-auth"]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/auth-validation.yml"
+    paths: ["frontend/**", ".github/workflows/auth-validation.yml"]
   pull_request:
     branches: ["main"]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/auth-validation.yml"
+    paths: ["frontend/**", ".github/workflows/auth-validation.yml"]
 
 jobs:
   validate:
@@ -23,16 +19,21 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check frontend/js/auth.js
+          node --check frontend/js/account.js
           node --check frontend/js/access-control.js
           node --check frontend/js/api-client.js
           node --check frontend/js/mobile-nav.js
           node --check frontend/js/walkthrough-studio.js
-      - name: Verify auth and guest-gate assets are wired
+      - name: Verify auth, account and guest-gate assets are wired
         run: |
           test -f frontend/login.html
+          test -f frontend/account.html
           test -f frontend/css/auth.css
+          test -f frontend/css/account.css
           test -f frontend/js/auth.js
+          test -f frontend/js/account.js
           test -f frontend/css/tracelab-access.css
           test -f frontend/js/access-control.js
           grep -q 'js/access-control.js' frontend/index.html
           grep -q 'css/tracelab-access.css' frontend/index.html
+          grep -q 'account.html' frontend/index.html
