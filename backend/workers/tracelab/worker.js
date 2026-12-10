@@ -1,0 +1,1086 @@
+import catalogData from "../../data/courses.json";
+
+const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
+const OWNER_EMAILS = new Set(["jyothiradithya6675@gmail.com"]);
+
+const DEFAULT_SEMESTERS = [
+  {
+    id: "sem-1",
+    label: "Semester 1 · Core Foundations",
+    subtitle: "Procedural thinking, C memory model & foundational problem solving",
+    courses: ["CSE101"],
+  },
+  {
+    id: "sem-2",
+    label: "Semester 2 · Object-Oriented & Web Foundations",
+    subtitle: "C++ classes & templates, Python scripting & full-stack web engineering",
+    courses: ["CSE202", "CSE326", "INT108"],
+  },
+  {
+    id: "sem-3",
+    label: "Semester 3 · Algorithms, Java & Databases",
+    subtitle: "Data structures, algorithmic efficiency, Java systems & relational DBMS",
+    courses: ["CSE205", "CSE310", "INT306"],
+  },
+];
+
+const DEFAULT_EXAM_DATES = [
+  { id: "ex-mte", title: "Mid-Term Examination (MTE)", code: "ALL", date: "2027-03-10", weightage: "20% · Units 1–3" },
+  { id: "ex-ete", title: "End-Term Examination (ETE)", code: "ALL", date: "2027-05-12", weightage: "50% · Units 1–6" },
+  { id: "ex-lab", title: "Practical & Viva Assessment", code: "CSE205", date: "2027-04-28", weightage: "Live Trace & Coding" },
+];
+
+const courses = Array.isArray(catalogData.courses) ? catalogData.courses : [];
+const byCode = new Map(courses.map((course) => [course.subjectCode.toUpperCase(), course]));
+const topics = courses.flatMap((course) =>
+  course.units.flatMap((unit) =>
+    unit.topics.map((topicName, topicIndex) => ({
+      subjectCode: course.subjectCode,
+      displayName: course.displayName,
+      unitIndex: unit.unitIndex,
+      unitTitle: unit.title,
+      topicIndex,
+      topicName,
+    }))
+  )
+);
+
+let schemaPromise = null;
+
+function corsHeaders(request) {
+  const origin = request.headers.get("origin") || "*";
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, PUT, POST, PATCH, DELETE, OPTIONS",
+    "access-control-allow-headers": "content-type, authorization, x-admin-passcode",
+    "access-control-max-age": "86400",
+    "vary": "Origin",
+  };
+}
+
+function json(data, status = 200, request = null, extra = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      ...(request ? corsHeaders(request) : {}),
+      ...extra,
+    },
+  });
+}
+
+async function ensureSchema(db) {
+  if (!db) return;
+  if (schemaPromise) return schemaPromise;
+  schemaPromise = (async () => {
+    const stmts = [
+      `CREATE TABLE IF NOT EXISTS user_state (user_id TEXT PRIMARY KEY NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY NOT NULL, email TEXT, full_name TEXT, avatar_url TEXT, role TEXT NOT NULL DEFAULT 'student', points INTEGER NOT NULL DEFAULT 0, streak_days INTEGER NOT NULL DEFAULT 0, last_checkin_date TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'announcement', link TEXT, target_user_id TEXT, created_by TEXT, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT NOT NULL, notification_id TEXT NOT NULL, read_at TEXT NOT NULL, PRIMARY KEY (user_id, notification_id))`,
+      `CREATE TABLE IF NOT EXISTS daily_checkins (user_id TEXT NOT NULL, checkin_date TEXT NOT NULL, points_awarded INTEGER NOT NULL, streak_day INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, checkin_date))`,
+      `CREATE TABLE IF NOT EXISTS daily_problems (id TEXT PRIMARY KEY NOT NULL, active_date TEXT UNIQUE NOT NULL, title TEXT NOT NULL, subject_code TEXT NOT NULL DEFAULT 'CSE205', difficulty TEXT NOT NULL DEFAULT 'Medium', statement TEXT NOT NULL, starter_code TEXT, hints_json TEXT, sample_io_json TEXT, points INTEGER NOT NULL DEFAULT 30, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS daily_problem_submissions (user_id TEXT NOT NULL, problem_id TEXT NOT NULL, language TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'solved', points_awarded INTEGER NOT NULL DEFAULT 0, submitted_at TEXT NOT NULL, PRIMARY KEY (user_id, problem_id))`,
+      `CREATE TABLE IF NOT EXISTS daily_gems (id TEXT PRIMARY KEY NOT NULL, active_date TEXT UNIQUE NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'Algorithm Insight', summary TEXT NOT NULL, code_snippet TEXT, points INTEGER NOT NULL DEFAULT 15, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS gem_claims (user_id TEXT NOT NULL, gem_id TEXT NOT NULL, claimed_at TEXT NOT NULL, PRIMARY KEY (user_id, gem_id))`,
+      `CREATE TABLE IF NOT EXISTS quiz_questions (id TEXT PRIMARY KEY NOT NULL, subject_code TEXT NOT NULL, unit_index INTEGER DEFAULT 0, question TEXT NOT NULL, options_json TEXT NOT NULL, correct_index INTEGER NOT NULL, explanation TEXT, points INTEGER NOT NULL DEFAULT 10, created_by TEXT, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS quiz_attempts (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, subject_code TEXT NOT NULL, score INTEGER NOT NULL, total INTEGER NOT NULL, points_earned INTEGER NOT NULL, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS collaborative_notes (id TEXT PRIMARY KEY NOT NULL, subject_code TEXT NOT NULL, topic_key TEXT NOT NULL, topic_name TEXT NOT NULL, author_id TEXT NOT NULL, author_name TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'approved', upvotes INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS note_votes (user_id TEXT NOT NULL, note_id TEXT NOT NULL, PRIMARY KEY (user_id, note_id))`,
+      `CREATE TABLE IF NOT EXISTS prompt_templates (id TEXT PRIMARY KEY NOT NULL, category TEXT NOT NULL, kind TEXT NOT NULL, subject_code TEXT, title TEXT NOT NULL, description TEXT, content TEXT NOT NULL, tags TEXT, is_featured INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS platform_settings (key TEXT PRIMARY KEY NOT NULL, value_json TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+    ];
+    for (const sql of stmts) {
+      await db.prepare(sql).run();
+    }
+
+    const notifCount = await db.prepare("SELECT COUNT(*) AS cnt FROM notifications").first();
+    if (!notifCount || Number(notifCount.cnt) === 0) {
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          "INSERT INTO notifications (id, title, body, kind, link, target_user_id, created_by, is_active, created_at) VALUES (?, ?, ?, ?, ?, NULL, ?, 1, ?)"
+        )
+        .bind(
+          "notif-welcome-v1",
+          "Welcome to TraceLab Studio",
+          "Sign in to earn daily check-in XP, sync progress across devices, receive live exam alerts, and unlock collaborative notes.",
+          "announcement",
+          "#tlCourseHome",
+          "system",
+          now
+        )
+        .run();
+    }
+  })().catch((err) => {
+    schemaPromise = null;
+    throw err;
+  });
+  return schemaPromise;
+}
+
+async function identity(request) {
+  const auth = request.headers.get("authorization") || "";
+  if (!auth.startsWith("Bearer ")) return null;
+  const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    headers: { apikey: SUPABASE_KEY, authorization: auth, accept: "application/json" },
+  });
+  if (!response.ok) return null;
+  const user = await response.json();
+  return typeof user.id === "string" ? user : null;
+}
+
+function ownerEmailSet(env) {
+  const set = new Set(OWNER_EMAILS);
+  if (typeof env?.ADMIN_EMAILS === "string") {
+    env.ADMIN_EMAILS.split(",").forEach((e) => {
+      const clean = e.trim().toLowerCase();
+      if (clean) set.add(clean);
+    });
+  }
+  return set;
+}
+
+async function ensureUserProfile(db, env, user) {
+  const now = new Date().toISOString();
+  const email = (user.email || "").trim().toLowerCase();
+  const fullName =
+    (user.user_metadata?.full_name || user.user_metadata?.name || email.split("@")[0] || "TraceLab Student").slice(0, 80);
+  const avatarUrl = user.user_metadata?.avatar_url || null;
+  const isOwner = ownerEmailSet(env).has(email);
+
+  const existing = await db.prepare("SELECT * FROM user_profiles WHERE user_id = ?").bind(user.id).first();
+  if (!existing) {
+    const role = isOwner ? "admin" : "student";
+    await db
+      .prepare(
+        "INSERT INTO user_profiles (user_id, email, full_name, avatar_url, role, points, streak_days, last_checkin_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, NULL, ?, ?)"
+      )
+      .bind(user.id, email, fullName, avatarUrl, role, now, now)
+      .run();
+    return {
+      userId: user.id,
+      email,
+      fullName,
+      avatarUrl,
+      role,
+      isAdmin: role === "admin",
+      points: 0,
+      streakDays: 0,
+      lastCheckinDate: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  const nextRole = isOwner ? "admin" : existing.role || "student";
+  if (existing.email !== email || existing.full_name !== fullName || existing.role !== nextRole) {
+    await db
+      .prepare("UPDATE user_profiles SET email = ?, full_name = ?, avatar_url = ?, role = ?, updated_at = ? WHERE user_id = ?")
+      .bind(email, fullName || existing.full_name, avatarUrl || existing.avatar_url, nextRole, now, user.id)
+      .run();
+  }
+  return {
+    userId: existing.user_id,
+    email: email || existing.email,
+    fullName: fullName || existing.full_name,
+    avatarUrl: avatarUrl || existing.avatar_url,
+    role: nextRole,
+    isAdmin: nextRole === "admin",
+    points: Number(existing.points || 0),
+    streakDays: Number(existing.streak_days || 0),
+    lastCheckinDate: existing.last_checkin_date || null,
+    createdAt: existing.created_at,
+    updatedAt: now,
+  };
+}
+
+async function requireAdmin(request, env) {
+  const passcode = request.headers.get("x-admin-passcode") || "";
+  if (env?.ADMIN_PASSCODE && passcode && passcode === env.ADMIN_PASSCODE) {
+    return { userId: "passcode-admin", email: "admin@tracelab", fullName: "TraceLab Admin", role: "admin", isAdmin: true };
+  }
+  const user = await identity(request);
+  if (!user) return null;
+  const profile = await ensureUserProfile(env.DB, env, user);
+  return profile.isAdmin ? profile : false;
+}
+
+async function getPlatformSettings(db) {
+  const rows = await db.prepare("SELECT key, value_json FROM platform_settings").all();
+  const map = new Map((rows.results || []).map((r) => [r.key, r.value_json]));
+  let semesters = DEFAULT_SEMESTERS;
+  let examDates = DEFAULT_EXAM_DATES;
+  let banner = null;
+  try {
+    if (map.has("semesters")) semesters = JSON.parse(map.get("semesters"));
+  } catch {}
+  try {
+    if (map.has("examDates")) examDates = JSON.parse(map.get("examDates"));
+  } catch {}
+  try {
+    if (map.has("banner")) banner = JSON.parse(map.get("banner"));
+  } catch {}
+  return { semesters, examDates, banner };
+}
+
+async function readBody(request) {
+  const text = await request.text();
+  if (text.length > 256 * 1024) throw new Error("payload_too_large");
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("invalid_json");
+  }
+}
+
+async function handleApi(request, env, url) {
+  const path = url.pathname.replace(/^\/api/, "") || "/";
+
+  if (request.method === "GET" && (path === "/health" || path === "/api/health")) {
+    return json(
+      { ok: true, service: "tracelab-cloudflare", subjects: courses.length, topics: topics.length, database: "d1" },
+      200,
+      request
+    );
+  }
+
+  if (request.method === "GET" && path === "/v1/subjects") {
+    const subjects = courses.map((course) => ({
+      subjectCode: course.subjectCode,
+      displayName: course.displayName,
+      unitCount: course.unitCount,
+      topicCount: course.topicCount,
+    }));
+    return json({ subjects, count: subjects.length }, 200, request);
+  }
+
+  const subjectMatch = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
+  if (request.method === "GET" && subjectMatch) {
+    const subject = byCode.get(subjectMatch[1].toUpperCase());
+    return subject ? json(subject, 200, request) : json({ error: "subject_not_found" }, 404, request);
+  }
+
+  if (request.method === "GET" && path === "/v1/search") {
+    const query = (url.searchParams.get("q") || "").trim().toLowerCase();
+    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+    if (!query) return json({ query: "", results: [], count: 0 }, 200, request);
+    const results = topics
+      .filter(
+        (item) =>
+          item.topicName.toLowerCase().includes(query) ||
+          item.subjectCode.toLowerCase().includes(query) ||
+          item.unitTitle.toLowerCase().includes(query)
+      )
+      .slice(0, limit);
+    return json({ query, results, count: results.length }, 200, request);
+  }
+
+  if (env.DB) await ensureSchema(env.DB);
+
+  // Public platform configuration (semesters, exam dates, global banner)
+  if (request.method === "GET" && path === "/v1/settings") {
+    const settings = await getPlatformSettings(env.DB);
+    return json(settings, 200, request);
+  }
+
+  // Current user profile & role sync
+  if (request.method === "GET" && path === "/v1/me") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    return json({ profile }, 200, request);
+  }
+
+  // Notifications feed
+  if (path === "/v1/notifications") {
+    if (request.method === "GET") {
+      const user = await identity(request);
+      const userId = user?.id || null;
+      const rows = userId
+        ? await env.DB.prepare(
+            "SELECT * FROM notifications WHERE is_active = 1 AND (target_user_id IS NULL OR target_user_id = ?) ORDER BY created_at DESC LIMIT 40"
+          )
+            .bind(userId)
+            .all()
+        : await env.DB.prepare(
+            "SELECT * FROM notifications WHERE is_active = 1 AND target_user_id IS NULL ORDER BY created_at DESC LIMIT 40"
+          ).all();
+      let readIds = new Set();
+      if (userId) {
+        const reads = await env.DB.prepare("SELECT notification_id FROM notification_reads WHERE user_id = ?").bind(userId).all();
+        readIds = new Set((reads.results || []).map((r) => r.notification_id));
+      }
+      const items = (rows.results || []).map((n) => ({
+        id: n.id,
+        title: n.title,
+        body: n.body,
+        kind: n.kind,
+        link: n.link,
+        createdAt: n.created_at,
+        read: readIds.has(n.id),
+      }));
+      const unreadCount = items.filter((i) => !i.read).length;
+      return json({ notifications: items, unreadCount }, 200, request);
+    }
+    return json({ error: "method_not_allowed" }, 405, request);
+  }
+
+  if (request.method === "POST" && path === "/v1/notifications/read") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const body = await readBody(request);
+    const now = new Date().toISOString();
+    if (body.all) {
+      const rows = await env.DB.prepare(
+        "SELECT id FROM notifications WHERE is_active = 1 AND (target_user_id IS NULL OR target_user_id = ?)"
+      )
+        .bind(user.id)
+        .all();
+      for (const r of rows.results || []) {
+        await env.DB.prepare(
+          "INSERT INTO notification_reads (user_id, notification_id, read_at) VALUES (?, ?, ?) ON CONFLICT(user_id, notification_id) DO NOTHING"
+        )
+          .bind(user.id, r.id, now)
+          .run();
+      }
+      return json({ ok: true }, 200, request);
+    }
+    if (!body.id) return json({ error: "missing_notification_id" }, 400, request);
+    await env.DB.prepare(
+      "INSERT INTO notification_reads (user_id, notification_id, read_at) VALUES (?, ?, ?) ON CONFLICT(user_id, notification_id) DO NOTHING"
+    )
+      .bind(user.id, String(body.id), now)
+      .run();
+    return json({ ok: true }, 200, request);
+  }
+
+  // Existing per-user cloud state sync
+  if (path === "/v1/state") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    await ensureUserProfile(env.DB, env, user);
+    if (request.method === "GET") {
+      const row = await env.DB.prepare("SELECT state_json, updated_at FROM user_state WHERE user_id = ?")
+        .bind(user.id)
+        .first();
+      let state = { theme: "light", progress: {}, bookmarks: [], lastTopic: null, updatedAt: null };
+      if (row?.state_json) {
+        try {
+          state = { ...state, ...JSON.parse(row.state_json), updatedAt: row.updated_at };
+        } catch {}
+      }
+      return json({ state }, 200, request);
+    }
+    if (request.method === "PUT" || request.method === "POST") {
+      try {
+        const payload = await readBody(request);
+        const previous = await env.DB.prepare("SELECT state_json FROM user_state WHERE user_id = ?").bind(user.id).first();
+        let oldState = {};
+        try {
+          oldState = previous?.state_json ? JSON.parse(previous.state_json) : {};
+        } catch {}
+        const next = {
+          theme: payload.theme === "dark" ? "dark" : payload.theme === "light" ? "light" : oldState.theme || "light",
+          progress:
+            payload.progress && typeof payload.progress === "object" && !Array.isArray(payload.progress)
+              ? { ...(oldState.progress || {}), ...payload.progress }
+              : oldState.progress || {},
+          bookmarks: Array.isArray(payload.bookmarks) ? payload.bookmarks.slice(0, 100) : oldState.bookmarks || [],
+          lastTopic: payload.lastTopic !== undefined ? payload.lastTopic : oldState.lastTopic ?? null,
+        };
+        const now = new Date().toISOString();
+        await env.DB.prepare(
+          "INSERT INTO user_state (user_id, state_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at"
+        )
+          .bind(user.id, JSON.stringify(next), now)
+          .run();
+        return json({ ok: true, state: { ...next, updatedAt: now } }, 200, request);
+      } catch (error) {
+        return json({ error: error.message === "payload_too_large" ? "payload_too_large" : "bad_request" }, 400, request);
+      }
+    }
+    return json({ error: "method_not_allowed" }, 405, request);
+  }
+
+  // ── Admin Endpoints ────────────────────────────────────────────────
+  if (path.startsWith("/v1/admin")) {
+    const admin = await requireAdmin(request, env);
+    if (admin === null) return json({ error: "authentication_required" }, 401, request);
+    if (admin === false) return json({ error: "admin_required" }, 403, request);
+
+    if (request.method === "GET" && path === "/v1/admin/overview") {
+      const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
+        await Promise.all([
+          env.DB.prepare("SELECT COUNT(*) AS c, COALESCE(SUM(points),0) AS p FROM user_profiles").first(),
+          env.DB.prepare("SELECT COUNT(*) AS c FROM notifications WHERE is_active = 1").first(),
+          env.DB.prepare("SELECT COUNT(*) AS c FROM collaborative_notes").first(),
+          env.DB.prepare("SELECT COUNT(*) AS c FROM quiz_questions").first(),
+          env.DB.prepare("SELECT COUNT(*) AS c FROM daily_problems").first(),
+          env.DB.prepare("SELECT COUNT(*) AS c FROM daily_gems").first(),
+          env.DB.prepare("SELECT COUNT(*) AS c FROM prompt_templates").first(),
+          env.DB.prepare(
+            "SELECT user_id, email, full_name, role, points, streak_days, last_checkin_date, updated_at FROM user_profiles ORDER BY updated_at DESC LIMIT 100"
+          ).all(),
+          env.DB.prepare("SELECT * FROM notifications ORDER BY created_at DESC LIMIT 50").all(),
+          getPlatformSettings(env.DB),
+        ]);
+      return json(
+        {
+          admin,
+          counts: {
+            users: Number(usersCnt?.c || 0),
+            totalPoints: Number(usersCnt?.p || 0),
+            notifications: Number(notifCnt?.c || 0),
+            notes: Number(notesCnt?.c || 0),
+            quizzes: Number(quizCnt?.c || 0),
+            problems: Number(probCnt?.c || 0),
+            gems: Number(gemsCnt?.c || 0),
+            prompts: Number(promptCnt?.c || 0),
+          },
+          users: usersRows.results || [],
+          notifications: notifRows.results || [],
+          settings,
+        },
+        200,
+        request
+      );
+    }
+
+    if (request.method === "POST" && path === "/v1/admin/notifications") {
+      const body = await readBody(request);
+      const title = String(body.title || "").trim().slice(0, 120);
+      const bodyText = String(body.body || "").trim().slice(0, 600);
+      const kind = ["announcement", "exam", "reward", "update"].includes(body.kind) ? body.kind : "announcement";
+      const link = body.link ? String(body.link).trim().slice(0, 200) : null;
+      const targetUserId = body.targetUserId ? String(body.targetUserId).trim() : null;
+      if (!title || !bodyText) return json({ error: "title_and_body_required" }, 400, request);
+      const id = "notif_" + crypto.randomUUID().slice(0, 12);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO notifications (id, title, body, kind, link, target_user_id, created_by, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)"
+      )
+        .bind(id, title, bodyText, kind, link, targetUserId, admin.email || admin.userId, now)
+        .run();
+      return json({ ok: true, id }, 201, request);
+    }
+
+    const delNotif = path.match(/^\/v1\/admin\/notifications\/([A-Za-z0-9_-]+)$/);
+    if (request.method === "DELETE" && delNotif) {
+      await env.DB.prepare("DELETE FROM notifications WHERE id = ?").bind(delNotif[1]).run();
+      await env.DB.prepare("DELETE FROM notification_reads WHERE notification_id = ?").bind(delNotif[1]).run();
+      return json({ ok: true }, 200, request);
+    }
+
+    const patchUser = path.match(/^\/v1\/admin\/users\/([A-Za-z0-9_-]+)$/);
+    if (request.method === "PATCH" && patchUser) {
+      const targetId = patchUser[1];
+      const body = await readBody(request);
+      const row = await env.DB.prepare("SELECT * FROM user_profiles WHERE user_id = ?").bind(targetId).first();
+      if (!row) return json({ error: "user_not_found" }, 404, request);
+      const nextRole = ["student", "admin"].includes(body.role) ? body.role : row.role;
+      const delta = Number.isFinite(Number(body.deltaPoints)) ? Math.trunc(Number(body.deltaPoints)) : 0;
+      const nextPoints = Math.max(0, Number(row.points || 0) + delta);
+      const now = new Date().toISOString();
+      await env.DB.prepare("UPDATE user_profiles SET role = ?, points = ?, updated_at = ? WHERE user_id = ?")
+        .bind(nextRole, nextPoints, now, targetId)
+        .run();
+      return json({ ok: true, userId: targetId, role: nextRole, points: nextPoints }, 200, request);
+    }
+
+    if (request.method === "PUT" && path === "/v1/admin/settings") {
+      const body = await readBody(request);
+      const now = new Date().toISOString();
+      for (const key of ["semesters", "examDates", "banner"]) {
+        if (body[key] !== undefined) {
+          await env.DB.prepare(
+            "INSERT INTO platform_settings (key, value_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at"
+          )
+            .bind(key, JSON.stringify(body[key]), now)
+            .run();
+        }
+      }
+      return json({ ok: true, settings: await getPlatformSettings(env.DB) }, 200, request);
+    }
+
+    if (request.method === "GET" && path === "/v1/admin/notes") {
+      const rows = await env.DB.prepare(
+        "SELECT * FROM collaborative_notes ORDER BY updated_at DESC LIMIT 80"
+      ).all();
+      return json({ notes: rows.results || [] }, 200, request);
+    }
+
+    const adminNoteMatch = path.match(/^\/v1\/admin\/notes\/([A-Za-z0-9_-]+)$/);
+    if (adminNoteMatch) {
+      if (request.method === "PATCH") {
+        const body = await readBody(request);
+        const status = ["approved", "pending", "hidden"].includes(body.status) ? body.status : "approved";
+        await env.DB.prepare("UPDATE collaborative_notes SET status = ?, updated_at = ? WHERE id = ?")
+          .bind(status, new Date().toISOString(), adminNoteMatch[1])
+          .run();
+        return json({ ok: true, status }, 200, request);
+      }
+      if (request.method === "DELETE") {
+        await env.DB.prepare("DELETE FROM collaborative_notes WHERE id = ?").bind(adminNoteMatch[1]).run();
+        await env.DB.prepare("DELETE FROM note_votes WHERE note_id = ?").bind(adminNoteMatch[1]).run();
+        return json({ ok: true }, 200, request);
+      }
+    }
+
+    if (request.method === "POST" && path === "/v1/admin/quizzes") {
+      const body = await readBody(request);
+      const subjectCode = String(body.subjectCode || "CSE205").trim().toUpperCase();
+      const question = String(body.question || "").trim();
+      const options = Array.isArray(body.options) ? body.options.map((x) => String(x).trim()).filter(Boolean) : [];
+      const correctIndex = Number(body.correctIndex || 0);
+      const explanation = String(body.explanation || "").trim();
+      const points = Math.max(5, Math.min(100, Number(body.points || 10)));
+      if (!question || options.length < 2) return json({ error: "invalid_quiz_question" }, 400, request);
+      const id = "quiz_" + crypto.randomUUID().slice(0, 12);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO quiz_questions (id, subject_code, unit_index, question, options_json, correct_index, explanation, points, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+        .bind(id, subjectCode, Number(body.unitIndex || 0), question, JSON.stringify(options), correctIndex, explanation, points, admin.email || "admin", now)
+        .run();
+      return json({ ok: true, id }, 201, request);
+    }
+
+    const delQuiz = path.match(/^\/v1\/admin\/quizzes\/([A-Za-z0-9_-]+)$/);
+    if (request.method === "DELETE" && delQuiz) {
+      await env.DB.prepare("DELETE FROM quiz_questions WHERE id = ?").bind(delQuiz[1]).run();
+      return json({ ok: true }, 200, request);
+    }
+
+    if (request.method === "POST" && path === "/v1/admin/daily-problem") {
+      const body = await readBody(request);
+      const activeDate = String(body.activeDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const title = String(body.title || "").trim();
+      const statement = String(body.statement || "").trim();
+      if (!title || !statement) return json({ error: "title_and_statement_required" }, 400, request);
+      const id = "dp_" + crypto.randomUUID().slice(0, 10);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO daily_problems (id, active_date, title, subject_code, difficulty, statement, starter_code, hints_json, sample_io_json, points, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(active_date) DO UPDATE SET title=excluded.title, subject_code=excluded.subject_code, difficulty=excluded.difficulty, statement=excluded.statement, starter_code=excluded.starter_code, hints_json=excluded.hints_json, sample_io_json=excluded.sample_io_json, points=excluded.points"
+      )
+        .bind(
+          id,
+          activeDate,
+          title,
+          String(body.subjectCode || "CSE205").toUpperCase(),
+          String(body.difficulty || "Medium"),
+          statement,
+          String(body.starterCode || ""),
+          JSON.stringify(Array.isArray(body.hints) ? body.hints : []),
+          String(body.sampleIO || ""),
+          Math.max(10, Math.min(100, Number(body.points || 30))),
+          now
+        )
+        .run();
+      return json({ ok: true, id, activeDate }, 201, request);
+    }
+
+    if (request.method === "POST" && path === "/v1/admin/daily-gem") {
+      const body = await readBody(request);
+      const activeDate = String(body.activeDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const title = String(body.title || "").trim();
+      const summary = String(body.summary || "").trim();
+      if (!title || !summary) return json({ error: "title_and_summary_required" }, 400, request);
+      const id = "gem_" + crypto.randomUUID().slice(0, 10);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO daily_gems (id, active_date, title, category, summary, code_snippet, points, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(active_date) DO UPDATE SET title=excluded.title, category=excluded.category, summary=excluded.summary, code_snippet=excluded.code_snippet, points=excluded.points"
+      )
+        .bind(
+          id,
+          activeDate,
+          title,
+          String(body.category || "Algorithm Insight"),
+          summary,
+          String(body.codeSnippet || ""),
+          Math.max(5, Math.min(50, Number(body.points || 15))),
+          now
+        )
+        .run();
+      return json({ ok: true, id, activeDate }, 201, request);
+    }
+
+    if (request.method === "POST" && path === "/v1/admin/prompts") {
+      const body = await readBody(request);
+      const title = String(body.title || "").trim();
+      const content = String(body.content || "").trim();
+      if (!title || !content) return json({ error: "title_and_content_required" }, 400, request);
+      const id = "pr_" + crypto.randomUUID().slice(0, 10);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO prompt_templates (id, category, kind, subject_code, title, description, content, tags, is_featured, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+        .bind(
+          id,
+          String(body.category || "DSA & Coding"),
+          ["prompt", "template", "chatgpt-code"].includes(body.kind) ? body.kind : "prompt",
+          String(body.subjectCode || "ALL").toUpperCase(),
+          title,
+          String(body.description || ""),
+          content,
+          String(body.tags || ""),
+          body.isFeatured ? 1 : 0,
+          now
+        )
+        .run();
+      return json({ ok: true, id }, 201, request);
+    }
+
+    const delPrompt = path.match(/^\/v1\/admin\/prompts\/([A-Za-z0-9_-]+)$/);
+    if (request.method === "DELETE" && delPrompt) {
+      await env.DB.prepare("DELETE FROM prompt_templates WHERE id = ?").bind(delPrompt[1]).run();
+      return json({ ok: true }, 200, request);
+    }
+
+    return json({ error: "admin_route_not_found" }, 404, request);
+  }
+
+  // ── Collaborative Notes ────────────────────────────────────────────
+  if (path === "/v1/notes") {
+    if (request.method === "GET") {
+      const subject = (url.searchParams.get("subject") || "").trim().toUpperCase();
+      const topicKey = (url.searchParams.get("topicKey") || "").trim();
+      const user = await identity(request);
+      const rows =
+        subject && topicKey
+          ? await env.DB.prepare(
+              "SELECT * FROM collaborative_notes WHERE status = 'approved' AND subject_code = ? AND topic_key = ? ORDER BY upvotes DESC, updated_at DESC LIMIT 40"
+            )
+              .bind(subject, topicKey)
+              .all()
+          : subject
+          ? await env.DB.prepare(
+              "SELECT * FROM collaborative_notes WHERE status = 'approved' AND subject_code = ? ORDER BY upvotes DESC, updated_at DESC LIMIT 60"
+            )
+              .bind(subject)
+              .all()
+          : await env.DB.prepare(
+              "SELECT * FROM collaborative_notes WHERE status = 'approved' ORDER BY upvotes DESC, updated_at DESC LIMIT 60"
+            ).all();
+      let voted = new Set();
+      if (user) {
+        const vr = await env.DB.prepare("SELECT note_id FROM note_votes WHERE user_id = ?").bind(user.id).all();
+        voted = new Set((vr.results || []).map((r) => r.note_id));
+      }
+      const notes = (rows.results || []).map((n) => ({
+        id: n.id,
+        subjectCode: n.subject_code,
+        topicKey: n.topic_key,
+        topicName: n.topic_name,
+        authorId: n.author_id,
+        authorName: n.author_name,
+        title: n.title,
+        content: n.content,
+        upvotes: Number(n.upvotes || 0),
+        voted: voted.has(n.id),
+        canDelete: !!(user && (user.id === n.author_id || ownerEmailSet(env).has((user.email || "").toLowerCase()))),
+        createdAt: n.created_at,
+        updatedAt: n.updated_at,
+      }));
+      return json({ notes }, 200, request);
+    }
+    if (request.method === "POST") {
+      const user = await identity(request);
+      if (!user) return json({ error: "authentication_required" }, 401, request);
+      const profile = await ensureUserProfile(env.DB, env, user);
+      const body = await readBody(request);
+      const subjectCode = String(body.subjectCode || "CSE205").trim().toUpperCase();
+      const topicKey = String(body.topicKey || "0-0").trim().slice(0, 40);
+      const topicName = String(body.topicName || "General Topic").trim().slice(0, 140);
+      const title = String(body.title || "").trim().slice(0, 140);
+      const content = String(body.content || "").trim().slice(0, 4000);
+      if (!title || !content) return json({ error: "title_and_content_required" }, 400, request);
+      const id = "note_" + crypto.randomUUID().slice(0, 12);
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO collaborative_notes (id, subject_code, topic_key, topic_name, author_id, author_name, title, content, status, upvotes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved', 0, ?, ?)"
+      )
+        .bind(id, subjectCode, topicKey, topicName, user.id, profile.fullName, title, content, now, now)
+        .run();
+      await env.DB.prepare("UPDATE user_profiles SET points = points + 10, updated_at = ? WHERE user_id = ?")
+        .bind(now, user.id)
+        .run();
+      return json({ ok: true, id, pointsEarned: 10 }, 201, request);
+    }
+    return json({ error: "method_not_allowed" }, 405, request);
+  }
+
+  const voteMatch = path.match(/^\/v1\/notes\/([A-Za-z0-9_-]+)\/vote$/);
+  if (request.method === "POST" && voteMatch) {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const noteId = voteMatch[1];
+    const existing = await env.DB.prepare("SELECT 1 FROM note_votes WHERE user_id = ? AND note_id = ?")
+      .bind(user.id, noteId)
+      .first();
+    if (existing) {
+      await env.DB.prepare("DELETE FROM note_votes WHERE user_id = ? AND note_id = ?").bind(user.id, noteId).run();
+      await env.DB.prepare("UPDATE collaborative_notes SET upvotes = MAX(0, upvotes - 1) WHERE id = ?").bind(noteId).run();
+      return json({ ok: true, voted: false }, 200, request);
+    } else {
+      await env.DB.prepare("INSERT INTO note_votes (user_id, note_id) VALUES (?, ?)").bind(user.id, noteId).run();
+      await env.DB.prepare("UPDATE collaborative_notes SET upvotes = upvotes + 1 WHERE id = ?").bind(noteId).run();
+      return json({ ok: true, voted: true }, 200, request);
+    }
+  }
+
+  const noteMatch = path.match(/^\/v1\/notes\/([A-Za-z0-9_-]+)$/);
+  if (request.method === "DELETE" && noteMatch) {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const row = await env.DB.prepare("SELECT author_id FROM collaborative_notes WHERE id = ?").bind(noteMatch[1]).first();
+    if (!row) return json({ error: "note_not_found" }, 404, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    if (row.author_id !== user.id && !profile.isAdmin) return json({ error: "forbidden" }, 403, request);
+    await env.DB.prepare("DELETE FROM collaborative_notes WHERE id = ?").bind(noteMatch[1]).run();
+    await env.DB.prepare("DELETE FROM note_votes WHERE note_id = ?").bind(noteMatch[1]).run();
+    return json({ ok: true }, 200, request);
+  }
+
+  // ── Exam Center & Quiz Endpoints ───────────────────────────────────
+  if (request.method === "GET" && path === "/v1/quizzes") {
+    const subject = (url.searchParams.get("subject") || "").trim().toUpperCase();
+    const rows =
+      subject && subject !== "ALL"
+        ? await env.DB.prepare("SELECT * FROM quiz_questions WHERE subject_code = ? ORDER BY created_at DESC LIMIT 60")
+            .bind(subject)
+            .all()
+        : await env.DB.prepare("SELECT * FROM quiz_questions ORDER BY created_at DESC LIMIT 80").all();
+    const questions = (rows.results || []).map((q) => {
+      let options = [];
+      try { options = JSON.parse(q.options_json); } catch {}
+      return {
+        id: q.id,
+        subjectCode: q.subject_code,
+        unitIndex: Number(q.unit_index || 0),
+        question: q.question,
+        options,
+        correctIndex: Number(q.correct_index || 0),
+        explanation: q.explanation || "",
+        points: Number(q.points || 10),
+      };
+    });
+    return json({ questions }, 200, request);
+  }
+
+  if (request.method === "POST" && path === "/v1/quizzes/attempt") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    const body = await readBody(request);
+    const subjectCode = String(body.subjectCode || "ALL").trim().toUpperCase();
+    const score = Math.max(0, Number(body.score || 0));
+    const total = Math.max(1, Number(body.total || 1));
+    const pointsEarned = Math.min(250, Math.max(0, Number(body.pointsEarned ?? score * 10)));
+    const id = "att_" + crypto.randomUUID().slice(0, 12);
+    const now = new Date().toISOString();
+    await env.DB.prepare(
+      "INSERT INTO quiz_attempts (id, user_id, subject_code, score, total, points_earned, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    )
+      .bind(id, user.id, subjectCode, score, total, pointsEarned, now)
+      .run();
+    const newTotal = Number(profile.points || 0) + pointsEarned;
+    await env.DB.prepare("UPDATE user_profiles SET points = ?, updated_at = ? WHERE user_id = ?")
+      .bind(newTotal, now, user.id)
+      .run();
+    return json({ ok: true, id, pointsEarned, totalPoints: newTotal }, 201, request);
+  }
+
+  if (request.method === "GET" && path === "/v1/leaderboard") {
+    const rows = await env.DB.prepare(
+      "SELECT full_name, points, streak_days FROM user_profiles ORDER BY points DESC, streak_days DESC LIMIT 15"
+    ).all();
+    return json({ leaderboard: rows.results || [] }, 200, request);
+  }
+
+  // ── Compiler Proxy (/api/v1/compile) ───────────────────────────────
+  if (request.method === "POST" && path === "/v1/compile") {
+    try {
+      const body = await readBody(request);
+      if (!body.compiler || typeof body.code !== "string") {
+        return json({ error: "missing_compiler_or_code" }, 400, request);
+      }
+      const upstream = await fetch("https://wandbox.org/api/compile.json", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          compiler: String(body.compiler),
+          code: body.code.slice(0, 64 * 1024),
+          stdin: typeof body.stdin === "string" ? body.stdin.slice(0, 16 * 1024) : "",
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await upstream.json();
+      return json(result, upstream.status, request);
+    } catch (err) {
+      return json({ error: "compile_upstream_failed", message: err.message }, 502, request);
+    }
+  }
+
+  // ── AI Code Bot (/api/v1/ai/assist) ────────────────────────────────
+  if (request.method === "POST" && path === "/v1/ai/assist") {
+    try {
+      const body = await readBody(request);
+      const code = String(body.code || "").slice(0, 24000);
+      const language = String(body.language || "cpp").slice(0, 30);
+      const prompt = String(body.prompt || "Explain this code and check for bugs").slice(0, 2000);
+      const stderr = String(body.stderr || "").slice(0, 4000);
+      const systemContext =
+        `You are TraceLab AI Bot inside a Computer Science coding studio.\nLanguage: ${language}\nTask: ${prompt}\n` +
+        (stderr ? `Compiler/Runtime Error:\n${stderr}\n` : "") +
+        `Code:\n\`\`\`${language}\n${code}\n\`\`\`\n` +
+        `Respond concisely with crisp formatting: key explanation, bug fixes (if any), and Time & Space Complexity.`;
+
+      const geminiKey = env?.GEMINI_API_KEY || request.headers.get("x-gemini-key") || "";
+      if (geminiKey) {
+        try {
+          const gRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: systemContext }] }],
+                generationConfig: { temperature: 0.3, maxOutputTokens: 900 },
+              }),
+              signal: AbortSignal.timeout(15000),
+            }
+          );
+          if (gRes.ok) {
+            const gData = await gRes.json();
+            const reply = gData?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("\n").trim();
+            if (reply) return json({ reply, provider: "gemini-2.5-flash" }, 200, request);
+          }
+        } catch {}
+      }
+
+      if (env?.AI?.run) {
+        try {
+          const aiOut = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+            messages: [
+              { role: "system", content: "You are TraceLab AI Code Assistant. Be clear, accurate, and concise." },
+              { role: "user", content: systemContext },
+            ],
+          });
+          if (aiOut?.response) return json({ reply: aiOut.response, provider: "cloudflare-workers-ai" }, 200, request);
+        } catch {}
+      }
+
+      // Built-in intelligent static code & complexity analyzer fallback
+      const lines = code.split(/\r?\n/);
+      const loops = (code.match(/\b(for|while)\s*\(/g) || []).length + (code.match(/\bfor\s+\w+\s+in\b/g) || []).length;
+      const recursion = (() => {
+       const fnMatch = code.match(/\b(?:def|void|int|long|bool|function|static\s+\w+)\s+([A-Za-z_]\w*)\s*\(/);
+       if (!fnMatch) return false;
+       const name = fnMatch[1];
+       return new RegExp(`\\b${name}\\s*\\(`).test(code.slice(code.indexOf(name) + name.length));
+      })();
+      const hints = [];
+      if (stderr) {
+        hints.push(`Compiler/Runtime Error Detected:\n• Check syntax near the highlighted line number in stderr: ${stderr.split("\n")[0]}`);
+      }
+      if ((language === "c" || language === "cpp") && /malloc\s*\(/.test(code) && !/free\s*\(/.test(code)) {
+        hints.push("Memory Warning: `malloc()` allocated memory without a matching `free()`.");
+      }
+      if ((language === "c" || language === "cpp") && /gets\s*\(/.test(code)) {
+        hints.push("Safety Warning: Replace unsafe `gets()` with `fgets()` to avoid buffer overflow.");
+      }
+      if (language === "python" && /def\s+\w+\([^)]*=\s*(\[\]|\{\})/.test(code)) {
+        hints.push("Python Pitfall: Mutable default argument (`[]` or `{}`) is shared across function calls; default to `None`.");
+      }
+      const openBraces = (code.match(/\{/g) || []).length, closeBraces = (code.match(/\}/g) || []).length;
+      if (openBraces !== closeBraces && language !== "python") {
+        hints.push(`Syntax Check: Mismatched curly braces (${openBraces} '{' vs ${closeBraces} '}').`);
+      }
+      const complexityGuess = recursion
+        ? "Recursive calls detected — check recurrence depth for Time O(b^d) / O(n) & Stack Space O(d)."
+        : loops >= 2
+        ? `Multiple loops (${loops}) detected — inspect nesting depth: nested loops are typically O(n²), sequential loops remain O(n).`
+        : loops === 1
+        ? "Single loop detected — typically O(n) linear time and O(1) auxiliary space."
+        : "Constant-time statements detected — O(1) unless calling helper library sorts/allocations.";
+
+      const fallbackReply = [
+        `### TraceLab Studio Code Analysis (${language.toUpperCase()})`,
+        `**Lines:** ${lines.length} · **Loops:** ${loops} · **Recursion:** ${recursion ? "Yes" : "No"}`,
+        `**Estimated Complexity:** ${complexityGuess}`,
+        hints.length ? `**Diagnostics:**\n${hints.join("\n")}` : "**Diagnostics:** No obvious static syntax or memory red flags detected.",
+        "**Next Step:** Run test inputs via the ▶ Run button or set a Gemini API key for generative tutoring.",
+      ].join("\n\n");
+
+      return json({ reply: fallbackReply, provider: "tracelab-built-in-analyzer" }, 200, request);
+    } catch (err) {
+      return json({ error: err.message || "ai_assist_failed" }, 400, request);
+    }
+  }
+
+  // ── Daily Check-In Points ──────────────────────────────────────────
+  if (path === "/v1/checkin") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+    if (request.method === "GET") {
+      const history = await env.DB.prepare(
+        "SELECT checkin_date, points_awarded, streak_day FROM daily_checkins WHERE user_id = ? ORDER BY checkin_date DESC LIMIT 14"
+      )
+        .bind(user.id)
+        .all();
+      const checkedToday = (history.results || []).some((r) => r.checkin_date === today);
+      return json(
+        {
+          today,
+          checkedToday,
+          streakDays: profile.streakDays,
+          points: profile.points,
+          history: history.results || [],
+        },
+        200,
+        request
+      );
+    }
+
+    if (request.method === "POST") {
+      const existing = await env.DB.prepare("SELECT * FROM daily_checkins WHERE user_id = ? AND checkin_date = ?")
+        .bind(user.id, today)
+        .first();
+      if (existing) {
+        return json({ ok: true, alreadyCheckedIn: true, points: profile.points, streakDays: profile.streakDays }, 200, request);
+      }
+      const nextStreak = profile.lastCheckinDate === yesterday ? profile.streakDays + 1 : 1;
+      const bonus = Math.min(50, 15 + (nextStreak - 1) * 5);
+      const newPoints = profile.points + bonus;
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "INSERT INTO daily_checkins (user_id, checkin_date, points_awarded, streak_day, created_at) VALUES (?, ?, ?, ?, ?)"
+      )
+        .bind(user.id, today, bonus, nextStreak, now)
+        .run();
+      await env.DB.prepare(
+        "UPDATE user_profiles SET points = ?, streak_days = ?, last_checkin_date = ?, updated_at = ? WHERE user_id = ?"
+      )
+        .bind(newPoints, nextStreak, today, now, user.id)
+        .run();
+      return json({ ok: true, pointsEarned: bonus, points: newPoints, streakDays: nextStreak, today }, 201, request);
+    }
+    return json({ error: "method_not_allowed" }, 405, request);
+  }
+
+  // ── Daily Problem Algorithm ────────────────────────────────────────
+  if (path === "/v1/daily-problem") {
+    const today = new Date().toISOString().slice(0, 10);
+    const user = await identity(request);
+    const row =
+      (await env.DB.prepare("SELECT * FROM daily_problems WHERE active_date = ?").bind(today).first()) ||
+      (await env.DB.prepare("SELECT * FROM daily_problems ORDER BY active_date DESC LIMIT 1").first());
+    let solved = false;
+    if (user && row) {
+      const sub = await env.DB.prepare("SELECT 1 FROM daily_problem_submissions WHERE user_id = ? AND problem_id = ?")
+        .bind(user.id, row.id)
+        .first();
+      solved = !!sub;
+    }
+    return json({ problem: row || null, solved, today }, 200, request);
+  }
+
+  if (request.method === "POST" && path === "/v1/daily-problem/submit") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    const body = await readBody(request);
+    const problemId = String(body.problemId || "").trim();
+    const language = String(body.language || "cpp").slice(0, 30);
+    if (!problemId) return json({ error: "missing_problem_id" }, 400, request);
+    const existing = await env.DB.prepare("SELECT 1 FROM daily_problem_submissions WHERE user_id = ? AND problem_id = ?")
+      .bind(user.id, problemId)
+      .first();
+    if (existing) return json({ ok: true, alreadySolved: true, points: profile.points }, 200, request);
+    const reward = 30;
+    const now = new Date().toISOString();
+    const newPoints = profile.points + reward;
+    await env.DB.prepare(
+      "INSERT INTO daily_problem_submissions (user_id, problem_id, language, status, points_awarded, submitted_at) VALUES (?, ?, ?, 'solved', ?, ?)"
+    )
+      .bind(user.id, problemId, language, reward, now)
+      .run();
+    await env.DB.prepare("UPDATE user_profiles SET points = ?, updated_at = ? WHERE user_id = ?")
+      .bind(newPoints, now, user.id)
+      .run();
+    return json({ ok: true, pointsEarned: reward, points: newPoints }, 201, request);
+  }
+
+  // ── Daily Gems ─────────────────────────────────────────────────────
+  if (path === "/v1/daily-gem") {
+    const today = new Date().toISOString().slice(0, 10);
+    const user = await identity(request);
+    const row =
+      (await env.DB.prepare("SELECT * FROM daily_gems WHERE active_date = ?").bind(today).first()) ||
+      (await env.DB.prepare("SELECT * FROM daily_gems ORDER BY active_date DESC LIMIT 1").first());
+    let claimed = false;
+    let totalClaims = 0;
+    if (user) {
+      const cnt = await env.DB.prepare("SELECT COUNT(*) AS c FROM gem_claims WHERE user_id = ?").bind(user.id).first();
+      totalClaims = Number(cnt?.c || 0);
+      if (row) {
+        const c = await env.DB.prepare("SELECT 1 FROM gem_claims WHERE user_id = ? AND gem_id = ?")
+          .bind(user.id, row.id)
+          .first();
+        claimed = !!c;
+      }
+    }
+    return json({ gem: row || null, claimed, totalClaims, today }, 200, request);
+  }
+
+  if (request.method === "POST" && path === "/v1/daily-gem/claim") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    const body = await readBody(request);
+    const gemId = String(body.gemId || "").trim();
+    if (!gemId) return json({ error: "missing_gem_id" }, 400, request);
+    const existing = await env.DB.prepare("SELECT 1 FROM gem_claims WHERE user_id = ? AND gem_id = ?")
+      .bind(user.id, gemId)
+      .first();
+    if (existing) return json({ ok: true, alreadyClaimed: true, points: profile.points }, 200, request);
+    const reward = 15;
+    const now = new Date().toISOString();
+    const newPoints = profile.points + reward;
+    await env.DB.prepare("INSERT INTO gem_claims (user_id, gem_id, claimed_at) VALUES (?, ?, ?)").bind(user.id, gemId, now).run();
+    await env.DB.prepare("UPDATE user_profiles SET points = ?, updated_at = ? WHERE user_id = ?")
+      .bind(newPoints, now, user.id)
+      .run();
+    return json({ ok: true, pointsEarned: reward, points: newPoints }, 201, request);
+  }
+
+  // ── Premium Prompts, Templates & ChatGPT Codes Vault ───────────────
+  if (request.method === "GET" && path === "/v1/prompts") {
+    const rows = await env.DB.prepare("SELECT * FROM prompt_templates ORDER BY is_featured DESC, created_at DESC LIMIT 100").all();
+    return json({ prompts: rows.results || [] }, 200, request);
+  }
+
+  return json({ error: "not_found" }, 404, request);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/") || url.pathname === "/health" || url.pathname.startsWith("/v1/")) {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: corsHeaders(request) });
+      }
+      return handleApi(request, env, url);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
