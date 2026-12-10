@@ -1,44 +1,706 @@
-(function(){
- const nav=document.getElementById("tracelab-mobile-app-nav"),backdrop=document.getElementById("tracelab-mobile-map-backdrop"),sidebar=document.getElementById("courseMapSidebar");
- if(!nav||!sidebar||!backdrop)return;
- const mobile=()=>window.matchMedia("(max-width:600px)").matches;
- const setActive=action=>nav.querySelectorAll("button").forEach(x=>x.classList.toggle("is-active",x.dataset.mobileAction===action));
- const closeMap=()=>{
+(function () {
+ "use strict";
+
+ const api = window.__tracelabAppApi;
+ if (!api) return;
+
+ const nav = document.getElementById("tracelab-mobile-app-nav");
+ const backBtn = document.getElementById("tlMobileBackBtn");
+ const brandIcon = document.getElementById("tlMobileBrandIcon");
+ const titleEl = document.getElementById("tlMobileTitle");
+ const subEl = document.getElementById("tlMobileSub");
+ const timerPill = document.getElementById("tlMobileTimerPill");
+ const themeBtn = document.getElementById("tlMobileThemeBtn");
+ if (!nav) return;
+
+ const SUBJECT_META = {
+  CSE205: { tag: "DSA", full: "Data Structures & Algorithms" },
+  CSE202: { tag: "C++ OOP", full: "Object Oriented Programming" },
+  CSE310: { tag: "Java", full: "Programming in Java" },
+  CSE326: { tag: "Web & JS", full: "Internet Programming" },
+  INT108: { tag: "Python", full: "Python Programming" },
+  INT306: { tag: "DBMS", full: "Database Management Systems" },
+  CSE101: { tag: "C Prog", full: "Computer Programming" },
+ };
+
+ const VIZ_KEYWORDS = /sort|search|array|bubble|insertion|selection|merge|quick|heap|stack|queue|deque|linked|list|tree|bst|inorder|preorder|postorder|bfs|dfs|dijkstra|bellman|floyd|hash|probing|recursion|hanoi|pointer|loop|sql|join|normalization|er|flexbox|grid|dom|class|inheritance|polymorphism/i;
+
+ const state = {
+  tab: "home",        // "home" | "courses" | "studio" | "notes"
+  inLesson: false,
+  returnTab: "courses",
+  studioMode: "visualizer", // "visualizer" | "flow" | "labs"
+  noteCode: api.getActiveCode() || "ALL",
+  courseSearch: "",
+  searchScope: "course", // "course" | "all"
+  expandedUnits: new Set([0]),
+  studioFilter: "",
+ };
+
+ const esc = api.escapeHtml;
+
+ function syncThemeButton() {
+  if (!themeBtn) return;
+  const dark = document.body.dataset.theme === "dark";
+  themeBtn.textContent = dark ? "☀" : "☾";
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+ }
+
+ function syncTimerPill() {
+  if (!timerPill || !api.focus) return;
+  const f = api.focus.getState();
+  const isDirty = f.running || f.seconds !== f.preset * 60;
+  timerPill.hidden = !isDirty && state.tab === "notes" && !state.inLesson;
+  if (!isDirty && !(state.inLesson || state.tab !== "notes")) {
+   timerPill.hidden = true;
+  } else if (isDirty) {
+   timerPill.hidden = false;
+  } else {
+   timerPill.hidden = true;
+  }
+  timerPill.classList.toggle("is-running", f.running);
+  timerPill.textContent = (f.running ? "⏱ " : "⏸ ") + api.fmtTimer(f.seconds);
+ }
+
+ function syncDockAndBody() {
+  document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
-  backdrop.setAttribute("aria-hidden","true");
-  if(mobile()){sidebar.inert=true;sidebar.setAttribute("aria-hidden","true");}
-  else{sidebar.inert=false;sidebar.setAttribute("aria-hidden","false");}
- };
- const openMap=()=>{
-  if(typeof window.__tracelabPrepareTopics==="function")window.__tracelabPrepareTopics();
-  sidebar.hidden=false;
-  sidebar.inert=false;
-  sidebar.setAttribute("aria-hidden","false");
-  document.body.classList.add("mobile-map-open");
-  backdrop.setAttribute("aria-hidden","false");
- };
- nav.addEventListener("click",e=>{
-  const b=e.target.closest("[data-mobile-action]");if(!b)return;
-  const action=b.dataset.mobileAction;
-  if(action==="topics"){
-   if(document.body.classList.contains("mobile-map-open")){closeMap();}
-   else{openMap();setActive("topics");}
+  nav.querySelectorAll("[data-tab]").forEach((btn) => {
+   btn.classList.toggle("is-active", !state.inLesson && btn.dataset.tab === state.tab);
+  });
+  syncThemeButton();
+  syncTimerPill();
+ }
+
+ function setTopbar(title, sub, showBack) {
+  if (titleEl) titleEl.textContent = title;
+  if (subEl) subEl.textContent = sub;
+  if (backBtn) backBtn.hidden = !showBack;
+  if (brandIcon) brandIcon.hidden = !!showBack;
+ }
+
+ function syncLessonTopbar() {
+  const cur = api.getCur();
+  const code = api.getActiveCode();
+  const unitIdx = cur && Number.isInteger(cur.i) ? cur.i + 1 : 1;
+  setTopbar(
+   cur ? cur.name : "Lesson",
+   code + " · Unit " + unitIdx + " · " + (SUBJECT_META[code]?.tag || ""),
+   true
+  );
+  syncTimerPill();
+ }
+
+ function openLessonFrom(sourceTab, code, i, j, targetTab) {
+  state.returnTab = sourceTab || state.tab || "courses";
+  state.inLesson = true;
+  api.openLesson(code, i, j, targetTab || "Learn");
+  syncDockAndBody();
+  syncLessonTopbar();
+ }
+
+ function exitLessonTo(targetTab) {
+  state.inLesson = false;
+  const dest = targetTab || state.returnTab || "home";
+  renderScreen(dest);
+ }
+
+ function renderHome() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  api.enterShellMode("home");
+  setTopbar("TraceLab", "7 CSE Subjects · Offline Studio", false);
+
+  const resume = api.getResumeTarget();
+  const activeCode = api.getActiveCode();
+  const activeProg = api.savedProgressFor(activeCode, api.getUnits());
+
+  const resumeCode = resume ? resume.code : activeCode;
+  const resumeI = resume ? resume.i : 0;
+  const resumeJ = resume ? resume.j : 0;
+  const resumeTitle = resume ? resume.name : "Basic concepts and notations";
+  const resumeUnit = "Unit " + (resumeI + 1);
+
+  const pins = api.getBookmarks() || [];
+  const pinsHtml = pins.length
+   ? pins
+      .map(
+       (p, idx) =>
+        `<button type="button" class="m-pin-chip" data-pin-idx="${idx}"><span>★ ${esc(p.code)}</span><b>${esc(p.name)}</b></button>`
+      )
+      .join("")
+   : `<div class="m-empty-inline">Pin any lesson with <b>☆ Pin</b> inside the lesson screen to keep tough exam topics one tap away.</div>`;
+
+  let allDone = 0;
+  let allTotal = 0;
+  const courseTiles = api.catalog
+   .map(([sc, st, getU]) => {
+    const uList = getU();
+    const prog = api.savedProgressFor(sc, uList);
+    allDone += prog.count;
+    allTotal += prog.total;
+    const isCurrent = sc === activeCode;
+    return `
+     <button type="button" class="tl-subject-card ${isCurrent ? "is-current" : ""}" data-home-course="${sc}">
+      <div class="tl-subject-card-top">
+       <strong>${esc(sc)}</strong>
+       <span>${prog.pct}%</span>
+      </div>
+      <b>${esc(st)}</b>
+      <small>${uList.length} units · ${prog.count}/${prog.total} topics</small>
+     </button>`;
+   })
+   .join("");
+
+  const f = api.focus.getState();
+
+  host.innerHTML = `
+   <section class="m-screen m-home-screen">
+    <div class="tl-home-hero m-continue-hero">
+     <div class="m-continue-top">
+      <span class="tl-course-code">${esc(resumeCode)} · ${esc(resumeUnit)}</span>
+      <span class="m-hero-stat">${allDone}/${allTotal} mastered</span>
+     </div>
+     <h1>${esc(resumeTitle)}</h1>
+     <p>${esc(SUBJECT_META[resumeCode]?.full || resumeCode)} — pick up right where you left off or switch into the visualizer.</p>
+     <div class="tl-home-actions">
+      <button type="button" class="tl-start-btn" id="mContinueBtn">Continue Lesson →</button>
+      <button type="button" class="tl-secondary-btn" id="mContinueVizBtn">Visualize</button>
+      <button type="button" class="tl-secondary-btn" id="mHomeStudioBtn">✦ Studio</button>
+     </div>
+     <div class="m-hero-bar">
+      <div class="m-hero-bar-labels">
+       <span>${esc(activeCode)} Progress</span>
+       <b>${activeProg.pct}% (${activeProg.count}/${activeProg.total})</b>
+      </div>
+      <div class="m-progress-track"><i style="width:${activeProg.pct}%"></i></div>
+     </div>
+    </div>
+
+    <div class="m-quick-stats">
+     <button type="button" class="m-stat-btn" id="mQuickExplore">
+      <strong>7</strong>
+      <span>Courses</span>
+     </button>
+     <button type="button" class="m-stat-btn" id="mQuickFlow">
+      <strong>471</strong>
+      <span>Concept Flows</span>
+     </button>
+     <button type="button" class="m-stat-btn" id="mQuickFocus">
+      <strong>${f.running ? api.fmtTimer(f.seconds) : f.preset + "m"}</strong>
+      <span>${f.running ? "Timer Live" : "Focus Timer"}</span>
+     </button>
+    </div>
+
+    <div class="m-section-card">
+     <div class="m-section-head">
+      <div>
+       <span class="m-kicker">SAVED FOR EXAM PREP</span>
+       <h2>Pinned topics (${pins.length})</h2>
+      </div>
+      ${pins.length ? '<button type="button" class="m-text-btn" id="mClearPins">Clear</button>' : ""}
+     </div>
+     <div class="m-pins-row">${pinsHtml}</div>
+    </div>
+
+    <div class="m-section-head m-grid-head">
+     <div>
+      <span class="m-kicker">ALL COURSES · TAP TO EXPLORE TOPICS</span>
+      <h2>Choose your subject</h2>
+     </div>
+    </div>
+    <div class="tl-subject-grid">${courseTiles}</div>
+   </section>
+  `;
+
+  host.querySelector("#mContinueBtn")?.addEventListener("click", () => {
+   openLessonFrom("home", resumeCode, resumeI, resumeJ, "Learn");
+  });
+  host.querySelector("#mContinueVizBtn")?.addEventListener("click", () => {
+   openLessonFrom("home", resumeCode, resumeI, resumeJ, "Visualize");
+  });
+  host.querySelector("#mHomeStudioBtn")?.addEventListener("click", () => {
+   state.studioMode = "flow";
+   renderScreen("studio");
+  });
+  host.querySelector("#mQuickExplore")?.addEventListener("click", () => renderScreen("courses"));
+  host.querySelector("#mQuickFlow")?.addEventListener("click", () => {
+   state.studioMode = "flow";
+   renderScreen("studio");
+  });
+  host.querySelector("#mQuickFocus")?.addEventListener("click", () => renderScreen("notes"));
+  host.querySelector("#mClearPins")?.addEventListener("click", () => {
+   api.saveBookmarks([]);
+   renderHome();
+  });
+  host.querySelectorAll("[data-pin-idx]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    const p = pins[Number(btn.dataset.pinIdx)];
+    if (p) openLessonFrom("home", p.code, p.i, p.j, "Learn");
+   });
+  });
+  host.querySelectorAll("[data-home-course]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    const code = btn.dataset.homeCourse;
+    api.switchCourseOnly(code);
+    state.expandedUnits = new Set([0]);
+    state.courseSearch = "";
+    renderScreen("courses");
+   });
+  });
+ }
+
+ function renderCourses() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  api.enterShellMode("courses");
+
+  const activeCode = api.getActiveCode();
+  const activeTitle = api.getActiveTitle();
+  setTopbar(activeCode + " · Topics", activeTitle, false);
+
+  const coursePills = api.catalog
+   .map(([sc]) => {
+    const active = sc === activeCode;
+    return `<button type="button" class="m-course-pill ${active ? "is-active" : ""}" data-pick-course="${sc}"><b>${sc}</b><span>${esc(SUBJECT_META[sc]?.tag || "")}</span></button>`;
+   })
+   .join("");
+
+  const units = api.getUnits();
+  const doneSet = api.getDoneSet();
+  const cur = api.getCur();
+  const prog = api.savedProgressFor(activeCode, units);
+  const q = state.courseSearch.trim().toLowerCase();
+
+  let listMarkup = "";
+  if (q && state.searchScope === "all") {
+   const hits = api
+    .allTopicIndex()
+    .filter((item) => item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q) || item.subject.toLowerCase().includes(q))
+    .slice(0, 40);
+   listMarkup = hits.length
+    ? `<div class="m-search-hits">${hits
+       .map(
+        (h) => `
+       <button type="button" class="m-topic-row" data-hit-code="${esc(h.code)}" data-hit-i="${h.i}" data-hit-j="${h.j}">
+        <span class="m-row-badge">${esc(h.code)}</span>
+        <div class="m-row-copy">
+         <b>${esc(h.name)}</b>
+         <small>Unit ${h.i + 1} · ${esc(h.subject)}</small>
+        </div>
+        <span class="m-row-arrow">→</span>
+       </button>`
+       )
+       .join("")}</div>`
+    : `<div class="m-empty-card">No matching topics across all 7 courses for "<b>${esc(state.courseSearch)}</b>".</div>`;
+  } else {
+   const unitCards = units
+    .map((u, ui) => {
+     const items = u[1]
+      .map((tName, tj) => ({ name: tName, j: tj }))
+      .filter((t) => !q || t.name.toLowerCase().includes(q));
+     if (!items.length) return "";
+     const uDoneCount = u[1].filter((_, tj) => doneSet.has(ui + "-" + tj)).length;
+     const isOpen = !!q || state.expandedUnits.has(ui);
+     const rows = isOpen
+      ? items
+         .map((item) => {
+          const isDone = doneSet.has(ui + "-" + item.j);
+          const isCur = cur && cur.i === ui && cur.j === item.j;
+          const idxLabel = String(item.j + 1).padStart(2, "0");
+          return `
+           <button type="button" class="m-topic-row ${isCur ? "is-current" : ""} ${isDone ? "is-done" : ""}" data-open-i="${ui}" data-open-j="${item.j}">
+            <span class="m-row-num">${isDone ? "✓" : idxLabel}</span>
+            <div class="m-row-copy">
+             <b>${esc(item.name)}</b>
+             <small>${isDone ? "Completed" : isCur ? "Active topic" : "Tap to open lesson"}</small>
+            </div>
+            <span class="m-row-arrow">→</span>
+           </button>`;
+         })
+         .join("")
+      : "";
+     return `
+      <div class="m-unit-card ${isOpen ? "is-open" : ""}">
+       <button type="button" class="m-unit-header" data-toggle-unit="${ui}" aria-expanded="${isOpen}">
+        <div class="m-unit-meta">
+         <span class="m-unit-tag">UNIT ${ui + 1}</span>
+         <h3>${esc(u[0].replace(/^Unit\s+[IVX]+\s*·\s*/i, ""))}</h3>
+         <small>${uDoneCount}/${u[1].length} completed</small>
+        </div>
+        <span class="m-unit-chevron">${isOpen ? "⌃" : "⌄"}</span>
+       </button>
+       ${isOpen ? `<div class="m-unit-list">${rows}</div>` : ""}
+      </div>`;
+    })
+    .filter(Boolean)
+    .join("");
+   listMarkup = unitCards || `<div class="m-empty-card">No topics match "<b>${esc(state.courseSearch)}</b>" in ${esc(activeCode)}. Try switching scope to <b>All 7</b>.</div>`;
+  }
+
+  host.innerHTML = `
+   <section class="m-screen m-courses-screen">
+    <div class="m-course-pills">${coursePills}</div>
+
+    <div class="m-courses-toolbar">
+     <div class="m-search-box">
+      <span class="m-search-glyph" aria-hidden="true">⌕</span>
+      <input type="search" id="mCoursesSearchInput" placeholder="Search ${esc(activeCode)} topics…" value="${esc(state.courseSearch)}">
+      ${state.courseSearch ? '<button type="button" id="mCoursesSearchClear" class="m-search-clear" aria-label="Clear">✕</button>' : ""}
+     </div>
+     <div class="m-scope-toggle" role="group" aria-label="Search scope">
+      <button type="button" class="${state.searchScope === "course" ? "is-active" : ""}" data-scope="course">${esc(activeCode)}</button>
+      <button type="button" class="${state.searchScope === "all" ? "is-active" : ""}" data-scope="all">All 7</button>
+     </div>
+    </div>
+
+    <div class="m-course-summary-bar">
+     <div>
+      <strong>${esc(activeTitle)}</strong>
+      <small>${prog.count} of ${prog.total} topics mastered · ${units.length} syllabus units</small>
+     </div>
+     <span class="m-pct-badge">${prog.pct}%</span>
+    </div>
+
+    <div class="m-units-stack">${listMarkup}</div>
+   </section>
+  `;
+
+  host.querySelectorAll("[data-pick-course]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    api.switchCourseOnly(btn.dataset.pickCourse);
+    state.expandedUnits = new Set([0]);
+    renderCourses();
+   });
+  });
+
+  const inp = host.querySelector("#mCoursesSearchInput");
+  if (inp) {
+   inp.addEventListener("input", () => {
+    const pos = inp.selectionStart;
+    state.courseSearch = inp.value;
+    renderCourses();
+    const nextInp = document.getElementById("mCoursesSearchInput");
+    if (nextInp) {
+     nextInp.focus();
+     if (typeof pos === "number") nextInp.setSelectionRange(pos, pos);
+    }
+   });
+  }
+  host.querySelector("#mCoursesSearchClear")?.addEventListener("click", () => {
+   state.courseSearch = "";
+   renderCourses();
+  });
+  host.querySelectorAll("[data-scope]").forEach((b) => {
+   b.addEventListener("click", () => {
+    state.searchScope = b.dataset.scope;
+    renderCourses();
+   });
+  });
+  host.querySelectorAll("[data-toggle-unit]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    const ui = Number(btn.dataset.toggleUnit);
+    if (state.expandedUnits.has(ui)) state.expandedUnits.delete(ui);
+    else state.expandedUnits.add(ui);
+    renderCourses();
+   });
+  });
+  host.querySelectorAll("[data-open-i]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    openLessonFrom("courses", activeCode, Number(btn.dataset.openI), Number(btn.dataset.openJ), "Learn");
+   });
+  });
+  host.querySelectorAll("[data-hit-code]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    openLessonFrom("courses", btn.dataset.hitCode, Number(btn.dataset.hitI), Number(btn.dataset.hitJ), "Learn");
+   });
+  });
+ }
+
+ function renderStudio() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  const activeCode = api.getActiveCode();
+  const modeLabel =
+   state.studioMode === "flow" ? "Concept Flow" : state.studioMode === "labs" ? "Lab Practicals" : "Visualizer Lab";
+  setTopbar("Studio · " + modeLabel, activeCode + " · Interactive Tools", false);
+
+  const tabsHtml = `
+   <div class="m-studio-switcher" role="tablist">
+    <button type="button" class="${state.studioMode === "visualizer" ? "is-active" : ""}" data-studio-mode="visualizer">Visualizer</button>
+    <button type="button" class="${state.studioMode === "flow" ? "is-active" : ""}" data-studio-mode="flow">Concept Flow</button>
+    <button type="button" class="${state.studioMode === "labs" ? "is-active" : ""}" data-studio-mode="labs">Labs</button>
+   </div>
+  `;
+
+  if (state.studioMode === "flow") {
+   api.openFlowInContent();
+   const switcherWrap = document.createElement("div");
+   switcherWrap.className = "m-studio-flow-bar";
+   switcherWrap.innerHTML = tabsHtml;
+   host.prepend(switcherWrap);
+   wireStudioModeButtons(switcherWrap);
    return;
   }
-  closeMap();
-  setActive(action);
-  if(action==="learn"){if(typeof window.__tracelabOpenLearn==="function")window.__tracelabOpenLearn();else window.scrollTo({top:0,behavior:"smooth"});return;}
-  if(action==="flow"){if(typeof window.__tracelabOpenFlow==="function")window.__tracelabOpenFlow();else document.getElementById("walkthroughBtn")?.click();return;}
-  if(action==="labs"){if(typeof window.__tracelabOpenLabs==="function")window.__tracelabOpenLabs();else document.getElementById("labs")?.click();return;}
-  if(action==="notes"){if(typeof window.__tracelabOpenNotes==="function")window.__tracelabOpenNotes();}
+
+  if (state.studioMode === "labs") {
+   api.enterShellMode("studio");
+   host.innerHTML = `<section class="m-screen">${tabsHtml}<div id="mStudioLabsBody"></div></section>`;
+   wireStudioModeButtons(host);
+   const labsBody = host.querySelector("#mStudioLabsBody");
+   api.renderLabsInto(labsBody);
+   return;
+  }
+
+  // Visualizer Launcher Mode
+  api.enterShellMode("studio");
+  const cur = api.getCur();
+  const q = state.studioFilter.trim().toLowerCase();
+  const allVizTopics = api
+   .allTopicIndex()
+   .filter((item) => VIZ_KEYWORDS.test(item.name))
+   .filter((item) => !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q))
+   .slice(0, 24);
+
+  host.innerHTML = `
+   <section class="m-screen m-studio-screen">
+    ${tabsHtml}
+    <div class="tl-home-hero m-studio-hero">
+     <span class="tl-course-code">INTERACTIVE VISUALIZER ENGINE</span>
+     <h1>Run algorithms step by step</h1>
+     <p>Launch live memory traces, sorting bars, trees, linked lists, SQL tables, or flexbox stages with custom inputs.</p>
+     <div class="tl-home-actions">
+      <button type="button" class="tl-start-btn" id="mLaunchCurViz">Open ${esc(cur ? cur.name : "Visualizer")} →</button>
+     </div>
+    </div>
+
+    <div class="m-search-box">
+     <span class="m-search-glyph" aria-hidden="true">⌕</span>
+     <input type="search" id="mStudioVizFilter" placeholder="Filter visualizers (Sorting, BST, Dijkstra, SQL…)" value="${esc(state.studioFilter)}">
+    </div>
+
+    <div class="m-viz-grid">
+     ${allVizTopics
+      .map(
+       (t) => `
+      <button type="button" class="m-viz-card" data-viz-code="${esc(t.code)}" data-viz-i="${t.i}" data-viz-j="${t.j}">
+       <span>${esc(t.code)}</span>
+       <b>${esc(t.name)}</b>
+       <small>Unit ${t.i + 1} · Open Visualizer →</small>
+      </button>`
+      )
+      .join("")}
+    </div>
+   </section>
+  `;
+
+  wireStudioModeButtons(host);
+  host.querySelector("#mLaunchCurViz")?.addEventListener("click", () => {
+   openLessonFrom("studio", activeCode, cur ? cur.i : 0, cur ? cur.j : 0, "Visualize");
+  });
+  const vf = host.querySelector("#mStudioVizFilter");
+  if (vf) {
+   vf.addEventListener("input", () => {
+    const pos = vf.selectionStart;
+    state.studioFilter = vf.value;
+    renderStudio();
+    const nvf = document.getElementById("mStudioVizFilter");
+    if (nvf) {
+     nvf.focus();
+     if (typeof pos === "number") nvf.setSelectionRange(pos, pos);
+    }
+   });
+  }
+  host.querySelectorAll("[data-viz-code]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    openLessonFrom("studio", btn.dataset.vizCode, Number(btn.dataset.vizI), Number(btn.dataset.vizJ), "Visualize");
+   });
+  });
+ }
+
+ function wireStudioModeButtons(root) {
+  root.querySelectorAll("[data-studio-mode]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    state.studioMode = btn.dataset.studioMode;
+    renderStudio();
+   });
+  });
+ }
+
+ function renderNotes() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  api.enterShellMode("notes");
+  setTopbar("Notes & Focus", "Pomodoro Study Timer & Syllabus PDFs", false);
+
+  const curNote = state.noteCode && api.NOTES_FILES[state.noteCode] ? state.noteCode : "ALL";
+  const labels = [
+   ["ALL", "Library"],
+   ["CSE205", "CSE205"],
+   ["CSE202", "CSE202"],
+   ["CSE310", "CSE310"],
+   ["CSE326", "CSE326"],
+   ["INT108", "INT108"],
+   ["INT306", "INT306"],
+   ["CSE101", "CSE101"],
+  ];
+  const pills = labels
+   .map(([k, lbl]) => `<button type="button" class="tl-notes-pill ${k === curNote ? "is-active" : ""}" data-m-note="${k}">${lbl}</button>`)
+   .join("");
+
+  const f = api.focus.getState();
+
+  host.innerHTML = `
+   <section class="m-screen m-notes-screen">
+    <div class="tl-dash-panel tl-focus-card" id="tlFocusCard">
+     <div class="tl-focus-progress" aria-hidden="true"><i id="tlFocusBar" style="width:0%"></i></div>
+     <div class="tl-focus-head">
+      <span class="tl-focus-kicker"><i class="tl-focus-dot" aria-hidden="true"></i>STUDY FOCUS TIMER</span>
+      <span class="tl-focus-badge" id="tlFocusModeLabel">${f.preset}m Deep Focus</span>
+     </div>
+     <div class="tl-focus-center">
+      <span class="tl-timer-display" id="tlTimerDisplay">${api.fmtTimer(f.seconds)}</span>
+      <small>Stays pinned in top bar while studying lessons</small>
+     </div>
+     <div class="tl-focus-console">
+      <div class="tl-focus-presets" role="group" aria-label="Timer preset">
+       <button type="button" class="${f.preset === 25 ? "is-active" : ""}" data-m-preset="25">25m</button>
+       <button type="button" class="${f.preset === 15 ? "is-active" : ""}" data-m-preset="15">15m</button>
+       <button type="button" class="${f.preset === 5 ? "is-active" : ""}" data-m-preset="5">5m</button>
+      </div>
+      <div class="tl-focus-actions">
+       <button type="button" class="tl-focus-start" id="mFocusToggle">${f.running ? "Pause" : "Start"}</button>
+       <button type="button" class="tl-focus-reset" id="mFocusReset" aria-label="Reset timer">↻</button>
+      </div>
+     </div>
+    </div>
+
+    <div class="tl-notes-bar">
+     <div class="tl-notes-left">
+      <span class="wt-eyebrow">OFFLINE STUDY NOTES · PDF READY</span>
+      <div class="tl-notes-pills">${pills}</div>
+     </div>
+     <div class="tl-notes-actions">
+      <button type="button" id="mNotesPrintBtn">🖨 Print / Save PDF</button>
+     </div>
+    </div>
+
+    <iframe id="tlNotesFrame" class="tl-notes-frame" src="${api.NOTES_FILES[curNote]}" title="TraceLab Study Notes"></iframe>
+   </section>
+  `;
+
+  host.querySelectorAll("[data-m-preset]").forEach((b) => {
+   b.addEventListener("click", () => {
+    api.focus.setPreset(Number(b.dataset.mPreset));
+    renderNotes();
+   });
+  });
+  host.querySelector("#mFocusToggle")?.addEventListener("click", () => {
+   if (api.focus.getState().running) api.focus.pause();
+   else api.focus.start();
+   renderNotes();
+  });
+  host.querySelector("#mFocusReset")?.addEventListener("click", () => {
+   api.focus.reset();
+   renderNotes();
+  });
+  host.querySelectorAll("[data-m-note]").forEach((btn) => {
+   btn.addEventListener("click", () => {
+    const k = btn.dataset.mNote;
+    if (!api.NOTES_FILES[k]) return;
+    state.noteCode = k;
+    host.querySelectorAll("[data-m-note]").forEach((x) => x.classList.toggle("is-active", x === btn));
+    const frame = document.getElementById("tlNotesFrame");
+    if (frame) frame.src = api.NOTES_FILES[k];
+   });
+  });
+  host.querySelector("#mNotesPrintBtn")?.addEventListener("click", () => {
+   api.printNotesFrame(document.getElementById("tlNotesFrame"));
+  });
+  syncTimerPill();
+ }
+
+ function renderScreen(tabName) {
+  state.tab = tabName || "home";
+  state.inLesson = false;
+  syncDockAndBody();
+  if (state.tab === "home") renderHome();
+  else if (state.tab === "courses") renderCourses();
+  else if (state.tab === "studio") renderStudio();
+  else if (state.tab === "notes") renderNotes();
+  window.scrollTo({ top: 0, behavior: "auto" });
+ }
+
+ // Bottom Navigation Bar clicks
+ nav.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-tab]");
+  if (!btn) return;
+  renderScreen(btn.dataset.tab);
  });
- backdrop.addEventListener("click",closeMap);
- sidebar.addEventListener("click",e=>{
-  if(e.target.closest("button.topic")&&mobile()&&document.body.classList.contains("mobile-map-open")){
-   closeMap();
-   setActive("learn");
+
+ // Minimal App Bar Back Button
+ if (backBtn) {
+  backBtn.addEventListener("click", () => exitLessonTo(state.returnTab));
+ }
+
+ // Minimal App Bar Theme Toggle
+ if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+   document.getElementById("theme")?.click();
+   setTimeout(syncThemeButton, 16);
+  });
+ }
+
+ // Minimal App Bar Live Focus Timer Pill
+ if (timerPill) {
+  timerPill.addEventListener("click", () => {
+   if (api.focus.getState().running) api.focus.pause();
+   else api.focus.start();
+   syncTimerPill();
+  });
+ }
+
+ // Sync Lesson Topbar when stepping Prev/Next inside a lesson
+ document.addEventListener("click", (e) => {
+  if (e.target.closest("#prevTopicBtn") || e.target.closest("#nextTopicBtn")) {
+   setTimeout(() => {
+    if (state.inLesson) syncLessonTopbar();
+   }, 0);
   }
  });
- document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMap();});
- window.addEventListener("resize",()=>{if(!mobile())closeMap();});
+
+ window.addEventListener("tracelab:lesson-opened", () => {
+  state.inLesson = true;
+  syncDockAndBody();
+  syncLessonTopbar();
+ });
+
+ // Keep top timer pill updated every second when running
+ setInterval(() => {
+  syncTimerPill();
+ }, 1000);
+
+ // Android hardware Back key handler called from MainActivity.kt
+ window.__tracelabMobileBack = () => {
+  if (state.inLesson) {
+   exitLessonTo(state.returnTab);
+   return true;
+  }
+  if (state.tab !== "home") {
+   renderScreen("home");
+   return true;
+  }
+  return false;
+ };
+
+ window.__tracelabGoHome = () => renderScreen("home");
+
+ // Override desktop-originated jump buttons seamlessly inside Studio/Notes
+ const wtOpenCheck = document.getElementById("content");
+ if (wtOpenCheck) {
+  window.addEventListener("tracelab:app-ready", () => renderScreen("home"), { once: true });
+ }
+
+ // Render immediately since index.html inline script already finished
+ renderScreen("home");
 })();

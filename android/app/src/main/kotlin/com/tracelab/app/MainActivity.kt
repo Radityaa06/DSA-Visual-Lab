@@ -91,12 +91,8 @@ class MainActivity : ComponentActivity() {
             wv.evaluateJavascript(
               """
               (function(){
-                if(document.body.classList.contains('mobile-map-open')){
-                  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
-                  return 'handled';
-                }
-                if(document.body.classList.contains('is-walkthrough-mode') || document.body.classList.contains('is-notes-mode')){
-                  if(typeof window.__tracelabGoHome === 'function'){ window.__tracelabGoHome(); return 'handled'; }
+                if(typeof window.__tracelabMobileBack === 'function'){
+                  return window.__tracelabMobileBack() ? 'handled' : 'exit';
                 }
                 if(!document.getElementById('tlCourseHome') && typeof window.__tracelabGoHome === 'function'){
                   window.__tracelabGoHome();

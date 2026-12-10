@@ -16,7 +16,7 @@
 <script src="js/api-client.js"></script>
 <link rel="stylesheet" href="css/tracelab-ui.css">
 <link rel="stylesheet" href="css/awesome-ui.css">
-</head><body data-theme="light">
+</head><body data-theme="light" class="tl-mobile-shell">
 <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark"){document.documentElement.dataset.theme="dark";document.body.dataset.theme="dark";}}catch(_e){}</script>
 <div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
  <div class="intro-shell">
@@ -48,6 +48,20 @@
 <script src="js/intro-splash.js" defer></script>
 
 <a href="#content" class="skip-link">Skip to study content</a><header class="top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div>
+ <div class="tl-mobile-topbar" id="tlMobileTopbar">
+  <div class="tl-mtop-left">
+   <button type="button" id="tlMobileBackBtn" class="tl-mtop-back" aria-label="Back" hidden>←</button>
+   <img id="tlMobileBrandIcon" class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="34" height="34">
+   <div class="tl-mtop-copy">
+    <strong id="tlMobileTitle">TraceLab</strong>
+    <small id="tlMobileSub">7 CSE Subjects · Offline</small>
+   </div>
+  </div>
+  <div class="tl-mtop-right">
+   <button type="button" id="tlMobileTimerPill" class="tl-mtop-timer" hidden aria-label="Study Focus Timer"></button>
+   <button type="button" id="tlMobileThemeBtn" class="tl-mtop-theme" aria-label="Toggle dark mode">☾</button>
+  </div>
+ </div>
  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="40" height="40"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"></label>
  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
@@ -5263,6 +5277,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   syncHomeButtonState();
   topicRender();
   syncFocusUI();
+  window.dispatchEvent(new CustomEvent("tracelab:lesson-opened",{detail:{code:activeSubjectCode,i,j,tab:targetTab}}));
   window.scrollTo({top:0,behavior:"auto"});
  }
  function openSubjectTopic(code,i,j,targetTab="Learn"){
@@ -5388,6 +5403,73 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  window.__tracelabOpenFlow=()=>{showCourseHome=false;showWalkthrough=true;showNotes=false;document.body.classList.remove("mobile-map-open");syncMainChrome(false);syncHomeButtonState();if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);window.scrollTo({top:0,behavior:"auto"});};
  window.__tracelabOpenNotes=()=>{openNotesView(activeSubjectCode||"ALL");};
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"auto"});};
+ window.__tracelabAppApi={
+  catalog,
+  valid,
+  NOTES_FILES,
+  getActiveCode:()=>activeSubjectCode,
+  getActiveTitle:()=>titleFor(),
+  getUnits:()=>units,
+  getTopics:()=>topics,
+  getCur:()=>cur,
+  getDoneSet:()=>done,
+  getBookmarks:()=>typeof loadBookmarks==="function"?loadBookmarks():[],
+  saveBookmarks:list=>typeof saveBookmarks==="function"?saveBookmarks(list):undefined,
+  getResumeTarget,
+  allTopicIndex,
+  savedProgressFor,
+  escapeHtml,
+  fmtTimer,
+  switchCourseOnly:code=>{
+   if(!valid.includes(code))return;
+   try{localStorage.setItem("tracelab-active-subject",code);}catch(_e){}
+   originalSwitch(code);
+   const lbl=document.getElementById("brandSubjectLabel"),sc=document.getElementById("subjectSwitchCode");
+   if(lbl)lbl.textContent=activeSubjectCode+" · "+titleFor();
+   if(sc)sc.textContent=activeSubjectCode;
+  },
+  openLesson:(code,i,j,targetTab="Learn")=>{
+   openSubjectTopic(code||activeSubjectCode,i,j,targetTab);
+   window.dispatchEvent(new CustomEvent("tracelab:lesson-opened",{detail:{code:activeSubjectCode,i,j,tab:targetTab}}));
+  },
+  renderLabsInto:el=>{
+   stop();showCourseHome=false;showWalkthrough=false;showNotes=false;
+   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
+   syncMainChrome(false);syncHomeButtonState();syncFocusUI();
+   if(el){tab="Visualize";labView(el);}
+  },
+  enterShellMode:mode=>{
+   stop();
+   showCourseHome=false;showWalkthrough=(mode==="flow");showNotes=(mode==="notes");
+   document.body.classList.remove("mobile-map-open");
+   if(mode!=="flow"&&window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
+   syncMainChrome(false);syncHomeButtonState();syncFocusUI();
+  },
+  openFlowInContent:()=>{
+   stop();showCourseHome=false;showWalkthrough=true;showNotes=false;
+   syncMainChrome(false);syncHomeButtonState();
+   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);
+  },
+  focus:{
+   getState:()=>({running:focusRunning,seconds:focusSeconds,preset:focusPreset}),
+   start:()=>{startFocusTimer();syncFocusUI();},
+   pause:()=>{pauseFocusTimer();syncFocusUI();},
+   reset:()=>{clearFocusTimer();focusSeconds=focusPreset*60;syncFocusUI();},
+   setPreset:min=>{pauseFocusTimer();focusPreset=Number(min)||25;focusSeconds=focusPreset*60;syncFocusUI();}
+  },
+  ensureContentHost:()=>{
+   const main=document.querySelector("main");
+   if(!main)return null;
+   if(!document.getElementById("content")){
+    main.innerHTML='<div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb"></small><h1 id="title"></h1><p class="muted" id="desc"></p></div></div><div class="topic-actions" hidden><div class="topic-actions-left"><button id="markDone" type="button">✓ Mark topic complete</button><button type="button" id="bookmarkBtn" class="topic-nav-btn">☆ Pin</button><span class="muted" id="topicState"></span></div><div class="topic-nav-group"><button type="button" id="prevTopicBtn" class="topic-nav-btn">← Prev topic</button><button type="button" id="nextTopicBtn" class="topic-nav-btn">Next topic →</button></div></div><nav class="tabs" id="tabs" hidden></nav><div id="content"></div>';
+   }
+   return document.getElementById("content");
+  },
+  printNotesFrame:frame=>{
+   if(window.TraceLabAndroid&&typeof window.TraceLabAndroid.printPage==="function"){window.TraceLabAndroid.printPage();return;}
+   try{frame?.contentWindow?.focus();frame?.contentWindow?.print();}catch(_e){}
+  }
+ };
  document.addEventListener("click",e=>{
   if(e.target.closest("#notesBtn")||e.target.closest("#mobileNotesBtn")){
    e.preventDefault();
@@ -5425,12 +5507,11 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 })();
 </script>
 <div id="tracelab-mobile-map-backdrop" aria-hidden="true"></div>
-<nav id="tracelab-mobile-app-nav" class="lgl-host" aria-label="Mobile navigation"><div class="lgl-glass-pane" aria-hidden="true"></div>
- <button type="button" data-mobile-action="topics"><span aria-hidden="true">☷</span><small>Topics</small></button>
- <button type="button" data-mobile-action="learn" class="is-active"><span aria-hidden="true">⌂</span><small>Learn</small></button>
- <button type="button" data-mobile-action="flow"><span aria-hidden="true">✦</span><small>Flow</small></button>
- <button type="button" data-mobile-action="labs"><span aria-hidden="true">▤</span><small>Labs</small></button>
- <button type="button" data-mobile-action="notes" id="mobileNotesBtn"><span aria-hidden="true">☰</span><small>Notes</small></button>
+<nav id="tracelab-mobile-app-nav" aria-label="Mobile navigation">
+ <button type="button" data-tab="home" class="is-active"><span aria-hidden="true">⌂</span><small>Home</small></button>
+ <button type="button" data-tab="courses"><span aria-hidden="true">☷</span><small>Courses</small></button>
+ <button type="button" data-tab="studio"><span aria-hidden="true">✦</span><small>Studio</small></button>
+ <button type="button" data-tab="notes"><span aria-hidden="true">☰</span><small>Notes</small></button>
 </nav>
 <script src="js/walkthrough-studio.js" defer></script>
 <script src="js/mobile-nav.js" defer></script>
