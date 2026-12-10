@@ -1,4 +1,5 @@
 name: TraceLab Cloudflare Staging
+# Automatic staging deployment for migration branch only.
 
 on:
   push:
