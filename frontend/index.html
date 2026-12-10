@@ -62,7 +62,7 @@
   <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
   <a id="notesBtn" class="study-notes-link" href="notes/index.html" aria-label="Open TraceLab study notes in this window">Notes</a>
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
-  <a id="accountBtn" class="ghost-pill" href="login.html" title="Sign in or manage your TraceLab account">Sign in</a>
+  <a id="accountBtn" class="ghost-pill tl-account-nav-link" href="account.html" title="Open account and settings" aria-label="Account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><span>Account</span></a>
   <button id="labs" class="primary"><span aria-hidden="true">▤</span> Labs</button>
   <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-icon" aria-hidden="true">☾</span></button>
  </div>
@@ -5443,7 +5443,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  <button type="button" data-mobile-action="learn" class="is-active"><span aria-hidden="true">⌂</span><small>Learn</small></button>
  <button type="button" data-mobile-action="labs"><span aria-hidden="true">▤</span><small>Labs</small></button>
  <button type="button" data-mobile-action="notes" id="mobileNotesBtn"><span aria-hidden="true">▤</span><small>Notes</small></button>
- <a href="login.html" class="tl-mobile-account-link" aria-label="Sign in to TraceLab"><span aria-hidden="true">◎</span><small>Account</small></a>
+ <a href="account.html" class="tl-mobile-account-link" aria-label="Open account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Account</small></a>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/access-control.js" defer></script>
