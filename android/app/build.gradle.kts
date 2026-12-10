@@ -11,14 +11,33 @@ android {
     applicationId = "com.tracelab.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode = 2
+    versionName = "1.0.1"
+  }
+
+  val keystorePath = System.getenv("TRACELAB_KEYSTORE_FILE")
+    ?: "${System.getProperty("user.home")}/.android/tracelab-release.keystore"
+  val keystoreFile = file(keystorePath)
+  val keystorePass = System.getenv("TRACELAB_KEYSTORE_PASS") ?: "TraceLabRel2026!"
+  val keyAliasName = System.getenv("TRACELAB_KEY_ALIAS") ?: "tracelab"
+  val keyPassValue = System.getenv("TRACELAB_KEY_PASS") ?: keystorePass
+
+  signingConfigs {
+    if (keystoreFile.exists()) {
+      create("release") {
+        storeFile = keystoreFile
+        storePassword = keystorePass
+        keyAlias = keyAliasName
+        keyPassword = keyPassValue
+      }
+    }
   }
 
   buildTypes {
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
     }
   }
   compileOptions {
@@ -28,7 +47,7 @@ android {
   buildFeatures {
     compose = true
     aidl = false
-    buildConfig = false
+    buildConfig = true
     shaders = false
   }
 

@@ -1,12 +1,16 @@
 package com.tracelab.app
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -18,19 +22,38 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
 import com.tracelab.app.ui.theme.TraceLabTheme
+import kotlinx.coroutines.launch
 
-private const val APP_HOST = "appassets.androidplatform.net"
-private const val ENTRY_URL = "https://$APP_HOST/assets/www/index.html"
+private const val LIVE_HOST = "radityaa06.github.io"
+private const val LIVE_SITE_URL = "https://$LIVE_HOST/DSA-Visual-Lab/"
+private const val OFFLINE_HOST = "appassets.androidplatform.net"
+private const val OFFLINE_ENTRY_URL = "https://$OFFLINE_HOST/assets/www/index.html"
 
 class MainActivity : ComponentActivity() {
   private var webViewRef: WebView? = null
@@ -137,6 +160,14 @@ class MainActivity : ComponentActivity() {
   }
 }
 
+private fun isNetworkAvailable(context: Context): Boolean {
+  val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+  val network = cm.activeNetwork ?: return false
+  val caps = cm.getNetworkCapabilities(network) ?: return false
+  return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun TraceLabWebAppScreen(
@@ -144,6 +175,20 @@ fun TraceLabWebAppScreen(
   onShowCustomView: (View, WebChromeClient.CustomViewCallback) -> Unit,
   onHideCustomView: () -> Unit,
 ) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+  var isDownloading by remember { mutableStateOf(false) }
+  var downloadProgress by remember { mutableFloatStateOf(0f) }
+  var updateStatusNote by remember { mutableStateOf<String?>(null) }
+
+  LaunchedEffect(Unit) {
+    val latest = AppUpdater.checkForUpdate()
+    if (latest != null) {
+      availableUpdate = latest
+    }
+  }
+
   Box(
     modifier = Modifier
       .fillMaxSize()
@@ -153,13 +198,16 @@ fun TraceLabWebAppScreen(
   ) {
     AndroidView(
       modifier = Modifier.fillMaxSize(),
-      factory = { context ->
+      factory = { ctx ->
         val assetLoader = WebViewAssetLoader.Builder()
-          .setDomain(APP_HOST)
-          .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
+          .setDomain(OFFLINE_HOST)
+          .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(ctx))
           .build()
 
-        WebView(context).apply {
+        var fellBackOffline = false
+        val startUrl = if (isNetworkAvailable(ctx)) LIVE_SITE_URL else OFFLINE_ENTRY_URL
+
+        WebView(ctx).apply {
           layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -187,7 +235,11 @@ fun TraceLabWebAppScreen(
               view: WebView,
               request: WebResourceRequest,
             ): WebResourceResponse? {
-              return assetLoader.shouldInterceptRequest(request.url)
+              return if (request.url.host == OFFLINE_HOST) {
+                assetLoader.shouldInterceptRequest(request.url)
+              } else {
+                null
+              }
             }
 
             override fun shouldOverrideUrlLoading(
@@ -195,12 +247,24 @@ fun TraceLabWebAppScreen(
               request: WebResourceRequest,
             ): Boolean {
               val uri = request.url
-              if (uri.host == APP_HOST) return false
+              val host = uri.host ?: ""
+              if (host == OFFLINE_HOST || host == LIVE_HOST) return false
               if (!request.isForMainFrame) return false
               return runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
                 true
               }.getOrDefault(false)
+            }
+
+            override fun onReceivedError(
+              view: WebView,
+              request: WebResourceRequest,
+              error: WebResourceError,
+            ) {
+              if (!fellBackOffline && request.isForMainFrame && request.url.host == LIVE_HOST) {
+                fellBackOffline = true
+                view.loadUrl(OFFLINE_ENTRY_URL)
+              }
             }
           }
 
@@ -217,7 +281,73 @@ fun TraceLabWebAppScreen(
           }
 
           onWebViewReady(this)
-          loadUrl(ENTRY_URL)
+          loadUrl(startUrl)
+        }
+      },
+    )
+  }
+
+  val pending = availableUpdate
+  if (pending != null) {
+    AlertDialog(
+      onDismissRequest = { if (!isDownloading) availableUpdate = null },
+      title = { Text("Update Available · v${pending.version}") },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Text(pending.notes)
+          if (isDownloading) {
+            LinearProgressIndicator(
+              progress = { downloadProgress },
+              modifier = Modifier.fillMaxWidth(),
+            )
+            Text("Downloading ${pending.assetName} (${(downloadProgress * 100).toInt()}%)…")
+          }
+          val note = updateStatusNote
+          if (note != null) {
+            Text(note, color = MaterialTheme.colorScheme.primary)
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(
+          enabled = !isDownloading,
+          onClick = {
+            isDownloading = true
+            updateStatusNote = null
+            scope.launch {
+              val file = AppUpdater.downloadApk(context, pending.apkUrl) { p ->
+                downloadProgress = p
+              }
+              isDownloading = false
+              if (file == null) {
+                updateStatusNote = "Download failed. Opening release page…"
+                runCatching {
+                  context.startActivity(
+                    Intent(
+                      Intent.ACTION_VIEW,
+                      android.net.Uri.parse(pending.apkUrl),
+                    ),
+                  )
+                }
+              } else {
+                val startedInstall = AppUpdater.launchApkInstaller(context, file)
+                if (startedInstall) {
+                  availableUpdate = null
+                } else {
+                  updateStatusNote = "Allow app installs for TraceLab, then tap Update Now again."
+                }
+              }
+            }
+          },
+        ) {
+          Text(if (isDownloading) "Downloading…" else "Update Now")
+        }
+      },
+      dismissButton = {
+        if (!isDownloading) {
+          TextButton(onClick = { availableUpdate = null }) {
+            Text("Later")
+          }
         }
       },
     )
