@@ -31,6 +31,40 @@ const DEFAULT_EXAM_DATES = [
   { id: "ex-lab", title: "Practical & Viva Assessment", code: "CSE205", date: "2027-04-28", weightage: "Live Trace & Coding" },
 ];
 
+const DEFAULT_WEBSITE_CONFIG = {
+  maintenanceMode: false,
+  maintenanceMessage: "TraceLab Web Studio is undergoing quick scheduled maintenance. Please check back shortly.",
+  heroBadge: "BRIGHT DAYLIGHT CS STUDIO · OPEN TO STUDENTS",
+  heroTitle: "",
+  heroSubtitle: "Master 7 core Computer Science courses through visual traces, timed exam mocks, live compilation + AI tutoring, and collaborative notes.",
+  featureFlags: {
+    exams: true,
+    compiler: true,
+    daily: true,
+    interview: true,
+    vault: true,
+    collabNotes: true,
+    walkthrough: true,
+  },
+};
+
+const DEFAULT_ANDROID_CONFIG = {
+  maintenanceMode: false,
+  maintenanceMessage: "TraceLab Mobile is updating. Please check for an updated APK release shortly.",
+  bannerText: "",
+  welcomeTagline: "471 topics in vibrant visual clarity. Study anywhere with live Admin sync.",
+  latestVersionCode: 20,
+  latestVersionName: "1.2.10",
+  forceUpdate: false,
+  apkUrl: "https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest",
+  featureFlags: {
+    courses: true,
+    studio: true,
+    notes: true,
+    quizzes: true,
+  },
+};
+
 const courses = Array.isArray(catalogData.courses) ? catalogData.courses : [];
 const byCode = new Map(courses.map((course) => [course.subjectCode.toUpperCase(), course]));
 const topics = courses.flatMap((course) =>
@@ -97,6 +131,7 @@ async function ensureSchema(db) {
     for (const sql of stmts) {
       await db.prepare(sql).run();
     }
+    try { await db.prepare("ALTER TABLE notifications ADD COLUMN target_platform TEXT NOT NULL DEFAULT 'all'").run(); } catch {}
 
     const notifCount = await db.prepare("SELECT COUNT(*) AS cnt FROM notifications").first();
     if (!notifCount || Number(notifCount.cnt) === 0) {
@@ -216,16 +251,32 @@ async function getPlatformSettings(db) {
   let semesters = DEFAULT_SEMESTERS;
   let examDates = DEFAULT_EXAM_DATES;
   let banner = null;
+  let websiteConfig = { ...DEFAULT_WEBSITE_CONFIG };
+  let androidConfig = { ...DEFAULT_ANDROID_CONFIG };
+  try { if (map.has("semesters")) semesters = JSON.parse(map.get("semesters")); } catch {}
+  try { if (map.has("examDates")) examDates = JSON.parse(map.get("examDates")); } catch {}
+  try { if (map.has("banner")) banner = JSON.parse(map.get("banner")); } catch {}
   try {
-    if (map.has("semesters")) semesters = JSON.parse(map.get("semesters"));
+    if (map.has("websiteConfig")) {
+      const parsed = JSON.parse(map.get("websiteConfig"));
+      websiteConfig = {
+        ...DEFAULT_WEBSITE_CONFIG,
+        ...parsed,
+        featureFlags: { ...DEFAULT_WEBSITE_CONFIG.featureFlags, ...(parsed?.featureFlags || {}) },
+      };
+    }
   } catch {}
   try {
-    if (map.has("examDates")) examDates = JSON.parse(map.get("examDates"));
+    if (map.has("androidConfig")) {
+      const parsed = JSON.parse(map.get("androidConfig"));
+      androidConfig = {
+        ...DEFAULT_ANDROID_CONFIG,
+        ...parsed,
+        featureFlags: { ...DEFAULT_ANDROID_CONFIG.featureFlags, ...(parsed?.featureFlags || {}) },
+      };
+    }
   } catch {}
-  try {
-    if (map.has("banner")) banner = JSON.parse(map.get("banner"));
-  } catch {}
-  return { semesters, examDates, banner };
+  return { semesters, examDates, banner, websiteConfig, androidConfig };
 }
 
 async function readBody(request) {
@@ -282,9 +333,36 @@ async function handleApi(request, env, url) {
 
   if (env.DB) await ensureSchema(env.DB);
 
-  // Public platform configuration (semesters, exam dates, global banner)
-  if (request.method === "GET" && path === "/v1/settings") {
+  // Public platform configuration (semesters, exam dates, global banner, website + android configs)
+  if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
     const settings = await getPlatformSettings(env.DB);
+    const target = (url.searchParams.get("target") || "").trim().toLowerCase();
+    const notifsRows = target
+      ? await env.DB.prepare(
+          "SELECT id, title, body, kind, link, target_platform, created_at FROM notifications WHERE is_active = 1 AND target_user_id IS NULL AND (target_platform = 'all' OR target_platform = ?) ORDER BY created_at DESC LIMIT 12"
+        )
+          .bind(target)
+          .all()
+      : { results: [] };
+    if (target === "android") {
+      return json({
+        target: "android",
+        banner: settings.banner,
+        androidConfig: settings.androidConfig,
+        examDates: settings.examDates,
+        notifications: notifsRows.results || [],
+      }, 200, request);
+    }
+    if (target === "website") {
+      return json({
+        target: "website",
+        banner: settings.banner,
+        semesters: settings.semesters,
+        examDates: settings.examDates,
+        websiteConfig: settings.websiteConfig,
+        notifications: notifsRows.results || [],
+      }, 200, request);
+    }
     return json(settings, 200, request);
   }
 
@@ -301,15 +379,18 @@ async function handleApi(request, env, url) {
     if (request.method === "GET") {
       const user = await identity(request);
       const userId = user?.id || null;
+      const platform = (url.searchParams.get("platform") || "website").trim().toLowerCase();
       const rows = userId
         ? await env.DB.prepare(
-            "SELECT * FROM notifications WHERE is_active = 1 AND (target_user_id IS NULL OR target_user_id = ?) ORDER BY created_at DESC LIMIT 40"
+            "SELECT * FROM notifications WHERE is_active = 1 AND (target_user_id IS NULL OR target_user_id = ?) AND (target_platform = 'all' OR target_platform = ?) ORDER BY created_at DESC LIMIT 40"
           )
-            .bind(userId)
+            .bind(userId, platform)
             .all()
         : await env.DB.prepare(
-            "SELECT * FROM notifications WHERE is_active = 1 AND target_user_id IS NULL ORDER BY created_at DESC LIMIT 40"
-          ).all();
+            "SELECT * FROM notifications WHERE is_active = 1 AND target_user_id IS NULL AND (target_platform = 'all' OR target_platform = ?) ORDER BY created_at DESC LIMIT 40"
+          )
+            .bind(platform)
+            .all();
       let readIds = new Set();
       if (userId) {
         const reads = await env.DB.prepare("SELECT notification_id FROM notification_reads WHERE user_id = ?").bind(userId).all();
@@ -321,6 +402,7 @@ async function handleApi(request, env, url) {
         body: n.body,
         kind: n.kind,
         link: n.link,
+        targetPlatform: n.target_platform || "all",
         createdAt: n.created_at,
         read: readIds.has(n.id),
       }));
@@ -456,17 +538,18 @@ async function handleApi(request, env, url) {
       const title = String(body.title || "").trim().slice(0, 120);
       const bodyText = String(body.body || "").trim().slice(0, 600);
       const kind = ["announcement", "exam", "reward", "update"].includes(body.kind) ? body.kind : "announcement";
+      const targetPlatform = ["all", "website", "android"].includes(body.targetPlatform) ? body.targetPlatform : "all";
       const link = body.link ? String(body.link).trim().slice(0, 200) : null;
       const targetUserId = body.targetUserId ? String(body.targetUserId).trim() : null;
       if (!title || !bodyText) return json({ error: "title_and_body_required" }, 400, request);
       const id = "notif_" + crypto.randomUUID().slice(0, 12);
       const now = new Date().toISOString();
       await env.DB.prepare(
-        "INSERT INTO notifications (id, title, body, kind, link, target_user_id, created_by, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)"
+        "INSERT INTO notifications (id, title, body, kind, link, target_user_id, target_platform, created_by, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)"
       )
-        .bind(id, title, bodyText, kind, link, targetUserId, admin.email || admin.userId, now)
+        .bind(id, title, bodyText, kind, link, targetUserId, targetPlatform, admin.email || admin.userId, now)
         .run();
-      return json({ ok: true, id }, 201, request);
+      return json({ ok: true, id, targetPlatform }, 201, request);
     }
 
     const delNotif = path.match(/^\/v1\/admin\/notifications\/([A-Za-z0-9_-]+)$/);
@@ -495,7 +578,7 @@ async function handleApi(request, env, url) {
     if (request.method === "PUT" && path === "/v1/admin/settings") {
       const body = await readBody(request);
       const now = new Date().toISOString();
-      for (const key of ["semesters", "examDates", "banner"]) {
+      for (const key of ["semesters", "examDates", "banner", "websiteConfig", "androidConfig"]) {
         if (body[key] !== undefined) {
           await env.DB.prepare(
             "INSERT INTO platform_settings (key, value_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at"

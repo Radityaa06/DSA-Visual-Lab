@@ -53,6 +53,7 @@
 
  async function mountNotesSection(detail) {
   if (!detail || detail.tab !== "Learn") return;
+  if (window.__tracelabWebsiteConfig?.featureFlags?.collabNotes === false) return;
   const content = document.getElementById("content");
   if (!content) return;
 

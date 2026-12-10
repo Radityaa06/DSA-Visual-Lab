@@ -3,152 +3,229 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#0a84ff">
- <title>Admin Panel — TraceLab</title>
+ <meta name="theme-color" content="#2563eb">
+ <title>Admin Control Center — TraceLab Web &amp; Android</title>
  <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/tracelab-ui.css">
  <link rel="stylesheet" href="css/account.css">
  <link rel="stylesheet" href="css/tracelab-platform.css">
- <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark"){document.documentElement.dataset.theme="dark";}}catch(_e){}</script>
+ <link rel="stylesheet" href="css/daylight-studio.css">
+ <script>try{localStorage.setItem("dsa-visual-lab-theme","light");}catch(_e){}document.documentElement.dataset.theme="light";</script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/api-client.js"></script>
  <script src="js/admin.js" defer></script>
 </head>
-<body class="tl-admin-page">
+<body class="tl-admin-page" data-theme="light">
  <header class="tl-account-top">
   <a class="tl-account-brand" href="index.html">
-   <img src="assets/tracelab-mark.svg?v=9" width="38" height="38" alt="">
-   <span><b>TraceLab<span>.</span></b><small>ADMIN CONTROL CENTER</small></span>
+   <img src="assets/tracelab-mark.svg?v=9" width="40" height="40" alt="">
+   <span><b>TraceLab<span>.</span></b><small>UNIFIED ADMIN CENTER · WEB + ANDROID</small></span>
   </a>
   <div class="row">
    <a class="tl-account-back" href="account.html">Account</a>
-   <a class="tl-account-back" href="index.html">← Back to Studio</a>
+   <a class="tl-account-back" href="index.html">← Back to Website</a>
   </div>
  </header>
 
  <main class="tl-admin-shell">
   <section class="tl-admin-hero">
    <div>
-    <span class="tl-account-kicker">CLOUDFLARE D1 + SUPABASE RBAC</span>
-    <h1>TraceLab Admin Panel</h1>
-    <p class="muted" style="margin:0">Broadcast student notifications, manage user roles &amp; points, configure semesters &amp; exam dates.</p>
+    <span class="tl-account-kicker">SINGLE-PLACE CONTROL · CLOUDFLARE D1 + REMOTE CONFIG</span>
+    <h1>Website &amp; Android Admin Console</h1>
+    <p class="muted" style="margin:0">Control live features, announcements, banners, APK updates, semesters, quizzes &amp; content across both Website and Android App from one place.</p>
    </div>
    <div class="tl-account-status" id="adminStatusBadge"><i></i><span>Verifying admin access…</span></div>
   </section>
 
   <section id="adminGateCard" class="tl-admin-card" hidden>
    <h2 id="adminGateTitle">Sign in required</h2>
-   <p class="muted" id="adminGateCopy" style="margin:0">Sign in with an administrator account to access TraceLab Admin controls.</p>
+   <p class="muted" id="adminGateCopy" style="margin:0">Sign in with your TraceLab Administrator account to manage Website &amp; Android controls.</p>
    <div class="row">
     <a class="tl-account-primary" href="login.html">Sign in to TraceLab</a>
-    <a class="tl-account-secondary" href="index.html">Return to Dashboard</a>
+    <a class="tl-account-secondary" href="index.html">Return to Website</a>
    </div>
   </section>
 
   <div id="adminWorkspace" hidden>
-   <section class="tl-admin-metrics" id="adminMetrics">
+   <section class="tl-admin-metrics">
     <div class="tl-admin-metric"><small>Registered Users</small><strong id="mUsers">0</strong></div>
     <div class="tl-admin-metric"><small>Total Student XP</small><strong id="mPoints">0</strong></div>
-    <div class="tl-admin-metric"><small>Active Notifications</small><strong id="mNotifs">0</strong></div>
-    <div class="tl-admin-metric"><small>Quizzes / Problems / Gems</small><strong id="mContent">0 / 0 / 0</strong></div>
+    <div class="tl-admin-metric"><small>Live Broadcasts</small><strong id="mNotifs">0</strong></div>
+    <div class="tl-admin-metric"><small>Notes / Quizzes / Problems</small><strong id="mContent">0 / 0 / 0</strong></div>
    </section>
 
-   <div class="tl-admin-grid">
-    <section class="tl-admin-card">
-     <h2>Broadcast Notification</h2>
-     <form id="notifForm" class="tl-admin-form">
-      <label>Title<input id="notifTitle" maxlength="120" required placeholder="e.g. MTE Mock Test Live in Exam Center"></label>
-      <label>Category
-       <select id="notifKind">
-        <option value="announcement">Announcement</option>
-        <option value="exam">Exam Alert</option>
-        <option value="reward">Reward / XP</option>
-        <option value="update">Platform Update</option>
-       </select>
-      </label>
-      <label>Message<textarea id="notifBody" rows="3" maxlength="600" required placeholder="Write clear details for students…"></textarea></label>
-      <label>Target Link (optional)<input id="notifLink" placeholder="#tlCourseHome or notes/index.html"></label>
-      <button type="submit" class="primary">Publish Notification</button>
-     </form>
-     <div>
-      <h3 style="margin:6px 0 8px;font-size:13px">Recent Notifications</h3>
-      <div id="adminNotifList" class="tl-notif-list" style="padding:0;max-height:240px"></div>
+   <nav class="tabs" id="adminNavTabs" style="margin:4px 0 0">
+    <button type="button" class="tab active" data-admin-tab="overview">👥 Overview &amp; Users</button>
+    <button type="button" class="tab" data-admin-tab="website">🌐 Website Controls</button>
+    <button type="button" class="tab" data-admin-tab="android">📱 Android App Controls</button>
+    <button type="button" class="tab" data-admin-tab="notifications">🔔 Broadcast Notifications</button>
+    <button type="button" class="tab" data-admin-tab="content">📚 Content &amp; Notes Moderation</button>
+   </nav>
+
+   <!-- TAB 1: OVERVIEW & USERS -->
+   <section class="tl-admin-panel" data-admin-panel="overview">
+    <div class="tl-admin-card">
+     <div class="row" style="justify-content:space-between">
+      <h2>Student &amp; Admin Directory</h2>
+      <button type="button" id="refreshAdminBtn">↻ Refresh All Data</button>
      </div>
-    </section>
-
-    <section class="tl-admin-card">
-     <h2>Site Banner &amp; Semester Setup</h2>
-     <form id="settingsForm" class="tl-admin-form">
-      <label>Global Announcement Banner (leave empty to hide)<input id="bannerText" maxlength="200" placeholder="e.g. Daily Problem & Check-in XP doubled this weekend!"></label>
-      <label>Semester Mapping (JSON)<textarea id="semestersJson" rows="7" style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
-      <label>Exam Center Schedule (JSON)<textarea id="examsJson" rows="5" style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
-      <button type="submit" class="primary">Save Platform Settings</button>
-     </form>
-    </section>
-   </div>
-
-   <section class="tl-admin-card">
-    <div class="row" style="justify-content:space-between">
-     <h2>Student &amp; Admin Directory</h2>
-     <button type="button" id="refreshAdminBtn">↻ Refresh</button>
-    </div>
-    <div class="tl-admin-table-wrap">
-     <table class="tl-admin-table">
-      <thead>
-       <tr><th>User</th><th>Email</th><th>Role</th><th>XP Points</th><th>Streak</th><th>Actions</th></tr>
-      </thead>
-      <tbody id="adminUsersBody"></tbody>
-     </table>
+     <div class="tl-admin-table-wrap">
+      <table class="tl-admin-table">
+       <thead>
+        <tr><th>User</th><th>Email</th><th>Role</th><th>XP Points</th><th>Streak</th><th>Actions</th></tr>
+       </thead>
+       <tbody id="adminUsersBody"></tbody>
+      </table>
+     </div>
     </div>
    </section>
 
-   <div class="tl-admin-grid">
-    <section class="tl-admin-card">
-     <h2>Publish Daily Problem / Daily Gem</h2>
-     <form id="dailyProblemForm" class="tl-admin-form">
-      <label>Daily Problem Title<input id="dpTitle" required placeholder="e.g. Sliding Window Maximum"></label>
-      <div class="row">
-       <label style="flex:1">Subject<select id="dpSubject"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>INT108</option><option>CSE101</option></select></label>
-       <label style="flex:1">Difficulty<select id="dpDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+   <!-- TAB 2: WEBSITE CONTROLS -->
+   <section class="tl-admin-panel" data-admin-panel="website" hidden>
+    <div class="tl-admin-card">
+     <h2>🌐 Live Website Settings (tracelab.jyothiradithya6675.workers.dev)</h2>
+     <form id="websiteControlForm" class="tl-admin-form">
+      <label>Shared Top Announcement Banner (leave blank to hide)<input id="webBannerText" maxlength="200" placeholder="e.g. Semester 3 MTE Mock Tests are live inside Exam Center!"></label>
+      <div class="tl-admin-grid" style="gap:12px">
+       <label>Hero Eyebrow Badge<input id="webHeroBadge" placeholder="BRIGHT DAYLIGHT CS STUDIO · OPEN TO STUDENTS"></label>
+       <label>Custom Hero Heading Override (optional)<input id="webHeroTitle" placeholder="Leave blank to use current active subject title"></label>
       </div>
-      <label>Problem Statement<textarea id="dpStmt" rows="2" required></textarea></label>
-      <label>Starter Code<textarea id="dpStarter" rows="3" style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
-      <button type="submit" class="primary">Publish Today's Problem</button>
+      <label>Hero Description Copy<textarea id="webHeroSub" rows="2"></textarea></label>
+      <div class="tl-admin-toggles">
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfExams" checked><span>Exam Center &amp; Timed Mocks</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfCompiler" checked><span>Compiler + AI Bot</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfDaily" checked><span>Daily Check-in &amp; Gems</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfInterview" checked><span>Interview Questions</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfVault" checked><span>Prompts &amp; Templates Vault</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfCollabNotes" checked><span>Collaborative Student Notes</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="wfWalkthrough" checked><span>Concept Flow Studio</span></label>
+       <label class="tl-toggle-chip is-danger"><input type="checkbox" id="wfMaint"><span>Website Maintenance Lock</span></label>
+      </div>
+      <label>Maintenance Screen Message<input id="webMaintMsg"></label>
+      <label>Semester Mapping Config (JSON)<textarea id="semestersJson" rows="6" style="font-family:var(--font-mono);font-size:12.5px"></textarea></label>
+      <label>Exam Center Dates (JSON)<textarea id="examsJson" rows="4" style="font-family:var(--font-mono);font-size:12.5px"></textarea></label>
+      <button type="submit" class="primary">Publish Changes to Live Website →</button>
      </form>
-     <form id="dailyGemForm" class="tl-admin-form" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
-      <label>Daily Gem Title<input id="gemTitle" required placeholder="e.g. Fast Power Modular Exponentiation"></label>
-      <label>Category<input id="gemCat" value="Algorithm Insight"></label>
-      <label>Insight Summary<textarea id="gemSummary" rows="2" required></textarea></label>
-      <button type="submit">Publish Today's Gem</button>
-     </form>
-    </section>
+    </div>
+   </section>
 
-    <section class="tl-admin-card">
-     <h2>Publish Exam MCQ &amp; Prompt Vault Item</h2>
-     <form id="quizCreateForm" class="tl-admin-form">
-      <div class="row">
-       <label style="flex:1">Subject<select id="qzSub"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>CSE326</option><option>INT108</option><option>INT306</option><option>CSE101</option></select></label>
-       <label style="flex:1">Correct Option (0-3)<input id="qzIdx" type="number" min="0" max="3" value="0"></label>
+   <!-- TAB 3: ANDROID APP CONTROLS -->
+   <section class="tl-admin-panel" data-admin-panel="android" hidden>
+    <div class="tl-admin-card">
+     <h2>📱 Live Android Application Controls (No Play Store Wait Required)</h2>
+     <p class="muted" style="margin:0">Changes saved here are fetched directly by the Android app (`v1.2.x+`) at startup via Cloudflare D1 `/api/v1/remote-config?target=android`.</p>
+     <form id="androidControlForm" class="tl-admin-form">
+      <div class="tl-admin-grid" style="gap:12px">
+       <label>Latest APK Version Name<input id="andVerName" placeholder="1.2.10"></label>
+       <label>Latest APK Version Code (Integer)<input id="andVerCode" type="number" min="1" value="20"></label>
       </div>
-      <label>MCQ Question<input id="qzQ" required></label>
-      <label>4 Options (comma-separated)<input id="qzOpts" required placeholder="O(1), O(log n), O(n), O(n^2)"></label>
-      <label>Explanation<input id="qzExp"></label>
-      <button type="submit" class="primary">Add Exam MCQ</button>
-     </form>
-     <form id="promptCreateForm" class="tl-admin-form" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
-      <div class="row">
-       <label style="flex:1">Kind<select id="pvKind"><option value="prompt">AI Prompt</option><option value="template">Code Template</option><option value="chatgpt-code">ChatGPT Code</option></select></label>
-       <label style="flex:1">Subject<input id="pvSub" value="CSE205"></label>
+      <label>APK Download / Release URL<input id="andApkUrl" placeholder="https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest"></label>
+      <label>Android In-App Notice Banner (shown at top inside app)<input id="andBanner" placeholder="e.g. New CSE205 Graph notes synced! Tap Notes tab to view."></label>
+      <label>Android Welcome Tagline<input id="andTagline"></label>
+      <div class="tl-admin-toggles">
+       <label class="tl-toggle-chip"><input type="checkbox" id="afCourses" checked><span>Show Courses Tab</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="afStudio" checked><span>Show Studio Tab</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="afNotes" checked><span>Show Notes Tab</span></label>
+       <label class="tl-toggle-chip"><input type="checkbox" id="afForceUpdate"><span>Prompt App Update Dialog</span></label>
+       <label class="tl-toggle-chip is-danger"><input type="checkbox" id="afMaint"><span>Android App Maintenance Lock</span></label>
       </div>
-      <label>Title<input id="pvTitle" required></label>
-      <label>Prompt / Template Code<textarea id="pvContent" rows="3" required style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
-      <button type="submit">Publish to Prompt Vault</button>
+      <label>Android Maintenance Message<input id="andMaintMsg"></label>
+      <button type="submit" class="primary">Push Changes Live to Android App →</button>
      </form>
-    </section>
-   </div>
+    </div>
+   </section>
+
+   <!-- TAB 4: BROADCAST NOTIFICATIONS -->
+   <section class="tl-admin-panel" data-admin-panel="notifications" hidden>
+    <div class="tl-admin-grid">
+     <div class="tl-admin-card">
+      <h2>Send Notification</h2>
+      <form id="notifForm" class="tl-admin-form">
+       <label>Title<input id="notifTitle" maxlength="120" required placeholder="e.g. End-Term Revision Mock Now Live"></label>
+       <div class="row">
+        <label style="flex:1">Target Platform
+         <select id="notifPlatform">
+          <option value="all">Both Website &amp; Android App</option>
+          <option value="website">Website Only</option>
+          <option value="android">Android App Only</option>
+         </select>
+        </label>
+        <label style="flex:1">Category
+         <select id="notifKind">
+          <option value="announcement">Announcement</option>
+          <option value="exam">Exam Alert</option>
+          <option value="reward">Reward / XP</option>
+          <option value="update">App / Site Update</option>
+         </select>
+        </label>
+       </div>
+       <label>Message<textarea id="notifBody" rows="3" maxlength="600" required></textarea></label>
+       <label>Optional Action Link<input id="notifLink" placeholder="#tlCourseHome"></label>
+       <button type="submit" class="primary">Publish Notification</button>
+      </form>
+     </div>
+     <div class="tl-admin-card">
+      <h2>Active Broadcast History</h2>
+      <div id="adminNotifList" class="tl-notif-list" style="padding:0;max-height:380px"></div>
+     </div>
+    </div>
+   </section>
+
+   <!-- TAB 5: CONTENT & MODERATION -->
+   <section class="tl-admin-panel" data-admin-panel="content" hidden>
+    <div class="tl-admin-grid">
+     <div class="tl-admin-card">
+      <h2>Daily Problem &amp; Daily Gem</h2>
+      <form id="dailyProblemForm" class="tl-admin-form">
+       <label>Daily Problem Title<input id="dpTitle" required placeholder="e.g. Sliding Window Maximum"></label>
+       <div class="row">
+        <label style="flex:1">Subject<select id="dpSubject"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>INT108</option><option>CSE101</option></select></label>
+        <label style="flex:1">Difficulty<select id="dpDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+       </div>
+       <label>Statement<textarea id="dpStmt" rows="2" required></textarea></label>
+       <label>Starter Code<textarea id="dpStarter" rows="3" style="font-family:var(--font-mono)"></textarea></label>
+       <button type="submit" class="primary">Publish Daily Problem</button>
+      </form>
+      <form id="dailyGemForm" class="tl-admin-form" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+       <label>Daily Gem Title<input id="gemTitle" required placeholder="e.g. Binary Lifting LCA Trick"></label>
+       <label>Category<input id="gemCat" value="Algorithm Insight"></label>
+       <label>Summary<textarea id="gemSummary" rows="2" required></textarea></label>
+       <button type="submit">Publish Daily Gem</button>
+      </form>
+     </div>
+
+     <div class="tl-admin-card">
+      <h2>Exam MCQs &amp; Prompt Vault</h2>
+      <form id="quizCreateForm" class="tl-admin-form">
+       <div class="row">
+        <label style="flex:1">Subject<select id="qzSub"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>CSE326</option><option>INT108</option><option>INT306</option><option>CSE101</option></select></label>
+        <label style="flex:1">Correct Option (0-3)<input id="qzIdx" type="number" min="0" max="3" value="0"></label>
+       </div>
+       <label>Question<input id="qzQ" required></label>
+       <label>4 Options (comma-separated)<input id="qzOpts" required></label>
+       <label>Explanation<input id="qzExp"></label>
+       <button type="submit" class="primary">Add MCQ Question</button>
+      </form>
+      <form id="promptCreateForm" class="tl-admin-form" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+       <div class="row">
+        <label style="flex:1">Kind<select id="pvKind"><option value="prompt">AI Prompt</option><option value="template">Code Template</option><option value="chatgpt-code">ChatGPT Code</option></select></label>
+        <label style="flex:1">Subject<input id="pvSub" value="CSE205"></label>
+       </div>
+       <label>Title<input id="pvTitle" required></label>
+       <label>Content / Code<textarea id="pvContent" rows="3" required style="font-family:var(--font-mono)"></textarea></label>
+       <button type="submit">Publish to Prompt Vault</button>
+      </form>
+     </div>
+    </div>
+
+    <div class="tl-admin-card" style="margin-top:14px">
+     <h2>Collaborative Student Notes Moderation</h2>
+     <div id="adminNotesModList" class="tl-collab-list">Loading community notes…</div>
+    </div>
+   </section>
 
    <div id="adminFeedback" class="tl-account-feedback" role="status" aria-live="polite" hidden></div>
   </div>
