@@ -5,7 +5,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="../assets/liquidGL.js" defer></script>
 <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(_e){}</script>
 <meta name="google-adsense-account" content="ca-pub-3803346161015494">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3803346161015494"
@@ -16,17 +15,17 @@
  --font-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
  --font-display: "Manrope", "SF Pro Display", "DM Sans", system-ui, sans-serif;
  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
- --bg: #e9eef6;
- --paper: rgba(255, 255, 255, 0.68);
- --glass: rgba(255, 255, 255, 0.62);
+ --bg: #f8fafc;
+ --paper: #ffffff;
+ --glass: #ffffff;
  --glass-strong: rgba(255, 255, 255, 0.86);
  --glass-subtle: rgba(255, 255, 255, 0.44);
  --glass-border: rgba(255, 255, 255, 0.72);
  --ink: #0f172a;
  --muted: #526077;
  --line: rgba(15, 23, 42, 0.10);
- --accent: #0a84ff;
- --accent-strong: #0066cc;
+ --accent: #4f46e5;
+ --accent-strong: #3730a3;
  --soft: rgba(10, 132, 255, 0.11);
  --code: rgba(15, 23, 42, 0.94);
  --shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
@@ -34,7 +33,7 @@
  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 [data-theme="dark"] {
- --bg: #070b14;
+ --bg: #090d16;
  --paper: rgba(17, 24, 42, 0.68);
  --glass: rgba(17, 24, 42, 0.62);
  --glass-strong: rgba(24, 34, 58, 0.86);
@@ -43,7 +42,7 @@
  --ink: #eef2ff;
  --muted: #94a3b8;
  --line: rgba(148, 163, 184, 0.16);
- --accent: #2563eb;
+ --accent: #6366f1;
  --accent-strong: #60a5fa;
  --soft: rgba(59, 130, 246, 0.16);
  --code: rgba(5, 8, 18, 0.96);
@@ -90,8 +89,8 @@ header.notes-top {
  border-radius: 22px;
  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
  background: var(--glass);
- backdrop-filter: blur(26px) saturate(185%);
- -webkit-backdrop-filter: blur(26px) saturate(185%);
+ backdrop-filter: none;
+ -webkit-backdrop-filter: none;
  border: 1px solid var(--glass-border);
  box-shadow: var(--shadow), var(--glass-highlight);
 }
@@ -116,8 +115,8 @@ main { max-width: 1040px; margin: 26px auto; padding: 0 20px 88px; }
 .hero, section {
  padding: clamp(20px, 3vw, 30px); margin: 20px 0;
  background: var(--paper);
- backdrop-filter: blur(24px) saturate(180%);
- -webkit-backdrop-filter: blur(24px) saturate(180%);
+ backdrop-filter: none;
+ -webkit-backdrop-filter: none;
  border: 1px solid var(--glass-border); border-radius: 24px;
  box-shadow: var(--shadow), var(--glass-highlight);
  scroll-margin-top: 90px;
@@ -165,7 +164,7 @@ nav.units a { padding: 7px 11px; border: 1px solid var(--glass-border); border-r
  display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 16px 18px;
  border: 1px solid var(--glass-border); border-radius: 20px;
  background: var(--paper); color: var(--ink); text-decoration: none; cursor: pointer;
- backdrop-filter: blur(20px); box-shadow: var(--shadow-sm), var(--glass-highlight);
+ backdrop-filter: none; box-shadow: var(--shadow-sm), var(--glass-highlight);
  transition: border-color .18s ease, transform .18s ease; font: inherit; text-align: left;
 }
 .unit-option:hover, .unit-option:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
