@@ -290,11 +290,6 @@
    await refreshNotifications();
   });
 
-  if (!signedIn) {
-   let dismissed = false;
-   try { dismissed = sessionStorage.getItem(GUEST_KEY) === "1"; } catch {}
-   if (!dismissed) open(false);
-  }
   await refreshNotifications();
   await applySiteBanner();
  }
