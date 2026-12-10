@@ -32,10 +32,12 @@
  document.addEventListener("click",e=>{
   if(!guest())return;
   const target=e.target;
-  const lockedAction=target.closest("#labs,#notesBtn,#mobileNotesBtn,#walkthroughBtn,#compilerSwitch,[data-mobile-action='labs'],[data-mobile-action='notes']");
+  const lockedAction=target.closest("#labs,#notesBtn,#mobileNotesBtn,#walkthroughBtn,#compilerSwitch,#headerFocusTimer,#markDone,#bookmarkBtn,#dockBookmark,#dockDone,#tlQuickViz,#tlQuickLabs,[data-mobile-action='labs'],[data-mobile-action='notes']");
   if(lockedAction){e.preventDefault();e.stopImmediatePropagation();showUpgrade();return;}
   const tab=target.closest("#tabs button, #tabs [role='tab']");
-  if(tab&&!allowedTab(tab)){e.preventDefault();e.stopImmediatePropagation();showUpgrade();}
+  if(tab&&!allowedTab(tab)){e.preventDefault();e.stopImmediatePropagation();showUpgrade();return;}
+  const progressAction=target.closest("[data-pin-open],#tlClearPins,[data-focus-min],#tlTimerToggle,#tlTimerReset");
+  if(progressAction){e.preventDefault();e.stopImmediatePropagation();showUpgrade();}
  },true);
  async function init(){
   build();
