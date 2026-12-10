@@ -1,6 +1,9 @@
 name: TraceLab Cloudflare Staging
 
 on:
+  push:
+    branches:
+      - migration/cloudflare-full-stack
   workflow_dispatch:
 
 permissions:
