@@ -368,45 +368,109 @@
  }
 
  function buildWalkthroughForTopic(courseObj, unitIdx, unitTitle, topicName) {
-  const key = topicName.toLowerCase();
-  if (FLAGSHIP[key]) {
-   return { ...FLAGSHIP[key], isFlagship: true };
+  const key = topicName.toLowerCase().replace(/\\s+/g, " ").trim();
+  if (FLAGSHIP[key]) return { ...FLAGSHIP[key], isFlagship: true };
+
+  const code = synthesizeSnippet(courseObj.code, topicName, unitTitle);
+  const lang = courseObj.lang;
+  const topic = topicName;
+  const unit = cleanUnitName(unitTitle);
+  const has = (...terms) => terms.some((term) => key.includes(term));
+  const codePane = (title, tag, lines, hi) => ({ title, tag, type: "code", lines, hi });
+  const flowPane = (title, tag, items) => ({ title, tag, type: "flow", items });
+  const tablePane = (title, tag, cols, rows) => ({ title, tag, type: "table", cols, rows });
+  const appPane = (title, tag, url, items) => ({ title, tag, type: "app", url, items });
+  let lesson;
+
+  if (courseObj.code === "CSE205" && has("binary search")) {
+   lesson = {
+    subtitle: "Follow the search window as each comparison removes half of the remaining sorted array.",
+    steps: [
+     { label: "Set the search range", story: "Binary search requires sorted data. Start with the full index range and choose the value 23.", left: codePane("C++ · BINARY SEARCH", "INITIALIZE", ["int a[] = {4, 9, 16, 23, 31, 42, 56};", "int low = 0, high = 6;", "int key = 23;"], 1), mid: tablePane("SEARCH WINDOW", "0 … 6", ["index", "value", "role"], [[0,4,"low"],[1,9,""],[2,16,""],[3,23,"mid"],[4,31,""],[5,42,""],[6,56,"high"]]), right: appPane("BEFORE THE FIRST CHECK", "7 VALUES", "sorted array", [{title:"Search key: 23",sub:"The array must already be sorted.",meta:"index 0–6"}]) },
+     { label: "Compare the middle", story: "The middle index is 3. The value at a[3] is 23, so the search succeeds on this comparison.", left: codePane("C++ · COMPARISON", "MATCH", ["int mid = low + (high - low) / 2;", "if (a[mid] == key) return mid;"], 1), mid: flowPane("ONE COMPARISON", "FOUND", [["mid", "3", "ok"],["a[mid]", "23", "hi"],["key", "23", "ok"]]), right: appPane("RETURN VALUE", "FOUND", "binary-search result", [{title:"Index 3",sub:"The key is at the fourth position (zero-based index 3).",meta:"1 comparison"}]) },
+     { label: "See the other branch", story: "If the key were 42 instead, 23 would be too small. Move low to mid + 1 and discard indices 0 through 3.", left: codePane("C++ · RANGE UPDATE", "KEY > MID", ["if (a[mid] < key)", "  low = mid + 1;", "// next range: indices 4 … 6"], 1), mid: tablePane("REDUCED WINDOW", "4 … 6", ["index","value","state"], [[0,4,"dim"],[1,9,"dim"],[2,16,"dim"],[3,23,"dim"],[4,31,"low"],[5,42,"mid"],[6,56,"high"]]), right: appPane("NEXT COMPARISON", "3 CANDIDATES", "search window", [{title:"42 is now the middle value",sub:"The next comparison finds it at index 5.",meta:"2 comparisons"}]) },
+     { label: "Know when it stops", story: "A match returns its index. If low moves past high, the key is absent. Each iteration cuts the remaining range roughly in half.", left: codePane("C++ · STOP CONDITIONS", "RESULT", ["if (a[mid] == key) return mid;", "if (low > high) return -1;"], 1), mid: flowPane("COMPLEXITY", "ORDERED INPUT", [["Best case","O(1)","ok"],["Average / worst","O(log n)","hi"],["Requirement","Sorted array","ok"]]), right: appPane("TAKEAWAY", "REMEMBER", "exam checkpoint", [{title:"Sorted input is essential",sub:"Binary search is not correct on an unsorted array.",meta:"O(log n)"}]) }
+    ]
+   };
+  } else if (courseObj.code === "CSE205" && has("bubble", "sort")) {
+   lesson = {
+    subtitle: "Track adjacent comparisons and swaps until the largest unsorted value reaches its final position.",
+    steps: [
+     {label:"Start with an unsorted array",story:"Use [5, 1, 4, 2]. Bubble sort compares neighboring values; it does not select an arbitrary minimum.",left:codePane("C++ · BUBBLE SORT","INPUT",["int a[] = {5, 1, 4, 2};","int n = 4;","// compare adjacent elements"],0),mid:tablePane("ARRAY BEFORE PASS 1","4 ITEMS",["index","0","1","2","3"],[["value",5,1,4,2]]),right:appPane("PASS STATUS","NOT SORTED","array",[{title:"[5, 1, 4, 2]",sub:"The first pair is out of order.",meta:"5 > 1"}])},
+     {label:"Compare and swap",story:"5 and 1 are swapped, then 5 and 4, then 5 and 2. The largest value has moved to the last position.",left:codePane("C++ · INNER LOOP","SWAPS",["if (a[j] > a[j + 1]) {","  swap(a[j], a[j + 1]);","}"],1),mid:tablePane("AFTER FIRST PASS","3 SWAPS",["step","array"],[["start","5, 1, 4, 2"],["compare 5,1","1, 5, 4, 2"],["compare 5,4","1, 4, 5, 2"],["compare 5,2","1, 4, 2, 5"]]),right:appPane("FIXED POSITION","5 IS LAST","pass 1",[{title:"[1, 4, 2, 5]",sub:"The final element is now in its correct position.",meta:"3 swaps"}])},
+     {label:"Repeat on the unsorted part",story:"The next pass only needs to scan the first three elements. Swapping 4 and 2 produces [1, 2, 4, 5].",left:codePane("C++ · SHRINKING RANGE","PASS 2",["for (int j = 0; j < n - i - 1; j++)","  if (a[j] > a[j + 1])","    swap(a[j], a[j + 1]);"],0),mid:tablePane("AFTER SECOND PASS","1 SWAP",["step","array"],[["start","1, 4, 2, 5"],["compare 1,4","1, 4, 2, 5"],["compare 4,2","1, 2, 4, 5"]]),right:appPane("ORDERED ARRAY","SORTED","pass 2",[{title:"[1, 2, 4, 5]",sub:"A final pass confirms no adjacent pair is out of order.",meta:"1 swap"}])},
+     {label:"Check cost and stability",story:"The standard nested-loop version takes O(n²) time in average and worst cases. It is stable when equal elements are not swapped.",left:codePane("C++ · EARLY EXIT","OPTIMIZATION",["bool swapped = false;","// set true whenever a swap occurs","if (!swapped) break;"],2),mid:flowPane("ALGORITHM PROPERTIES","BUBBLE SORT",[["Best case with early exit","O(n)","ok"],["Average / worst","O(n²)","hi"],["Stable","Yes","ok"]]),right:appPane("WHEN TO USE IT","SMALL INPUTS","trade-off",[{title:"Easy to trace by hand",sub:"Usually inefficient for large arrays.",meta:"In-place"}])}
+    ]
+   };
+  } else if (courseObj.code === "CSE205" && has("stack", "push", "pop")) {
+   lesson = {
+    subtitle:"See the TOP pointer move as values enter and leave a last-in, first-out stack.",
+    steps:[
+     {label:"Start with an empty stack",story:"An array-backed stack begins with top = -1. The value -1 means there is no valid element yet.",left:codePane("C++ · STACK SETUP","EMPTY",["int st[5];","int top = -1;"],1),mid:flowPane("STACK CONTENTS","TOP = -1",[["top","-1 · empty","hi"],["capacity","5 slots","ok"]]),right:appPane("INITIAL STATE","EMPTY","stack",[{title:"No elements",sub:"A pop operation now would be an underflow.",meta:"0 / 5"}])},
+     {label:"Push values",story:"Pushing 10 and then 25 increments top before writing each value. The newest value is at the top.",left:codePane("C++ · PUSH","INSERT",["st[++top] = 10;","st[++top] = 25;"],1),mid:tablePane("STACK ARRAY","TOP = 1",["index","value","status"],[[0,10,"ok"],[1,25,"hi"],[2,"—",""],[3,"—",""],[4,"—",""]]),right:appPane("TOP VALUE","25","LIFO order",[{title:"25 is removed first",sub:"The last value pushed is the first value popped.",meta:"top = 1"}])},
+     {label:"Pop the top item",story:"Pop reads st[top] and then decrements top. It returns 25; the value 10 remains in the stack.",left:codePane("C++ · POP","REMOVE",["int value = st[top--];","// value is 25"],0),mid:flowPane("AFTER POP","TOP = 0",[["returned","25","hi"],["remaining","10","ok"],["top","0","ok"]]),right:appPane("STACK AFTER POP","ONE ITEM","result",[{title:"10 remains",sub:"The next pop would return 10.",meta:"LIFO"}])},
+     {label:"Guard the boundary",story:"Before push, check top against capacity - 1. Before pop, check top against -1. These checks prevent overflow and underflow.",left:codePane("C++ · SAFE OPERATIONS","BOUNDARIES",["if (top == capacity - 1) /* overflow */;","if (top == -1) /* underflow */;"],1),mid:flowPane("TWO CONDITIONS","CHECK",[["Full stack","top == capacity - 1","hi"],["Empty stack","top == -1","hi"]]),right:appPane("COMPLEXITY","CONSTANT TIME","operations",[{title:"Push: O(1) · Pop: O(1)",sub:"Array stack operations do not shift existing elements.",meta:"Core property"}])}
+    ]
+   };
+  } else if (courseObj.code === "CSE205" && has("linked list", "linked-list")) {
+   lesson = {
+    subtitle:"Follow node links to see why insertion changes pointers rather than shifting an array.",
+    steps:[
+     {label:"Read the node structure",story:"Each node stores a value and a pointer to the next node. The head pointer identifies the first node.",left:codePane("C++ · NODE","STRUCTURE",["struct Node {","  int data;","  Node* next;","};"],0),mid:flowPane("LINKED STRUCTURE","HEAD",[["head","10","hi"],["node 10 →","node 20","ok"],["node 20 →","nullptr","ok"]]),right:appPane("INITIAL LIST","2 NODES","memory view",[{title:"10 → 20 → nullptr",sub:"The final node has no successor.",meta:"head = node 10"}])},
+     {label:"Insert after the head",story:"Create a new node containing 15. Point it to the old second node, then update head->next to the new node.",left:codePane("C++ · INSERT","RELINK",["Node* added = new Node{15, head->next};","head->next = added;"],1),mid:flowPane("POINTER UPDATES","INSERTED",[["added->next","old node 20","ok"],["head->next","new node 15","hi"]]),right:appPane("LIST AFTER INSERT","3 NODES","traversal",[{title:"10 → 15 → 20",sub:"Only links changed; existing values were not shifted.",meta:"O(1) here"}])},
+     {label:"Traverse the list",story:"Start at head and follow next until nullptr. A traversal visits each node once.",left:codePane("C++ · TRAVERSAL","VISIT",["for (Node* p = head; p != nullptr; p = p->next)","  cout << p->data << ' ';"],0),mid:flowPane("VISIT ORDER","HEAD → TAIL",[["visit 1","10","ok"],["visit 2","15","hi"],["visit 3","20","ok"]]),right:appPane("OUTPUT","10 15 20","stdout",[{title:"Three nodes visited",sub:"The loop ends when p becomes nullptr.",meta:"O(n)"}])},
+     {label:"Understand the trade-off",story:"A singly linked list supports O(1) insertion after a known node, but finding a position requires traversal. Nodes are not stored contiguously.",left:codePane("C++ · DELETE LINK","BYPASS",["Node* victim = head->next;","head->next = victim->next;","delete victim;"],1),mid:flowPane("COST MODEL","SINGLY LINKED",[["Access by index","O(n)","hi"],["Insert after known node","O(1)","ok"],["Search by value","O(n)","hi"]]),right:appPane("EXAM CHECK","POINTERS MATTER","remember",[{title:"Update links before freeing memory",sub:"Keep a reference to the node you need to reconnect.",meta:"No shifting"}])}
+    ]
+   };
+  } else if (courseObj.code === "INT306" && has("select", "where", "comparison")) {
+   lesson = {
+    subtitle:"Read a SQL query clause by clause and see exactly which rows survive the filter.",
+    steps:[
+     {label:"Choose the source table",story:"FROM identifies the table that supplies candidate rows. The example uses a small products table.",left:codePane("SQL · QUERY","SOURCE",["SELECT name, price","FROM products","WHERE category = 'Laptop'"],1),mid:tablePane("PRODUCTS","4 ROWS",["id","name","category","price"],[[1,"Nova 14","Laptop","58000"],[2,"Tab Mini","Tablet","24000"],[3,"Workstation","Laptop","82000"],[4,"Air 13","Laptop","52000"]]),right:appPane("CANDIDATE ROWS","4 ROWS","FROM products",[{title:"All four rows are candidates",sub:"WHERE has not filtered anything yet.",meta:"4 rows"}])},
+     {label:"Apply the WHERE condition",story:"The predicate keeps rows whose category is Laptop and whose price is at most 60,000. The tablet and expensive laptop are rejected.",left:codePane("SQL · PREDICATE","FILTER",["WHERE category = 'Laptop'","  AND price <= 60000"],1),mid:tablePane("FILTER DECISIONS","2 MATCH",["product","category","price","result"],[["Nova 14","Laptop","58000","keep"],["Tab Mini","Tablet","24000","reject"],["Workstation","Laptop","82000","reject"],["Air 13","Laptop","52000","keep"]]),right:appPane("ROWS THAT REMAIN","2 ROWS","after WHERE",[{title:"Nova 14",sub:"Laptop · 58,000",meta:"kept"},{title:"Air 13",sub:"Laptop · 52,000",meta:"kept"}])},
+     {label:"Project the requested columns",story:"SELECT controls which columns appear in the result. The source table still contains id and category, but this query returns only name and price.",left:codePane("SQL · SELECT LIST","COLUMNS",["SELECT name, price","FROM products","WHERE category = 'Laptop'","  AND price <= 60000;"],0),mid:tablePane("PROJECTED RESULT","2 COLUMNS",["name","price"],[["Nova 14","58000"],["Air 13","52000"]]),right:appPane("RESULT SHAPE","NAME + PRICE","query output",[{title:"Only requested fields",sub:"The SELECT list determines the output columns.",meta:"2 × 2"}])},
+     {label:"Sort and read the result",story:"Add ORDER BY price ASC to show the cheaper matching product first. ASC is ascending; DESC would reverse the order.",left:codePane("SQL · ORDER BY","SORT",["ORDER BY price ASC;","-- 52000 comes before 58000"],0),mid:tablePane("FINAL RESULT","ORDERED",["name","price"],[["Air 13","52000"],["Nova 14","58000"]]),right:appPane("QUERY SUMMARY","2 MATCHES","execution order",[{title:"FROM → WHERE → SELECT → ORDER BY",sub:"A useful mental model for reading this query.",meta:"ASC"}])}
+    ]
+   };
+  } else if (courseObj.code === "INT108" && has("list", "append", "slice", "dictionary", "dict", "tuple", "set")) {
+   lesson = {
+    subtitle:"Use a concrete Python collection and inspect how each operation changes the value.",
+    steps:[
+     {label:"Create the collection",story:"A list is ordered and mutable. Start with three scores and keep the original order.",left:codePane("PYTHON · LIST","INPUT",["scores = [72, 88, 95]","print(scores)"],0),mid:tablePane("LIST INDEXES","3 ITEMS",["index","0","1","2"],[["value",72,88,95]]),right:appPane("INITIAL VALUE","LIST","Python object",[{title:"[72, 88, 95]",sub:"Indexes start at zero.",meta:"len = 3"}])},
+     {label:"Apply an operation",story:"Append adds one item to the end of the list. It does not replace the existing values.",left:codePane("PYTHON · APPEND","MUTATION",["scores.append(81)","print(scores)"],0),mid:tablePane("UPDATED LIST","4 ITEMS",["index","0","1","2","3"],[["value",72,88,95,81]]),right:appPane("AFTER APPEND","ONE NEW ITEM","list state",[{title:"[72, 88, 95, 81]",sub:"The new value is at index 3.",meta:"len = 4"}])},
+     {label:"Read or filter values",story:"A list comprehension creates a new list containing values that pass its condition. The original list remains unchanged.",left:codePane("PYTHON · COMPREHENSION","FILTER",["passed = [x for x in scores if x >= 75]","print(passed)"],0),mid:tablePane("CONDITION CHECK","x >= 75",["value","result"],[[72,"exclude"],[88,"keep"],[95,"keep"],[81,"keep"]]),right:appPane("NEW LIST","3 VALUES","passed",[{title:"[88, 95, 81]",sub:"The original scores list still has four values.",meta:"new object"}])},
+     {label:"Check the behaviour",story:"Use len() to count items and remember that indexing and slicing use zero-based positions. A list can be changed after creation.",left:codePane("PYTHON · INSPECT","READ",["print(len(scores))  # 4","print(scores[0])    # 72","print(scores[1:3])  # [88, 95]"],1),mid:flowPane("KEY PROPERTIES","LIST",[["Ordered","Yes","ok"],["Mutable","Yes","ok"],["Allows duplicates","Yes","ok"]]),right:appPane("WHEN IT FITS","SEQUENCE DATA","use case",[{title:"Choose a list for an ordered collection",sub:"Use a tuple when the collection should not be mutated.",meta:"Python"}])}
+    ]
+   };
   }
-  const codeLines = synthesizeSnippet(courseObj.code, topicName, unitTitle);
-  const unitShort = cleanUnitName(unitTitle);
+
+  if (lesson) return { ...lesson, isFlagship: false };
+
+  const isSql = courseObj.code === "INT306";
+  const isPython = courseObj.code === "INT108";
+  const genericIntro = isSql
+   ? "Use this as a reading guide for the selected SQL concept. Check the clause or object named in the syllabus before running it."
+   : isPython
+    ? "Work through the selected Python idea with a small example. Inspect the value before and after each operation."
+    : "Use the selected syllabus topic to connect its notation, the operation it describes, and the evidence you should look for.";
+  const firstQuestion = isSql ? "Which table or database object is involved?" : isPython ? "What value and type does the example start with?" : "What structure, variable, or rule does this topic introduce?";
+  const secondQuestion = isSql ? "Which clause or operation changes the candidate rows?" : isPython ? "Which statement changes or reads the object?" : "Which statement or condition performs the main operation?";
+  const thirdQuestion = "What input would expose a boundary case or an incorrect assumption?";
+  const fourthQuestion = "Can you explain the result and its cost or limitation in one sentence?";
+  const traceRows = isSql
+   ? [["Read", "Identify table / columns", "hi"],["Apply", "Follow the selected clause", ""],["Check", "Verify rows and constraints", ""]]
+   : isPython
+    ? [["Inspect", "Read the current value", "hi"],["Execute", "Apply one statement", ""],["Verify", "Inspect the new value", ""]]
+    : [["Identify", "Name the data or rule", "hi"],["Execute", "Follow the operation", ""],["Verify", "Check the resulting state", ""]];
   return {
    isFlagship: false,
-   subtitle: "Interactive 4-step breakdown of " + topicName + " in " + courseObj.code + " (" + unitShort + ").",
+   subtitle: genericIntro,
    steps: [
-    {
-     label: "1. Input & Setup",
-     story: topicName + " belongs to " + unitShort + ". Step 1 initializes inputs, types, and invariants cleanly before processing starts.",
-     left: { title: courseObj.lang + " SOURCE", tag: "SETUP", type: "code", lines: codeLines, hi: 0 },
-     mid: { title: "INITIAL STATE", tag: "READY", type: "flow", items: [["Course", courseObj.code + " · " + unitShort, "ok"], ["Focus", topicName, "hi"], ["Stage", "Variables & preconditions set", ""]] },
-     right: { title: "PRECONDITIONS", tag: "INPUTS", type: "app", url: courseObj.code.toLowerCase() + " / setup", items: [{ title: "Starting State", sub: "Valid inputs loaded into workspace", meta: "Step 1" }] },
-    },
-    {
-     label: "2. Core Step",
-     story: "Now the primary operation for " + topicName + " executes, transforming data according to its exact language or algorithmic rule.",
-     left: { title: courseObj.lang + " EXECUTION", tag: "ACTIVE", type: "code", lines: codeLines, hi: Math.min(1, codeLines.length - 1) },
-     mid: { title: "INTERNAL PIPELINE", tag: "RUNNING", type: "table", cols: ["stage", "action", "status"], rows: [["Parse", "Validate syntax/types", "ok"], ["Transform", topicName.slice(0, 22), "hi"], ["Verify", "Invariant check pending", "dim"]] },
-     right: { title: "INTERMEDIATE STATE", tag: "TRACE", type: "app", url: courseObj.code.toLowerCase() + " / trace", items: [{ title: "Core Operation Running", sub: "Applying " + topicName + " rule", meta: "Step 2" }] },
-    },
-    {
-     label: "3. Edge Case Check",
-     story: "Boundary cases (empty inputs, duplicates, nulls, or overflow/zero checks) are guarded so behavior stays deterministic under exam test cases.",
-     left: { title: courseObj.lang + " GUARD", tag: "BOUNDARY", type: "code", lines: codeLines, hi: Math.min(2, codeLines.length - 1) },
-     mid: { title: "GUARDRAILS", tag: "VERIFIED", type: "flow", items: [["Empty / Null check", "Handled safely", "ok"], ["Boundary index / key", "Within range", "ok"], ["Post-condition", "Guaranteed valid", "hi"]] },
-     right: { title: "EXAM INSIGHT", tag: "KEY RULE", type: "app", url: "exam / verification", items: [{ title: "Invariant Preserved", sub: "Test boundaries alongside typical values", meta: "Verified" }] },
-    },
-    {
-     label: "4. Output & Use",
-     story: topicName + " completes cleanly and outputs the verified result used across real-world applications and course practicals.",
-     left: { title: courseObj.lang + " RESULT", tag: "COMPLETE", type: "code", lines: codeLines, hi: codeLines.length - 1 },
-     mid: { title: "FINAL TRACE", tag: "DONE", type: "table", cols: ["phase", "outcome", "state"], rows: [["Setup", "Initialized", "ok"], ["Execution", "Completed", "ok"], ["Output", "Verified", "ok"]] },
-     right: { title: "REAL APPLICATION", tag: "READY", type: "app", url: courseObj.code.toLowerCase() + " / output", items: [{ title: topicName + " Mastered", sub: "Jump directly to the full interactive Visualizer or Code tab", meta: "Done" }] },
-    },
-   ],
+    {label:"Identify the starting point",story:firstQuestion + " Use the topic title and unit as the scope; do not assume an input that the question has not supplied.",left:codePane(lang + " · REFERENCE","START",code,0),mid:flowPane("WHAT TO IDENTIFY","BEFORE YOU START",[["Topic",topic,"hi"],["Unit",unit,"ok"],["Language",lang,"ok"]]),right:appPane("STARTING CHECK","DEFINE INPUT","study prompt",[{title:firstQuestion,sub:"Write down the given values, types, or conditions before tracing.",meta:"Step 1"}])},
+    {label:"Follow the main operation",story:secondQuestion + " Trace the relevant line in the example and describe what it reads, changes, or returns.",left:codePane(lang + " · OPERATION","TRACE",code,Math.min(1,code.length-1)),mid:flowPane("TRACE THE WORK","SEQUENCE",traceRows),right:appPane("WHILE YOU TRACE","ASK WHY","study prompt",[{title:secondQuestion,sub:"Explain the rule in your own words; avoid memorising a generic execution story.",meta:"Step 2"}])},
+    {label:"Test a boundary case",story:thirdQuestion + " Try the smallest valid input, an empty value where allowed, a repeated value, or a value at the stated limit. Choose only cases that apply to this topic.",left:codePane(lang + " · TEST CASE","CHECK",code,Math.min(2,code.length-1)),mid:flowPane("TEST DESIGN","BOUNDARY",[["Smallest valid input","Try it","hi"],["Boundary / duplicate","If relevant",""],["Expected behaviour","State it first",""]]),right:appPane("VALIDATION","COMPARE","test prompt",[{title:"Expected vs actual",sub:"A test is useful only when you can state what should happen before running it.",meta:"Step 3"}])},
+    {label:"Explain the result",story:fourthQuestion + " Include the condition under which the method works and one limitation or complexity when the syllabus provides it.",left:codePane(lang + " · REVIEW","RECAP",code,code.length-1),mid:flowPane("YOUR EXPLANATION","CHECKLIST",[["Input / precondition","Clear","ok"],["Main rule","Explained","hi"],["Result / limitation","Stated",""]]),right:appPane("READY TO MOVE ON","SELF-CHECK","revision prompt",[{title:"Explain it without looking",sub:"If you can justify the result and its limitation, move to the next topic.",meta:"Step 4"}])}
+   ]
   };
  }
 
@@ -514,31 +578,31 @@
    contentEl.innerHTML =
     '<div class="wt-studio" id="wtStudioRoot">' +
      '<header class="wt-hero">' +
-      '<div class="wt-hero-copy"><span class="wt-eyebrow">✦ CONCEPT FLOW STUDIO · ' + totalCurriculum + ' SYLLABUS TOPICS</span><h1>Trace code, internals &amp; live output together</h1><p>Step through synchronized mental models with interactive sound cues across all 7 courses — switch to <b>Visualizer Lab</b> anytime for custom inputs.</p></div>' +
-      '<div class="wt-hero-actions"><button type="button" class="wt-btn-ghost" id="wtGoHome">← Course Home</button><button type="button" class="wt-btn-primary" id="wtOpenSyllabusTopicTop">⚡ Open in Visualizer Lab →</button></div>' +
+      '<div class="wt-hero-copy"><span class="wt-eyebrow">CONCEPT FLOW · ' + totalCurriculum + ' SYLLABUS TOPICS</span><h1>Follow the idea. Trace the steps. Check the result.</h1><p>A guided walkthrough for the selected syllabus topic. Move through the example at your pace, then open the Visualizer Lab to experiment with your own input.</p></div>' +
+      '<div class="wt-hero-actions"><button type="button" class="wt-btn-ghost" id="wtGoHome">← Course Home</button><button type="button" class="wt-btn-primary" id="wtOpenSyllabusTopicTop">Open Visualizer Lab →</button></div>' +
      "</header>" +
      '<section class="wt-console">' +
       '<div class="wt-course-dock" role="tablist" aria-label="Choose course">' + subjectPills + "</div>" +
       '<div class="wt-toolbar">' +
        '<div class="wt-search-field"><span aria-hidden="true">⌕</span><input type="search" id="wtTopicSearch" class="wt-search-input" value="' + esc(searchQuery) + '" placeholder="Filter ' + flatTopics.length + " topics in " + cObj.code + '…"></div>' +
        '<select id="wtUnitSelect" class="wt-unit-select" aria-label="Filter by unit">' + unitOptions + "</select>" +
-       '<button type="button" class="wt-toggle-pill ' + (onlyFlagship ? "is-active" : "") + '" id="wtToggleFlagship">' + (onlyFlagship ? "★ Featured Only" : "★ Featured Sims") + "</button>" +
-       '<button type="button" class="wt-toggle-pill ' + (expandTopics ? "is-active" : "") + '" id="wtExpandTopics">' + (expandTopics ? "Compact Strip" : "Browse All (" + filteredChips.length + ")") + "</button>" +
+       '<button type="button" class="wt-toggle-pill ' + (onlyFlagship ? "is-active" : "") + '" id="wtToggleFlagship">' + (onlyFlagship ? "Featured walkthroughs" : "Featured walkthroughs") + "</button>" +
+       '<button type="button" class="wt-toggle-pill ' + (expandTopics ? "is-active" : "") + '" id="wtExpandTopics">' + (expandTopics ? "Show fewer topics" : "All topics (" + filteredChips.length + ")") + "</button>" +
       "</div>" +
       '<div class="wt-topic-rail ' + (expandTopics || Boolean(q) ? "is-expanded" : "") + '" id="wtTopicRail" aria-label="Course Concept Flow topics">' + ribbonHtml + "</div>" +
      "</section>" +
      '<section class="wt-stage-card">' +
-      '<div class="wt-stage-head"><div><span class="wt-stage-eyebrow">' + esc(cObj.code) + " · UNIT " + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ FEATURED FLOW" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="wt-btn-subtle" id="wtOpenSyllabusTopic">⚡ Launch Topic Visualizer →</button></div>' +
-      '<div class="wt-rail-bar"><ul class="wt-steps-rail">' + stepRail + '</ul><div class="wt-controls"><button type="button" class="wt-sound-btn ' + (soundEnabled ? "is-on" : "") + '" id="wtSoundToggle" aria-pressed="' + String(soundEnabled) + '" title="Toggle Concept Flow sound effects">' + (soundEnabled ? "🔊 Sound On" : "🔇 Muted") + '</button><button type="button" id="wtPrev"' + (stepIdx <= 0 ? " disabled" : "") + '>← Prev</button><button type="button" class="wt-play-btn" id="wtPlay">' + (playTimer ? "⏸ Pause" : "▶ Play Flow") + '</button><button type="button" id="wtNext"' + (stepIdx >= stepsList.length - 1 ? " disabled" : "") + '>Next →</button><button type="button" id="wtReset" title="Reset flow">↻</button></div></div>' +
+      '<div class="wt-stage-head"><div><span class="wt-stage-eyebrow">' + esc(cObj.code) + " · UNIT " + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ FEATURED FLOW" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="wt-btn-subtle" id="wtOpenSyllabusTopic">Try this topic in Visualizer Lab →</button></div>' +
+      '<div class="wt-rail-bar"><ul class="wt-steps-rail">' + stepRail + '</ul><div class="wt-controls"><button type="button" class="wt-sound-btn ' + (soundEnabled ? "is-on" : "") + '" id="wtSoundToggle" aria-pressed="' + String(soundEnabled) + '" title="Toggle Concept Flow sound effects">' + (soundEnabled ? "Sound cues on" : "Sound cues off") + '</button><button type="button" id="wtPrev"' + (stepIdx <= 0 ? " disabled" : "") + '>← Prev</button><button type="button" class="wt-play-btn" id="wtPlay">' + (playTimer ? "⏸ Pause" : "▶ Play Flow") + '</button><button type="button" id="wtNext"' + (stepIdx >= stepsList.length - 1 ? " disabled" : "") + '>Next →</button><button type="button" id="wtReset" title="Reset flow">↻</button></div></div>' +
       '<div class="wt-story-banner"><small>FRAME ' + (stepIdx + 1) + " OF " + stepsList.length + " · " + esc(step.label) + "</small><p>" + esc(step.story) + "</p></div>" +
       '<div class="wt-tri-flow">' +
-       '<div class="wt-tri-col"><div class="wt-col-role"><span>01</span> TRIGGER / SYNTAX</div>' + renderPane(step.left) + "</div>" +
+       '<div class="wt-tri-col"><div class="wt-col-role"><span>01</span> CODE / EXAMPLE</div>' + renderPane(step.left) + "</div>" +
        '<div class="wt-flow-arrow" aria-hidden="true">→</div>' +
-       '<div class="wt-tri-col"><div class="wt-col-role"><span>02</span> INTERNAL EXECUTION</div>' + renderPane(step.mid) + "</div>" +
+       '<div class="wt-tri-col"><div class="wt-col-role"><span>02</span> WHAT CHANGES</div>' + renderPane(step.mid) + "</div>" +
        '<div class="wt-flow-arrow" aria-hidden="true">→</div>' +
-       '<div class="wt-tri-col"><div class="wt-col-role"><span>03</span> LIVE OUTCOME</div>' + renderPane(step.right) + "</div>" +
+       '<div class="wt-tri-col"><div class="wt-col-role"><span>03</span> RESULT / CHECK</div>' + renderPane(step.right) + "</div>" +
       "</div>" +
-      '<div class="wt-footer-links"><small class="muted">Concept Flow isolates mental models without the Course Map. Use Launch Topic Visualizer to run interactive custom inputs.</small><span class="wt-frame-pill">' + esc(cObj.code) + " · FRAME " + (stepIdx + 1) + " / " + stepsList.length + "</span></div>" +
+      '<div class="wt-footer-links"><small class="muted">Choose a topic or unit above. Step through the explanation, then test the concept with your own values in Visualizer Lab.</small><span class="wt-frame-pill">' + esc(cObj.code) + " · FRAME " + (stepIdx + 1) + " / " + stepsList.length + "</span></div>" +
      "</section>" +
     "</div>";
 
@@ -568,7 +632,7 @@
       bindTopicClicks();
      }
      const expBtn = contentEl.querySelector("#wtExpandTopics");
-     if (expBtn && !expandTopics) expBtn.textContent = "Browse All (" + nextItems.length + ")";
+     if (expBtn && !expandTopics) expBtn.textContent = "All topics (" + nextItems.length + ")";
     });
    }
    contentEl.querySelector("#wtUnitSelect")?.addEventListener("change", (ev) => {
