@@ -1305,6 +1305,38 @@ button.topic {
   height: 6px !important;
 }
 
+.tl-adsense-shell { display: none !important; }
+
+.tl-focus-hybrid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 0;
+}
+
+.tl-analog-dial {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.tl-analog-svg {
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.1));
+}
+
+.tl-focus-digital {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tl-focus-card.is-running .tl-analog-svg circle#tlFocusArc {
+  stroke: #059669 !important;
+}
+
 @media (max-width: 1080px) {
   .tl-command-grid { grid-template-columns: 1fr; }
 }
