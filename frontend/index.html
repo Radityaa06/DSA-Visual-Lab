@@ -5184,7 +5184,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  ];
  const baseSwitch=switchSubject;
  let showCourseHome=true;
- let focusTimer=null,focusSeconds=25*60,focusRunning=false,focusPreset=25;
+ let focusTimer=null,focusPreset=(()=>{try{return Number(localStorage.getItem("tracelab-focus-preset"))||25;}catch(_e){return 25;}})(),focusSeconds=focusPreset*60,focusRunning=false;
  const expandedUnits=new Set();
  const topicRender=render;
  const titleFor=()=>activeSubjectTitle||"Course workspace";
