@@ -50,11 +50,12 @@
 
 <a href="#content" class="skip-link">Skip to study content</a><header class="top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div>
  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="40" height="40"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
- <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"><kbd class="search-shortcut">⌘K</kbd></label>
+ <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search topics, algorithms, concepts…" aria-label="Search syllabus topics"></label>
  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">SUBJECT</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
  <div class="compiler-wrap"><button type="button" id="compilerSwitch" class="compiler-switch compiler-locked" disabled aria-disabled="true" title="The inbuilt compiler is not released yet"><span aria-hidden="true">⌘</span><span>Compiler · Coming soon</span><span class="compiler-lock" aria-hidden="true">🔒</span></button></div>
  <div class="topActions">
   <button type="button" id="homeBtn" class="ghost-pill" title="Course Dashboard Overview">⌂ Overview</button>
+  <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
   <a class="study-notes-link" href="notes/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open TraceLab subject notes in a new tab">Notes</a>
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
   <button id="labs" class="primary"><span aria-hidden="true">▤</span> Labs</button>
@@ -5079,6 +5080,36 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  const titleFor=()=>activeSubjectTitle||"Course workspace";
  const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
  function clearFocusTimer(){if(focusTimer){clearInterval(focusTimer);focusTimer=null;}focusRunning=false;}
+ function syncFocusUI(){
+  const txt=fmtTimer(focusSeconds);
+  const tDisp=document.getElementById("tlTimerDisplay"),tBtn=document.getElementById("tlTimerToggle"),tMode=document.getElementById("tlFocusModeLabel");
+  if(tDisp)tDisp.textContent=txt;
+  if(tBtn)tBtn.textContent=focusRunning?"Pause":"Start";
+  if(tMode)tMode.textContent=focusSeconds===0?"Session complete!":focusPreset===5?"5m Short Break":focusPreset+"m Focus";
+  document.querySelectorAll("[data-focus-min]").forEach(x=>x.classList.toggle("is-active",Number(x.dataset.focusMin)===focusPreset));
+  const hdr=document.getElementById("headerFocusTimer");
+  if(hdr){
+   const activeSession=focusRunning||focusSeconds!==focusPreset*60;
+   hdr.hidden=showCourseHome||!activeSession;
+   hdr.classList.toggle("is-running",focusRunning);
+   hdr.textContent=(focusRunning?"⏱ ":"⏸ ")+txt;
+   hdr.title=focusRunning?"Study Focus running — click to pause":"Study Focus paused — click to resume";
+  }
+ }
+ function startFocusTimer(){
+  if(focusRunning)return;
+  if(focusSeconds<=0)focusSeconds=focusPreset*60;
+  focusRunning=true;
+  syncFocusUI();
+  focusTimer=setInterval(()=>{
+   if(focusSeconds>0){focusSeconds--;syncFocusUI();}
+   else{clearFocusTimer();syncFocusUI();}
+  },1000);
+ }
+ function pauseFocusTimer(){
+  clearFocusTimer();
+  syncFocusUI();
+ }
  function fmtTimer(sec){const m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
  function savedProgressFor(code,unitList){
   const total=unitList.reduce((acc,u)=>acc+u[1].length,0);
@@ -5098,7 +5129,6 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(dock)dock.hidden=!inTopic;
  }
  function openTopic(i,j,targetTab="Learn"){
-  clearFocusTimer();
   const next=topics.find(x=>x.i===i&&x.j===j)||topics[0];
   if(!next)return;
   showCourseHome=false;
@@ -5106,10 +5136,10 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   cur=next;tab=targetTab;steps=[];idx=0;
   syncHomeButtonState();
   topicRender();
+  syncFocusUI();
   window.scrollTo({top:0,behavior:"smooth"});
  }
  function openSubjectTopic(code,i,j,targetTab="Learn"){
-  clearFocusTimer();
   if(code&&code!==activeSubjectCode&&valid.includes(code))originalSwitch(code);
   $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
   $("#subjectSwitchCode").textContent=activeSubjectCode;
@@ -5131,7 +5161,6 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   return list;
  }
  function showHome(){
-  clearFocusTimer();
   sidebar();
   syncHomeButtonState();
   syncMainChrome(false);
@@ -5165,13 +5194,13 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
    const moreBtn=u[1].length>4?'<button type="button" class="tl-unit-more" data-expand-unit="'+ui+'">'+(isExp?'Show less':'+'+(u[1].length-4)+' more')+'</button>':'';
    return '<div class="tl-home-unit"><div class="tl-unit-top"><span>UNIT '+(ui+1)+'</span><small>'+uDone+'/'+uTotal+' done</small></div><h3>'+escapeHtml(u[0].replace(/^Unit\s+[IVX]+\s*·\s*/i,""))+'</h3><div class="progress"><i style="width:'+(uTotal?uDone/uTotal*100:0)+'%"></i></div><div class="tl-unit-topics">'+chips+moreBtn+'</div></div>';
   }).join("");
-  const homeMarkup='<section id="tlCourseHome" class="tl-course-home"><div class="tl-home-kicker"><span class="tl-live-dot"></span> SPATIAL LEARNING DASHBOARD · '+escapeHtml(code)+' · '+allDone+'/'+allTotal+' TOPICS MASTERED ACROSS 7 COURSES</div><div class="tl-home-hero"><div><div class="tl-course-code">'+escapeHtml(code)+'</div><h1>'+escapeHtml(name)+'</h1><p>Explore syllabus units, launch interactive step-by-step visualizers, inspect source code, and track completion across all 7 CSE courses.</p><div class="tl-home-actions"><button type="button" class="tl-start-btn" id="tlStartLearning">Start learning <span aria-hidden="true">→</span></button>'+(resumeTarget?'<button type="button" class="tl-secondary-btn" id="tlResumeBtn">'+escapeHtml(resumeLabel)+' →</button>':'')+'<button type="button" class="tl-secondary-btn" id="tlQuickViz">Launch visualizer</button><button type="button" class="tl-secondary-btn" id="tlQuickLabs">Lab practicals</button></div></div><div class="tl-home-progress"><div class="tl-progress-ring" style="--progress:'+percent+'"><strong>'+percent+'%</strong></div><span>COURSE PROGRESS</span><small>'+completed+' of '+total+' topics completed</small></div></div><div class="tl-home-stats"><div><strong>'+units.length+'</strong><span>SYLLABUS UNITS</span></div><div><strong>'+total+'</strong><span>COURSE TOPICS</span></div><div><strong>'+allTotal+'</strong><span>STUDIO CURRICULUM</span></div></div><div class="tl-dash-toolbar"><div class="tl-dash-panel"><div class="tl-section-kicker">CROSS-COURSE SPOTLIGHT · 471 TOPICS</div><div class="tl-dash-search-row"><input type="search" id="tlDashSearch" placeholder="Jump to any topic across all 7 subjects (e.g. Dijkstra, AVL, Virtual, SQL)…" aria-label="Search across all 7 subjects"></div><div id="tlDashResults" class="tl-dash-results" hidden></div></div><div class="tl-dash-panel"><div class="tl-focus-head"><span class="tl-section-kicker">STUDY FOCUS TIMER</span><small class="muted" id="tlFocusModeLabel">25m Deep Focus</small></div><div class="tl-focus-row"><span class="tl-timer-display" id="tlTimerDisplay">'+fmtTimer(focusSeconds)+'</span><div class="tl-focus-btns"><button type="button" class="is-active" data-focus-min="25">25m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="5">5m</button><button type="button" class="primary" id="tlTimerToggle">Start</button><button type="button" id="tlTimerReset">Reset</button></div></div></div></div><div class="tl-dash-panel" style="margin-top:12px"><div class="tl-focus-head"><span class="tl-section-kicker">PINNED TOPICS · '+pins.length+'</span>'+(pins.length?'<button type="button" id="tlClearPins" style="padding:4px 10px;font-size:11px">Clear pins</button>':'')+'</div><div class="tl-pins-row" id="tlPinnedShelf">'+pinsMarkup+'</div></div><div class="tl-bento-head"><div><span class="tl-section-kicker">ALL COURSES · 7 SUBJECTS</span><h2>Switch subject workspace</h2></div></div><div class="tl-subject-grid">'+subjectCards+'</div><div class="tl-bento-head"><div><span class="tl-section-kicker">'+escapeHtml(code)+' SYLLABUS</span><h2>Explore units &amp; jump to any topic</h2></div></div><div class="tl-home-units">'+unitCards+'</div></section>';
+  const homeMarkup='<section id="tlCourseHome" class="tl-course-home"><div class="tl-home-hero"><div><div class="tl-course-code">'+escapeHtml(code)+'</div><h1>'+escapeHtml(name)+'</h1><p>Explore syllabus units, launch interactive step-by-step visualizers, inspect source code, and track completion across all 7 CSE courses.</p><div class="tl-home-actions"><button type="button" class="tl-start-btn" id="tlStartLearning">Start learning <span aria-hidden="true">→</span></button>'+(resumeTarget?'<button type="button" class="tl-secondary-btn" id="tlResumeBtn">'+escapeHtml(resumeLabel)+' →</button>':'')+'<button type="button" class="tl-secondary-btn" id="tlQuickViz">Launch visualizer</button><button type="button" class="tl-secondary-btn" id="tlQuickLabs">Lab practicals</button></div></div><div class="tl-home-progress"><div class="tl-progress-ring" style="--progress:'+percent+'"><strong>'+percent+'%</strong></div><span>COURSE PROGRESS</span><small>'+completed+' of '+total+' topics completed</small></div></div><div class="tl-home-stats"><div><strong>'+units.length+'</strong><span>SYLLABUS UNITS</span></div><div><strong>'+total+'</strong><span>COURSE TOPICS</span></div><div><strong>'+allTotal+'</strong><span>STUDIO CURRICULUM</span></div></div><div class="tl-dash-toolbar"><div class="tl-dash-panel"><div class="tl-section-kicker">CROSS-COURSE SPOTLIGHT · 471 TOPICS</div><div class="tl-dash-search-row"><input type="search" id="tlDashSearch" placeholder="Jump to any topic across all 7 subjects (e.g. Dijkstra, AVL, Virtual, SQL)…" aria-label="Search across all 7 subjects"></div><div id="tlDashResults" class="tl-dash-results" hidden></div></div><div class="tl-dash-panel"><div class="tl-focus-head"><span class="tl-section-kicker">STUDY FOCUS TIMER</span><small class="muted" id="tlFocusModeLabel">25m Deep Focus</small></div><div class="tl-focus-row"><span class="tl-timer-display" id="tlTimerDisplay">'+fmtTimer(focusSeconds)+'</span><div class="tl-focus-btns"><button type="button" class="is-active" data-focus-min="25">25m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="5">5m</button><button type="button" class="primary" id="tlTimerToggle">Start</button><button type="button" id="tlTimerReset">Reset</button></div></div></div></div><div class="tl-dash-panel" style="margin-top:12px"><div class="tl-focus-head"><span class="tl-section-kicker">PINNED TOPICS · '+pins.length+'</span>'+(pins.length?'<button type="button" id="tlClearPins" style="padding:4px 10px;font-size:11px">Clear pins</button>':'')+'</div><div class="tl-pins-row" id="tlPinnedShelf">'+pinsMarkup+'</div></div><div class="tl-bento-head"><div><span class="tl-section-kicker">ALL COURSES · 7 SUBJECTS</span><h2>Switch subject workspace</h2></div></div><div class="tl-subject-grid">'+subjectCards+'</div><div class="tl-bento-head"><div><span class="tl-section-kicker">'+escapeHtml(code)+' SYLLABUS</span><h2>Explore units &amp; jump to any topic</h2></div></div><div class="tl-home-units">'+unitCards+'</div></section>';
   main.innerHTML='<div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">'+escapeHtml(code)+' / DASHBOARD OVERVIEW</small><h1 id="title">'+escapeHtml(name)+'</h1><p class="muted" id="desc">Spatial Liquid Glass learning dashboard</p></div></div><div class="topic-actions" hidden><div class="topic-actions-left"><button id="markDone" type="button">✓ Mark topic complete</button><button type="button" id="bookmarkBtn" class="topic-nav-btn">☆ Pin</button><span class="muted" id="topicState"></span></div><div class="topic-nav-group"><button type="button" id="prevTopicBtn" class="topic-nav-btn">← Prev topic</button><button type="button" id="nextTopicBtn" class="topic-nav-btn">Next topic →</button></div></div><nav class="tabs" id="tabs" hidden></nav><div id="content"></div>';
   document.getElementById("content").innerHTML=homeMarkup;
   document.getElementById("tlStartLearning")?.addEventListener("click",()=>openTopic(0,0,"Learn"));
   document.getElementById("tlResumeBtn")?.addEventListener("click",()=>{if(resumeTarget)openSubjectTopic(resumeTarget.code,resumeTarget.i,resumeTarget.j,"Learn");});
   document.getElementById("tlQuickViz")?.addEventListener("click",()=>openTopic(0,0,"Visualize"));
-  document.getElementById("tlQuickLabs")?.addEventListener("click",()=>{clearFocusTimer();document.getElementById("labs")?.click();});
+  document.getElementById("tlQuickLabs")?.addEventListener("click",()=>{document.getElementById("labs")?.click();});
   document.querySelectorAll("[data-home-subject]").forEach(btn=>btn.addEventListener("click",()=>switchSubject(btn.dataset.homeSubject)));
   document.querySelectorAll("[data-open-unit]").forEach(btn=>btn.addEventListener("click",()=>openTopic(Number(btn.dataset.openUnit),Number(btn.dataset.openTopic),"Learn")));
   document.querySelectorAll("[data-expand-unit]").forEach(btn=>btn.addEventListener("click",()=>{const key=code+":"+btn.dataset.expandUnit;expandedUnits.has(key)?expandedUnits.delete(key):expandedUnits.add(key);showHome();}));
@@ -5195,25 +5224,22 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   }
 
   // Study Focus Timer wiring
-  const tDisp=document.getElementById("tlTimerDisplay"),tBtn=document.getElementById("tlTimerToggle"),tReset=document.getElementById("tlTimerReset"),tMode=document.getElementById("tlFocusModeLabel");
-  const syncT=()=>{if(tDisp)tDisp.textContent=fmtTimer(focusSeconds);if(tBtn)tBtn.textContent=focusRunning?"Pause":"Start";};
   document.querySelectorAll("[data-focus-min]").forEach(b=>b.addEventListener("click",()=>{
-   clearFocusTimer();
+   pauseFocusTimer();
    focusPreset=Number(b.dataset.focusMin)||25;
    focusSeconds=focusPreset*60;
-   document.querySelectorAll("[data-focus-min]").forEach(x=>x.classList.toggle("is-active",x===b));
-   if(tMode)tMode.textContent=focusPreset===5?"5m Short Break":focusPreset+"m Focus";
-   syncT();
+   syncFocusUI();
   }));
-  tBtn?.addEventListener("click",()=>{
-   if(focusRunning){clearFocusTimer();syncT();return;}
-   focusRunning=true;syncT();
-   focusTimer=setInterval(()=>{
-    if(focusSeconds>0){focusSeconds--;if(tDisp)tDisp.textContent=fmtTimer(focusSeconds);}
-    else{clearFocusTimer();if(tMode)tMode.textContent="Session complete!";syncT();}
-   },1000);
+  document.getElementById("tlTimerToggle")?.addEventListener("click",()=>{
+   if(focusRunning)pauseFocusTimer();
+   else startFocusTimer();
   });
-  tReset?.addEventListener("click",()=>{clearFocusTimer();focusSeconds=focusPreset*60;syncT();});
+  document.getElementById("tlTimerReset")?.addEventListener("click",()=>{
+   clearFocusTimer();
+   focusSeconds=focusPreset*60;
+   syncFocusUI();
+  });
+  syncFocusUI();
   syncTopicSteppers();
  }
  render=function(){syncHomeButtonState();if(showCourseHome){showHome();return;}topicRender();};
@@ -5230,17 +5256,20 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"smooth"});};
  document.addEventListener("click",e=>{
   if(e.target.closest("#labs")){
-   clearFocusTimer();
    showCourseHome=false;
    syncMainChrome(false);
    syncHomeButtonState();
+   syncFocusUI();
+  }
+  if(e.target.closest("#headerFocusTimer")){
+   if(focusRunning)pauseFocusTimer();else startFocusTimer();
   }
   if(e.target.closest("#homeBtn")||e.target.closest("#dockHome")||e.target.closest("#brandHome")){
    window.__tracelabGoHome();
   }
  },true);
  const tree=document.getElementById("tree");
- if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){clearFocusTimer();showCourseHome=false;syncMainChrome(true);syncHomeButtonState();}},true);
+ if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
  let saved="";try{saved=localStorage.getItem("tracelab-active-subject")||"";}catch(_e){}
  if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
  showCourseHome=true;
