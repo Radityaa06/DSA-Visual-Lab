@@ -189,31 +189,31 @@ main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
  <div class="notes-grid" id="notesGrid">
   <article class="notes-card" data-search="cse205 data structures algorithms arrays trees graphs sorting hashing">
    <div><span class="eyebrow">CSE205</span><h2>Data Structures &amp; Algorithms</h2><p>Asymptotic analysis, linked lists, stacks, queues, BSTs, heaps, hashing, and shortest-path graphs.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE205-data-structures-algorithms.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE205-data-structures-algorithms.html">Open notes →</a></div>
   </article>
   <article class="notes-card" data-search="cse202 object oriented programming c++ classes inheritance polymorphism templates files">
    <div><span class="eyebrow">CSE202</span><h2>Object Oriented Programming</h2><p>Classes, constructors, operator overloading, inheritance, virtual functions, templates, and C++ file I/O.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE202-object-oriented-programming.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE202-object-oriented-programming.html">Open notes →</a></div>
   </article>
   <article class="notes-card" data-search="cse310 programming in java jvm oop interfaces exceptions generics collections">
    <div><span class="eyebrow">CSE310</span><h2>Programming in Java</h2><p>JVM architecture, classes, inheritance, packages, exception handling, collections, and lambdas.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE310-programming-in-java.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE310-programming-in-java.html">Open notes →</a></div>
   </article>
   <article class="notes-card" data-search="cse326 internet programming html5 css flexbox grid javascript dom events">
    <div><span class="eyebrow">CSE326</span><h2>Internet Programming</h2><p>Semantic HTML5, CSS Box Model, Flexbox &amp; Grid layouts, JavaScript types, functions, and DOM events.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE326-internet-programming.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE326-internet-programming.html">Open notes →</a></div>
   </article>
   <article class="notes-card" data-search="int108 python programming loops functions lists dictionaries files regex">
    <div><span class="eyebrow">INT108</span><h2>Python Programming</h2><p>Python syntax, control flow, recursion, lists/tuples/dicts, OOP, file handling, exceptions, and regex.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./INT108-python-programming.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./INT108-python-programming.html">Open notes →</a></div>
   </article>
   <article class="notes-card" data-search="int306 database management systems oracle sql ddl dml joins plsql cursors">
    <div><span class="eyebrow">INT306</span><h2>Database Management Systems</h2><p>Relational models, Oracle SQL DDL/DML, joins, subqueries, views, PL/SQL cursors, and exceptions.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./INT306-database-management-systems.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./INT306-database-management-systems.html">Open notes →</a></div>
   </article>
   <article class="notes-card" data-search="cse101 computer programming c pointers arrays strings recursion dynamic memory">
    <div><span class="eyebrow">CSE101</span><h2>Computer Programming</h2><p>C fundamentals, operators, control statements, arrays, strings, pointers, dynamic memory, and structs.</p></div>
-   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE101-computer-programming.html" target="_blank" rel="noopener noreferrer">Open notes →</a></div>
+   <div class="notes-card-foot"><span class="notes-meta">6 UNITS · PRINT / PDF</span><a class="btn" href="./CSE101-computer-programming.html">Open notes →</a></div>
   </article>
  </div>
 </main>
@@ -246,6 +246,7 @@ main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
  apply(saved,false);
  if(btn)btn.addEventListener("click",()=>apply(root.getAttribute("data-theme")==="dark"?"light":"dark"));
  window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue)apply(e.newValue,false);});
+ if(window.self!==window.top){document.querySelectorAll('a[href="../index.html"]').forEach(a=>a.addEventListener("click",e=>{if(window.parent&&typeof window.parent.__tracelabGoHome==="function"){e.preventDefault();window.parent.__tracelabGoHome();}}));}
  const search=document.getElementById("notesSearch"),cards=Array.from(document.querySelectorAll("#notesGrid .notes-card"));
  if(search)search.addEventListener("input",()=>{
   const q=search.value.trim().toLowerCase();

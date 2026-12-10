@@ -617,8 +617,9 @@ blockquote {
 .video-exam-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .video-exam-actions button { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; }
 
-/* ── Premium Storyboard Walkthrough Studio (Hides Global Course Map) ── */
-body.is-walkthrough-mode .layout#appLayout {
+/* ── Concept Flow & In-App Notes Workspace (Hides Global Course Map) ── */
+body.is-walkthrough-mode .layout#appLayout,
+body.is-notes-mode .layout#appLayout {
  grid-template-columns: minmax(0, 1fr) !important;
  gap: 0 !important;
  max-width: 1360px;
@@ -630,8 +631,41 @@ body.is-walkthrough-mode .topic-heading,
 body.is-walkthrough-mode .topic-actions,
 body.is-walkthrough-mode #tabs,
 body.is-walkthrough-mode #tlFloatingDock,
-body.is-walkthrough-mode #tracelab-mobile-map-backdrop {
+body.is-walkthrough-mode #tracelab-mobile-map-backdrop,
+body.is-notes-mode #courseMapSidebar,
+body.is-notes-mode #courseMapReopen,
+body.is-notes-mode .topic-heading,
+body.is-notes-mode .topic-actions,
+body.is-notes-mode #tabs,
+body.is-notes-mode #tlFloatingDock,
+body.is-notes-mode #tracelab-mobile-map-backdrop {
  display: none !important;
+}
+.study-notes-link.is-active {
+ background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong);
+}
+.tl-notes-shell { display: grid; gap: 12px; }
+.tl-notes-bar {
+ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+ padding: 14px 18px; border-radius: 22px;
+ background: var(--glass); border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+}
+.tl-notes-left { display: grid; gap: 8px; }
+.tl-notes-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-notes-pill {
+ padding: 5px 11px; border-radius: 999px; font: 700 11.5px var(--font-mono);
+ background: var(--glass-subtle); border: 1px solid var(--line); color: var(--muted);
+}
+.tl-notes-pill:hover { border-color: var(--accent); color: var(--ink); background: var(--glass-strong); }
+.tl-notes-pill.is-active, .tl-notes-pill.is-active:hover {
+ background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong);
+}
+.tl-notes-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tl-notes-frame {
+ width: 100%; height: min(82vh, 960px); min-height: 600px;
+ border: 1px solid var(--glass-border); border-radius: 24px;
+ background: var(--bg); box-shadow: var(--shadow);
 }
 .wt-studio {
  --wt-accent: #6d28d9;

@@ -56,7 +56,7 @@
   <button type="button" id="homeBtn" class="ghost-pill" title="Course Dashboard Overview">⌂ Overview</button>
   <button type="button" id="walkthroughBtn" class="ghost-pill" title="Interactive Concept Flow studio across all 7 courses">✦ Concept Flow</button>
   <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
-  <a class="study-notes-link" href="notes/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open TraceLab subject notes in a new tab">Notes</a>
+  <a id="notesBtn" class="study-notes-link" href="notes/index.html" aria-label="Open TraceLab study notes in this window">Notes</a>
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
   <button id="labs" class="primary"><span aria-hidden="true">▤</span> Labs</button>
   <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-icon" aria-hidden="true">☾</span></button>
@@ -5212,14 +5212,40 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   else{try{const raw=localStorage.getItem("tracelab-progress-"+code);if(raw)count=JSON.parse(raw).length;}catch(_e){}}
   return {total,count,pct:total?Math.round(count/total*100):0};
  }
- let showWalkthrough=false;
+ let showWalkthrough=false,showNotes=false;
+ const NOTES_FILES={ALL:"notes/index.html",CSE205:"notes/CSE205-data-structures-algorithms.html",CSE202:"notes/CSE202-object-oriented-programming.html",CSE310:"notes/CSE310-programming-in-java.html",CSE326:"notes/CSE326-internet-programming.html",INT108:"notes/INT108-python-programming.html",INT306:"notes/INT306-database-management-systems.html",CSE101:"notes/CSE101-computer-programming.html"};
  function syncHomeButtonState(){
-  const hb=document.getElementById("homeBtn"),wb=document.getElementById("walkthroughBtn");
-  if(hb)hb.classList.toggle("is-active",showCourseHome&&!showWalkthrough);
+  const hb=document.getElementById("homeBtn"),wb=document.getElementById("walkthroughBtn"),nb=document.getElementById("notesBtn");
+  if(hb)hb.classList.toggle("is-active",showCourseHome&&!showWalkthrough&&!showNotes);
   if(wb)wb.classList.toggle("is-active",showWalkthrough);
+  if(nb)nb.classList.toggle("is-active",showNotes);
   document.body.classList.toggle("is-walkthrough-mode",showWalkthrough);
+  document.body.classList.toggle("is-notes-mode",showNotes);
   const cm=document.getElementById("courseMapSidebar");
-  if(cm)cm.hidden=showWalkthrough;
+  if(cm)cm.hidden=showWalkthrough||showNotes;
+ }
+ function openNotesView(targetCode){
+  stop();
+  showCourseHome=false;showWalkthrough=false;showNotes=false;showNotes=true;
+  document.body.classList.remove("mobile-map-open");
+  if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
+  syncMainChrome(false);syncHomeButtonState();
+  let curNote=targetCode&&NOTES_FILES[targetCode]?targetCode:"ALL";
+  const contentEl=document.getElementById("content");
+  if(!contentEl)return;
+  const labels=[["ALL","Notes Library"],["CSE205","CSE205"],["CSE202","CSE202"],["CSE310","CSE310"],["CSE326","CSE326"],["INT108","INT108"],["INT306","INT306"],["CSE101","CSE101"]];
+  const pills=labels.map(([k,lbl])=>'<button type="button" class="tl-notes-pill '+(k===curNote?"is-active":"")+'" data-note-code="'+k+'">'+lbl+'</button>').join("");
+  contentEl.innerHTML='<section id="tlNotesWorkspace" class="tl-notes-shell"><div class="tl-notes-bar"><div class="tl-notes-left"><span class="wt-eyebrow">STUDY NOTES · SAME WINDOW</span><div class="tl-notes-pills">'+pills+'</div></div><div class="tl-notes-actions"><button type="button" id="tlNotesPrint">🖨 Print / PDF</button><button type="button" class="primary" id="tlNotesBack">← Back to Dashboard</button></div></div><iframe id="tlNotesFrame" class="tl-notes-frame" src="'+NOTES_FILES[curNote]+'" title="TraceLab Study Notes"></iframe></section>';
+  const frame=document.getElementById("tlNotesFrame");
+  contentEl.querySelectorAll("[data-note-code]").forEach(btn=>btn.addEventListener("click",()=>{
+   const k=btn.dataset.noteCode;
+   if(!NOTES_FILES[k]||!frame)return;
+   contentEl.querySelectorAll("[data-note-code]").forEach(x=>x.classList.toggle("is-active",x===btn));
+   frame.src=NOTES_FILES[k];
+  }));
+  document.getElementById("tlNotesPrint")?.addEventListener("click",()=>{try{frame?.contentWindow?.focus();frame?.contentWindow?.print();}catch(_e){}});
+  document.getElementById("tlNotesBack")?.addEventListener("click",()=>{if(typeof window.__tracelabGoHome==="function")window.__tracelabGoHome();});
+  window.scrollTo({top:0,behavior:"auto"});
  }
  function syncMainChrome(inTopic){
   const actions=document.querySelector(".topic-actions"),tabsEl=document.getElementById("tabs"),dock=document.getElementById("tlFloatingDock");
@@ -5261,7 +5287,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   return list;
  }
  function showHome(){
-  showWalkthrough=false;
+  showWalkthrough=false;showNotes=false;
   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   sidebar();
   syncHomeButtonState();
@@ -5348,7 +5374,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  const originalSwitch=baseSwitch;
  switchSubject=function(code){
   if(!valid.includes(code))return;
-  showCourseHome=true;showWalkthrough=false;syncHomeButtonState();
+  showCourseHome=true;showWalkthrough=false;showNotes=false;syncHomeButtonState();
   try{localStorage.setItem("tracelab-active-subject",code);}catch(_e){}
   originalSwitch(code);
   if(showCourseHome&&!document.getElementById("tlCourseHome"))render();
@@ -5359,15 +5385,19 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  window.__tracelabOpenLearn=()=>{openTopic(cur?.i||0,cur?.j||0,"Learn");};
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"auto"});};
  document.addEventListener("click",e=>{
+  if(e.target.closest("#notesBtn")||e.target.closest("#mobileNotesBtn")){
+   e.preventDefault();
+   openNotesView(activeSubjectCode||"ALL");
+  }
   if(e.target.closest("#walkthroughBtn")){
-   showCourseHome=false;showWalkthrough=true;
+   showCourseHome=false;showWalkthrough=true;showNotes=false;
    document.body.classList.remove("mobile-map-open");
    syncMainChrome(false);syncHomeButtonState();
    if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);
    window.scrollTo({top:0,behavior:"auto"});
   }
   if(e.target.closest("#labs")){
-   showCourseHome=false;showWalkthrough=false;
+   showCourseHome=false;showWalkthrough=false;showNotes=false;
    if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
    syncMainChrome(false);
    syncHomeButtonState();
@@ -5381,7 +5411,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   }
  },true);
  const tree=document.getElementById("tree");
- if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;showWalkthrough=false;syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
+ if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;showWalkthrough=false;showNotes=false;syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
  let saved="";try{saved=localStorage.getItem("tracelab-active-subject")||"";}catch(_e){}
  if(saved&&valid.includes(saved)&&saved!==activeSubjectCode)originalSwitch(saved);
  showCourseHome=true;
@@ -5394,7 +5424,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  <button type="button" data-mobile-action="topics"><span aria-hidden="true">☷</span><small>Topics</small></button>
  <button type="button" data-mobile-action="learn" class="is-active"><span aria-hidden="true">⌂</span><small>Learn</small></button>
  <button type="button" data-mobile-action="labs"><span aria-hidden="true">▤</span><small>Labs</small></button>
- <a href="notes/index.html" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▤</span><small>Notes</small></a>
+ <button type="button" data-mobile-action="notes" id="mobileNotesBtn"><span aria-hidden="true">▤</span><small>Notes</small></button>
 </nav>
 <script src="js/walkthrough-studio.js" defer></script>
 <script src="js/mobile-nav.js" defer></script>
