@@ -4,7 +4,7 @@ Spatial Liquid Glass learning workbench for 7 Computer Science subjects (`CSE205
 
 ## Project Structure
 
-- `frontend/` — Static Spatial Liquid Glass UI (`index.html`, `css/tracelab-ui.css`, `js/`, `assets/`, `notes/`). Live at https://radityaa06.github.io/DSA-Visual-Lab/.
+- `frontend/` — Static Spatial Liquid Glass UI (`index.html`, `css/tracelab-ui.css`, `js/`, `assets/`, `notes/`). Live on Cloudflare Workers at https://tracelab.jyothiradithya6675.workers.dev.
 - `backend/` — Standalone REST API (`server.js`, `data/courses.json`, `migrations/001_schema.sql`, `test/server.test.mjs`) and Cloudflare Worker (`workers/course-api/worker.js` + `wrangler.toml`).
 - `android/` — Standalone Kotlin/Jetpack Compose Android app (`com.tracelab.app`) with its own independent bundled UI (`android/app/src/main/assets/www/`), native Print/PDF bridge, and automatic GitHub Release OTA updates (website edits do not affect Android, and Android edits do not affect the website).
 
