@@ -28,6 +28,7 @@
   closeMap();
   setActive(action);
   if(action==="learn"){if(typeof window.__tracelabOpenLearn==="function")window.__tracelabOpenLearn();else window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(action==="flow"){if(typeof window.__tracelabOpenFlow==="function")window.__tracelabOpenFlow();else document.getElementById("walkthroughBtn")?.click();return;}
   if(action==="labs"){if(typeof window.__tracelabOpenLabs==="function")window.__tracelabOpenLabs();else document.getElementById("labs")?.click();return;}
   if(action==="notes"){if(typeof window.__tracelabOpenNotes==="function")window.__tracelabOpenNotes();}
  });

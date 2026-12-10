@@ -30,14 +30,18 @@ private val DarkColorScheme = darkColorScheme(
     primary = primaryDark,
     primaryContainer = primaryContainerDark,
     secondary = secondaryDark,
-    tertiary = tertiaryDark
+    tertiary = tertiaryDark,
+    background = appBackgroundDark,
+    surface = appSurfaceDark,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = primaryLight,
     primaryContainer = primaryContainerLight,
     secondary = secondaryLight,
-    tertiary = tertiaryLight
+    tertiary = tertiaryLight,
+    background = appBackgroundLight,
+    surface = appSurfaceLight,
 )
 
 @Composable

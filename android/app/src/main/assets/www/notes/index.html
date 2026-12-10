@@ -156,6 +156,16 @@ main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
  .notes-hero, .notes-card { background: #fff !important; border: 1px solid #bbb !important; box-shadow: none !important; backdrop-filter: none !important; }
 }
 </style>
+<style id="tracelab-awesome-notes-theme">
+:root,[data-theme="light"]{--bg:#f6f7fb;--paper:#ffffff;--glass:#ffffff;--glass-strong:#ffffff;--line:#e4e8f2;--ink:#171c36;--muted:#6b738f;--accent:#ff6b4a;--accent-strong:#e45233;--accent-soft:rgba(255,107,74,.13);--ok:#2eb87d}
+[data-theme="dark"]{--bg:#10121c;--paper:#191c2b;--glass:#191c2b;--glass-strong:#22263b;--line:#2c314b;--ink:#f5f7ff;--muted:#98a2c2;--accent:#ff7a59;--accent-strong:#ff9478;--accent-soft:rgba(255,122,89,.16);--ok:#38d399}
+body{background:var(--bg)!important;color:var(--ink)!important}
+body::before,body::after{display:none!important}
+.topbar,.hero,.unit-card,.card,.pill,.note-pill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.topbar,.hero,.unit-card,.card{background:var(--paper)!important;border-color:var(--line)!important}
+.hero .badge,.tag{background:var(--accent-soft)!important;color:var(--accent-strong)!important}
+a.primary,button.primary,.btn.primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+</style>
 </head>
 <body data-theme="light">
 <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.body.dataset.theme="dark"}catch(_e){}</script>

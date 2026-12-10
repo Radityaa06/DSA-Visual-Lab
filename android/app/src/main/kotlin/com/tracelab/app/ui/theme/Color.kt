@@ -20,18 +20,22 @@ import androidx.compose.ui.graphics.Color
 
 //Start - Partial Color List
 
-//Light Colors
-val primaryLight = Color(0xFF00506E)
-val primaryContainerLight = Color(0xFF23759B)
-val secondaryLight = Color(0xFF486271)
-val tertiaryLight = Color(0xFF613A73)
+//Light Colors (Awesome-UI-Templates EdTech Coral & Navy)
+val primaryLight = Color(0xFFFF6B4A)
+val primaryContainerLight = Color(0xFFFFE5DE)
+val secondaryLight = Color(0xFF171C36)
+val tertiaryLight = Color(0xFF6E74F7)
+val appBackgroundLight = Color(0xFFF6F7FB)
+val appSurfaceLight = Color(0xFFFFFFFF)
 
 
-//Dark Colors
-val primaryDark = Color(0xFF87CFF9)
-val primaryContainerDark = Color(0xFF005C7D)
-val secondaryDark = Color(0xFFB0CADC)
-val tertiaryDark = Color(0xFFE6B5F8)
+//Dark Colors (Obsidian Slate & Coral)
+val primaryDark = Color(0xFFFF7A59)
+val primaryContainerDark = Color(0xFF3A2322)
+val secondaryDark = Color(0xFF94A3FF)
+val tertiaryDark = Color(0xFF3EC7C2)
+val appBackgroundDark = Color(0xFF11131D)
+val appSurfaceDark = Color(0xFF191C2B)
 
 //End - Partial Color List
 
