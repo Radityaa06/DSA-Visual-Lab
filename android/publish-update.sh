@@ -38,6 +38,8 @@ cd "$SCRIPT_DIR"
 ./gradlew testDebugUnitTest assembleRelease --no-daemon
 
 APK_SRC="$SCRIPT_DIR/app/build/outputs/apk/release/app-release.apk"
+mkdir -p "$SCRIPT_DIR/release"
+cp "$APK_SRC" "$SCRIPT_DIR/release/TraceLab-Android.apk"
 APK_NAMED="/tmp/TraceLab-Android-v${VERSION}.apk"
 cp "$APK_SRC" "$APK_NAMED"
 
