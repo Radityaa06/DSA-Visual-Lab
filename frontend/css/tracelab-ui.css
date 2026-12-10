@@ -1588,6 +1588,23 @@ details summary { cursor: pointer; font-weight: 700; display: flex; align-items:
 .intro-credit { margin-top: 12px; }
 @keyframes tlIntroBar { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 
+/* ── AdSense Placement ── */
+.tl-adsense-shell {
+ width: min(1460px, calc(100% - 28px));
+ margin: 4px auto 26px;
+ padding: 12px 16px 14px;
+ border-radius: 22px;
+ background: var(--glass);
+ border: 1px solid var(--glass-border);
+ box-shadow: var(--shadow), var(--glass-highlight);
+}
+.tl-adsense-head {
+ margin-bottom: 8px;
+ font: 700 10px/1 var(--font-mono);
+ letter-spacing: 0.14em;
+ color: var(--muted);
+}
+
 /* ── Mobile Navigation & Drawer ── */
 #tracelab-mobile-app-nav, #tracelab-mobile-map-backdrop { display: none; }
 
