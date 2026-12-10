@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#2563eb">
+ <title>Browse by Semester &amp; Syllabus — TraceLab Education Studio</title>
+ <meta name="description" content="Explore all 7 Computer Science courses by semester and inspect full syllabus units and lessons before entering your study workspace.">
+ <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="css/tracelab-ui.css">
+ <link rel="stylesheet" href="css/daylight-studio.css">
+ <link rel="stylesheet" href="css/browse.css">
+ <script>try{localStorage.setItem("dsa-visual-lab-theme","light");}catch(_e){}document.documentElement.dataset.theme="light";</script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="js/courses-catalog.js"></script>
+ <script src="js/api-client.js" defer></script>
+</head>
+<body class="tl-browse-page" data-theme="light">
+ <header class="tl-browse-header">
+  <div class="tl-browse-header-inner">
+   <a class="tl-browse-brand" href="browse.html">
+    <img src="assets/tracelab-mark.svg?v=9" alt="" width="38" height="38">
+    <span><strong>TraceLab</strong><small>SEMESTER &amp; SYLLABUS EXPLORER</small></span>
+   </a>
+   <div class="tl-browse-search-wrap">
+    <div class="tl-browse-search-box">
+     <span aria-hidden="true">⌕</span>
+     <input id="browseSearch" type="search" placeholder="Search 471 topics across all semesters (e.g. Dijkstra, SQL, Inheritance)…" aria-label="Search curriculum topics">
+    </div>
+    <div id="browseSearchResults" class="tl-browse-search-results" hidden></div>
+   </div>
+   <div class="tl-browse-top-actions">
+    <a class="tl-browse-auth-btn" id="browseAuthBtn" href="login.html">Sign in</a>
+    <button type="button" class="tl-browse-main-cta" id="browseEnterMainBtn">Open Main Dashboard →</button>
+   </div>
+  </div>
+ </header>
+
+ <main class="tl-browse-container" id="browseRoot">
+  <section class="tl-browse-banner">
+   <div>
+    <span class="tl-course-code" id="browseTopBadge">7 COURSES · 42 UNITS · 471 LESSONS</span>
+    <h1>Explore courses by semester &amp; syllabus</h1>
+    <p>Choose your semester and course to browse every unit and lesson, or launch straight into the main interactive learning workspace.</p>
+   </div>
+   <div class="tl-unit-head-actions">
+    <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseNotesBtn">Study Notes Library</button>
+    <button type="button" class="tl-start-btn tl-sm-btn" id="browseContinueBtn">Continue Learning →</button>
+   </div>
+  </section>
+
+  <section class="tl-home-section">
+   <div class="tl-browse-sem-row">
+    <div>
+     <span class="tl-section-kicker" id="browseOverallKicker">ALL COURSES · 0 / 471 COMPLETED (0%)</span>
+     <h2 style="margin:4px 0 0">Select your semester</h2>
+    </div>
+    <div class="tl-semester-bar" id="browseSemPills"></div>
+   </div>
+
+   <div class="tl-browse-sem-cta-bar" id="browseSemBar">
+    <div>
+     <strong id="browseSemTitle">All Semesters Curriculum</strong>
+     <small id="browseSemSubtitle">Viewing all 7 Computer Science core courses</small>
+    </div>
+    <button type="button" class="tl-browse-main-cta" id="browseOpenSemHomeBtn">Open Selected Semester Workspace →</button>
+   </div>
+
+   <div class="tl-subject-grid" id="browseCourseGrid"></div>
+  </section>
+
+  <section class="tl-home-section">
+   <div class="tl-bento-head">
+    <div>
+     <span class="tl-section-kicker" id="browseUnitsKicker">CSE205 SYLLABUS ROADMAP</span>
+     <h2 id="browseUnitsTitle">Data Structures &amp; Algorithms — Syllabus units &amp; lessons</h2>
+    </div>
+    <div class="tl-unit-head-actions">
+     <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseLaunchVizBtn">Visual Simulator</button>
+     <button type="button" class="tl-start-btn tl-sm-btn" id="browseLaunchCourseBtn">Enter Course Main Page →</button>
+    </div>
+   </div>
+   <div class="tl-home-units" id="browseUnitsGrid"></div>
+  </section>
+ </main>
+
+ <script>
+ (() => {
+  const cat = window.TRACELAB_CATALOG || { totalSubjects: 7, totalTopics: 471, semesters: [], courses: [] };
+  let semesters = Array.isArray(cat.semesters) ? cat.semesters.slice() : [];
+  const courses = Array.isArray(cat.courses) ? cat.courses : [];
+  let activeSem = (() => { try { return localStorage.getItem("tracelab-active-semester") || "all"; } catch (_e) { return "all"; } })();
+  let activeCode = (() => { try { return localStorage.getItem("tracelab-active-subject") || "CSE205"; } catch (_e) { return "CSE205"; } })();
+  if (!courses.some(c => c.subjectCode === activeCode)) activeCode = courses[0]?.subjectCode || "CSE205";
+  const expanded = new Set();
+
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+  function getDoneSet(code) {
+    try {
+      const raw = JSON.parse(localStorage.getItem("tracelab-progress-" + code) || "[]");
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch (_e) {
+      return new Set();
+    }
+  }
+
+  function enterMainWorkspace(opts = {}) {
+    const code = opts.code || activeCode || "CSE205";
+    const sem = opts.sem || activeSem || "all";
+    try {
+      localStorage.setItem("tracelab-active-subject", code);
+      localStorage.setItem("tracelab-active-semester", sem);
+      sessionStorage.setItem("tracelab-sem-selected", "1");
+    } catch (_e) {}
+    const params = new URLSearchParams();
+    params.set("course", code);
+    if (sem) params.set("sem", sem);
+    if (Number.isInteger(opts.unit)) params.set("unit", String(opts.unit));
+    if (Number.isInteger(opts.topic)) params.set("topic", String(opts.topic));
+    if (opts.tab) params.set("tab", opts.tab);
+    if (opts.home !== false && !Number.isInteger(opts.unit)) params.set("home", "1");
+    window.location.href = "index.html?" + params.toString();
+  }
+
+  function render() {
+    let allTotal = 0, allDone = 0;
+    const progMap = {};
+    courses.forEach(c => {
+      const d = getDoneSet(c.subjectCode);
+      progMap[c.subjectCode] = { total: c.topicCount, count: d.size, pct: c.topicCount ? Math.round((d.size / c.topicCount) * 100) : 0, doneSet: d };
+      allTotal += c.topicCount;
+      allDone += d.size;
+    });
+    const allPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
+    document.getElementById("browseOverallKicker").textContent = `ALL COURSES · ${allDone} / ${allTotal} COMPLETED (${allPct}%)`;
+
+    const pillsHost = document.getElementById("browseSemPills");
+    pillsHost.innerHTML =
+      `<button type="button" class="tl-sem-pill ${activeSem === "all" ? "is-active" : ""}" data-sem="all">All Courses (${courses.length})</button>` +
+      semesters.map(s => `<button type="button" class="tl-sem-pill ${activeSem === s.id ? "is-active" : ""}" data-sem="${esc(s.id)}">${esc((s.label || "").replace(/\s*[·\-–—].*$/, "").trim())}</button>`).join("");
+
+    pillsHost.querySelectorAll("[data-sem]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSem = btn.dataset.sem || "all";
+        try { localStorage.setItem("tracelab-active-semester", activeSem); } catch (_e) {}
+        const semObj = semesters.find(s => s.id === activeSem);
+        if (semObj && Array.isArray(semObj.courses) && semObj.courses.length && !semObj.courses.includes(activeCode)) {
+          activeCode = semObj.courses[0];
+        }
+        render();
+      });
+    });
+
+    const semObj = semesters.find(s => s.id === activeSem) || null;
+    const filteredCourses = semObj ? courses.filter(c => (semObj.courses || []).includes(c.subjectCode)) : courses;
+
+    document.getElementById("browseSemTitle").textContent = semObj ? semObj.label : "All Semesters Curriculum";
+    document.getElementById("browseSemSubtitle").textContent = semObj ? (semObj.subtitle || `${filteredCourses.length} core courses`) : `Viewing all ${courses.length} Computer Science core courses`;
+    document.getElementById("browseOpenSemHomeBtn").textContent = semObj ? `Enter ${(semObj.label || "").replace(/\s*[·\-–—].*$/, "").trim()} Main Page →` : "Open Main Dashboard →";
+
+    const courseGrid = document.getElementById("browseCourseGrid");
+    courseGrid.innerHTML = filteredCourses.map(c => {
+      const p = progMap[c.subjectCode];
+      const isCur = c.subjectCode === activeCode;
+      return `<div class="tl-subject-card ${isCur ? "is-current" : ""}" data-select-course="${esc(c.subjectCode)}" role="button" tabindex="0" style="--sub-accent:${esc(c.color)}">
+        <div class="tl-subject-strip" aria-hidden="true"></div>
+        <div class="tl-subject-card-top"><strong>${esc(c.subjectCode)} · ${esc(c.semLabel)}</strong><span class="tl-sub-tag">${esc(c.tag)}</span></div>
+        <b>${esc(c.displayName)}</b>
+        <div class="tl-sub-prog-wrap"><div class="progress" style="flex:1"><i style="width:${p.pct}%"></i></div><span class="tl-sub-pct">${p.pct}%</span></div>
+        <div class="tl-subject-card-foot">
+          <small>${c.unitCount} units · ${p.count}/${p.total}</small>
+          <button type="button" class="tl-course-enter-link" data-enter-course="${esc(c.subjectCode)}">${isCur ? "Launch Main Page →" : "Open Course →"}</button>
+        </div>
+      </div>`;
+    }).join("") + (activeSem === "all" ? `<div class="tl-subject-card tl-subject-summary" id="browseSummaryEnter" role="button" tabindex="0">
+      <div class="tl-subject-strip" style="background:linear-gradient(90deg,#2563eb,#059669)" aria-hidden="true"></div>
+      <div class="tl-subject-card-top"><strong style="color:#0f172a!important">MAIN WORKSPACE</strong><span class="tl-sub-tag">${allPct}%</span></div>
+      <b>Go to Main Education Dashboard</b>
+      <div class="tl-sub-prog-wrap"><div class="progress" style="flex:1"><i style="width:${allPct}%"></i></div><span class="tl-sub-pct">${allDone}/${allTotal}</span></div>
+      <div class="tl-subject-card-foot"><small>Exams · AI · Daily XP</small><span class="tl-course-enter-link">Dashboard →</span></div>
+    </div>` : "");
+
+    courseGrid.querySelectorAll("[data-select-course]").forEach(card => {
+      card.addEventListener("click", e => {
+        if (e.target.closest("[data-enter-course]")) return;
+        activeCode = card.dataset.selectCourse;
+        try { localStorage.setItem("tracelab-active-subject", activeCode); } catch (_e) {}
+        render();
+      });
+    });
+    courseGrid.querySelectorAll("[data-enter-course]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        enterMainWorkspace({ code: btn.dataset.enterCourse });
+      });
+    });
+    document.getElementById("browseSummaryEnter")?.addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+
+    const curCourse = courses.find(c => c.subjectCode === activeCode) || filteredCourses[0] || courses[0];
+    if (!curCourse) return;
+    const curDone = progMap[curCourse.subjectCode].doneSet;
+
+    document.getElementById("browseUnitsKicker").textContent = `${curCourse.subjectCode} SYLLABUS ROADMAP · ${curCourse.unitCount} UNITS · ${curCourse.topicCount} LESSONS`;
+    document.getElementById("browseUnitsTitle").textContent = `${curCourse.displayName} — Syllabus units & lessons`;
+    document.getElementById("browseLaunchCourseBtn").textContent = `Enter ${curCourse.subjectCode} Main Page →`;
+
+    const unitsGrid = document.getElementById("browseUnitsGrid");
+    unitsGrid.innerHTML = curCourse.units.map((u, ui) => {
+      const uDone = u.topics.filter((_, tj) => curDone.has(`${ui}-${tj}`)).length;
+      const key = `${curCourse.subjectCode}:${ui}`;
+      const isExp = expanded.has(key);
+      const visible = isExp ? u.topics : u.topics.slice(0, 4);
+      const chips = visible.map((tName, tj) => {
+        const isD = curDone.has(`${ui}-${tj}`);
+        return `<button type="button" class="tl-unit-chip ${isD ? "is-done" : ""}" data-open-u="${ui}" data-open-t="${tj}"><span class="tl-unit-row-main"><span class="tl-chip-num">${ui + 1}.${tj + 1}</span><span class="tl-chip-title">${esc(tName)}</span></span><span class="tl-chip-state">${isD ? "✓" : "→"}</span></button>`;
+      }).join("");
+      const moreBtn = u.topics.length > 4
+        ? `<button type="button" class="tl-unit-more" data-expand-u="${ui}">${isExp ? "Show fewer" : `Show all ${u.topics.length} lessons ▾`}</button>`
+        : "<span></span>";
+      return `<div class="tl-home-unit">
+        <div class="tl-unit-top"><span class="tl-unit-badge">UNIT 0${ui + 1}</span><small>${uDone} / ${u.topics.length} completed</small></div>
+        <h3>${esc((u.title || "").replace(/^Unit\s+[IVX]+\s*·\s*/i, ""))}</h3>
+        <div class="progress tl-unit-prog"><i style="width:${u.topics.length ? (uDone / u.topics.length) * 100 : 0}%"></i></div>
+        <div class="tl-unit-topics">${chips}</div>
+        <div class="tl-unit-footer">${moreBtn}<button type="button" class="tl-unit-open-btn" data-open-u="${ui}" data-open-t="0">Start Unit →</button></div>
+      </div>`;
+    }).join("");
+
+    unitsGrid.querySelectorAll("[data-expand-u]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = `${curCourse.subjectCode}:${btn.dataset.expandU}`;
+        if (expanded.has(key)) expanded.delete(key);
+        else expanded.add(key);
+        render();
+      });
+    });
+    unitsGrid.querySelectorAll("[data-open-u]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        enterMainWorkspace({ code: curCourse.subjectCode, unit: Number(btn.dataset.openU), topic: Number(btn.dataset.openT), tab: "Learn" });
+      });
+    });
+  }
+
+  document.getElementById("browseEnterMainBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+  document.getElementById("browseContinueBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+  document.getElementById("browseOpenSemHomeBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+  document.getElementById("browseLaunchCourseBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+  document.getElementById("browseLaunchVizBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode, unit: 0, topic: 0, tab: "Visualize" }));
+  document.getElementById("browseNotesBtn").addEventListener("click", () => { window.location.href = "notes/index.html"; });
+
+  // Search box across all 471 topics
+  const searchInput = document.getElementById("browseSearch");
+  const searchRes = document.getElementById("browseSearchResults");
+  const flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { searchRes.hidden = true; searchRes.innerHTML = ""; return; }
+    const hits = flatTopics.filter(t => t.name.toLowerCase().includes(q) || t.code.toLowerCase().includes(q)).slice(0, 10);
+    searchRes.hidden = false;
+    searchRes.innerHTML = hits.length
+      ? hits.map((h, i) => `<button type="button" class="tl-browse-hit" data-hit="${i}"><b>${esc(h.name)}</b><small>${esc(h.code)} · Unit ${h.ui + 1}</small></button>`).join("")
+      : `<div style="padding:12px;color:#64748b;font-size:13.5px">No matching topics found.</div>`;
+    searchRes.querySelectorAll("[data-hit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const h = hits[Number(btn.dataset.hit)];
+        if (h) enterMainWorkspace({ code: h.code, unit: h.ui, topic: h.tj, tab: "Learn" });
+      });
+    });
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".tl-browse-search-wrap")) searchRes.hidden = true;
+  });
+
+  // Sync admin remote-config semesters + auth session button
+  window.addEventListener("DOMContentLoaded", () => {
+    window.TraceLabAPI?.request("/api/v1/remote-config?target=website").then(cfg => {
+      if (cfg && Array.isArray(cfg.semesters) && cfg.semesters.length) {
+        semesters = cfg.semesters;
+        render();
+      }
+    }).catch(() => {});
+    window.TraceLabAPI?.getSession().then(s => {
+      const btn = document.getElementById("browseAuthBtn");
+      if (s?.user && btn) {
+        btn.href = "account.html";
+        btn.textContent = s.user.user_metadata?.full_name || s.user.email?.split("@")[0] || "Account";
+      }
+    }).catch(() => {});
+  });
+
+  render();
+ })();
+ </script>
+</body>
+</html>
