@@ -1075,6 +1075,240 @@ button.topic {
   color: #ffffff !important;
 }
 
+/* ── Overview Course Command Center (Next-Up Queue + Unit Readiness) ── */
+.tl-cockpit-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tl-cockpit-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.tl-cockpit-stats strong {
+  font-family: var(--font-mono);
+  color: #0f172a;
+}
+
+.tl-command-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tl-queue-card,
+.tl-mastery-card {
+  padding: 20px 22px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tl-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tl-panel-head h3 {
+  margin: 3px 0 0 !important;
+  font-size: 18px !important;
+  color: #0f172a;
+}
+
+.tl-queue-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  font: 700 11.5px var(--font-mono);
+  white-space: nowrap;
+}
+
+.tl-panel-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tl-link-btn {
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.tl-link-btn:hover {
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+}
+
+.tl-queue-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tl-queue-item {
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  gap: 7px;
+}
+
+.tl-queue-item.is-next {
+  background: #f0f6ff;
+  border-color: #bfdbfe;
+}
+
+.tl-queue-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-queue-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font: 800 10.5px var(--font-mono);
+}
+
+.tl-queue-item.is-next .tl-queue-pill {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.tl-queue-meta small {
+  font: 600 12px var(--font-mono);
+  color: #64748b;
+}
+
+.tl-queue-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tl-queue-body strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.tl-queue-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tl-q-btn {
+  padding: 6px 11px !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.tl-q-btn:hover {
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+
+.tl-q-btn.is-primary {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+.tl-q-btn.is-primary:hover {
+  background: #1d4ed8 !important;
+}
+
+.tl-mastery-list {
+  display: grid;
+  gap: 8px;
+}
+
+.tl-mastery-row {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px !important;
+  border-radius: 11px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  display: grid;
+  gap: 7px;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.tl-mastery-row:hover {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+}
+
+.tl-mastery-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tl-mastery-top span {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #0f172a;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-mastery-top b {
+  font: 800 11px var(--font-mono);
+  color: #1d4ed8;
+  margin-right: 5px;
+}
+
+.tl-mastery-top small {
+  font: 700 11.5px var(--font-mono);
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.tl-mastery-bar {
+  height: 6px !important;
+}
+
+@media (max-width: 1080px) {
+  .tl-command-grid { grid-template-columns: 1fr; }
+}
+
 /* Admin & Forms */
 .tl-admin-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
 .tl-toggle-chip {
