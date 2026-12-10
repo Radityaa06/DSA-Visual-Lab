@@ -1668,7 +1668,7 @@ details summary { cursor: pointer; font-weight: 700; display: flex; align-items:
  }
  body.mobile-map-open #tracelab-mobile-map-backdrop { opacity: 1; visibility: visible; pointer-events: auto; }
  #tracelab-mobile-app-nav {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
   height: 62px; padding: 5px; border-radius: 22px; z-index: 150;
   isolation: isolate;
@@ -1687,3 +1687,6 @@ details summary { cursor: pointer; font-weight: 700; display: flex; align-items:
 @media (prefers-reduced-motion: reduce) {
  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Account entry point */
+.tl-account-nav-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}.tl-mobile-account-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--muted);text-decoration:none;font-size:10px;font-weight:700}.tl-mobile-account-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tl-mobile-account-link:hover,.tl-mobile-account-link:focus-visible{color:var(--accent-strong)}
