@@ -68,7 +68,7 @@
  const themeBtn=document.getElementById("theme");
  if(themeBtn)themeBtn.addEventListener("click",()=>setTimeout(syncLiquidGlassTheme,40));
  document.addEventListener("click",e=>{
-  if(e.target.closest("#tabs button, #tree button.topic, #subjectMenu button, #labs, #homeBtn, #dockHome, #dockPrev, #dockNext, #dockDone, #prevTopicBtn, #nextTopicBtn, #brandHome, #tlStartLearning, #tlQuickViz, #tlQuickLabs, [data-home-subject], [data-open-unit], #courseMapToggle, #courseMapReopen")){
+  if(e.target.closest("#tabs button, #tree button.topic, #subjectMenu button, #labs, #homeBtn, #dockHome, #dockPrev, #dockNext, #dockDone, #dockBookmark, #prevTopicBtn, #nextTopicBtn, #brandHome, #tlStartLearning, #tlResumeBtn, #tlQuickViz, #tlQuickLabs, [data-home-subject], [data-open-unit], [data-expand-unit], [data-pin-open], [data-hit], #courseMapToggle, #courseMapReopen")){
    scheduleRefresh(true);
   }
  });
