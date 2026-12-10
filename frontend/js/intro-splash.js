@@ -2,10 +2,10 @@
  const intro=document.getElementById("tracelab-intro");if(!intro)return;
  let seenIntro=false;try{seenIntro=sessionStorage.getItem("tracelab-intro-seen")==="1"}catch(_e){}
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const MIN_DURATION=(reduced||seenIntro)?0:1200,startedAt=performance.now();
+ const MIN_DURATION=(reduced||seenIntro)?0:220,startedAt=performance.now();
  let closed=false,ready=false,raf=0,resizeObserver=null,finishTimer=0,particles=[],canvasSize={w:0,h:0};
  const canvas=document.getElementById("tracelab-particles"),ctx=canvas&&canvas.getContext?canvas.getContext("2d"):null;
- function resize(){if(!canvas||!ctx)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.7),w=rect.width,h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);canvasSize={w,h};particles=Array.from({length:Math.min(80,Math.max(30,Math.round(w*h/11000)))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:.8+Math.random()*1.8,a:.22+Math.random()*.55}));}
+ function resize(){if(!canvas||!ctx)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5),w=rect.width,h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);canvasSize={w,h};particles=Array.from({length:Math.min(22,Math.max(12,Math.round(w*h/28000)))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:.8+Math.random()*1.6,a:.25+Math.random()*.5}));}
  const closeNow=()=>{if(closed)return;closed=true;clearTimeout(finishTimer);try{sessionStorage.setItem("tracelab-intro-seen","1")}catch(_e){}intro.classList.add("is-leaving");if(raf)cancelAnimationFrame(raf);if(resizeObserver)resizeObserver.disconnect();window.removeEventListener("resize",resize);window.setTimeout(()=>intro.remove(),reduced?50:450);};
  const finish=()=>{if(closed||!ready)return;const remaining=MIN_DURATION-(performance.now()-startedAt);if(remaining>0){clearTimeout(finishTimer);finishTimer=window.setTimeout(finish,remaining);return}closeNow();};
  intro.addEventListener("click",()=>{if(ready)closeNow()});

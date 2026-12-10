@@ -14,7 +14,6 @@
 <meta property="og:description" content="Learn, visualize and practice Data Structures and Algorithms.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <meta name="tracelab-api-base" content="">
-<script src="assets/liquidGL.js" defer></script>
 <script src="js/api-client.js"></script>
 <link rel="stylesheet" href="css/tracelab-ui.css">
 </head><body data-theme="light">
@@ -87,8 +86,12 @@ function groupName(unitIndex,name){
  return /dijkstra|bellman|floyd/.test(n)?"Shortest-path algorithms":"Graph traversal & representation";
 }
 const expandedCourseGroups = new Set();
+let _lastSidebarKey="";
 function sidebar(){
  const q=$("#search").value.trim().toLocaleLowerCase();
+ const _sKey=(typeof activeSubjectCode!=="undefined"?activeSubjectCode:"CSE205")+"|"+q+"|"+(cur?cur.i+":"+cur.j:"")+"|"+[...done].sort().join(",")+"|"+[...expandedCourseGroups].sort().join(",");
+ if(_sKey===_lastSidebarKey&&$("#tree")&&$("#tree").childElementCount>0){syncCourseMapControls();return;}
+ _lastSidebarKey=_sKey;
  let out="",shown=0;
  units.forEach((u,i)=>{
   const all=u[1].map((name,j)=>({name,j}));
@@ -2051,7 +2054,7 @@ function stepTopic(delta){
  if(tabsEl)tabsEl.hidden=false;
  if(dock)dock.hidden=false;
  render();
- window.scrollTo({top:0,behavior:"smooth"});
+ window.scrollTo({top:0,behavior:"auto"});
 }
 function render(){
  sidebar();
@@ -5234,7 +5237,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   syncHomeButtonState();
   topicRender();
   syncFocusUI();
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"auto"});
  }
  function openSubjectTopic(code,i,j,targetTab="Learn"){
   if(code&&code!==activeSubjectCode&&valid.includes(code))originalSwitch(code);
@@ -5354,14 +5357,14 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  };
  window.__tracelabOpenTopicIndex=(idx,targetTab="Learn")=>{const t=topics[idx]||topics[0];if(t)openTopic(t.i,t.j,targetTab);};
  window.__tracelabOpenLearn=()=>{openTopic(cur?.i||0,cur?.j||0,"Learn");};
- window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"smooth"});};
+ window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"auto"});};
  document.addEventListener("click",e=>{
   if(e.target.closest("#walkthroughBtn")){
    showCourseHome=false;showWalkthrough=true;
    document.body.classList.remove("mobile-map-open");
    syncMainChrome(false);syncHomeButtonState();
    if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);
-   window.scrollTo({top:0,behavior:"smooth"});
+   window.scrollTo({top:0,behavior:"auto"});
   }
   if(e.target.closest("#labs")){
    showCourseHome=false;showWalkthrough=false;

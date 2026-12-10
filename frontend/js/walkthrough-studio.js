@@ -475,21 +475,28 @@
    const unitOptions = '<option value="all">All Units (' + flatTopics.length + ")</option>" +
     unitsArr.map((u, ui) => '<option value="' + ui + '"' + (String(ui) === String(filterUnit) ? " selected" : "") + ">Unit " + (ui + 1) + " · " + esc(cleanUnitName(u[0])) + " (" + u[1].length + ")</option>").join("");
 
-   const q = searchQuery.trim().toLowerCase();
-   const filteredChips = flatTopics.filter((it) => {
-    if (filterUnit !== "all" && it.ui !== Number(filterUnit)) return false;
-    if (onlyFlagship && !FLAGSHIP[it.name.toLowerCase()]) return false;
-    if (q && !it.name.toLowerCase().includes(q)) return false;
-    return true;
-   });
+   const computeFiltered = () => {
+    const q = searchQuery.trim().toLowerCase();
+    return flatTopics.filter((it) => {
+     if (filterUnit !== "all" && it.ui !== Number(filterUnit)) return false;
+     if (onlyFlagship && !FLAGSHIP[it.name.toLowerCase()]) return false;
+     if (q && !it.name.toLowerCase().includes(q)) return false;
+     return true;
+    });
+   };
 
-   const ribbonHtml = filteredChips.length
-    ? filteredChips.map((it) => {
-      const isAct = it.ui === unitIdx && it.ti === topicIdx;
-      const isFlag = !!FLAGSHIP[it.name.toLowerCase()];
-      return '<button type="button" class="wt-chip-btn ' + (isAct ? "is-active" : "") + (isFlag ? " is-flagship" : "") + '" data-wt-unit="' + it.ui + '" data-wt-topic="' + it.ti + '">' + (isFlag ? '<span class="wt-star-dot" aria-label="Featured">★</span>' : "") + "<span>" + esc(it.name) + "</span></button>";
-     }).join("")
-    : '<span class="muted" style="font-size:12px;padding:6px 4px">No syllabus topics match that filter.</span>';
+   const buildRibbonHtml = (items) =>
+    items.length
+     ? items.map((it) => {
+       const isAct = it.ui === unitIdx && it.ti === topicIdx;
+       const isFlag = !!FLAGSHIP[it.name.toLowerCase()];
+       return '<button type="button" class="wt-chip-btn ' + (isAct ? "is-active" : "") + (isFlag ? " is-flagship" : "") + '" data-wt-unit="' + it.ui + '" data-wt-topic="' + it.ti + '">' + (isFlag ? '<span class="wt-star-dot" aria-label="Featured">★</span>' : "") + "<span>" + esc(it.name) + "</span></button>";
+      }).join("")
+     : '<span class="muted" style="font-size:12px;padding:6px 4px">No syllabus topics match that filter.</span>';
+
+   const filteredChips = computeFiltered();
+   const q = searchQuery.trim().toLowerCase();
+   const ribbonHtml = buildRibbonHtml(filteredChips);
 
    const stepRail = stepsList.map((s, idx) => '<li><button type="button" class="wt-step-btn ' + (idx === stepIdx ? "is-on" : idx < stepIdx ? "is-past" : "") + '" data-wt-step="' + idx + '"><span class="wt-step-dot">' + (idx + 1) + "</span><span>" + esc(s.label) + "</span></button></li>").join("");
 
@@ -518,7 +525,7 @@
        '<button type="button" class="wt-toggle-pill ' + (onlyFlagship ? "is-active" : "") + '" id="wtToggleFlagship">' + (onlyFlagship ? "★ Featured Only" : "★ Featured Sims") + "</button>" +
        '<button type="button" class="wt-toggle-pill ' + (expandTopics ? "is-active" : "") + '" id="wtExpandTopics">' + (expandTopics ? "Compact Strip" : "Browse All (" + filteredChips.length + ")") + "</button>" +
       "</div>" +
-      '<div class="wt-topic-rail ' + (expandTopics || Boolean(q) ? "is-expanded" : "") + '" aria-label="Course Concept Flow topics">' + ribbonHtml + "</div>" +
+      '<div class="wt-topic-rail ' + (expandTopics || Boolean(q) ? "is-expanded" : "") + '" id="wtTopicRail" aria-label="Course Concept Flow topics">' + ribbonHtml + "</div>" +
      "</section>" +
      '<section class="wt-stage-card">' +
       '<div class="wt-stage-head"><div><span class="wt-stage-eyebrow">' + esc(cObj.code) + " · UNIT " + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ FEATURED FLOW" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="wt-btn-subtle" id="wtOpenSyllabusTopic">⚡ Launch Topic Visualizer →</button></div>' +
@@ -535,16 +542,33 @@
      "</section>" +
     "</div>";
 
+   const bindTopicClicks = () => {
+    contentEl.querySelectorAll("[data-wt-unit]").forEach((b) =>
+     b.addEventListener("click", () => {
+      stopPlay();
+      playSfx("select");
+      unitIdx = Number(b.dataset.wtUnit) || 0;
+      topicIdx = Number(b.dataset.wtTopic) || 0;
+      stepIdx = 0;
+      paint();
+     })
+    );
+   };
+   bindTopicClicks();
+
    const searchInput = contentEl.querySelector("#wtTopicSearch");
    if (searchInput) {
     searchInput.addEventListener("input", () => {
      searchQuery = searchInput.value;
-     paint();
-     const restored = document.getElementById("wtTopicSearch");
-     if (restored) {
-      restored.focus();
-      try { restored.setSelectionRange(searchQuery.length, searchQuery.length); } catch (_e) {}
+     const nextItems = computeFiltered();
+     const railEl = contentEl.querySelector("#wtTopicRail");
+     if (railEl) {
+      railEl.classList.toggle("is-expanded", expandTopics || Boolean(searchQuery.trim()));
+      railEl.innerHTML = buildRibbonHtml(nextItems);
+      bindTopicClicks();
      }
+     const expBtn = contentEl.querySelector("#wtExpandTopics");
+     if (expBtn && !expandTopics) expBtn.textContent = "Browse All (" + nextItems.length + ")";
     });
    }
    contentEl.querySelector("#wtUnitSelect")?.addEventListener("change", (ev) => {
@@ -585,16 +609,6 @@
      topicIdx = 0;
      stepIdx = 0;
      searchQuery = "";
-     paint();
-    })
-   );
-   contentEl.querySelectorAll("[data-wt-unit]").forEach((b) =>
-    b.addEventListener("click", () => {
-     stopPlay();
-     playSfx("select");
-     unitIdx = Number(b.dataset.wtUnit) || 0;
-     topicIdx = Number(b.dataset.wtTopic) || 0;
-     stepIdx = 0;
      paint();
     })
    );
