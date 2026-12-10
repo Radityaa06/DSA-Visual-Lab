@@ -21,9 +21,6 @@
 <link rel="stylesheet" href="css/tracelab-access.css">
 <link rel="stylesheet" href="css/tracelab-platform.css">
 <link rel="stylesheet" href="css/daylight-studio.css">
-<meta name="google-adsense-account" content="ca-pub-3803346161015494">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3803346161015494"
-     crossorigin="anonymous"></script>
 </head><body data-theme="light">
 <script>try{localStorage.setItem("dsa-visual-lab-theme","light");}catch(_e){}document.documentElement.dataset.theme="light";document.body.dataset.theme="light";</script>
 <div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
@@ -94,19 +91,6 @@
 </aside>
 <div class="layout" id="appLayout"><aside id="courseMapSidebar"><div class="sidebar-head"><span class="sidebar-kicker">COURSE SYLLABUS</span><div class="sidebar-head-actions"><button type="button" id="courseMapToggle" class="course-map-toggle" data-course-map-toggle aria-controls="courseMapSidebar" aria-expanded="true" aria-label="Collapse course syllabus" title="Collapse syllabus"><span aria-hidden="true">‹</span><span>Hide</span></button></div></div><div class="tl-sidebar-switcher"><div class="tl-sidebar-switcher-top"><span>SWITCH COURSE</span><a class="tl-sidebar-browse-link" href="browse.html">Browse Semesters ↗</a></div><select id="sidebarCourseSelect" class="tl-sidebar-select" aria-label="Select course in syllabus map"><option value="CSE205">CSE205 · Data Structures &amp; Algorithms</option><option value="CSE202">CSE202 · Object Oriented Programming</option><option value="CSE310">CSE310 · Programming in Java</option><option value="CSE326">CSE326 · Internet Programming</option><option value="INT108">INT108 · Python Programming</option><option value="INT306">INT306 · Database Management Systems</option><option value="CSE101">CSE101 · Computer Programming</option></select></div><div id="tree"></div><div class="card"><b id="pct">0%</b> completed<div class="progress"><i id="progress" style="width:0%"></i></div><small class="muted">Mark topics complete to track mastery.</small></div></aside><button type="button" id="courseMapReopen" class="course-map-reopen lgl-host" aria-controls="courseMapSidebar" aria-expanded="false" aria-label="Open course syllabus" title="Open syllabus" hidden><div class="lgl-glass-pane" aria-hidden="true"></div><span aria-hidden="true">›</span> Syllabus</button>
 <main><div class="topic-heading"><div class="topic-heading-copy"><small class="muted" id="crumb">CSE205 / UNIT I</small><h1 id="title">Big-O, Omega and Theta</h1><p class="muted" id="desc">Algorithm analysis and growth rates.</p></div></div><div class="topic-actions"><div class="topic-actions-left"><button id="markDone">✓ Mark topic complete</button><button type="button" id="bookmarkBtn" class="topic-nav-btn" title="Pin topic to dashboard">☆ Pin</button><span class="muted" id="topicState"></span></div><div class="topic-nav-group"><button type="button" id="prevTopicBtn" class="topic-nav-btn">← Prev topic</button><button type="button" id="nextTopicBtn" class="topic-nav-btn">Next topic →</button></div></div><nav class="tabs" id="tabs"></nav><div id="content"></div></main></div>
-<aside class="tl-adsense-shell" aria-label="Sponsored placement">
- <div class="tl-adsense-head"><span>SPONSORED</span></div>
- <!-- TraceLab -->
- <ins class="adsbygoogle"
-      style="display:block"
-      data-ad-client="ca-pub-3803346161015494"
-      data-ad-slot="3659165981"
-      data-ad-format="auto"
-      data-full-width-responsive="true"></ins>
- <script>
-  (adsbygoogle = window.adsbygoogle || []).push({});
- </script>
-</aside>
 <div id="tlFloatingDock" class="tl-floating-dock lgl-host" aria-label="Quick study controls" hidden><div class="lgl-glass-pane" aria-hidden="true"></div><button type="button" id="dockHome" title="Course Dashboard">⌂ Overview</button><span class="tl-dock-sep" aria-hidden="true"></span><button type="button" id="dockPrev" title="Previous topic">← Prev</button><button type="button" id="dockNext" title="Next topic">Next →</button><span class="tl-dock-sep" aria-hidden="true"></span><button type="button" id="dockBookmark" title="Pin topic to dashboard">☆ Pin</button><button type="button" id="dockDone" title="Toggle completion">✓ Done</button></div>
 <script>
 let units=[
@@ -5216,7 +5200,14 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(tBtn)tBtn.textContent=focusRunning?"Pause":"Start";
   if(tMode)tMode.textContent=focusSeconds===0?"Session complete!":(focusRunning?"Live · ":"")+(focusPreset===5?"5m Break":focusPreset+"m Deep Focus");
   if(tCard)tCard.classList.toggle("is-running",focusRunning);
-  if(tBar){const totalSec=Math.max(1,focusPreset*60);const elapsed=Math.max(0,Math.min(100,Math.round((1-focusSeconds/totalSec)*100)));tBar.style.width=elapsed+"%";}
+  const totalSec=Math.max(1,focusPreset*60);
+  const elapsedSec=Math.max(0,totalSec-focusSeconds);
+  if(tBar){const elapsed=Math.max(0,Math.min(100,Math.round((elapsedSec/totalSec)*100)));tBar.style.width=elapsed+"%";}
+  const circ=289.03,frac=Math.max(0,Math.min(1,focusSeconds/totalSec));
+  const arc=document.getElementById("tlFocusArc"),minH=document.getElementById("tlFocusMinHand"),secH=document.getElementById("tlFocusSecHand");
+  if(arc){arc.setAttribute("stroke-dasharray",circ.toFixed(2));arc.setAttribute("stroke-dashoffset",(circ*(1-frac)).toFixed(2));}
+  if(minH)minH.setAttribute("transform","rotate("+((elapsedSec/60)*6).toFixed(2)+" 54 54)");
+  if(secH)secH.setAttribute("transform","rotate("+((elapsedSec%60)*6).toFixed(2)+" 54 54)");
   document.querySelectorAll("[data-focus-min]").forEach(x=>x.classList.toggle("is-active",Number(x.dataset.focusMin)===focusPreset));
   const hdr=document.getElementById("headerFocusTimer");
   if(hdr){
@@ -5425,28 +5416,17 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
    const pinsMarkup=pins.length
     ? pins.map((p,idx)=>'<button type="button" class="tl-pin-chip" data-pin-open="'+idx+'"><small>'+escapeHtml(p.code)+'</small><span>'+escapeHtml(p.name)+'</span></button>').join("")
     : '<span class="tl-pin-empty">Bookmark any difficult topic while reading to save a shortcut here.</span>';
-   const pendingQueue=topics.filter(t=>!done.has(t.i+"-"+t.j));
-   const queueSource=(pendingQueue.length?pendingQueue:topics).slice(0,3);
-   const queueRows=queueSource.map((t,qIdx)=>{
-    const isD=done.has(t.i+"-"+t.j);
-    const badgeLabel=qIdx===0?(isD?"REVISION":"UP NEXT"):"#"+(qIdx+1);
-    return '<div class="tl-queue-item '+(qIdx===0?'is-next':'')+'">'
-     +'<div class="tl-queue-meta"><span class="tl-queue-pill">'+badgeLabel+'</span><small>Unit '+(t.i+1)+' · Lesson '+(t.i+1)+'.'+(t.j+1)+'</small></div>'
-     +'<div class="tl-queue-body"><strong>'+escapeHtml(t.name)+'</strong><div class="tl-queue-actions"><button type="button" class="tl-q-btn is-primary" data-q-learn="'+t.i+':'+t.j+'">Learn →</button><button type="button" class="tl-q-btn" data-q-viz="'+t.i+':'+t.j+'">Visualize</button></div></div>'
-     +'</div>';
-   }).join("");
-   const masteryRows=units.map((u,ui)=>{
-    const uTotal=u[1].length;
-    const uDone=u[1].filter((_,j)=>done.has(ui+"-"+j)).length;
-    const uPct=uTotal?Math.round(uDone/uTotal*100):0;
-    const nextJ=u[1].findIndex((_,j)=>!done.has(ui+"-"+j));
-    const jumpJ=nextJ>=0?nextJ:0;
-    return '<button type="button" class="tl-mastery-row" data-open-unit="'+ui+'" data-open-topic="'+jumpJ+'">'
-     +'<div class="tl-mastery-top"><span><b>UNIT 0'+(ui+1)+'</b> '+escapeHtml(u[0].replace(/^Unit\s+[IVX]+\s*·\s*/i,""))+'</span><small>'+uDone+'/'+uTotal+' · '+uPct+'%</small></div>'
-     +'<div class="progress tl-mastery-bar"><i style="width:'+uPct+'%"></i></div>'
-     +'</button>';
-   }).join("");
    const labCount=typeof currentData!=="undefined"&&Array.isArray(currentData?.labs)&&currentData.labs.length?currentData.labs.length:units.length*2;
+   const ticksSvg=Array.from({length:12},(_,i)=>{const a=i*30;return '<line x1="54" y1="10" x2="54" y2="'+(i%3===0?16:14)+'" stroke="#cbd5e1" stroke-width="'+(i%3===0?2:1.4)+'" stroke-linecap="round" transform="rotate('+a+' 54 54)"/>';}).join("");
+   const analogClockSvg='<svg class="tl-analog-svg" viewBox="0 0 108 108" width="108" height="108" aria-hidden="true">'
+    +'<circle cx="54" cy="54" r="49" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>'
+    +'<circle cx="54" cy="54" r="46" fill="none" stroke="#e2e8f0" stroke-width="5"/>'
+    +'<circle id="tlFocusArc" cx="54" cy="54" r="46" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="0" transform="rotate(-90 54 54)"/>'
+    +ticksSvg
+    +'<line id="tlFocusMinHand" x1="54" y1="54" x2="54" y2="27" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" transform="rotate(0 54 54)"/>'
+    +'<line id="tlFocusSecHand" x1="54" y1="58" x2="54" y2="19" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" transform="rotate(0 54 54)"/>'
+    +'<circle cx="54" cy="54" r="3.6" fill="#0f172a"/>'
+    +'</svg>';
    const homeMarkup='<section id="tlCourseHome" class="tl-course-home">'
     +'<div class="tl-top-bento">'
     +'<div class="tl-home-hero">'
@@ -5459,11 +5439,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
     +'<div class="tl-home-actions"><button type="button" class="tl-start-btn" id="'+(resumeTarget?'tlResumeBtn':'tlStartLearning')+'">'+escapeHtml(primaryCtaLabel)+' →</button><button type="button" class="tl-secondary-btn" id="tlQuickViz">Visual Simulator</button><button type="button" class="tl-secondary-btn" id="tlQuickLabs">Lab Practicals</button></div>'
     +'</div>'
     +'</div>'
-    +'<div class="tl-dash-panel tl-focus-card" id="tlFocusCard"><div class="tl-focus-progress" aria-hidden="true"><i id="tlFocusBar" style="width:0%"></i></div><div class="tl-focus-head"><span class="tl-focus-kicker"><i class="tl-focus-dot" aria-hidden="true"></i>STUDY TIMER</span><span class="tl-focus-badge" id="tlFocusModeLabel">25m Focus</span></div><div class="tl-focus-center"><span class="tl-timer-display" id="tlTimerDisplay">'+fmtTimer(focusSeconds)+'</span><small>Tracks your uninterrupted study time</small></div><div class="tl-focus-console"><div class="tl-focus-presets" role="group" aria-label="Timer preset"><button type="button" class="is-active" data-focus-min="25">25m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="5">5m</button></div><div class="tl-focus-actions"><button type="button" class="tl-focus-start" id="tlTimerToggle">Start</button><button type="button" class="tl-focus-reset" id="tlTimerReset" title="Reset timer" aria-label="Reset timer">↻</button></div></div></div>'
-    +'</div>'
-    +'<div class="tl-command-grid">'
-    +'<div class="tl-dash-panel tl-queue-card"><div class="tl-panel-head"><div><span class="tl-section-kicker">GUIDED STUDY PATH · '+escapeHtml(code)+'</span><h3>Recommended next lessons</h3></div><span class="tl-queue-count">'+(pendingQueue.length?pendingQueue.length+' remaining':'Completed')+'</span></div><div class="tl-queue-list">'+queueRows+'</div></div>'
-    +'<div class="tl-dash-panel tl-mastery-card"><div class="tl-panel-head"><div><span class="tl-section-kicker">UNIT READINESS</span><h3>Progress across units</h3></div><div class="tl-panel-links"><button type="button" class="tl-link-btn" id="tlCourseNotesBtn">Notes ↗</button><button type="button" class="tl-link-btn" data-hub-open="exam">Exam Mock →</button></div></div><div class="tl-mastery-list">'+masteryRows+'</div></div>'
+    +'<div class="tl-dash-panel tl-focus-card" id="tlFocusCard"><div class="tl-focus-progress" aria-hidden="true"><i id="tlFocusBar" style="width:0%"></i></div><div class="tl-focus-head"><span class="tl-focus-kicker"><i class="tl-focus-dot" aria-hidden="true"></i>STUDY TIMER</span><span class="tl-focus-badge" id="tlFocusModeLabel">25m Focus</span></div><div class="tl-focus-hybrid"><div class="tl-analog-dial">'+analogClockSvg+'</div><div class="tl-focus-digital"><span class="tl-timer-display" id="tlTimerDisplay">'+fmtTimer(focusSeconds)+'</span><small>Analog + Digital Focus</small></div></div><div class="tl-focus-console"><div class="tl-focus-presets" role="group" aria-label="Timer preset"><button type="button" class="is-active" data-focus-min="25">25m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="5">5m</button></div><div class="tl-focus-actions"><button type="button" class="tl-focus-start" id="tlTimerToggle">Start</button><button type="button" class="tl-focus-reset" id="tlTimerReset" title="Reset timer" aria-label="Reset timer">↻</button></div></div></div>'
     +'</div>'
     +eduToolsGrid
     +'<div class="tl-dash-panel tl-spotlight-card"><div class="tl-spotlight-head"><div><span class="tl-section-kicker">ALL 7 COURSES · '+allTotal+' LESSONS</span><h3>Quick topic finder &amp; bookmarks</h3></div></div><div class="tl-dash-search-row"><span class="tl-search-glyph" aria-hidden="true">⌕</span><input type="search" id="tlDashSearch" placeholder="Search any algorithm, SQL query, C++ OOP or Python topic…" aria-label="Search across all 7 subjects"></div><div id="tlDashResults" class="tl-dash-results" hidden></div><div class="tl-pins-dock"><div class="tl-pins-meta"><span class="tl-section-kicker">PINNED TOPICS ('+pins.length+')</span>'+(pins.length?'<button type="button" class="tl-clear-pins-btn" id="tlClearPins">Clear all</button>':'')+'</div><div class="tl-pins-row" id="tlPinnedShelf">'+pinsMarkup+'</div></div></div>'
