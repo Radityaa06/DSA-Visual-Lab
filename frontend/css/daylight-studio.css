@@ -122,6 +122,7 @@ pre, .code-block {
 header.top {
   position: sticky !important;
   top: 0 !important;
+  z-index: 320 !important;
   margin: 0 !important;
   padding: 0 !important;
   border-radius: 0 !important;
@@ -137,6 +138,8 @@ header.top {
 header.top > .lgl-glass-pane { display: none !important; }
 
 .tl-header-top {
+  position: relative !important;
+  z-index: 40 !important;
   width: 100%;
   max-width: 1560px;
   margin: 0 auto;
@@ -148,6 +151,8 @@ header.top > .lgl-glass-pane { display: none !important; }
 }
 
 .tl-header-nav {
+  position: relative !important;
+  z-index: 10 !important;
   width: 100%;
   max-width: 1560px;
   margin: 0 auto;
@@ -234,6 +239,11 @@ header.top > .lgl-glass-pane { display: none !important; }
   max-width: 190px;
 }
 
+.subject-switch-wrap {
+  position: relative !important;
+  z-index: 90 !important;
+}
+
 .subject-switch {
   height: 40px !important;
   padding: 0 13px !important;
@@ -242,6 +252,38 @@ header.top > .lgl-glass-pane { display: none !important; }
   border: 1px solid #cbd5e1 !important;
   font-size: 13.5px !important;
   box-shadow: none !important;
+}
+
+.subject-menu,
+#subjectMenu {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  left: 0 !important;
+  right: auto !important;
+  width: min(320px, calc(100vw - 28px)) !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 22px 46px -8px rgba(15, 23, 42, 0.2) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 999 !important;
+}
+
+.subject-menu button {
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
+}
+
+.tl-notif-popover {
+  top: 68px !important;
+  z-index: 999 !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 22px 46px -8px rgba(15, 23, 42, 0.2) !important;
 }
 
 .search-wrap {
@@ -307,12 +349,12 @@ input.search { font-size: 14px !important; }
 .layout#appLayout {
   max-width: 1560px !important;
   margin: 0 auto !important;
-  padding: 20px clamp(16px, 2.2vw, 30px) 44px !important;
+  padding: 20px clamp(16px, 2.2vw, 30px) 92px !important;
   gap: 22px !important;
 }
 
 .layout#appLayout:not(.course-map-collapsed):not(.tl-hide-course-map) {
-  grid-template-columns: 272px minmax(0, 1fr) !important;
+  grid-template-columns: 282px minmax(0, 1fr) !important;
 }
 
 .layout#appLayout.tl-hide-course-map,
@@ -331,8 +373,59 @@ input.search { font-size: 14px !important; }
   border-radius: 16px !important;
   box-shadow: var(--shadow) !important;
   padding: 14px !important;
-  top: 126px !important;
-  max-height: calc(100vh - 144px) !important;
+  top: 122px !important;
+  max-height: calc(100vh - 138px) !important;
+}
+
+.tl-sidebar-switcher {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.tl-sidebar-switcher-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tl-sidebar-switcher-top span {
+  font: 800 10.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.tl-sidebar-browse-link {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.tl-sidebar-browse-link:hover {
+  text-decoration: underline;
+}
+
+.tl-sidebar-select {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px !important;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: 700 13px var(--font-ui) !important;
+  cursor: pointer;
+}
+
+.tl-sidebar-select:focus {
+  outline: 2px solid #2563eb;
+  border-color: #2563eb;
 }
 
 .sidebar-head {
@@ -517,9 +610,13 @@ button.topic {
 
 .tl-home-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap !important;
   gap: 10px;
   align-items: center;
+}
+
+#tlFloatingDock, .tl-floating-dock {
+  display: none !important;
 }
 
 .tl-start-btn,
