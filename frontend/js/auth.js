@@ -23,6 +23,7 @@
  function setBusy(busy, label) {
   $("submitAuth").disabled = busy;
   $("googleSignIn").disabled = busy;
+  $("githubSignIn").disabled = busy;
   $("submitAuth").querySelector("span").textContent = busy ? label : (mode === "signup" ? "Create account" : recoveryMode ? "Update password" : "Sign in");
  }
  function setMode(next) {
@@ -134,12 +135,13 @@
  async function init() {
   const params = new URLSearchParams(window.location.search);
   const recovery = params.get("recovery") === "1";
+  if (params.get("mode") === "signup" && !recovery) setMode("signup");
   if (recovery) {
    recoveryMode = true; mode = "signin";
    $("signInTab").hidden = true; $("signUpTab").hidden = true;
    $("authTitle").textContent = "Choose a new password";
    $("authSubtitle").textContent = "Create a new password for your TraceLab account.";
-   $("signInMeta").hidden = true; $("googleSignIn").hidden = true;
+   $("signInMeta").hidden = true; $("googleSignIn").hidden = true; $("githubSignIn").hidden = true;
    $("confirmField").hidden = true;
    $("submitAuth").querySelector("span").textContent = "Update password";
    $("password").autocomplete = "new-password";
