@@ -53,11 +53,10 @@
   $("togglePassword").textContent = visible ? "Hide" : "Show";
   $("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
  });
- $("authTheme").addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  document.body.dataset.theme = next;
-  try { localStorage.setItem("dsa-visual-lab-theme", next); } catch (_e) {}
+ $("authTheme")?.addEventListener("click", () => {
+  document.documentElement.dataset.theme = "light";
+  document.body.dataset.theme = "light";
+  try { localStorage.setItem("dsa-visual-lab-theme", "light"); } catch (_e) {}
  });
  $("googleSignIn").addEventListener("click", async () => {
   clearMessage(); setBusy(true, "Connecting…");

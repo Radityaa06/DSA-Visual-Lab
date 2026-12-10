@@ -311,8 +311,18 @@ input.search { font-size: 14px !important; }
   gap: 22px !important;
 }
 
-.layout#appLayout:not(.course-map-collapsed) {
+.layout#appLayout:not(.course-map-collapsed):not(.tl-hide-course-map) {
   grid-template-columns: 272px minmax(0, 1fr) !important;
+}
+
+.layout#appLayout.tl-hide-course-map,
+.layout#appLayout.course-map-collapsed {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.layout#appLayout.tl-hide-course-map > #courseMapSidebar,
+.layout#appLayout.tl-hide-course-map > #courseMapReopen {
+  display: none !important;
 }
 
 #courseMapSidebar {
@@ -651,7 +661,57 @@ button.topic {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 6px;
+  margin: 4px 0 12px !important;
+}
+
+.tl-home-section {
+  display: grid;
+  gap: 12px;
+}
+
+.tl-semester-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-sem-pill {
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+}
+
+.tl-sem-pill:hover {
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+}
+
+.tl-sem-pill.is-active {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+}
+
+.tl-unit-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tl-sm-btn {
+  height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
 }
 
 .tl-focus-badge {
@@ -664,23 +724,258 @@ button.topic {
   font-weight: 700 !important;
 }
 
+/* ── Redesigned Semester Courses Grid ──────────────────────────────── */
 .tl-subject-grid {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 14px !important;
 }
 
-.tl-subject-card { padding: 18px 18px 16px !important; }
-.tl-subject-card b { font-size: 15.5px !important; color: #0f172a !important; }
-.tl-subject-card small { font-size: 12.5px !important; }
+.tl-subject-card {
+  padding: 18px 18px 15px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  text-align: left !important;
+  border-radius: 16px !important;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
 
-.tl-home-unit { padding: 18px !important; }
-.tl-home-unit h3 { font-size: 16.5px !important; }
+.tl-subject-card:hover {
+  border-color: #2563eb !important;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md) !important;
+}
+
+.tl-subject-card.is-current {
+  border-color: #2563eb !important;
+  background: #f8faff !important;
+  box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.25) !important;
+}
+
+.tl-sub-tag {
+  font: 700 11px var(--font-mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.tl-subject-card b {
+  font-family: var(--font-display);
+  font-size: 16px !important;
+  font-weight: 750 !important;
+  line-height: 1.3 !important;
+  color: #0f172a !important;
+  min-height: 42px;
+}
+
+.tl-sub-prog-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.tl-sub-pct {
+  font: 700 12px var(--font-mono);
+  color: #334155;
+  white-space: nowrap;
+}
+
+.tl-subject-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.tl-subject-card small {
+  font-size: 12.5px !important;
+  color: #64748b !important;
+}
+
+.tl-sub-cta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #f8fafc;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tl-subject-card.is-current .tl-sub-cta {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.tl-subject-summary {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+}
+
+/* ── Redesigned Symmetrical 3-Column Units & Structured Lesson Rows ── */
+.tl-home-units {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.tl-home-unit {
+  padding: 18px 18px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  border-radius: 16px !important;
+}
+
+.tl-unit-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8 !important;
+  font: 800 11px var(--font-mono) !important;
+  letter-spacing: 0.06em;
+}
+
+.tl-home-unit h3 {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  margin: 0 !important;
+}
+
+.tl-unit-prog {
+  height: 6px !important;
+}
+
+.tl-unit-topics {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  margin-top: 2px !important;
+}
+
 .tl-unit-chip {
-  font-size: 13px !important;
-  padding: 6px 11px !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  text-align: left !important;
+  padding: 8px 11px !important;
+  border-radius: 10px !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.tl-unit-chip:hover {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+}
+
+.tl-unit-chip.is-done {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.tl-unit-row-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tl-chip-num {
+  flex: 0 0 32px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin: 0 !important;
+}
+
+.tl-chip-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0f172a;
+}
+
+.tl-unit-chip:hover .tl-chip-title {
+  color: #1d4ed8;
+}
+
+.tl-chip-state {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.tl-unit-chip:hover .tl-chip-state {
+  color: #2563eb;
+}
+
+.tl-unit-chip.is-done .tl-chip-state {
+  color: #059669;
+}
+
+.tl-unit-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tl-unit-more {
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+.tl-unit-more:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.tl-unit-open-btn {
+  padding: 5px 11px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  background: #eff6ff !important;
+  border: 1px solid #dbeafe !important;
+  color: #1d4ed8 !important;
+}
+
+.tl-unit-open-btn:hover {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
 }
 
 /* Admin & Forms */
@@ -699,6 +994,7 @@ button.topic {
 
 @media (max-width: 1280px) {
   .tl-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .tl-home-units { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
 @media (max-width: 1180px) {
@@ -717,8 +1013,9 @@ button.topic {
   .tl-header-meta { display: none; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .tl-subject-grid { grid-template-columns: 1fr !important; }
+  .tl-home-units { grid-template-columns: 1fr !important; }
   .tl-home-hero { grid-template-columns: 1fr !important; }
   .tl-home-actions { flex-wrap: wrap; }
 }

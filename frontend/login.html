@@ -3,60 +3,143 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#0a84ff">
- <title>Sign in — TraceLab</title>
- <meta name="description" content="Sign in or create your TraceLab account.">
+ <meta name="theme-color" content="#2563eb">
+ <title>Sign in — TraceLab Education Studio</title>
+ <meta name="description" content="Sign in or create your TraceLab student account to sync syllabus progress, exam mocks, XP points, and study notes.">
  <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/tracelab-ui.css">
- <link rel="stylesheet" href="css/auth.css">
  <link rel="stylesheet" href="css/daylight-studio.css">
+ <link rel="stylesheet" href="css/auth.css">
  <script>try{localStorage.setItem("dsa-visual-lab-theme","light");}catch(_e){}document.documentElement.dataset.theme="light";</script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/auth.js" defer></script>
 </head>
-<body class="auth-page">
+<body class="auth-page" data-theme="light">
+ <header class="auth-topbar">
+  <div class="auth-topbar-inner">
+   <a class="auth-brand" href="index.html" aria-label="TraceLab home">
+    <img src="assets/tracelab-mark.svg?v=9" alt="" width="38" height="38">
+    <span><strong>TraceLab</strong><small>COMPUTER SCIENCE LEARNING STUDIO</small></span>
+   </a>
+   <a class="auth-top-back" href="index.html">← Back to Course Dashboard</a>
+  </div>
+ </header>
+
  <main class="auth-layout">
-  <a class="auth-brand" href="index.html" aria-label="TraceLab home">
-   <img src="assets/tracelab-mark.svg?v=9" alt="" width="42" height="42">
-   <span><strong>TraceLab<span>.</span></strong><small>SPATIAL LEARNING WORKSPACE</small></span>
-  </a>
-  <button class="auth-theme" id="authTheme" type="button" aria-label="Toggle theme" title="Toggle light and dark mode">◐</button>
-  <section class="auth-showcase" aria-label="TraceLab introduction">
-   <div class="auth-orbit" aria-hidden="true"><span class="auth-orbit-ring"></span><span class="auth-orbit-ring ring-two"></span><span class="auth-orbit-core"><img src="assets/tracelab-mark.svg?v=9" alt=""></span><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i></div>
-   <div class="auth-kicker">LEARN · VISUALISE · MASTER</div>
-   <h1>Your next idea<br>starts <em>here.</em></h1>
-   <p>One workspace for algorithm visualisation, interactive labs, study notes and your learning progress.</p>
-   <div class="auth-feature-row"><span>↗ 471+ topics</span><span>◇ Live visualisers</span><span>⌘ Practice labs</span></div>
-   <div class="auth-footnote">TRACELAB STUDIO <span>•</span> BUILT FOR CURIOUS MINDS</div>
+  <section class="auth-showcase" aria-label="TraceLab learning platform highlights">
+   <div class="auth-kicker">STUDENT &amp; EDUCATOR PORTAL</div>
+   <h1>Master CS courses<br>with <em>clarity.</em></h1>
+   <p>Sign in once to sync your syllabus mastery across devices, compete on exam leaderboards, save code snippets, and track daily study gems.</p>
+
+   <div class="auth-pillars">
+    <div class="auth-pillar">
+     <span class="auth-pillar-ico is-blue" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+     </span>
+     <div>
+      <b>7 Courses · 471 Lessons</b>
+      <small>Semester-wise roadmap with step-by-step visualizers</small>
+     </div>
+    </div>
+    <div class="auth-pillar">
+     <span class="auth-pillar-ico is-indigo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+     </span>
+     <div>
+      <b>Exam Center &amp; Leaderboards</b>
+      <small>Timed MTE/ETE mocks, quiz points &amp; analytics</small>
+     </div>
+    </div>
+    <div class="auth-pillar">
+     <span class="auth-pillar-ico is-amber" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+     </span>
+     <div>
+      <b>Code Lab + AI Debugger</b>
+      <small>Compile C++, Python, Java with complexity help</small>
+     </div>
+    </div>
+    <div class="auth-pillar">
+     <span class="auth-pillar-ico is-green" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+     </span>
+     <div>
+      <b>Daily Check-Ins &amp; Gems</b>
+      <small>Daily algorithm challenges, XP rewards &amp; notes hub</small>
+     </div>
+    </div>
+   </div>
+
+   <div class="auth-trust-strip">
+    <span><strong>100% Free</strong> Open Access</span>
+    <span>•</span>
+    <span>Cloudflare D1 Sync</span>
+    <span>•</span>
+    <span>Web &amp; Android App</span>
+   </div>
   </section>
+
   <section class="auth-card" aria-labelledby="authTitle">
-   <div class="auth-card-top"><span class="auth-eyebrow">YOUR LEARNING SPACE</span><span class="auth-secure"><i></i> SECURE ACCESS</span></div>
+   <div class="auth-card-top">
+    <span class="auth-eyebrow">STUDENT ACCOUNT</span>
+    <span class="auth-secure"><i></i> ENCRYPTED SIGN-IN</span>
+   </div>
    <h2 id="authTitle">Welcome back</h2>
    <p class="auth-subtitle" id="authSubtitle">Sign in to continue where you left off.</p>
-   <button class="auth-google" id="googleSignIn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.06 13.22l7.98 6.19C11.97 13.72 17.49 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.72 7.18l7.62 5.91c4.45-4.1 7.14-10.14 7.14-17.56z"/><path fill="#FBBC05" d="M10.04 28.59A14.5 14.5 0 0 1 9.25 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.57 10.78l7.47-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.89l-7.62-5.91c-2.12 1.43-4.84 2.27-8.29 2.27-6.51 0-12.03-4.22-13.99-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
 
-   <button class="auth-google auth-github" id="githubSignIn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.77 2.04 3.2 1.45.1-.73.39-1.23.7-1.51-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.95 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.16 1.77 1.16 2.99 0 4.29-2.61 5.24-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg><span>Continue with GitHub</span></button>
-   <div class="auth-divider"><span></span><small>OR CONTINUE WITH EMAIL</small><span></span></div>
+   <div class="auth-oauth-grid">
+    <button class="auth-google" id="googleSignIn" type="button">
+     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.06 13.22l7.98 6.19C11.97 13.72 17.49 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.72 7.18l7.62 5.91c4.45-4.1 7.14-10.14 7.14-17.56z"/><path fill="#FBBC05" d="M10.04 28.59A14.5 14.5 0 0 1 9.25 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.57 10.78l7.47-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.89l-7.62-5.91c-2.12 1.43-4.84 2.27-8.29 2.27-6.51 0-12.03-4.22-13.99-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+     <span>Continue with Google</span>
+    </button>
+    <button class="auth-google auth-github" id="githubSignIn" type="button">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.77 2.04 3.2 1.45.1-.73.39-1.23.7-1.51-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.95 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.16 1.77 1.16 2.99 0 4.29-2.61 5.24-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+     <span>Continue with GitHub</span>
+    </button>
+   </div>
+
+   <div class="auth-divider"><span></span><small>OR USE EMAIL &amp; PASSWORD</small><span></span></div>
+
    <div class="auth-tabs" role="tablist" aria-label="Account access">
     <button type="button" class="is-active" id="signInTab" role="tab" aria-selected="true">Sign in</button>
     <button type="button" id="signUpTab" role="tab" aria-selected="false">Create account</button>
    </div>
+
    <form id="authForm" novalidate>
-    <label class="auth-field" id="nameField" hidden><span>FULL NAME</span><input id="fullName" type="text" autocomplete="name" placeholder="Your name"></label>
-    <label class="auth-field"><span>EMAIL ADDRESS</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-    <label class="auth-field" id="passwordField"><span>PASSWORD</span><div class="auth-password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6"><button type="button" id="togglePassword" aria-label="Show password">Show</button></div></label>
-    <label class="auth-field" id="confirmField" hidden><span>CONFIRM PASSWORD</span><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password"></label>
-    <div class="auth-form-meta" id="signInMeta"><label class="auth-check"><input type="checkbox" id="rememberMe" checked><span>Keep me signed in</span></label><button type="button" id="forgotPassword">Forgot password?</button></div>
+    <label class="auth-field" id="nameField" hidden>
+     <span>FULL NAME</span>
+     <input id="fullName" type="text" autocomplete="name" placeholder="e.g. Aarav Sharma">
+    </label>
+    <label class="auth-field">
+     <span>EMAIL ADDRESS</span>
+     <input id="email" type="email" autocomplete="email" placeholder="you@university.edu" required>
+    </label>
+    <label class="auth-field" id="passwordField">
+     <span>PASSWORD</span>
+     <div class="auth-password-wrap">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6">
+      <button type="button" id="togglePassword" aria-label="Show password">Show</button>
+     </div>
+    </label>
+    <label class="auth-field" id="confirmField" hidden>
+     <span>CONFIRM PASSWORD</span>
+     <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password">
+    </label>
+    <div class="auth-form-meta" id="signInMeta">
+     <label class="auth-check"><input type="checkbox" id="rememberMe" checked><span>Keep me signed in</span></label>
+     <button type="button" id="forgotPassword">Forgot password?</button>
+    </div>
     <button class="auth-submit" id="submitAuth" type="submit"><span>Sign in</span><b>→</b></button>
    </form>
+
    <div class="auth-message" id="authMessage" role="status" aria-live="polite" hidden></div>
-   <p class="auth-terms">By continuing, you agree to use TraceLab responsibly. Your account is used to sync your learning identity and progress.</p>
-   <a class="auth-back" href="index.html">← Back to TraceLab</a>
+   <p class="auth-terms">Your account syncs syllabus progress, XP points, daily gems, and shared study notes securely.</p>
   </section>
-  <footer class="auth-footer">© 2026 TRACELAB <span>•</span> LEARN AT YOUR OWN PACE</footer>
  </main>
+
+ <footer class="auth-footer">© 2026 TRACELAB EDUCATION STUDIO <span>•</span> OPEN COMPUTER SCIENCE LEARNING</footer>
 </body>
 </html>
