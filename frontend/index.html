@@ -5212,6 +5212,9 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   const hb=document.getElementById("homeBtn"),wb=document.getElementById("walkthroughBtn");
   if(hb)hb.classList.toggle("is-active",showCourseHome&&!showWalkthrough);
   if(wb)wb.classList.toggle("is-active",showWalkthrough);
+  document.body.classList.toggle("is-walkthrough-mode",showWalkthrough);
+  const cm=document.getElementById("courseMapSidebar");
+  if(cm)cm.hidden=showWalkthrough;
  }
  function syncMainChrome(inTopic){
   const actions=document.querySelector(".topic-actions"),tabsEl=document.getElementById("tabs"),dock=document.getElementById("tlFloatingDock");
@@ -5340,7 +5343,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  const originalSwitch=baseSwitch;
  switchSubject=function(code){
   if(!valid.includes(code))return;
-  showCourseHome=true;
+  showCourseHome=true;showWalkthrough=false;syncHomeButtonState();
   try{localStorage.setItem("tracelab-active-subject",code);}catch(_e){}
   originalSwitch(code);
   if(showCourseHome&&!document.getElementById("tlCourseHome"))render();
@@ -5353,6 +5356,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  document.addEventListener("click",e=>{
   if(e.target.closest("#walkthroughBtn")){
    showCourseHome=false;showWalkthrough=true;
+   document.body.classList.remove("mobile-map-open");
    syncMainChrome(false);syncHomeButtonState();
    if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);
    window.scrollTo({top:0,behavior:"smooth"});

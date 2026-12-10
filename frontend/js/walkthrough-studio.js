@@ -374,6 +374,7 @@
   let unitIdx = 0;
   let topicIdx = 0;
   let stepIdx = 0;
+  let filterUnit = "all";
   let searchQuery = "";
   let onlyFlagship = false;
 
@@ -397,51 +398,72 @@
    const contentEl = document.getElementById("content");
    if (!contentEl) return;
 
-   const crumb = document.getElementById("crumb"), titleEl = document.getElementById("title"), descEl = document.getElementById("desc");
-   if (crumb) crumb.textContent = activeCourse + " · ALL " + flatTopics.length + " TOPICS";
-   if (titleEl) titleEl.textContent = "Interactive Concept Walkthroughs";
-   if (descEl) descEl.textContent = "Browse every syllabus topic across all 7 courses with synchronized 3-pane step-by-step explanations.";
-
    const totalCurriculum = COURSE_META.reduce((acc, m) => acc + (m.getUnits() || []).reduce((s, u) => s + u[1].length, 0), 0);
    const subjectPills = COURSE_META.map((m) => {
     const cnt = (m.getUnits() || []).reduce((s, u) => s + u[1].length, 0);
     return '<button type="button" class="wt-pill-btn ' + (m.code === activeCourse ? "is-active" : "") + '" data-wt-course="' + m.code + '"><b>' + m.code + "</b><span>" + esc(m.title) + "</span><small>" + cnt + "</small></button>";
    }).join("");
 
+   const unitOptions = '<option value="all">All Units (' + flatTopics.length + ")</option>" +
+    unitsArr.map((u, ui) => '<option value="' + ui + '"' + (String(ui) === String(filterUnit) ? " selected" : "") + ">Unit " + (ui + 1) + " · " + esc(cleanUnitName(u[0])) + " (" + u[1].length + ")</option>").join("");
+
    const q = searchQuery.trim().toLowerCase();
-   const sidebarHtml = unitsArr.map((u, ui) => {
-    const items = u[1]
-     .map((nm, ti) => ({ nm, ti, flag: !!FLAGSHIP[nm.toLowerCase()] }))
-     .filter((it) => (!onlyFlagship || it.flag) && (!q || it.nm.toLowerCase().includes(q)));
-    if (!items.length) return "";
-    const hasCurrent = ui === unitIdx || Boolean(q) || onlyFlagship;
-    const rows = items.map((it) => {
-     const isAct = ui === unitIdx && it.ti === topicIdx;
-     return '<button type="button" class="wt-topic-btn ' + (isAct ? "is-active" : "") + '" data-wt-unit="' + ui + '" data-wt-topic="' + it.ti + '"><span>' + esc(it.nm) + "</span>" + (it.flag ? '<span class="wt-star-tag">★ LIVE</span>' : "") + "</button>";
-    }).join("");
-    return '<details class="wt-unit-details"' + (hasCurrent ? " open" : "") + '><summary>' + esc(cleanUnitName(u[0])) + "<span>" + items.length + '</span></summary><div class="wt-topic-list">' + rows + "</div></details>";
-   }).join("") || '<div class="muted" style="padding:12px;font-size:12px">No topics match that filter.</div>';
+   const filteredChips = flatTopics.filter((it) => {
+    if (filterUnit !== "all" && it.ui !== Number(filterUnit)) return false;
+    if (onlyFlagship && !FLAGSHIP[it.name.toLowerCase()]) return false;
+    if (q && !it.name.toLowerCase().includes(q)) return false;
+    return true;
+   });
+
+   const ribbonHtml = filteredChips.length
+    ? filteredChips.map((it) => {
+      const isAct = it.ui === unitIdx && it.ti === topicIdx;
+      const isFlag = !!FLAGSHIP[it.name.toLowerCase()];
+      return '<button type="button" class="wt-chip-btn ' + (isAct ? "is-active" : "") + (isFlag ? " is-flagship" : "") + '" data-wt-unit="' + it.ui + '" data-wt-topic="' + it.ti + '">' + (isFlag ? '<span class="wt-star-tag">★</span>' : "") + "<span>" + esc(it.name) + "</span></button>";
+     }).join("")
+    : '<span class="muted" style="font-size:12px;padding:6px 4px">No syllabus topics match that filter.</span>';
 
    const stepRail = stepsList.map((s, idx) => '<li><button type="button" class="wt-step-btn ' + (idx === stepIdx ? "is-on" : idx < stepIdx ? "is-past" : "") + '" data-wt-step="' + idx + '"><span class="wt-step-dot">' + (idx + 1) + "</span><span>" + esc(s.label) + "</span></button></li>").join("");
 
+   const jumpToVisualizer = () => {
+    stopPlay();
+    if (typeof switchSubject === "function" && activeCourse !== activeSubjectCode) switchSubject(activeCourse);
+    const allTopics = Array.isArray(topics) ? topics : [];
+    const found = allTopics.findIndex((t) => t.i === unitIdx && t.j === topicIdx);
+    if (typeof window.__tracelabOpenTopicIndex === "function") {
+     window.__tracelabOpenTopicIndex(found >= 0 ? found : 0, "Visualize");
+    }
+   };
+
    contentEl.innerHTML =
     '<div class="wt-studio" id="wtStudioRoot">' +
-     '<div class="wt-header-card">' +
-      '<div class="wt-top-bar"><div><span class="video-eyebrow">SYNCHRONIZED WALKTHROUGH STUDIO · ' + totalCurriculum + ' SYLLABUS TOPICS</span><h2 style="margin:4px 0 2px;font-family:var(--font-display)">' + esc(cObj.code) + " · " + esc(cObj.title) + '</h2></div>' +
-      '<button type="button" class="wt-pill-btn ' + (onlyFlagship ? "is-active" : "") + '" id="wtToggleFlagship">' + (onlyFlagship ? "★ Showing Featured Deep-Dives" : "★ Featured Deep-Dives Only") + "</button></div>" +
+     '<div class="wt-compare-bar">' +
+      '<div class="wt-compare-copy"><span class="wt-mode-badge">✦ STORYBOARD WALKTHROUGH</span><p><strong>Mental-model guide</strong> across <b>' + totalCurriculum + '</b> topics: inspect <em>Code → Internals → Output</em> side by side. Want hands-on custom array/graph inputs? Use the Topic <b>Visualizer</b>.</p></div>' +
+      '<div class="wt-compare-actions"><button type="button" class="wt-ghost-btn" id="wtGoHome">← Course Home</button><button type="button" class="wt-switch-viz-btn" id="wtOpenSyllabusTopicTop">⚡ Open in Visualizer Lab →</button></div>' +
+     "</div>" +
+     '<div class="wt-picker-deck">' +
       '<div class="wt-subject-pills" aria-label="Choose course">' + subjectPills + "</div>" +
-      '<div class="wt-filter-row"><input type="search" id="wtTopicSearch" class="wt-search-input" value="' + esc(searchQuery) + '" placeholder="Search all ' + flatTopics.length + " topics in " + cObj.code + '…"><span class="video-count">' + cObj.code + " · " + flatTopics.length + " TOPICS</span></div>" +
+      '<div class="wt-filter-row">' +
+       '<select id="wtUnitSelect" class="wt-unit-select" aria-label="Filter by unit">' + unitOptions + "</select>" +
+       '<input type="search" id="wtTopicSearch" class="wt-search-input" value="' + esc(searchQuery) + '" placeholder="Search all ' + flatTopics.length + " topics in " + cObj.code + '…">' +
+       '<button type="button" class="wt-pill-btn ' + (onlyFlagship ? "is-active" : "") + '" id="wtToggleFlagship">' + (onlyFlagship ? "★ Featured Only" : "★ Featured Simulations") + "</button>" +
+       '<span class="wt-count-badge">' + filteredChips.length + " / " + flatTopics.length + " TOPICS</span>" +
+      "</div>" +
+      '<div class="wt-topic-ribbon" aria-label="Course walkthrough topics">' + ribbonHtml + "</div>" +
      "</div>" +
-     '<div class="wt-workbench">' +
-      '<aside class="wt-sidebar" aria-label="Course walkthrough topics"><div class="wt-sidebar-meta"><span>SYLLABUS UNITS</span><span>' + unitsArr.length + " UNITS · " + flatTopics.length + "</span></div>" + sidebarHtml + "</aside>" +
-      '<section class="wt-stage-card">' +
-       '<div class="wt-stage-head"><div><span class="video-eyebrow">UNIT ' + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ FEATURED SIMULATION" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="primary" id="wtOpenSyllabusTopic">Open Full Visualizer &amp; Code →</button></div>' +
-       '<div class="wt-rail-bar"><ul class="wt-steps-rail">' + stepRail + '</ul><div class="wt-controls"><button type="button" id="wtPrev"' + (stepIdx <= 0 ? " disabled" : "") + '>← Prev</button><button type="button" class="primary" id="wtPlay">' + (playTimer ? "⏸ Pause" : "▶ Auto-Play") + '</button><button type="button" id="wtNext"' + (stepIdx >= stepsList.length - 1 ? " disabled" : "") + '>Next →</button><button type="button" id="wtReset">↻ Reset</button></div></div>' +
-       '<div class="wt-story-banner"><small>STEP ' + (stepIdx + 1) + " OF " + stepsList.length + " · " + esc(step.label) + "</small><p>" + esc(step.story) + "</p></div>" +
-       '<div class="wt-tri-grid">' + renderPane(step.left) + renderPane(step.mid) + renderPane(step.right) + "</div>" +
-       '<div class="wt-footer-links"><small class="muted">Every topic across all 7 courses includes a 3-pane step walkthrough. Topics marked ★ include custom runtime data tables.</small><span class="video-count">' + esc(cObj.code) + " · STEP " + (stepIdx + 1) + "/" + stepsList.length + "</span></div>" +
-      "</section>" +
-     "</div>" +
+     '<section class="wt-stage-card">' +
+      '<div class="wt-stage-head"><div><span class="wt-stage-eyebrow">' + esc(cObj.code) + " · UNIT " + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ CUSTOM SIMULATION" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="wt-switch-viz-btn" id="wtOpenSyllabusTopic">⚡ Launch Interactive Visualizer →</button></div>' +
+      '<div class="wt-rail-bar"><ul class="wt-steps-rail">' + stepRail + '</ul><div class="wt-controls"><button type="button" id="wtPrev"' + (stepIdx <= 0 ? " disabled" : "") + '>← Prev Frame</button><button type="button" class="wt-play-btn" id="wtPlay">' + (playTimer ? "⏸ Pause" : "▶ Play Storyboard") + '</button><button type="button" id="wtNext"' + (stepIdx >= stepsList.length - 1 ? " disabled" : "") + '>Next Frame →</button><button type="button" id="wtReset">↻ Reset</button></div></div>' +
+      '<div class="wt-story-banner"><small>FRAME ' + (stepIdx + 1) + " OF " + stepsList.length + " · " + esc(step.label) + "</small><p>" + esc(step.story) + "</p></div>" +
+      '<div class="wt-tri-flow">' +
+       '<div class="wt-tri-col"><div class="wt-col-role">1 · TRIGGER / SYNTAX</div>' + renderPane(step.left) + "</div>" +
+       '<div class="wt-flow-arrow" aria-hidden="true">→</div>' +
+       '<div class="wt-tri-col"><div class="wt-col-role">2 · UNDER THE HOOD</div>' + renderPane(step.mid) + "</div>" +
+       '<div class="wt-flow-arrow" aria-hidden="true">→</div>' +
+       '<div class="wt-tri-col"><div class="wt-col-role">3 · LIVE OUTCOME</div>' + renderPane(step.right) + "</div>" +
+      "</div>" +
+      '<div class="wt-footer-links"><small class="muted">Storyboard Mode hides the Course Map so you can focus purely on concepts. Switch anytime using “Open in Visualizer Lab”.</small><span class="wt-count-badge">' + esc(cObj.code) + " · FRAME " + (stepIdx + 1) + "/" + stepsList.length + "</span></div>" +
+     "</section>" +
     "</div>";
 
    const searchInput = contentEl.querySelector("#wtTopicSearch");
@@ -456,6 +478,16 @@
      }
     });
    }
+   contentEl.querySelector("#wtUnitSelect")?.addEventListener("change", (ev) => {
+    stopPlay();
+    filterUnit = ev.target.value;
+    if (filterUnit !== "all") {
+     unitIdx = Number(filterUnit) || 0;
+     topicIdx = 0;
+     stepIdx = 0;
+    }
+    paint();
+   });
    contentEl.querySelector("#wtToggleFlagship")?.addEventListener("click", () => {
     stopPlay();
     onlyFlagship = !onlyFlagship;
@@ -465,6 +497,7 @@
     b.addEventListener("click", () => {
      stopPlay();
      activeCourse = b.dataset.wtCourse;
+     filterUnit = "all";
      unitIdx = 0;
      topicIdx = 0;
      stepIdx = 0;
@@ -510,15 +543,12 @@
      else { stopPlay(); paint(); }
     }, 1800);
    });
-   contentEl.querySelector("#wtOpenSyllabusTopic")?.addEventListener("click", () => {
+   contentEl.querySelector("#wtGoHome")?.addEventListener("click", () => {
     stopPlay();
-    if (typeof switchSubject === "function" && activeCourse !== activeSubjectCode) switchSubject(activeCourse);
-    const allTopics = Array.isArray(topics) ? topics : [];
-    const found = allTopics.findIndex((t) => t.i === unitIdx && t.j === topicIdx);
-    if (typeof window.__tracelabOpenTopicIndex === "function") {
-     window.__tracelabOpenTopicIndex(found >= 0 ? found : 0, "Visualize");
-    }
+    if (typeof window.__tracelabGoHome === "function") window.__tracelabGoHome();
    });
+   contentEl.querySelector("#wtOpenSyllabusTopic")?.addEventListener("click", jumpToVisualizer);
+   contentEl.querySelector("#wtOpenSyllabusTopicTop")?.addEventListener("click", jumpToVisualizer);
   };
 
   paint();
