@@ -836,6 +836,12 @@ body[data-theme="dark"] .wt-btn-primary:hover:not(:disabled) {
 .wt-step-btn.is-on .wt-step-dot { background: var(--wt-accent); color: #ffffff; }
 .wt-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .wt-controls button { padding: 6px 11px; border-radius: 11px; font-size: 12px; }
+.wt-sound-btn {
+ background: var(--glass-subtle); border: 1px solid var(--line); color: var(--muted); font-weight: 650;
+}
+.wt-sound-btn.is-on, .wt-sound-btn.is-on:hover:not(:disabled) {
+ background: var(--wt-soft); border-color: var(--wt-border); color: var(--wt-accent-strong);
+}
 .wt-play-btn {
  background: #0f172a; border-color: rgba(255, 255, 255, 0.2); color: #ffffff; font-weight: 700;
 }

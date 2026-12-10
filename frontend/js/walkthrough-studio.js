@@ -1,6 +1,73 @@
 (function () {
  "use strict";
  let playTimer = null;
+ let soundEnabled = true;
+ try {
+  if (typeof localStorage !== "undefined" && localStorage.getItem("tracelab-flow-sound") === "off") {
+   soundEnabled = false;
+  }
+ } catch (_e) {}
+
+ let audioCtx = null;
+ function getAudioCtx() {
+  if (!soundEnabled || typeof window === "undefined") return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") {
+   try { audioCtx.resume(); } catch (_e) {}
+  }
+  return audioCtx;
+ }
+
+ function playTone(ctx, freqStart, freqEnd, startOffset, duration, type, peakGain) {
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freqStart, now);
+  if (freqEnd && freqEnd !== freqStart) {
+   osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+  }
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(peakGain || 0.055, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.015);
+ }
+
+ function playSfx(kind) {
+  if (!soundEnabled) return;
+  try {
+   const ctx = getAudioCtx();
+   if (!ctx) return;
+   if (kind === "step") {
+    playTone(ctx, 523.25, 659.25, 0, 0.09, "sine", 0.055);
+    playTone(ctx, 1046.5, 1318.5, 0, 0.06, "triangle", 0.018);
+   } else if (kind === "back") {
+    playTone(ctx, 493.88, 392.0, 0, 0.085, "sine", 0.048);
+   } else if (kind === "play") {
+    playTone(ctx, 523.25, 523.25, 0, 0.08, "sine", 0.05);
+    playTone(ctx, 659.25, 783.99, 0.065, 0.14, "sine", 0.06);
+   } else if (kind === "complete") {
+    playTone(ctx, 523.25, 523.25, 0, 0.11, "sine", 0.055);
+    playTone(ctx, 659.25, 659.25, 0.08, 0.12, "sine", 0.055);
+    playTone(ctx, 783.99, 1046.5, 0.16, 0.22, "triangle", 0.05);
+   } else if (kind === "select") {
+    playTone(ctx, 440, 587.33, 0, 0.075, "sine", 0.045);
+   } else if (kind === "reset") {
+    playTone(ctx, 440, 329.63, 0, 0.1, "triangle", 0.04);
+   } else if (kind === "launch") {
+    playTone(ctx, 440, 659.25, 0, 0.1, "sine", 0.05);
+    playTone(ctx, 659.25, 880, 0.07, 0.14, "sine", 0.055);
+   } else if (kind === "open") {
+    playTone(ctx, 392, 523.25, 0, 0.09, "sine", 0.04);
+    playTone(ctx, 587.33, 783.99, 0.06, 0.13, "sine", 0.045);
+   }
+  } catch (_e) {}
+ }
 
  function esc(v) {
   return String(v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[ch]));
@@ -428,6 +495,7 @@
 
    const jumpToVisualizer = () => {
     stopPlay();
+    playSfx("launch");
     if (typeof switchSubject === "function" && activeCourse !== activeSubjectCode) switchSubject(activeCourse);
     const allTopics = Array.isArray(topics) ? topics : [];
     const found = allTopics.findIndex((t) => t.i === unitIdx && t.j === topicIdx);
@@ -439,7 +507,7 @@
    contentEl.innerHTML =
     '<div class="wt-studio" id="wtStudioRoot">' +
      '<header class="wt-hero">' +
-      '<div class="wt-hero-copy"><span class="wt-eyebrow">✦ CONCEPT STORYBOARD · ' + totalCurriculum + ' SYLLABUS TOPICS</span><h1>Understand how code &amp; memory move together</h1><p>Step through synchronized mental models across all 7 courses — switch to <b>Visualizer Lab</b> anytime for custom inputs.</p></div>' +
+      '<div class="wt-hero-copy"><span class="wt-eyebrow">✦ CONCEPT FLOW STUDIO · ' + totalCurriculum + ' SYLLABUS TOPICS</span><h1>Trace code, internals &amp; live output together</h1><p>Step through synchronized mental models with interactive sound cues across all 7 courses — switch to <b>Visualizer Lab</b> anytime for custom inputs.</p></div>' +
       '<div class="wt-hero-actions"><button type="button" class="wt-btn-ghost" id="wtGoHome">← Course Home</button><button type="button" class="wt-btn-primary" id="wtOpenSyllabusTopicTop">⚡ Open in Visualizer Lab →</button></div>' +
      "</header>" +
      '<section class="wt-console">' +
@@ -450,11 +518,11 @@
        '<button type="button" class="wt-toggle-pill ' + (onlyFlagship ? "is-active" : "") + '" id="wtToggleFlagship">' + (onlyFlagship ? "★ Featured Only" : "★ Featured Sims") + "</button>" +
        '<button type="button" class="wt-toggle-pill ' + (expandTopics ? "is-active" : "") + '" id="wtExpandTopics">' + (expandTopics ? "Compact Strip" : "Browse All (" + filteredChips.length + ")") + "</button>" +
       "</div>" +
-      '<div class="wt-topic-rail ' + (expandTopics || Boolean(q) ? "is-expanded" : "") + '" aria-label="Course walkthrough topics">' + ribbonHtml + "</div>" +
+      '<div class="wt-topic-rail ' + (expandTopics || Boolean(q) ? "is-expanded" : "") + '" aria-label="Course Concept Flow topics">' + ribbonHtml + "</div>" +
      "</section>" +
      '<section class="wt-stage-card">' +
-      '<div class="wt-stage-head"><div><span class="wt-stage-eyebrow">' + esc(cObj.code) + " · UNIT " + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ FEATURED SIMULATION" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="wt-btn-subtle" id="wtOpenSyllabusTopic">⚡ Launch Topic Visualizer →</button></div>' +
-      '<div class="wt-rail-bar"><ul class="wt-steps-rail">' + stepRail + '</ul><div class="wt-controls"><button type="button" id="wtPrev"' + (stepIdx <= 0 ? " disabled" : "") + '>← Prev</button><button type="button" class="wt-play-btn" id="wtPlay">' + (playTimer ? "⏸ Pause" : "▶ Play Storyboard") + '</button><button type="button" id="wtNext"' + (stepIdx >= stepsList.length - 1 ? " disabled" : "") + '>Next →</button><button type="button" id="wtReset">↻</button></div></div>' +
+      '<div class="wt-stage-head"><div><span class="wt-stage-eyebrow">' + esc(cObj.code) + " · UNIT " + (unitIdx + 1) + " · " + esc(cleanUnitName(currentUnit[0])) + (wt.isFlagship ? " · ★ FEATURED FLOW" : "") + "</span><h2>" + esc(topicName) + "</h2><p>" + esc(wt.subtitle) + '</p></div><button type="button" class="wt-btn-subtle" id="wtOpenSyllabusTopic">⚡ Launch Topic Visualizer →</button></div>' +
+      '<div class="wt-rail-bar"><ul class="wt-steps-rail">' + stepRail + '</ul><div class="wt-controls"><button type="button" class="wt-sound-btn ' + (soundEnabled ? "is-on" : "") + '" id="wtSoundToggle" aria-pressed="' + String(soundEnabled) + '" title="Toggle Concept Flow sound effects">' + (soundEnabled ? "🔊 Sound On" : "🔇 Muted") + '</button><button type="button" id="wtPrev"' + (stepIdx <= 0 ? " disabled" : "") + '>← Prev</button><button type="button" class="wt-play-btn" id="wtPlay">' + (playTimer ? "⏸ Pause" : "▶ Play Flow") + '</button><button type="button" id="wtNext"' + (stepIdx >= stepsList.length - 1 ? " disabled" : "") + '>Next →</button><button type="button" id="wtReset" title="Reset flow">↻</button></div></div>' +
       '<div class="wt-story-banner"><small>FRAME ' + (stepIdx + 1) + " OF " + stepsList.length + " · " + esc(step.label) + "</small><p>" + esc(step.story) + "</p></div>" +
       '<div class="wt-tri-flow">' +
        '<div class="wt-tri-col"><div class="wt-col-role"><span>01</span> TRIGGER / SYNTAX</div>' + renderPane(step.left) + "</div>" +
@@ -463,7 +531,7 @@
        '<div class="wt-flow-arrow" aria-hidden="true">→</div>' +
        '<div class="wt-tri-col"><div class="wt-col-role"><span>03</span> LIVE OUTCOME</div>' + renderPane(step.right) + "</div>" +
       "</div>" +
-      '<div class="wt-footer-links"><small class="muted">Storyboard Mode isolates concepts without the Course Map. Use Launch Topic Visualizer to run interactive custom inputs.</small><span class="wt-frame-pill">' + esc(cObj.code) + " · FRAME " + (stepIdx + 1) + " / " + stepsList.length + "</span></div>" +
+      '<div class="wt-footer-links"><small class="muted">Concept Flow isolates mental models without the Course Map. Use Launch Topic Visualizer to run interactive custom inputs.</small><span class="wt-frame-pill">' + esc(cObj.code) + " · FRAME " + (stepIdx + 1) + " / " + stepsList.length + "</span></div>" +
      "</section>" +
     "</div>";
 
@@ -481,6 +549,7 @@
    }
    contentEl.querySelector("#wtUnitSelect")?.addEventListener("change", (ev) => {
     stopPlay();
+    playSfx("select");
     filterUnit = ev.target.value;
     if (filterUnit !== "all") {
      unitIdx = Number(filterUnit) || 0;
@@ -491,16 +560,25 @@
    });
    contentEl.querySelector("#wtToggleFlagship")?.addEventListener("click", () => {
     stopPlay();
+    playSfx("select");
     onlyFlagship = !onlyFlagship;
     paint();
    });
    contentEl.querySelector("#wtExpandTopics")?.addEventListener("click", () => {
+    playSfx("select");
     expandTopics = !expandTopics;
+    paint();
+   });
+   contentEl.querySelector("#wtSoundToggle")?.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem("tracelab-flow-sound", soundEnabled ? "on" : "off"); } catch (_e) {}
+    if (soundEnabled) playSfx("select");
     paint();
    });
    contentEl.querySelectorAll("[data-wt-course]").forEach((b) =>
     b.addEventListener("click", () => {
      stopPlay();
+     playSfx("select");
      activeCourse = b.dataset.wtCourse;
      filterUnit = "all";
      unitIdx = 0;
@@ -513,6 +591,7 @@
    contentEl.querySelectorAll("[data-wt-unit]").forEach((b) =>
     b.addEventListener("click", () => {
      stopPlay();
+     playSfx("select");
      unitIdx = Number(b.dataset.wtUnit) || 0;
      topicIdx = Number(b.dataset.wtTopic) || 0;
      stepIdx = 0;
@@ -522,34 +601,56 @@
    contentEl.querySelectorAll("[data-wt-step]").forEach((b) =>
     b.addEventListener("click", () => {
      stopPlay();
-     stepIdx = Number(b.dataset.wtStep) || 0;
+     const targetStep = Number(b.dataset.wtStep) || 0;
+     if (targetStep === stepsList.length - 1 && targetStep !== stepIdx) playSfx("complete");
+     else if (targetStep < stepIdx) playSfx("back");
+     else playSfx("step");
+     stepIdx = targetStep;
      paint();
     })
    );
    contentEl.querySelector("#wtPrev")?.addEventListener("click", () => {
     stopPlay();
-    if (stepIdx > 0) { stepIdx--; paint(); }
+    if (stepIdx > 0) {
+     playSfx("back");
+     stepIdx--;
+     paint();
+    }
    });
    contentEl.querySelector("#wtNext")?.addEventListener("click", () => {
     stopPlay();
-    if (stepIdx < stepsList.length - 1) { stepIdx++; paint(); }
+    if (stepIdx < stepsList.length - 1) {
+     stepIdx++;
+     playSfx(stepIdx >= stepsList.length - 1 ? "complete" : "step");
+     paint();
+    }
    });
    contentEl.querySelector("#wtReset")?.addEventListener("click", () => {
     stopPlay();
+    playSfx("reset");
     stepIdx = 0;
     paint();
    });
    contentEl.querySelector("#wtPlay")?.addEventListener("click", () => {
-    if (playTimer) { stopPlay(); paint(); return; }
+    if (playTimer) { stopPlay(); playSfx("back"); paint(); return; }
     if (stepIdx >= stepsList.length - 1) stepIdx = 0;
+    playSfx("play");
     paint();
     playTimer = setInterval(() => {
-     if (stepIdx < stepsList.length - 1) { stepIdx++; paint(); }
-     else { stopPlay(); paint(); }
+     if (stepIdx < stepsList.length - 1) {
+      stepIdx++;
+      playSfx(stepIdx >= stepsList.length - 1 ? "complete" : "step");
+      paint();
+     } else {
+      stopPlay();
+      playSfx("complete");
+      paint();
+     }
     }, 1800);
    });
    contentEl.querySelector("#wtGoHome")?.addEventListener("click", () => {
     stopPlay();
+    playSfx("back");
     if (typeof window.__tracelabGoHome === "function") window.__tracelabGoHome();
    });
    contentEl.querySelector("#wtOpenSyllabusTopic")?.addEventListener("click", jumpToVisualizer);
@@ -557,11 +658,16 @@
   };
 
   paint();
+  playSfx("open");
  }
 
- window.TraceLabWalkthrough = {
+ const studioApi = {
   COURSE_META,
   open: openStudio,
   stop: stopPlay,
+  playSfx,
+  isSoundEnabled: () => soundEnabled,
  };
+ window.TraceLabWalkthrough = studioApi;
+ window.TraceLabConceptFlow = studioApi;
 })();
