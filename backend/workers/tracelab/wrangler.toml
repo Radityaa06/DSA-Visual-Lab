@@ -1,7 +1,7 @@
 name = "tracelab"
 account_id = "0336e77e8f6329ad0e14618722e38c95"
 main = "worker.js"
-compatibility_date = "2026-12-11"
+compatibility_date = "2026-12-01"
 
 [assets]
 directory = "../../../frontend"
