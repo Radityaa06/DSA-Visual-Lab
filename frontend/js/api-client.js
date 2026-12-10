@@ -41,22 +41,9 @@
   info: null,
  };
 
- function updateBadge() {
-  const el = document.getElementById("tlBackendStatus");
-  if (!el) return;
-  if (state.connected && state.info) {
-   el.textContent = "API Connected · " + state.info.topics + " topics";
-   el.classList.add("is-online");
-  } else {
-   el.textContent = "Offline Local Mode";
-   el.classList.remove("is-online");
-  }
- }
-
  async function checkHealth() {
   if (!state.baseUrl || typeof fetch !== "function") {
    state.connected = false;
-   updateBadge();
    return null;
   }
   const ctrl = typeof AbortController === "function" ? new AbortController() : null;
@@ -71,7 +58,6 @@
    if (data && data.ok) {
     state.connected = true;
     state.info = data;
-    updateBadge();
     return data;
    }
   } catch (_e) {
@@ -79,7 +65,6 @@
   } finally {
    if (tid) clearTimeout(tid);
   }
-  updateBadge();
   return null;
  }
 
@@ -120,7 +105,6 @@
   checkHealth,
   syncState,
   searchRemote,
-  updateBadge,
  };
 
  window.addEventListener("tracelab:app-ready", () => {
