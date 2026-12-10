@@ -1772,6 +1772,10 @@ function videoView(c){
  }
  window.__videoSelections=window.__videoSelections||{};
  let active=Math.max(0,Math.min(list.length-1,Number(window.__videoSelections[cur.name]||0)));
+ const STAMP_KEY="tracelab-video-stamps";
+ const readStamps=()=>{try{return JSON.parse(localStorage.getItem(STAMP_KEY)||"{}")}catch(_e){return {}}};
+ const saveStamps=obj=>{try{localStorage.setItem(STAMP_KEY,JSON.stringify(obj))}catch(_e){}};
+ const stampScope=()=>activeSubjectCode+"::"+cur.name+"::"+active;
  const toSeconds=value=>{
   const parts=value.split(":").map(Number);
   return parts.length===3?parts[0]*3600+parts[1]*60+parts[2]:parts[0]*60+parts[1];
@@ -1781,23 +1785,55 @@ function videoView(c){
   return h?[h,String(m).padStart(2,"0"),String(sec).padStart(2,"0")].join(":"):[String(m).padStart(2,"0"),String(sec).padStart(2,"0")].join(":");
  };
  const youtubeUrl=v=>"https://www.youtube.com/watch?v="+encodeURIComponent(v.id)+"&t="+toSeconds(v.start)+"s";
- const runtime={player:null,timer:null,token:window.__topicVideoToken,completed:false,ready:false,scrubbing:false,start:0,end:0,duration:0};
+ const runtime={player:null,timer:null,token:window.__topicVideoToken,completed:false,ready:false,scrubbing:false,start:0,end:0,duration:0,speed:1,loop:false,muted:false,theater:false};
  window.__topicVideoRuntime=runtime;
  const showError=message=>{
   const loading=$("#topicVideoLoading"),error=$("#topicVideoError");
-  if(loading)loading.style.display="none";
+  if(loading){loading.hidden=true;loading.style.display="none";}
   if(error){error.hidden=false;error.innerHTML='<div class="video-error-mark">!</div><strong>Video unavailable in the embedded player</strong><p>'+esc(message)+'</p><a href="'+youtubeUrl(list[active])+'" target="_blank" rel="noopener noreferrer">Open this exact segment on YouTube ↗</a>';}
  };
- const setStatus=message=>{const node=$("#topicPlaybackStatus");if(node)node.textContent=message};
+ const setStatus=(message,live=false)=>{
+  const node=$("#topicPlaybackStatus");
+  if(node){node.textContent=message;node.classList.toggle("is-live",live);}
+ };
+ const renderStamps=()=>{
+  const host=$("#topicVideoStamps");
+  if(!host)return;
+  const all=readStamps();
+  const items=Array.isArray(all[stampScope()])?all[stampScope()]:[];
+  if(!items.length){host.innerHTML='<span class="muted" style="font-size:11.5px">Click "+ Save Timestamp" during playback to pin moments from this clip.</span>';return;}
+  host.innerHTML=items.map((sec,idx)=>'<button type="button" class="video-stamp-chip" data-jump-stamp="'+sec+'"><span>⏱ '+clock(sec)+'</span><span data-del-stamp="'+idx+'" title="Remove">×</span></button>').join("");
+  host.querySelectorAll("[data-jump-stamp]").forEach(btn=>btn.addEventListener("click",e=>{
+   const del=e.target.closest("[data-del-stamp]");
+   if(del){
+    e.stopPropagation();
+    const a=readStamps();
+    const listArr=a[stampScope()]||[];
+    listArr.splice(Number(del.dataset.delStamp),1);
+    a[stampScope()]=listArr;
+    saveStamps(a);
+    renderStamps();
+    return;
+   }
+   const sec=Number(btn.dataset.jumpStamp);
+   if(runtime.player&&runtime.ready){
+    const target=Math.max(runtime.start,Math.min(runtime.end-0.25,runtime.start+sec));
+    runtime.completed=false;
+    runtime.player.seekTo(target,true);
+    updateControls(target);
+    setStatus("JUMPED TO "+clock(sec),false);
+   }
+  }));
+ };
  const updateControls=(current)=>{
   if(!runtime.player)return;
   const pos=Math.max(0,Math.min(runtime.duration,current-runtime.start));
-  const slider=$("#topicSegmentSeek");
-  const elapsed=$("#topicSegmentElapsed");
-  const fill=$("#topicSegmentFill");
+  const pct=runtime.duration?pos/runtime.duration*100:0;
+  const slider=$("#topicSegmentSeek"),elapsed=$("#topicSegmentElapsed"),fill=$("#topicSegmentFill"),thumb=$("#topicSegmentThumb");
   if(slider&&!runtime.scrubbing)slider.value=String(pos);
   if(elapsed)elapsed.textContent=clock(pos);
-  if(fill)fill.style.width=(runtime.duration?pos/runtime.duration*100:0)+"%";const thumb=$("#topicSegmentThumb");if(thumb)thumb.style.left=(runtime.duration?pos/runtime.duration*100:0)+"%";
+  if(fill)fill.style.width=pct+"%";
+  if(thumb)thumb.style.left=pct+"%";
   const state=runtime.player.getPlayerState();
   const playing=window.YT&&state===window.YT.PlayerState.PLAYING;
   const button=$("#topicSegmentPlay");
@@ -1807,9 +1843,10 @@ function videoView(c){
   const v=list[active],start=toSeconds(v.start),end=toSeconds(v.end),duration=Math.max(1,end-start);
   runtime.start=start;runtime.end=end;runtime.duration=duration;runtime.completed=false;runtime.ready=false;
   const sourceWindow=v.start+" → "+v.end;
-  c.innerHTML='<div class="topic-video-page"><section class="topic-video-main"><div class="topic-video-heading"><div><span class="video-eyebrow">VIDEO CLARIFICATION · '+activeSubjectCode+'</span><h2>'+esc(cur.name)+'</h2><p>Only the selected topic window is available in the controls below.</p></div><span class="video-count">'+(active+1)+' / '+list.length+'</span></div><div class="video-player-frame bounded-player"><div id="topicVideoHost"></div><div class="bounded-player-loading" id="topicVideoLoading"><span class="bounded-spinner"></span><strong>Preparing topic segment</strong><small>'+esc(v.start)+' — '+esc(v.end)+'</small></div><div class="bounded-player-error" id="topicVideoError" hidden></div></div><div class="bounded-controls"><div class="bounded-control-top"><button type="button" class="bounded-play" id="topicSegmentPlay" disabled>▶ Play segment</button><button type="button" class="bounded-skip" id="topicSegmentBack" disabled>−10s</button><button type="button" class="bounded-skip" id="topicSegmentForward" disabled>+10s</button><button type="button" class="bounded-restart" id="topicSegmentRestart" disabled>↻ Restart</button><span class="bounded-status" id="topicPlaybackStatus">Loading player…</span><label class="bounded-volume">VOL <input id="topicSegmentVolume" type="range" min="0" max="100" value="85" disabled></label></div><div class="bounded-seek-wrap"><div class="bounded-seek-labels"><span>CLIP POSITION</span><strong><span id="topicSegmentElapsed">00:00</span> <i>/</i> <span id="topicSegmentDuration">'+clock(duration)+'</span></strong></div><div class="bounded-seek-track"><div class="bounded-seek-fill" id="topicSegmentFill"></div><span class="bounded-seek-thumb" id="topicSegmentThumb"></span><input id="topicSegmentSeek" type="range" min="0" max="'+duration+'" step="0.25" value="0" aria-label="Seek within this topic video segment" disabled></div><div class="bounded-window-labels"><span>START · '+esc(v.start)+'</span><span>STOP · '+esc(v.end)+'</span></div></div><div class="bounded-source-window"><span>SOURCE VIDEO WINDOW</span><code>'+esc(sourceWindow)+'</code><span class="bounded-clip-length">'+clock(duration)+' selected</span></div></div><div class="video-player-meta"><div><span class="video-eyebrow">SELECTED LESSON</span><h3>'+esc(v.title)+'</h3><p>'+esc(v.channel)+' · '+(v.basis==="full lesson"?"Dedicated lesson":"Published chapter range")+'</p></div><a class="video-youtube-fallback" href="'+youtubeUrl(v)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><div class="video-focus"><span class="video-focus-mark">i</span><p>'+esc(v.focus)+'</p></div><div class="bounded-note">The original source video may be longer, but this page exposes only the selected topic window. YouTube can seek to a nearby encoded keyframe, so the first frame may be a little before or after the requested timestamp.</div></section><aside class="topic-video-sidebar"><div class="topic-video-sidebar-head"><div><span class="video-eyebrow">CURATED FOR THIS TOPIC</span><h3>Choose a lesson</h3></div><span class="video-count">'+list.length+' VIDEO'+(list.length===1?"":"S")+'</span></div><div class="topic-video-options">'+list.map((item,i)=>'<button type="button" class="topic-video-option '+(i===active?"active":"")+'" data-video-index="'+i+'"><span class="video-option-index">'+String(i+1).padStart(2,"0")+'</span><span class="video-option-content"><strong>'+esc(item.title)+'</strong><small>'+esc(item.channel)+'</small><span class="video-option-range">'+esc(item.start)+' — '+esc(item.end)+'</span><em>'+esc(item.focus)+'</em></span><span class="video-option-play">'+(i===active?"NOW":"▶")+'</span></button>').join("")+'</div><div class="video-sidebar-note">Each lesson is clipped to its marked start and stop times. If the creator disables embedding, use the YouTube fallback link.</div></aside></div>';
+  const speedBtns=[0.75,1,1.25,1.5,2].map(r=>'<button type="button" class="video-speed-btn '+(runtime.speed===r?'is-active':'')+'" data-video-speed="'+r+'">'+r+'x</button>').join("");
+  c.innerHTML='<div class="topic-video-page'+(runtime.theater?' is-theater':'')+'" id="topicVideoPage"><section class="topic-video-main"><div class="topic-video-heading"><div><span class="video-eyebrow">VIDEO CLARIFICATION · '+activeSubjectCode+'</span><h2>'+esc(cur.name)+'</h2><p>Clipped to exact syllabus timestamps with custom speed, loop, and timestamp pins.</p></div><div class="video-header-actions"><button type="button" class="video-theater-btn'+(runtime.theater?' is-active':'')+'" id="topicTheaterToggle">⤢ Theater</button><span class="video-count">'+(active+1)+' / '+list.length+'</span></div></div><div class="video-player-frame bounded-player" id="topicPlayerFrame"><div id="topicVideoHost"></div><div class="bounded-player-loading" id="topicVideoLoading"><span class="bounded-spinner"></span><strong>Preparing topic segment</strong><small>'+esc(v.start)+' — '+esc(v.end)+'</small></div><div class="bounded-player-error" id="topicVideoError" hidden></div></div><div class="bounded-controls"><div class="bounded-control-top"><button type="button" class="bounded-play" id="topicSegmentPlay" disabled>▶ Play segment</button><button type="button" class="bounded-skip" id="topicSegmentBack" disabled>−10s</button><button type="button" class="bounded-skip" id="topicSegmentForward" disabled>+10s</button><button type="button" class="bounded-restart" id="topicSegmentRestart" disabled>↻ Restart</button><span class="bounded-status" id="topicPlaybackStatus">LOADING CLIP</span></div><div class="bounded-seek-wrap"><div class="bounded-seek-labels"><span>CLIP POSITION</span><strong><span id="topicSegmentElapsed">00:00</span> <i>/</i> <span id="topicSegmentDuration">'+clock(duration)+'</span></strong></div><div class="bounded-seek-track"><div class="bounded-seek-fill" id="topicSegmentFill"></div><span class="bounded-seek-thumb" id="topicSegmentThumb"></span><input id="topicSegmentSeek" type="range" min="0" max="'+duration+'" step="0.25" value="0" aria-label="Seek within this topic video segment" disabled></div><div class="bounded-window-labels"><span>START · '+esc(v.start)+'</span><span>STOP · '+esc(v.end)+'</span></div></div><div class="bounded-settings-bar"><div class="video-speed-group" aria-label="Playback speed"><span class="video-speed-label">SPEED</span>'+speedBtns+'</div><div class="video-tool-group"><button type="button" class="video-mini-btn'+(runtime.loop?' is-active':'')+'" id="topicSegmentLoop" title="Loop topic segment">⟲ Loop</button><button type="button" class="video-mini-btn" id="topicSegmentMute" title="Mute or unmute">🔊 Mute</button><label class="bounded-volume">VOL <input id="topicSegmentVolume" type="range" min="0" max="100" value="85" disabled></label><button type="button" class="video-mini-btn" id="topicSegmentFullscreen" title="Fullscreen video">⛶ Fullscreen</button></div></div><div class="bounded-source-window"><span>SOURCE VIDEO WINDOW</span><code>'+esc(sourceWindow)+'</code><span class="bounded-clip-length">'+clock(duration)+' selected</span></div></div><div class="video-stamps-card"><div class="video-stamps-head"><span class="video-eyebrow">BOOKMARKED TIMESTAMPS</span><button type="button" class="video-mini-btn" id="topicPinStampBtn">+ Save Timestamp</button></div><div class="video-stamps-list" id="topicVideoStamps"></div></div><div class="video-player-meta"><div><span class="video-eyebrow">SELECTED LESSON</span><h3>'+esc(v.title)+'</h3><p>'+esc(v.channel)+' · '+(v.basis==="full lesson"?"Dedicated lesson":"Published chapter range")+'</p></div><a class="video-youtube-fallback" href="'+youtubeUrl(v)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><div class="video-focus"><span class="video-focus-mark">i</span><p>'+esc(v.focus)+'</p></div><div class="bounded-note">The original source video may be longer, but this player isolates the selected topic window. YouTube seeks to nearby keyframes when scrubbing.</div></section><aside class="topic-video-sidebar"><div class="topic-video-sidebar-head"><div><span class="video-eyebrow">CURATED FOR THIS TOPIC</span><h3>Choose a lesson</h3></div><span class="video-count">'+list.length+' VIDEO'+(list.length===1?"":"S")+'</span></div><div class="topic-video-options">'+list.map((item,i)=>'<button type="button" class="topic-video-option '+(i===active?"active":"")+'" data-video-index="'+i+'"><span class="video-option-index">'+String(i+1).padStart(2,"0")+'</span><span class="video-option-content"><strong>'+esc(item.title)+'</strong><small>'+esc(item.channel)+'</small><span class="video-option-range">'+esc(item.start)+' — '+esc(item.end)+'</span><em>'+esc(item.focus)+'</em></span><span class="video-option-play">'+(i===active?"NOW":"▶")+'</span></button>').join("")+'</div><div class="video-shortcuts-hint">CONTROLS · Speed 0.75x–2x · Loop segment · Timestamp pins saved locally per topic</div><div class="video-sidebar-note">Each lesson is clipped to its marked start and stop times. If the creator disables embedding, use the YouTube fallback link.</div></aside></div>';
 
-  const host=$("#topicVideoHost");
+  renderStamps();
   c.querySelectorAll("[data-video-index]").forEach(button=>button.addEventListener("click",()=>{
    active=Number(button.dataset.videoIndex);
    window.__videoSelections[cur.name]=active;
@@ -1818,12 +1855,50 @@ function videoView(c){
    window.__topicVideoRuntime=runtime;
    render();
   }));
+  $("#topicTheaterToggle").onclick=()=>{
+   runtime.theater=!runtime.theater;
+   $("#topicVideoPage")?.classList.toggle("is-theater",runtime.theater);
+   $("#topicTheaterToggle")?.classList.toggle("is-active",runtime.theater);
+  };
+  c.querySelectorAll("[data-video-speed]").forEach(btn=>btn.addEventListener("click",()=>{
+   runtime.speed=Number(btn.dataset.videoSpeed)||1;
+   c.querySelectorAll("[data-video-speed]").forEach(b=>b.classList.toggle("is-active",b===btn));
+   try{if(runtime.player&&typeof runtime.player.setPlaybackRate==="function")runtime.player.setPlaybackRate(runtime.speed)}catch(_e){}
+  }));
+  $("#topicSegmentLoop").onclick=()=>{
+   runtime.loop=!runtime.loop;
+   $("#topicSegmentLoop")?.classList.toggle("is-active",runtime.loop);
+  };
+  $("#topicSegmentMute").onclick=()=>{
+   runtime.muted=!runtime.muted;
+   const mb=$("#topicSegmentMute");
+   if(mb){mb.textContent=runtime.muted?"🔇 Muted":"🔊 Mute";mb.classList.toggle("is-active",runtime.muted);}
+   if(runtime.player){
+    if(runtime.muted&&typeof runtime.player.mute==="function")runtime.player.mute();
+    else if(!runtime.muted&&typeof runtime.player.unMute==="function")runtime.player.unMute();
+   }
+  };
+  $("#topicSegmentFullscreen").onclick=()=>{
+   const frame=$("#topicPlayerFrame");
+   if(frame&&typeof frame.requestFullscreen==="function")frame.requestFullscreen().catch(()=>{});
+  };
+  $("#topicPinStampBtn").onclick=()=>{
+   const slider=$("#topicSegmentSeek");
+   let sec=slider?Math.floor(Number(slider.value)||0):0;
+   if(runtime.player&&runtime.ready){try{sec=Math.max(0,Math.floor((runtime.player.getCurrentTime()||runtime.start)-runtime.start));}catch(_e){}}
+   const all=readStamps(),k=stampScope();
+   const arr=Array.isArray(all[k])?all[k]:[];
+   if(!arr.includes(sec)){arr.push(sec);arr.sort((a,b)=>a-b);}
+   all[k]=arr.slice(0,12);
+   saveStamps(all);
+   renderStamps();
+  };
   $("#topicSegmentPlay").onclick=()=>{
    if(!runtime.player||!runtime.ready)return;
    const state=runtime.player.getPlayerState();
-   if(runtime.completed){runtime.completed=false;runtime.player.seekTo(runtime.start,true);runtime.player.playVideo();setStatus("REPLAYING · TOPIC SEGMENT");return}
-   if(state===window.YT.PlayerState.PLAYING){runtime.player.pauseVideo();setStatus("PAUSED · TOPIC SEGMENT")}
-   else{runtime.player.playVideo();setStatus("PLAYING · TOPIC SEGMENT")}
+   if(runtime.completed){runtime.completed=false;runtime.player.seekTo(runtime.start,true);runtime.player.playVideo();setStatus("REPLAYING · TOPIC SEGMENT",true);return}
+   if(state===window.YT.PlayerState.PLAYING){runtime.player.pauseVideo();setStatus("PAUSED · TOPIC SEGMENT",false)}
+   else{runtime.player.playVideo();setStatus("PLAYING · TOPIC SEGMENT",true)}
    updateControls(runtime.player.getCurrentTime());
   };
   $("#topicSegmentRestart").onclick=()=>{
@@ -1831,7 +1906,7 @@ function videoView(c){
    runtime.completed=false;
    runtime.player.seekTo(runtime.start,true);
    runtime.player.playVideo();
-   setStatus("RESTARTED · TOPIC SEGMENT");
+   setStatus("RESTARTED · TOPIC SEGMENT",true);
    updateControls(runtime.start);
   };
   $("#topicSegmentBack").onclick=()=>seekBy(-10);
@@ -1856,7 +1931,7 @@ function videoView(c){
    const target=Math.max(start,Math.min(end-0.25,start+Number(slider.value)));
    runtime.scrubbing=false;runtime.completed=false;
    runtime.player.seekTo(target,true);
-   setStatus("SEEKED WITHIN TOPIC SEGMENT");
+   setStatus("SEEKED WITHIN CLIP",false);
    updateControls(target);
   });
   $("#topicSegmentVolume").addEventListener("input",e=>{const volume=Number(e.target.value);e.target.style.setProperty("--volume-fill",volume+"%");if(runtime.player)runtime.player.setVolume(volume)});
@@ -1871,10 +1946,13 @@ function videoView(c){
       if(runtime.token!==window.__topicVideoToken)return;
       runtime.ready=true;
       event.target.cueVideoById({videoId:v.id,startSeconds:start,endSeconds:end});
-      const loading=$("#topicVideoLoading");if(loading)loading.style.display="none";
+      const loading=$("#topicVideoLoading"),err=$("#topicVideoError");
+      if(loading){loading.hidden=true;loading.style.display="none";}
+      if(err){err.hidden=true;err.style.display="none";}
       ["topicSegmentPlay","topicSegmentRestart","topicSegmentBack","topicSegmentForward","topicSegmentSeek","topicSegmentVolume"].forEach(id=>{const el=$("#"+id);if(el)el.disabled=false});
       event.target.setVolume(85);const volumeControl=$("#topicSegmentVolume");if(volumeControl)volumeControl.style.setProperty("--volume-fill","85%");
-      setStatus("READY · "+clock(duration)+" TOPIC CLIP");
+      try{if(runtime.speed!==1&&typeof event.target.setPlaybackRate==="function")event.target.setPlaybackRate(runtime.speed)}catch(_e){}
+      setStatus("READY · "+clock(duration),false);
       updateControls(start);
       runtime.timer=setInterval(()=>{
        if(!runtime.player||runtime.token!==window.__topicVideoToken)return;
@@ -1882,10 +1960,18 @@ function videoView(c){
        try{current=runtime.player.getCurrentTime()}catch(_e){return}
        const state=runtime.player.getPlayerState();
        if(state===YT.PlayerState.PLAYING&&current>=runtime.end-0.18){
+        if(runtime.loop){
+         runtime.completed=false;
+         runtime.player.seekTo(runtime.start,true);
+         runtime.player.playVideo();
+         setStatus("LOOPING · "+clock(duration),true);
+         updateControls(runtime.start);
+         return;
+        }
         runtime.completed=true;
         runtime.player.pauseVideo();
         runtime.player.seekTo(runtime.end,true);
-        setStatus("SEGMENT COMPLETE · "+clock(duration));
+        setStatus("CLIP COMPLETE · "+clock(duration),false);
         updateControls(runtime.end);
         return;
        }
@@ -1894,11 +1980,11 @@ function videoView(c){
      },
      onStateChange:event=>{
       if(runtime.token!==window.__topicVideoToken)return;
-      if(event.data===YT.PlayerState.PLAYING)setStatus("PLAYING · TOPIC SEGMENT");
-      else if(event.data===YT.PlayerState.PAUSED&&!runtime.completed)setStatus("PAUSED · TOPIC SEGMENT");
+      if(event.data===YT.PlayerState.PLAYING)setStatus("PLAYING · TOPIC SEGMENT",true);
+      else if(event.data===YT.PlayerState.PAUSED&&!runtime.completed)setStatus("PAUSED · TOPIC SEGMENT",false);
       else if(event.data===YT.PlayerState.ENDED){
        runtime.completed=true;
-       setStatus("SEGMENT COMPLETE");
+       setStatus("CLIP COMPLETE",false);
        updateControls(runtime.end);
       }
       updateControls(runtime.player?runtime.player.getCurrentTime():start);
@@ -5249,6 +5335,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   showCourseHome=true;
   try{localStorage.setItem("tracelab-active-subject",code);}catch(_e){}
   originalSwitch(code);
+  if(showCourseHome&&!document.getElementById("tlCourseHome"))render();
   $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
   $("#subjectSwitchCode").textContent=activeSubjectCode;
  };
