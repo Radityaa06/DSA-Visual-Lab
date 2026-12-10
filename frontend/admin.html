@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#0a84ff">
+ <title>Admin Panel — TraceLab</title>
+ <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="css/tracelab-ui.css">
+ <link rel="stylesheet" href="css/account.css">
+ <link rel="stylesheet" href="css/tracelab-platform.css">
+ <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark"){document.documentElement.dataset.theme="dark";}}catch(_e){}</script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="js/api-client.js"></script>
+ <script src="js/admin.js" defer></script>
+</head>
+<body class="tl-admin-page">
+ <header class="tl-account-top">
+  <a class="tl-account-brand" href="index.html">
+   <img src="assets/tracelab-mark.svg?v=9" width="38" height="38" alt="">
+   <span><b>TraceLab<span>.</span></b><small>ADMIN CONTROL CENTER</small></span>
+  </a>
+  <div class="row">
+   <a class="tl-account-back" href="account.html">Account</a>
+   <a class="tl-account-back" href="index.html">← Back to Studio</a>
+  </div>
+ </header>
+
+ <main class="tl-admin-shell">
+  <section class="tl-admin-hero">
+   <div>
+    <span class="tl-account-kicker">CLOUDFLARE D1 + SUPABASE RBAC</span>
+    <h1>TraceLab Admin Panel</h1>
+    <p class="muted" style="margin:0">Broadcast student notifications, manage user roles &amp; points, configure semesters &amp; exam dates.</p>
+   </div>
+   <div class="tl-account-status" id="adminStatusBadge"><i></i><span>Verifying admin access…</span></div>
+  </section>
+
+  <section id="adminGateCard" class="tl-admin-card" hidden>
+   <h2 id="adminGateTitle">Sign in required</h2>
+   <p class="muted" id="adminGateCopy" style="margin:0">Sign in with an administrator account to access TraceLab Admin controls.</p>
+   <div class="row">
+    <a class="tl-account-primary" href="login.html">Sign in to TraceLab</a>
+    <a class="tl-account-secondary" href="index.html">Return to Dashboard</a>
+   </div>
+  </section>
+
+  <div id="adminWorkspace" hidden>
+   <section class="tl-admin-metrics" id="adminMetrics">
+    <div class="tl-admin-metric"><small>Registered Users</small><strong id="mUsers">0</strong></div>
+    <div class="tl-admin-metric"><small>Total Student XP</small><strong id="mPoints">0</strong></div>
+    <div class="tl-admin-metric"><small>Active Notifications</small><strong id="mNotifs">0</strong></div>
+    <div class="tl-admin-metric"><small>Quizzes / Problems / Gems</small><strong id="mContent">0 / 0 / 0</strong></div>
+   </section>
+
+   <div class="tl-admin-grid">
+    <section class="tl-admin-card">
+     <h2>Broadcast Notification</h2>
+     <form id="notifForm" class="tl-admin-form">
+      <label>Title<input id="notifTitle" maxlength="120" required placeholder="e.g. MTE Mock Test Live in Exam Center"></label>
+      <label>Category
+       <select id="notifKind">
+        <option value="announcement">Announcement</option>
+        <option value="exam">Exam Alert</option>
+        <option value="reward">Reward / XP</option>
+        <option value="update">Platform Update</option>
+       </select>
+      </label>
+      <label>Message<textarea id="notifBody" rows="3" maxlength="600" required placeholder="Write clear details for students…"></textarea></label>
+      <label>Target Link (optional)<input id="notifLink" placeholder="#tlCourseHome or notes/index.html"></label>
+      <button type="submit" class="primary">Publish Notification</button>
+     </form>
+     <div>
+      <h3 style="margin:6px 0 8px;font-size:13px">Recent Notifications</h3>
+      <div id="adminNotifList" class="tl-notif-list" style="padding:0;max-height:240px"></div>
+     </div>
+    </section>
+
+    <section class="tl-admin-card">
+     <h2>Site Banner &amp; Semester Setup</h2>
+     <form id="settingsForm" class="tl-admin-form">
+      <label>Global Announcement Banner (leave empty to hide)<input id="bannerText" maxlength="200" placeholder="e.g. Daily Problem & Check-in XP doubled this weekend!"></label>
+      <label>Semester Mapping (JSON)<textarea id="semestersJson" rows="7" style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
+      <label>Exam Center Schedule (JSON)<textarea id="examsJson" rows="5" style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
+      <button type="submit" class="primary">Save Platform Settings</button>
+     </form>
+    </section>
+   </div>
+
+   <section class="tl-admin-card">
+    <div class="row" style="justify-content:space-between">
+     <h2>Student &amp; Admin Directory</h2>
+     <button type="button" id="refreshAdminBtn">↻ Refresh</button>
+    </div>
+    <div class="tl-admin-table-wrap">
+     <table class="tl-admin-table">
+      <thead>
+       <tr><th>User</th><th>Email</th><th>Role</th><th>XP Points</th><th>Streak</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="adminUsersBody"></tbody>
+     </table>
+    </div>
+   </section>
+
+   <div class="tl-admin-grid">
+    <section class="tl-admin-card">
+     <h2>Publish Daily Problem / Daily Gem</h2>
+     <form id="dailyProblemForm" class="tl-admin-form">
+      <label>Daily Problem Title<input id="dpTitle" required placeholder="e.g. Sliding Window Maximum"></label>
+      <div class="row">
+       <label style="flex:1">Subject<select id="dpSubject"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>INT108</option><option>CSE101</option></select></label>
+       <label style="flex:1">Difficulty<select id="dpDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+      </div>
+      <label>Problem Statement<textarea id="dpStmt" rows="2" required></textarea></label>
+      <label>Starter Code<textarea id="dpStarter" rows="3" style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
+      <button type="submit" class="primary">Publish Today's Problem</button>
+     </form>
+     <form id="dailyGemForm" class="tl-admin-form" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+      <label>Daily Gem Title<input id="gemTitle" required placeholder="e.g. Fast Power Modular Exponentiation"></label>
+      <label>Category<input id="gemCat" value="Algorithm Insight"></label>
+      <label>Insight Summary<textarea id="gemSummary" rows="2" required></textarea></label>
+      <button type="submit">Publish Today's Gem</button>
+     </form>
+    </section>
+
+    <section class="tl-admin-card">
+     <h2>Publish Exam MCQ &amp; Prompt Vault Item</h2>
+     <form id="quizCreateForm" class="tl-admin-form">
+      <div class="row">
+       <label style="flex:1">Subject<select id="qzSub"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>CSE326</option><option>INT108</option><option>INT306</option><option>CSE101</option></select></label>
+       <label style="flex:1">Correct Option (0-3)<input id="qzIdx" type="number" min="0" max="3" value="0"></label>
+      </div>
+      <label>MCQ Question<input id="qzQ" required></label>
+      <label>4 Options (comma-separated)<input id="qzOpts" required placeholder="O(1), O(log n), O(n), O(n^2)"></label>
+      <label>Explanation<input id="qzExp"></label>
+      <button type="submit" class="primary">Add Exam MCQ</button>
+     </form>
+     <form id="promptCreateForm" class="tl-admin-form" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+      <div class="row">
+       <label style="flex:1">Kind<select id="pvKind"><option value="prompt">AI Prompt</option><option value="template">Code Template</option><option value="chatgpt-code">ChatGPT Code</option></select></label>
+       <label style="flex:1">Subject<input id="pvSub" value="CSE205"></label>
+      </div>
+      <label>Title<input id="pvTitle" required></label>
+      <label>Prompt / Template Code<textarea id="pvContent" rows="3" required style="font-family:var(--font-mono);font-size:11.5px"></textarea></label>
+      <button type="submit">Publish to Prompt Vault</button>
+     </form>
+    </section>
+   </div>
+
+   <div id="adminFeedback" class="tl-account-feedback" role="status" aria-live="polite" hidden></div>
+  </div>
+ </main>
+</body>
+</html>
