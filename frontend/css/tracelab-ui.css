@@ -604,6 +604,14 @@ blockquote {
  background: var(--glass-subtle); border: 1px solid var(--line);
  font: 600 11px/1.6 var(--font-mono); color: var(--muted);
 }
+.video-exam-strip {
+ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+ margin-bottom: 14px; padding: 10px 13px; border-radius: 14px;
+ background: var(--glass-subtle); border: 1px solid var(--line);
+}
+.video-exam-strip-label { font: 750 11px var(--font-mono); color: var(--muted); }
+.video-exam-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.video-exam-actions button { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; }
 .video-player-meta { margin-top: 14px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
 .video-player-meta h3 { margin: 4px 0 4px; font-size: 17px; }
 .video-player-meta p { margin: 0; }
