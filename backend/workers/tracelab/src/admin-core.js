@@ -6,7 +6,7 @@ export const PERMISSION_CATALOG = [
   { key: "dashboard:edit", category: "Content", label: "Configure Dashboard", desc: "Edit home cards, navigation labels, and focus presets." },
   { key: "curriculum:edit", category: "Curriculum", label: "Manage Courses & Syllabus", desc: "Create, edit, reorder, and publish courses, units, and topics." },
   { key: "notes:edit", category: "Curriculum", label: "Manage Notes Studio", desc: "Author, preview, and publish structured topic notes." },
-  { key: "notes:moderate", category: "Moderation", label: "Moderate Student Notes", desc: "Approve, hide, or remove collaborative student notes." },
+  { key: "notes:moderate", category: "Moderation", label: "Moderate Student Notes & Discussions", desc: "Review collaborative notes and course discussions; approve, hide, or reject flagged submissions." },
   { key: "visualizers:edit", category: "Curriculum", label: "Manage Visualizers & Labs", desc: "Configure interactive visualizer metadata and defaults." },
   { key: "exams:edit", category: "Assessments", label: "Manage Exams & Quizzes", desc: "Create/edit MCQs, exam sets, schedules, and view results." },
   { key: "compiler:edit", category: "Platform", label: "Manage Compiler & AI", desc: "Configure languages, starter snippets, AI prompts, and limits." },

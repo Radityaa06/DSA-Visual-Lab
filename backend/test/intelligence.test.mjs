@@ -42,7 +42,7 @@ test("flashcard extraction uses published note questions and a summary without d
 test("new browser scripts and existing admin module parse without syntax errors", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const frontend = path.resolve(here, "../../frontend");
-  for (const file of ["js/learning-hub.js", "js/learning-tracker.js", "js/admin/modules-p5.js"]) {
+  for (const file of ["js/learning-hub.js", "js/learning-tracker.js", "js/admin/modules-p5.js", "js/admin/modules-p1.js"]) {
     const source = fs.readFileSync(path.join(frontend, file), "utf8");
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }), file);
   }

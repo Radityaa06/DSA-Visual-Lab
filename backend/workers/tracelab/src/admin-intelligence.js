@@ -212,8 +212,8 @@ export async function handlePublicPhase6(request, env, path, helpers) {
       await env.DB.prepare("UPDATE community_discussions SET upvotes=MAX(0,upvotes-1) WHERE id=?").bind(id).run();
       return helpers.json({ ok: true, voted: false }, 200, request);
     }
-    await env.DB.prepare("INSERT OR IGNORE INTO community_votes (user_id,discussion_id) VALUES (?,?)").bind(userId, id).run();
-    await env.DB.prepare("UPDATE community_discussions SET upvotes=upvotes+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(id).run();
+    const added = await env.DB.prepare("INSERT OR IGNORE INTO community_votes (user_id,discussion_id) VALUES (?,?)").bind(userId, id).run();
+    if (Number(added?.meta?.changes || 0) > 0) await env.DB.prepare("UPDATE community_discussions SET upvotes=upvotes+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(id).run();
     return helpers.json({ ok: true, voted: true }, 200, request);
   }
 
@@ -305,6 +305,7 @@ export async function handleAdminPhase6(request, env, url, path, actor, helpers)
     const before = await env.DB.prepare("SELECT status FROM community_discussions WHERE id=?").bind(id).first();
     if (!before) return helpers.json({ error: "discussion_not_found" }, 404, request);
     await env.DB.prepare("UPDATE community_discussions SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status, id).run();
+    await env.DB.prepare("UPDATE community_reports SET status='resolved' WHERE discussion_id=? AND status='open'").bind(id).run();
     await recordAuditLog(env.DB, actor, { action: "community.moderate", resourceType: "community_discussion", resourceId: id, previousValue: before, newValue: { status } });
     return helpers.json({ ok: true, id, status }, 200, request);
   }
