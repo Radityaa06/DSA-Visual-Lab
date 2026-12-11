@@ -35,7 +35,6 @@
    </div>
    <div class="tl-browse-top-actions">
     <a class="tl-browse-auth-btn" id="browseAuthBtn" href="login.html">Sign in</a>
-    <button type="button" class="tl-browse-main-cta" id="browseEnterMainBtn">Open Main Dashboard →</button>
    </div>
   </div>
  </header>
@@ -246,7 +245,13 @@
     });
   }
 
-  document.getElementById("browseEnterMainBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+  // Keep the browse header focused: remove legacy dashboard/hub shortcuts if an older
+  // deployed shell injects them into the same action group.
+  document.querySelectorAll(".tl-browse-top-actions a, .tl-browse-top-actions button").forEach((action) => {
+    const label = action.textContent.trim().replace(/[→↗]\s*$/, "").trim();
+    if (label === "Open Main Dashboard" || label === "Learning Hub") action.remove();
+  });
+
   document.getElementById("browseContinueBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
   document.getElementById("browseOpenSemHomeBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
   document.getElementById("browseLaunchCourseBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
