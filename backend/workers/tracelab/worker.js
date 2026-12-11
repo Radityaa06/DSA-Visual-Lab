@@ -381,43 +381,11 @@ async function handleApi(request, env, url) {
     );
   }
 
-  if (request.method === "GET" && path === "/v1/subjects") {
-    const subjects = courses.map((course) => ({
-      subjectCode: course.subjectCode,
-      displayName: course.displayName,
-      unitCount: course.unitCount,
-      topicCount: course.topicCount,
-    }));
-    return json({ subjects, count: subjects.length }, 200, request);
-  }
-
-  const subjectMatch = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
-  if (request.method === "GET" && subjectMatch) {
-    const subject = byCode.get(subjectMatch[1].toUpperCase());
-    return subject ? json(subject, 200, request) : json({ error: "subject_not_found" }, 404, request);
-  }
-
-  if (request.method === "GET" && path === "/v1/search") {
-    const query = (url.searchParams.get("q") || "").trim().toLowerCase();
-    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
-    if (!query) return json({ query: "", results: [], count: 0 }, 200, request);
-    const results = topics
-      .filter(
-        (item) =>
-          item.topicName.toLowerCase().includes(query) ||
-          item.subjectCode.toLowerCase().includes(query) ||
-          item.unitTitle.toLowerCase().includes(query)
-      )
-      .slice(0, limit);
-    return json({ query, results, count: results.length }, 200, request);
-  }
-
-  if (env.DB) await ensureSchema(env.DB);
-
-  // Operational access controls apply to public feature APIs; administrator routes remain available.
+  // Enforce platform controls before early public APIs and phase handlers.
   const isAdminApi = path.startsWith("/v1/admin/");
-  const isPublicConfigApi = path === "/v1/settings" || path === "/v1/remote-config" || path === "/health";
+  const isPublicConfigApi = path === "/v1/settings" || path === "/v1/remote-config" || path === "/v1/me";
   if (!isAdminApi && !isPublicConfigApi && env.DB) {
+    await ensureSchema(env.DB);
     const platform = await getPlatformSettings(env.DB);
     const website = platform.websiteConfig || DEFAULT_WEBSITE_CONFIG;
     if (isMaintenanceActive(website)) {
@@ -436,14 +404,55 @@ async function handleApi(request, env, url) {
       const blocked = accessModeResponse(mode, feature, website.featureMessages?.[feature], request, json);
       if (blocked) return blocked;
     }
-    const subjectMatch = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
-    if (subjectMatch) {
-      const code = subjectMatch[1].toUpperCase();
+    const subjectMatchForAccess = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
+    if (subjectMatchForAccess) {
+      const code = subjectMatchForAccess[1].toUpperCase();
       const courseMode = normalizedAccessMode(website.courseModes?.[code]);
       const blocked = accessModeResponse(courseMode, code, website.courseMessages?.[code], request, json);
       if (blocked) return blocked;
     }
   }
+
+  if (request.method === "GET" && path === "/v1/subjects") {
+    const settings = env.DB ? await getPlatformSettings(env.DB) : { websiteConfig: DEFAULT_WEBSITE_CONFIG };
+    const modes = settings.websiteConfig?.courseModes || {};
+    const subjects = courses
+      .filter((course) => normalizedAccessMode(modes[course.subjectCode]) !== "off")
+      .map((course) => ({
+        subjectCode: course.subjectCode,
+        displayName: course.displayName,
+        unitCount: course.unitCount,
+        topicCount: course.topicCount,
+        accessMode: normalizedAccessMode(modes[course.subjectCode]),
+      }));
+    return json({ subjects, count: subjects.length }, 200, request);
+  }
+
+  const subjectMatch = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
+  if (request.method === "GET" && subjectMatch) {
+    const subject = byCode.get(subjectMatch[1].toUpperCase());
+    return subject ? json(subject, 200, request) : json({ error: "subject_not_found" }, 404, request);
+  }
+
+  if (request.method === "GET" && path === "/v1/search") {
+    const query = (url.searchParams.get("q") || "").trim().toLowerCase();
+    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+    if (!query) return json({ query: "", results: [], count: 0 }, 200, request);
+    const settings = env.DB ? await getPlatformSettings(env.DB) : { websiteConfig: DEFAULT_WEBSITE_CONFIG };
+    const modes = settings.websiteConfig?.courseModes || {};
+    const results = topics
+      .filter((item) => normalizedAccessMode(modes[item.subjectCode]) !== "off")
+      .filter(
+        (item) =>
+          item.topicName.toLowerCase().includes(query) ||
+          item.subjectCode.toLowerCase().includes(query) ||
+          item.unitTitle.toLowerCase().includes(query)
+      )
+      .slice(0, limit);
+    return json({ query, results, count: results.length }, 200, request);
+  }
+
+  if (env.DB) await ensureSchema(env.DB);
 
   const pub2 = await handlePublicPhase2(request, env, path, { json, staticCourses: courses });
   if (pub2) return pub2;
