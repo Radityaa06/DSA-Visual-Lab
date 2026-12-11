@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import { calculateNextReview, extractFlashcards } from "../workers/tracelab/src/admin-intelligence.js";
+
+test("spaced repetition starts at one day and extends after successful reviews", () => {
+  const first = calculateNextReview({}, 4, new Date("2026-12-11T00:00:00.000Z"));
+  assert.equal(first.intervalDays, 1);
+  assert.equal(first.repetitions, 1);
+  const second = calculateNextReview({ interval_days: first.intervalDays, repetitions: first.repetitions, ease_factor: first.easeFactor }, 4, new Date("2026-12-12T00:00:00.000Z"));
+  assert.equal(second.intervalDays, 6);
+  assert.equal(second.repetitions, 2);
+  assert.ok(second.easeFactor >= 1.3 && second.easeFactor <= 3);
+});
+
+test("low-quality review resets repetitions and records a lapse", () => {
+  const next = calculateNextReview({ interval_days: 12, repetitions: 4, ease_factor: 2.4, lapses: 2 }, 1, new Date("2026-12-11T00:00:00.000Z"));
+  assert.equal(next.intervalDays, 1);
+  assert.equal(next.repetitions, 0);
+  assert.equal(next.lapses, 3);
+  assert.equal(next.dueAt, "2026-12-12T00:00:00.000Z");
+});
+
+test("flashcard extraction uses published note questions and a summary without duplicates", () => {
+  const cards = extractFlashcards({
+    title: "Binary Search",
+    summary: "Binary search repeatedly halves the search interval in a sorted array.",
+    blocks: [{ type: "important_questions", items: [
+      { question: "What is binary search?", answer: "It searches a sorted collection by repeatedly halving the interval." },
+      { question: "What is its complexity?", answer: "O(log n) time." },
+      { question: "What is binary search?", answer: "Duplicate prompt should be discarded." }
+    ] }]
+  });
+  assert.equal(cards.length, 3);
+  assert.match(cards[0].prompt, /binary search/i);
+  assert.match(cards[2].prompt, /Summarize:/);
+});
+
+test("new browser scripts and existing admin module parse without syntax errors", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const frontend = path.resolve(here, "../../frontend");
+  for (const file of ["js/learning-hub.js", "js/learning-tracker.js", "js/admin/modules-p5.js"]) {
+    const source = fs.readFileSync(path.join(frontend, file), "utf8");
+    assert.doesNotThrow(() => new vm.Script(source, { filename: file }), file);
+  }
+});

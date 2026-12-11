@@ -452,6 +452,60 @@
       </div>
     `;
 
+
+    host.insertAdjacentHTML("beforeend", '<div class="ad-grid-2" style="margin-top:14px"><div class="ad-card"><h3>Content Quality Checker</h3><p style="color:var(--ad-muted);font-size:12px">Scan published notes, question answers, image alt text, unsafe links and orphaned topic content.</p><button type="button" class="ad-btn" id="dbQualityScanBtn">Run Content Scan</button><div id="dbQualityResults" style="margin-top:10px"></div></div><div class="ad-card"><h3>Global Search</h3><form id="dbGlobalSearchForm" style="display:flex;gap:8px;margin-top:10px"><input class="ad-input" id="dbGlobalSearchInput" minlength="2" maxlength="80" placeholder="Search courses, students, topics, notes…" required><button type="submit" class="ad-btn is-primary">Search</button></form><div id="dbGlobalSearchResults" style="margin-top:10px"></div></div></div><div class="ad-card" style="margin-top:14px"><h3>Scheduled Content Publishing</h3><p style="color:var(--ad-muted);font-size:12px">Schedule a topic-note or CMS-page snapshot. Cloudflare Cron checks due publications every five minutes.</p><form id="dbScheduleForm" class="ad-grid-2" style="margin-top:10px"><div class="ad-field"><label>Resource Type</label><select class="ad-select" name="resourceType"><option value="topic_content">Topic note</option><option value="cms_page">CMS page</option></select></div><div class="ad-field"><label>Resource ID</label><input class="ad-input" name="resourceId" placeholder="CSE205::0-1 or page-slug" required></div><div class="ad-field"><label>Publish date and time (local)</label><input class="ad-input" type="datetime-local" name="scheduledFor" required></div><div class="ad-field"><label>Snapshot JSON</label><textarea class="ad-textarea" name="payload" rows="4" placeholder="{&quot;document&quot;:{&quot;title&quot;:&quot;Topic&quot;,&quot;blocks&quot;:[]}}" required></textarea></div><div><button type="submit" class="ad-btn is-primary">Schedule Publication</button></div></form><div id="dbScheduleQueue" style="margin-top:12px"></div></div>');
+
+    const qualityButton = host.querySelector("#dbQualityScanBtn");
+    qualityButton?.addEventListener("click", async () => {
+      const target = host.querySelector("#dbQualityResults");
+      target.textContent = "Scanning published content…";
+      try {
+        const r = await ctx.api("/api/v1/admin/content-quality");
+        const issues = r.issues || [];
+        target.innerHTML = "<strong>" + Number(r.issueCount || 0) + " issues · " + Number(r.scannedNotes || 0) + " notes scanned</strong>" +
+          (issues.slice(0, 40).map((x) => '<div style="padding:8px 0;border-bottom:1px solid var(--ad-line);font-size:12px"><b>' + ctx.esc(x.severity) + " · " + ctx.esc(x.code) + "</b><br>" + ctx.esc(x.title || x.resourceId) + " — " + ctx.esc(x.message) + "</div>").join("") || '<p style="color:var(--ad-muted)">No issues detected.</p>');
+      } catch (err) { target.textContent = "Scan failed: " + err.message; }
+    });
+
+    host.querySelector("#dbGlobalSearchForm")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const target = host.querySelector("#dbGlobalSearchResults");
+      const query = host.querySelector("#dbGlobalSearchInput").value.trim();
+      target.textContent = "Searching…";
+      try {
+        const r = await ctx.api("/api/v1/admin/global-search?q=" + encodeURIComponent(query));
+        target.innerHTML = (r.results || []).map((x) => '<div style="padding:8px 0;border-bottom:1px solid var(--ad-line);font-size:12px"><b>' + ctx.esc(x.kind) + " · " + ctx.esc(x.title || x.id) + '</b><div style="color:var(--ad-muted)">' + ctx.esc(x.excerpt || x.subject_code || "") + "</div></div>").join("") || '<p style="color:var(--ad-muted)">No matching records.</p>';
+      } catch (err) { target.textContent = "Search failed: " + err.message; }
+    });
+
+    const loadScheduledQueue = async () => {
+      try {
+        const result = await ctx.api("/api/v1/admin/scheduled");
+        const items = result.items || [];
+        host.querySelector("#dbScheduleQueue").innerHTML = items.length ?
+          '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Target</th><th>Scheduled</th><th>Status</th><th>Attempts / Error</th></tr></thead><tbody>' +
+          items.map((x) => '<tr><td>' + ctx.esc(x.resource_type + " · " + x.resource_id) + '</td><td>' + ctx.esc(x.scheduled_for) + '</td><td>' + ctx.esc(x.status) + '</td><td>' + Number(x.attempts || 0) + (x.last_error ? "<br>" + ctx.esc(x.last_error) : "") + "</td></tr>").join("") +
+          "</tbody></table></div>" : '<p style="color:var(--ad-muted);font-size:12px">No scheduled publications.</p>';
+      } catch (err) { host.querySelector("#dbScheduleQueue").textContent = "Queue unavailable: " + err.message; }
+    };
+    loadScheduledQueue();
+
+    host.querySelector("#dbScheduleForm")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const fd = new FormData(event.currentTarget);
+      try {
+        const payload = JSON.parse(String(fd.get("payload") || ""));
+        const scheduledFor = new Date(String(fd.get("scheduledFor"))).toISOString();
+        await ctx.api("/api/v1/admin/scheduled", { method: "POST", body: {
+          resourceType: fd.get("resourceType"), resourceId: fd.get("resourceId"),
+          scheduledFor, payload
+        }});
+        ctx.toast("Publication scheduled.");
+        event.currentTarget.reset();
+        await loadScheduledQueue();
+      } catch (err) { ctx.toast("Could not schedule publication: " + err.message, "error"); }
+    });
+
     host.querySelector("#dbExportBtn")?.addEventListener("click", async () => {
       const dump = await ctx.api("/api/v1/admin/database/export");
       const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });

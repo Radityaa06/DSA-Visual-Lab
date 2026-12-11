@@ -11,7 +11,8 @@ import {
 import { handlePublicPhase2, handleAdminPhase2 } from "./src/admin-cms.js";
 import { handlePublicPhase3, handleAdminPhase3 } from "./src/admin-pages.js";
 import { handlePublicPhase4, handleAdminPhase4, getCompilerAiConfig, logCompilerAiUsage } from "./src/admin-learning.js";
-import { handlePublicPhase5, handleAdminPhase5 } from "./src/admin-platform.js";
+import { handlePublicPhase5, handleAdminPhase5, runDueScheduledPublications } from "./src/admin-platform.js";
+import { handlePublicPhase6, handleAdminPhase6, ensurePhase6Schema } from "./src/admin-intelligence.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -362,6 +363,9 @@ async function handleApi(request, env, url) {
   const pub5 = await handlePublicPhase5(request, env, path, { json });
   if (pub5) return pub5;
 
+  const pub6 = await handlePublicPhase6(request, env, path, { json, identity, ensureUserProfile, readBody });
+  if (pub6) return pub6;
+
   // Public platform configuration (semesters, exam dates, global banner, website + android configs)
   if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
     const settings = await getPlatformSettings(env.DB);
@@ -553,6 +557,9 @@ async function handleApi(request, env, url) {
       defaultAndroidConfig: DEFAULT_ANDROID_CONFIG,
     });
     if (p5) return p5;
+
+    const p6 = await handleAdminPhase6(request, env, url, path, actor, { json, readBody });
+    if (p6) return p6;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
@@ -1240,6 +1247,10 @@ async function handleApi(request, env, url) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    if (!env?.DB) return;
+    ctx.waitUntil(runDueScheduledPublications(env.DB).catch(() => ({ processed: 0, failed: 1 })));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/") || url.pathname === "/health" || url.pathname.startsWith("/v1/")) {

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Hub — TraceLab</title>
+<meta name="description" content="Your TraceLab learning insights, spaced revision queue and course discussions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/learning-hub.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/api-client.js"></script><script src="js/learning-hub.js" defer></script>
+</head>
+<body>
+<header class="lh-top"><a class="lh-brand" href="browse.html"><span class="lh-mark">T</span><span><b>TraceLab</b><small>LEARNING INTELLIGENCE</small></span></a><nav><a href="browse.html">Courses</a><a href="index.html?home=1">Study Dashboard</a><a href="account.html">Account</a></nav></header>
+<main class="lh-wrap">
+<section class="lh-hero"><div><span class="lh-kicker">STUDENT WORKSPACE</span><h1>Learning Hub</h1><p>Measured study activity, focused revision and course discussions in one place.</p></div><div class="lh-auth" id="lhAuth">Connecting to TraceLab…</div></section>
+<section class="lh-metrics" aria-label="Learning metrics">
+<article><span>Topics completed</span><strong id="lhCompletions">—</strong><small>Recorded in selected period</small></article>
+<article><span>Study time</span><strong id="lhMinutes">—</strong><small>Minutes recorded</small></article>
+<article><span>Quiz average</span><strong id="lhQuizAverage">—</strong><small id="lhQuizCount">No quiz data yet</small></article>
+<article><span>Due for revision</span><strong id="lhDue">—</strong><small id="lhCardCount">Flashcards in your queue</small></article>
+</section>
+<section class="lh-grid">
+<article class="lh-panel">
+<div class="lh-panel-head"><div><span class="lh-kicker">SPACED REPETITION</span><h2>Smart Revision</h2></div><span class="lh-count" id="lhQueueCount">0 due</span></div>
+<p class="lh-muted">Cards are generated from published topic notes. Your review rating schedules the next revisit.</p>
+<form class="lh-generate" id="lhGenerateForm"><select id="lhSubject" aria-label="Subject"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>CSE326</option><option>INT108</option><option>INT306</option><option>CSE101</option></select><input id="lhTopicKey" placeholder="Topic key e.g. 0-1" required aria-label="Topic key"><button type="submit">Generate cards</button></form>
+<div class="lh-flashcard" id="lhFlashcard"><div class="lh-empty">Your revision queue is clear. Generate cards from a published topic note.</div></div>
+<div class="lh-review-actions" id="lhReviewActions" hidden><button data-quality="1">Again</button><button data-quality="3">Hard</button><button data-quality="4">Good</button><button data-quality="5">Easy</button></div>
+<div class="lh-status" id="lhRevisionStatus" role="status"></div>
+</article>
+<article class="lh-panel">
+<div class="lh-panel-head"><div><span class="lh-kicker">COURSE COMMUNITY</span><h2>Discussions</h2></div><span class="lh-count">Moderated</span></div>
+<form id="lhDiscussionForm" class="lh-discussion-form">
+<select id="lhDiscussionSubject" aria-label="Discussion subject"><option>CSE205</option><option>CSE202</option><option>CSE310</option><option>CSE326</option><option>INT108</option><option>INT306</option><option>CSE101</option></select>
+<input id="lhDiscussionTitle" maxlength="120" placeholder="Question or discussion title" required>
+<textarea id="lhDiscussionBody" maxlength="4000" rows="3" placeholder="Describe what you are stuck on (at least 20 characters)…" required></textarea>
+<button type="submit">Post for review</button><small>Your post appears to others after moderator approval.</small>
+</form>
+<div id="lhDiscussions" class="lh-discussions"><div class="lh-empty">Loading discussions…</div></div>
+</article>
+</section>
+<section class="lh-panel lh-activity"><div class="lh-panel-head"><div><span class="lh-kicker">RECENT ACTIVITY</span><h2>Your learning record</h2></div><span class="lh-muted">Last 30 days</span></div><div id="lhRecentActivity" class="lh-recent"><div class="lh-empty">Loading activity…</div></div></section>
+</main>
+<footer class="lh-footer">TraceLab · Learn deliberately. Revise consistently.</footer>
+</body></html>
