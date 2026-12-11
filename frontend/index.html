@@ -5645,6 +5645,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   else if(t.dataset.hubOpen)feature=HUB_FEATURE[t.dataset.hubOpen]||null;
   if(t.dataset.homeSubject)course=t.dataset.homeSubject.toUpperCase();
   if(t.dataset.subject)course=t.dataset.subject.toUpperCase();
+  if(!course && !feature && t.id!=="tlAccessBackBtn" && t.closest("#appLayout") && activeSubjectCode)course=activeSubjectCode;
   const featureMode=feature?(window.__tracelabFeatureModes?.[feature]||"on"):"on";
   const courseMode=course?(window.__tracelabCourseModes?.[course]||"on"):"on";
   const mode=featureMode!=="on"?featureMode:courseMode;
