@@ -347,13 +347,25 @@
    return ["<section aria-label=\"" + topicName.slice(0, 24) + "\">", "  <h2>" + topicName.slice(0, 28) + "</h2>", "  <p>Structured semantic markup</p>", "</section>"];
   }
   if (courseCode === "CSE310") {
-   return ["// " + topicName, "public class Demo {", "  public static void main(String[] args) {", "    System.out.println(\"Verified: \" + \"" + topicName.slice(0, 20) + "\");", "  }", "}"];
+   if (n.includes("exception") || n.includes("try") || n.includes("catch")) return ["try {", "    int value = Integer.parseInt(input);", "    System.out.println(value);", "} catch (NumberFormatException ex) {", "    System.out.println(\"Invalid integer\");", "}"];
+   if (n.includes("collection") || n.includes("list") || n.includes("map") || n.includes("set")) return ["Map<String, Integer> scores = new HashMap<>();", "scores.put(\"Asha\", 92);", "scores.put(\"Ravi\", 85);", "System.out.println(scores.get(\"Asha\"));"];
+   if (n.includes("thread") || n.includes("synchron")) return ["class Counter {", "  private int value;", "  synchronized void increment() { value++; }", "}"];
+   if (n.includes("string")) return ["String name = \"TraceLab\";", "String upper = name.toUpperCase();", "System.out.println(name); // original unchanged", "System.out.println(upper);"];
+   return ["List<String> topics = List.of(\"Arrays\", \"Classes\");", "for (String topic : topics) {", "    System.out.println(topic);", "}"];
   }
   if (courseCode === "CSE101") {
-   return ["#include <stdio.h>", "int main(void) {", "  int val = 10; // " + topicName.slice(0, 24), "  printf(\"%d\\n\", val);", "  return 0;", "}"];
+   if (n.includes("pointer") || n.includes("address") || n.includes("dereference")) return ["int value = 10;", "int *ptr = &value;", "printf(\"value=%d\\n\", *ptr);"];
+   if (n.includes("array") || n.includes("traversal")) return ["int values[] = {4, 7, 2, 9};", "size_t count = sizeof values / sizeof values[0];", "for (size_t i = 0; i < count; ++i)", "    printf(\"%d\\n\", values[i]);"];
+   if (n.includes("function") || n.includes("parameter")) return ["int maximum(int a, int b) {", "    return a > b ? a : b;", "}", "/* maximum(7, 2) returns 7 */"];
+   if (n.includes("struct") || n.includes("structure")) return ["struct Student {", "    int id;", "    float marks;", "};", "struct Student s = {101, 87.5f};"];
+   return ["int a = 7, b = 2;", "int maximum = (a > b) ? a : b;", "printf(\"%d\\n\", maximum);"];
   }
   if (courseCode === "CSE202") {
-   return ["#include <iostream>", "using namespace std;", "int main() {", "  // " + topicName, "  cout << \"TraceLab C++ OOP\\n\";", "}"];
+   if (n.includes("inherit")) return ["class Base { public: void show() { cout << \"Base\\n\"; } };", "class Derived : public Base { };", "Derived item;", "item.show();"];
+   if (n.includes("virtual") || n.includes("polymorph") || n.includes("override")) return ["struct Shape {", "  virtual double area() const = 0;", "  virtual ~Shape() = default;", "};", "struct Square : Shape { double area() const override { return 4; } };"];
+   if (n.includes("construct") || n.includes("object") || n.includes("class")) return ["class Student {", "  string name;", "public:", "  explicit Student(string n) : name(move(n)) {}", "};", "Student s(\"Asha\");"];
+   if (n.includes("operator")) return ["struct Point {", "  int x, y;", "  Point operator+(const Point& rhs) const {", "    return {x + rhs.x, y + rhs.y};", "  }", "};"];
+   return ["class Counter {", "  int value = 0;", "public:", "  void increment() { ++value; }", "  int get() const { return value; }", "};"];
   }
   // CSE205 DSA
   if (n.includes("sort")) return ["for (int i = 0; i < n - 1; i++)", "  for (int j = 0; j < n - i - 1; j++)", "    if (a[j] > a[j + 1]) swap(a[j], a[j + 1]);", "// Ordering elements step by step"];
@@ -364,7 +376,11 @@
   if (n.includes("hash") || n.includes("probing") || n.includes("chaining")) {
    return ["int idx = key % tableSize;", "while (table[idx] != EMPTY)", "  idx = (idx + step) % tableSize;", "table[idx] = key;"];
   }
-  return ["// " + topicName, "void executeStep(State& st) {", "  if (!st.valid()) return;", "  st.advance();", "}"];
+  if (n.includes("time complexity") || n.includes("asymptotic") || n.includes("big o") || n.includes("notation")) return ["// Count the dominant operation as input size n grows", "for (int i = 0; i < n; ++i) {", "    process(items[i]); // n executions", "}", "// Time: O(n) · Auxiliary space: O(1)"];
+  if (n.includes("linear search") || n.includes("searching")) return ["int findIndex(const vector<int>& a, int key) {", "    for (int i = 0; i < (int)a.size(); ++i)", "        if (a[i] == key) return i;", "    return -1;", "}"];
+  if (n.includes("recursion") || n.includes("recursive")) return ["int factorial(int n) {", "    if (n <= 1) return 1;", "    return n * factorial(n - 1);", "}", "// Each call reduces n by one"];
+  if (n.includes("array")) return ["int values[] = {4, 7, 2, 9};", "for (int i = 0; i < 4; ++i) {", "    cout << values[i] << '\\\\n';", "}"];
+  return ["// Study focus: " + topicName, "// 1. State the input and required output.", "// 2. Trace the operation on a small example.", "// 3. Test a boundary case.", "// 4. Derive time and auxiliary-space complexity."];
  }
 
  function buildWalkthroughForTopic(courseObj, unitIdx, unitTitle, topicName) {
