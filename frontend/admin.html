@@ -58,49 +58,48 @@
   </div>
  </div>
 
- <section class="ad-gate" id="adAuthGate" style="max-width:460px">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px">
-   <div class="ad-brand">
+ <section class="ad-gate ad-login-card" id="adAuthGate">
+  <div class="ad-login-top">
+   <a class="ad-brand" href="index.html?home=1" aria-label="TraceLab student site">
     <img src="assets/tracelab-mark.svg?v=9" alt="">
-    <span><b>TraceLab</b><small>Super Admin Studio</small></span>
-   </div>
-   <a class="ad-btn is-sm" href="index.html?home=1">← Student Site</a>
+    <span><b>TraceLab</b><small>SUPER ADMIN STUDIO</small></span>
+   </a>
+   <a class="ad-login-back" href="index.html?home=1">Student site <span aria-hidden="true">↗</span></a>
   </div>
-  <h2 style="margin:4px 0 0;font-family:var(--ad-display)" id="adGateHeading">Administrator Sign-In</h2>
-  <p style="margin:0;color:var(--ad-muted);font-size:13.5px" id="adGateCopy">Sign in directly with your authorized TraceLab admin credentials, Google OAuth, or server passcode.</p>
-
-  <form id="adEmailLoginForm" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+  <div class="ad-login-intro">
+   <span class="ad-login-kicker"><i></i> RESTRICTED ACCESS</span>
+   <h2 id="adGateHeading">Admin sign in</h2>
+   <p id="adGateCopy">Access the TraceLab control room with an authorized administrator account.</p>
+  </div>
+  <form id="adEmailLoginForm" class="ad-login-form">
    <div class="ad-field">
-    <label for="adEmailInput">Admin Email / Username</label>
-    <input class="ad-input" id="adEmailInput" type="email" placeholder="jyothiradithya6675@gmail.com" autocomplete="username" required>
+    <label for="adEmailInput">ADMIN EMAIL</label>
+    <input class="ad-input" id="adEmailInput" name="admin-identity" type="email" placeholder="Enter your admin email" autocomplete="new-password" autocapitalize="none" spellcheck="false" required>
    </div>
    <div class="ad-field">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-     <label for="adPasswordInput">Password</label>
-     <button type="button" id="adForgotPwBtn" style="border:0;background:none;color:var(--ad-accent);font:700 12px var(--ad-font);cursor:pointer;padding:0">Forgot / Set password?</button>
+    <div class="ad-login-label-row">
+     <label for="adPasswordInput">PASSWORD</label>
+     <button type="button" id="adForgotPwBtn" class="ad-login-link">Forgot password?</button>
     </div>
-    <input class="ad-input" id="adPasswordInput" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    <input class="ad-input" id="adPasswordInput" name="admin-secret" type="password" placeholder="Enter your password" autocomplete="new-password" required>
    </div>
-   <button type="submit" class="ad-btn is-primary" id="adEmailSubmitBtn" style="width:100%;justify-content:center;padding:10px 14px">Sign In to Super Admin Studio →</button>
+   <button type="submit" class="ad-btn is-primary ad-login-submit" id="adEmailSubmitBtn">Sign in to Admin Studio <span aria-hidden="true">→</span></button>
   </form>
-
-  <div style="display:flex;align-items:center;gap:10px;margin:4px 0;color:var(--ad-muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">
-   <span style="flex:1;height:1px;background:var(--ad-line)"></span>OR AUTHORIZED OAUTH<span style="flex:1;height:1px;background:var(--ad-line)"></span>
+  <div class="ad-login-divider"><span></span><small>OR CONTINUE WITH</small><span></span></div>
+  <div class="ad-login-oauth">
+   <button type="button" class="ad-btn" id="adGoogleBtn"><span class="ad-oauth-mark">G</span> Google</button>
+   <button type="button" class="ad-btn" id="adGithubBtn"><span class="ad-oauth-mark">⌘</span> GitHub</button>
   </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-   <button type="button" class="ad-btn" id="adGoogleBtn" style="justify-content:center">Continue with Google</button>
-   <button type="button" class="ad-btn" id="adGithubBtn" style="justify-content:center">Continue with GitHub</button>
-  </div>
-
-  <details style="margin-top:4px;border-top:1px solid var(--ad-line);padding-top:10px">
-   <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ad-muted)">Server Passcode Unlock (Worker ADMIN_PASSCODE)</summary>
-   <form id="adPasscodeForm" style="display:flex;gap:8px;margin-top:8px">
-    <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Enter server admin passcode" style="flex:1" autocomplete="off">
+  <details class="ad-login-passcode">
+   <summary>Use server passcode <span>＋</span></summary>
+   <form id="adPasscodeForm">
+    <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Server admin passcode" autocomplete="off">
     <button type="submit" class="ad-btn is-primary">Unlock</button>
    </form>
   </details>
-  <div id="adGateMsg" style="font-size:13px;font-weight:600;color:var(--ad-green)" hidden></div>
-  <div id="adGateError" style="color:var(--ad-red);font-size:13px;font-weight:600" hidden></div>
+  <div class="ad-login-feedback" id="adGateMsg" role="status" hidden></div>
+  <div class="ad-login-feedback is-error" id="adGateError" role="alert" hidden></div>
+  <p class="ad-login-footnote"><span aria-hidden="true">◇</span> Secure administrator access · TraceLab</p>
  </section>
 
  <div class="ad-modal-backdrop" id="adModalBackdrop" hidden>
