@@ -172,6 +172,93 @@
     window.learn = wrapped;
   }
 
+  function applyDesignTokens(ds) {
+    if (!ds || typeof ds !== "object") return;
+    let el = document.getElementById("tlCmsDesignStyle");
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "tlCmsDesignStyle";
+      document.head.appendChild(el);
+    }
+    el.textContent = `:root {
+      ${ds.primaryColor ? `--accent:${ds.primaryColor};--tl-primary:${ds.primaryColor};` : ""}
+      ${ds.accentColor ? `--tl-accent:${ds.accentColor};` : ""}
+      ${ds.fontFamily ? `--tl-font:"${ds.fontFamily}", sans-serif;` : ""}
+      ${ds.borderRadiusPx !== undefined ? `--tl-radius:${Number(ds.borderRadiusPx)}px;` : ""}
+      ${ds.baseFontSizePx ? `--tl-base-size:${Number(ds.baseFontSizePx)}px;` : ""}
+    }`;
+  }
+
+  function applyDashboardSettings(cfg) {
+    if (!cfg || typeof cfg !== "object") return;
+    window.__tracelabDashboardSettings = cfg;
+    const nav = cfg.navigation || {};
+    const labelMap = {
+      homeBtn: nav.overviewLabel,
+      walkthroughBtn: nav.walkthroughLabel,
+      notesBtn: nav.notesLabel,
+      examCenterBtn: nav.examLabel,
+      compilerSwitch: nav.compilerLabel,
+      railDailyBtn: nav.dailyLabel,
+      railInterviewBtn: nav.interviewLabel,
+      railVaultBtn: nav.vaultLabel,
+      labs: nav.labsLabel
+    };
+    Object.entries(labelMap).forEach(([id, txt]) => {
+      if (!txt) return;
+      const el = document.getElementById(id);
+      if (el && el.childElementCount === 0) el.textContent = txt;
+    });
+
+    const vis = cfg.cardVisibility || {};
+    if (vis.dailyProblem === false && vis.dailyGem === false) {
+      const b = document.getElementById("railDailyBtn");
+      if (b) b.hidden = true;
+    }
+    if (vis.announcements === false) {
+      const gb = document.getElementById("tlGlobalBanner");
+      if (gb) gb.hidden = true;
+    }
+  }
+
+  function renderPublishedCustomSections(pages = []) {
+    const slug = /browse\.html/i.test(location.pathname) ? "browse-semesters" : "home-dashboard";
+    const page = pages.find((p) => p.slug === slug);
+    if (!page || !Array.isArray(page.sections)) return;
+    const customSecs = page.sections.filter((s) => !["sec_home_hero", "sec_home_callout", "sec_browse_hero"].includes(s.id));
+    if (!customSecs.length) return;
+    const target = document.getElementById("tlCourseHome") || document.querySelector("main");
+    if (!target) return;
+    let slot = document.getElementById("tlCmsCustomSections");
+    if (!slot) {
+      slot = document.createElement("div");
+      slot.id = "tlCmsCustomSections";
+      target.appendChild(slot);
+    }
+    slot.innerHTML = customSecs.map((sec) => {
+      const p = sec.props || {};
+      const cols = p.layout?.desktopCols || 2;
+      return `<section style="margin:18px 0;padding:20px;border-radius:16px;border:1px solid #e2e8f0;background:${esc(p.background || "#ffffff")}">
+        ${p.subheading ? `<div style="font:800 11px monospace;color:#2563eb;text-transform:uppercase">${esc(p.subheading)}</div>` : ""}
+        <h3 style="margin:4px 0 8px;font-size:20px">${esc(p.heading || sec.title)}</h3>
+        ${p.body ? `<p style="margin:0 0 12px;color:#475569">${esc(p.body)}</p>` : ""}
+        ${(p.cards || []).length ? `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px;margin-bottom:12px">${p.cards.map((c) => `<div style="padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc"><strong>${esc(c.icon || "")} ${esc(c.title || "")}</strong><div style="font-size:13px;color:#64748b;margin-top:4px">${esc(c.desc || "")}</div></div>`).join("")}</div>` : ""}
+        ${p.ctaLabel ? `<a class="tl-start-btn" href="${esc(p.ctaHref || "#")}" style="display:inline-flex;text-decoration:none">${esc(p.ctaLabel)}</a>` : ""}
+      </section>`;
+    }).join("");
+  }
+
+  async function loadCmsPagesAndDesign() {
+    const data = await fetchJson("/api/v1/cms/pages");
+    if (!data) return null;
+    window.__tracelabCmsPages = data;
+    applyDesignTokens(data.designSystem);
+    applyDashboardSettings(data.dashboardSettings);
+    renderPublishedCustomSections(data.pages || []);
+    window.dispatchEvent(new CustomEvent("tracelab:cms-pages", { detail: data }));
+    return data;
+  }
+
   async function loadCmsCurriculum() {
     const data = await fetchJson("/api/v1/cms/curriculum");
     if (!data || !Array.isArray(data.courses) || !data.courses.length) return null;
@@ -182,6 +269,7 @@
 
   window.TraceLabCMS = {
     loadCmsCurriculum,
+    loadCmsPagesAndDesign,
     renderPublishedNoteDocument,
   };
 
@@ -189,5 +277,6 @@
     injectStyles();
     hookLearnRenderer();
     loadCmsCurriculum();
+    loadCmsPagesAndDesign();
   });
 })();

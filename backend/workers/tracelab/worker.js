@@ -9,6 +9,7 @@ import {
   handleAdminPhase1,
 } from "./src/admin-core.js";
 import { handlePublicPhase2, handleAdminPhase2 } from "./src/admin-cms.js";
+import { handlePublicPhase3, handleAdminPhase3 } from "./src/admin-pages.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -350,6 +351,9 @@ async function handleApi(request, env, url) {
   const pub2 = await handlePublicPhase2(request, env, path, { json, staticCourses: courses });
   if (pub2) return pub2;
 
+  const pub3 = await handlePublicPhase3(request, env, path, { json });
+  if (pub3) return pub3;
+
   // Public platform configuration (semesters, exam dates, global banner, website + android configs)
   if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
     const settings = await getPlatformSettings(env.DB);
@@ -527,6 +531,9 @@ async function handleApi(request, env, url) {
       staticCourses: courses,
     });
     if (p2) return p2;
+
+    const p3 = await handleAdminPhase3(request, env, url, path, actor, { json, readBody });
+    if (p3) return p3;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
