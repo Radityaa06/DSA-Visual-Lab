@@ -382,7 +382,17 @@
   const appPane = (title, tag, url, items) => ({ title, tag, type: "app", url, items });
   let lesson;
 
-  if (courseObj.code === "CSE205" && has("binary search")) {
+  if (courseObj.code === "CSE205" && has("basic concepts", "notation")) {
+   lesson = {
+    subtitle: "Turn an algorithm statement into precise input, output, operations and a cost model using a worked example.",
+    steps: [
+     { label: "Define the problem", story: "An algorithm is a finite, unambiguous sequence of steps that transforms valid input into the required output. For this example, take two integers and return the larger value.", left: codePane("C++ · PROBLEM CONTRACT", "INPUT / OUTPUT", ["// Input: two integers a and b", "// Output: the greater value", "int a = 7, b = 2;"], 2), mid: flowPane("PROBLEM MODEL", "SPECIFICATION", [["Input", "a = 7, b = 2", "hi"], ["Operation", "Compare a and b", ""], ["Output", "max(a, b)", "ok"]]), right: appPane("EXAMPLE REQUEST", "TWO INTEGERS", "max-value task", [{ title: "Given 7 and 2", sub: "Return the value that is greater.", meta: "Expected: 7" }]) },
+     { label: "Trace the operation", story: "The comparison a > b is true because 7 is greater than 2. The conditional expression therefore selects a. The code performs one comparison and one selection.", left: codePane("C++ · CONDITIONAL EXPRESSION", "EXECUTE", ["int maximum = (a > b) ? a : b;", "std::cout << maximum;"], 0), mid: tablePane("COMPARISON TRACE", "a > b", ["Check", "Value"], [["a", 7], ["b", 2], ["7 > 2", "true"], ["maximum", 7]]), right: appPane("OUTPUT", "COMPLETED", "console", [{ title: "7", sub: "The condition is true, so the first operand is selected.", meta: "one comparison" }]) },
+     { label: "Test boundary cases", story: "A correct algorithm must handle equality and negative values too. When both values are equal, the false branch returns b, which is still the correct maximum. Negative inputs remain valid integers.", left: codePane("C++ · TEST CASES", "VERIFY", ["max(4, 4)   // 4", "max(-8, -3) // -3", "max(2, -5)  // 2"], 1), mid: tablePane("TEST RESULTS", "3 CASES", ["a", "b", "expected"], [[4, 4, 4], [-8, -3, -3], [2, -5, 2]]), right: appPane("TEST SUMMARY", "ALL MATCH", "validation", [{ title: "Equal values", sub: "The selected result is still the maximum.", meta: "pass" }, { title: "Negative values", sub: "No special-case logic is needed.", meta: "pass" }]) },
+     { label: "Describe the cost", story: "The algorithm uses a fixed number of primitive operations regardless of input magnitude. Under the usual RAM model, its time complexity is O(1) and its auxiliary space is O(1).", left: codePane("C++ · COMPLETE FUNCTION", "REFERENCE", ["int maximumOf(int a, int b) {", "  return (a > b) ? a : b;", "}"], 1), mid: flowPane("COMPLEXITY", "CONSTANT WORK", [["Time", "O(1)", "ok"], ["Auxiliary space", "O(1)", "ok"], ["Looping", "None", "ok"]]), right: appPane("SELF-CHECK", "EXPLAIN IT", "exam note", [{ title: "Input → Compare → Return", sub: "State the input, decision and output before discussing complexity.", meta: "ready" }]) }
+    ]
+   };
+  } else if (courseObj.code === "CSE205" && has("binary search")) {
    lesson = {
     subtitle: "Follow the search window as each comparison removes half of the remaining sorted array.",
     steps: [
