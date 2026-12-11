@@ -72,7 +72,12 @@ function createD1Shim(sqliteDb) {
     };
     return stmt;
   };
-  return { prepare, execSchema };
+  const batch = async (stmts) => {
+    const res = [];
+    for (const s of stmts) res.push(await s.run());
+    return res;
+  };
+  return { prepare, batch, execSchema };
 }
 
 function makeTestHarness() {

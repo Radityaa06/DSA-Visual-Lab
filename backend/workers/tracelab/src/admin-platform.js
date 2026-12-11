@@ -34,8 +34,10 @@ function isSafeSvg(bytesOrText) {
   return true;
 }
 
+const p5SchemaDone = new WeakSet();
+
 export async function ensurePhase5Schema(db) {
-  if (!db) return;
+  if (!db || p5SchemaDone.has(db)) return;
   await db.prepare(
     `CREATE TABLE IF NOT EXISTS media_assets (
       id TEXT PRIMARY KEY,
@@ -64,6 +66,7 @@ export async function ensurePhase5Schema(db) {
   for (const sql of notifAlters) {
     await db.prepare(sql).run().catch(() => {});
   }
+  p5SchemaDone.add(db);
 }
 
 export async function handlePublicPhase5(request, env, path, { json }) {

@@ -20,8 +20,10 @@ function safeParse(raw, fallback) {
   try { return JSON.parse(raw); } catch { return fallback; }
 }
 
+const p4SchemaDone = new WeakSet();
+
 export async function ensurePhase4Schema(db) {
-  if (!db) return;
+  if (!db || p4SchemaDone.has(db)) return;
   const stmts = [
     `CREATE TABLE IF NOT EXISTS visualizer_configs (
       id TEXT PRIMARY KEY,
@@ -81,8 +83,14 @@ export async function ensurePhase4Schema(db) {
     )`,
     `CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at DESC)`
   ];
-  for (const s of stmts) {
-    await db.prepare(s).run().catch(() => {});
+  if (typeof db.batch === "function") {
+    await db.batch(stmts.map((s) => db.prepare(s))).catch(async () => {
+      for (const s of stmts) await db.prepare(s).run().catch(() => {});
+    });
+  } else {
+    for (const s of stmts) {
+      await db.prepare(s).run().catch(() => {});
+    }
   }
   const safeAlters = [
     `ALTER TABLE quiz_questions ADD COLUMN question_type TEXT DEFAULT 'mcq'`,
@@ -96,6 +104,7 @@ export async function ensurePhase4Schema(db) {
   for (const sql of safeAlters) {
     await db.prepare(sql).run().catch(() => {});
   }
+  p4SchemaDone.add(db);
 }
 
 export async function logCompilerAiUsage(db, { userId = null, actionType, language = null, provider = null, status = "ok", errorMessage = null }) {

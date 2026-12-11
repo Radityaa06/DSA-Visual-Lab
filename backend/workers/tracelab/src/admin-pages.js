@@ -204,8 +204,10 @@ export function validateDesignTokens(tokens) {
   return null;
 }
 
+const p3SchemaDone = new WeakSet();
+
 export async function ensurePhase3Schema(db) {
-  if (!db) return;
+  if (!db || p3SchemaDone.has(db)) return;
   const stmts = [
     `CREATE TABLE IF NOT EXISTS cms_pages (
       id TEXT PRIMARY KEY,
@@ -235,9 +237,16 @@ export async function ensurePhase3Schema(db) {
     )`,
     `CREATE INDEX IF NOT EXISTS idx_cms_sections_page ON cms_sections(page_slug, display_order)`
   ];
-  for (const s of stmts) {
-    await db.prepare(s).run().catch(() => {});
+  if (typeof db.batch === "function") {
+    await db.batch(stmts.map((s) => db.prepare(s))).catch(async () => {
+      for (const s of stmts) await db.prepare(s).run().catch(() => {});
+    });
+  } else {
+    for (const s of stmts) {
+      await db.prepare(s).run().catch(() => {});
+    }
   }
+  p3SchemaDone.add(db);
 }
 
 async function seedCmsPagesIfEmpty(db) {

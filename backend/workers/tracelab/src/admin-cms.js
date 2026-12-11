@@ -22,8 +22,10 @@ function safeJsonParse(raw, fallback) {
   }
 }
 
+const p2SchemaDone = new WeakSet();
+
 export async function ensurePhase2Schema(db) {
-  if (!db) return;
+  if (!db || p2SchemaDone.has(db)) return;
   const statements = [
     `CREATE TABLE IF NOT EXISTS courses (
       id TEXT PRIMARY KEY,
@@ -85,8 +87,28 @@ export async function ensurePhase2Schema(db) {
     )`,
     `CREATE INDEX IF NOT EXISTS idx_topic_content_lookup ON topic_content(subject_code, topic_key)`
   ];
-  for (const sql of statements) {
-    await db.prepare(sql).run().catch(() => {});
+  if (typeof db.batch === "function") {
+    await db.batch(statements.map((s) => db.prepare(s))).catch(async () => {
+      for (const sql of statements) await db.prepare(sql).run().catch(() => {});
+    });
+  } else {
+    for (const sql of statements) {
+      await db.prepare(sql).run().catch(() => {});
+    }
+  }
+  p2SchemaDone.add(db);
+}
+
+async function runBatched(db, stmts) {
+  if (!stmts.length) return;
+  const CHUNK = 80;
+  for (let i = 0; i < stmts.length; i += CHUNK) {
+    const slice = stmts.slice(i, i + CHUNK);
+    if (typeof db.batch === "function") {
+      await db.batch(slice);
+    } else {
+      for (const s of slice) await s.run();
+    }
   }
 }
 
@@ -95,50 +117,65 @@ export async function syncStaticCurriculumNonDestructive(db, staticCourses = [])
     return { insertedCourses: 0, insertedUnits: 0, insertedTopics: 0 };
   }
   await ensurePhase2Schema(db);
-  let insertedCourses = 0;
-  let insertedUnits = 0;
-  let insertedTopics = 0;
+
+  const countBefore = async () => {
+    const [c, u, t] = await Promise.all([
+      db.prepare(`SELECT COUNT(*) AS n FROM courses`).first().catch(() => ({ n: 0 })),
+      db.prepare(`SELECT COUNT(*) AS n FROM course_units`).first().catch(() => ({ n: 0 })),
+      db.prepare(`SELECT COUNT(*) AS n FROM course_topics`).first().catch(() => ({ n: 0 })),
+    ]);
+    return { c: Number(c?.n || 0), u: Number(u?.n || 0), t: Number(t?.n || 0) };
+  };
+  const before = await countBefore();
+
+  const existingCoursesRes = await db.prepare(`SELECT id, subject_code FROM courses`).all().catch(() => ({ results: [] }));
+  const existingCourseIdByCode = new Map((existingCoursesRes.results || []).map((r) => [r.subject_code, r.id]));
+  const existingUnitsRes = await db.prepare(`SELECT id, course_id, unit_index FROM course_units`).all().catch(() => ({ results: [] }));
+  const existingUnitIdByKey = new Map((existingUnitsRes.results || []).map((r) => [`${r.course_id}::${r.unit_index}`, r.id]));
+
+  const courseStmts = [];
+  const unitStmts = [];
+  const topicStmts = [];
 
   for (let cIdx = 0; cIdx < staticCourses.length; cIdx++) {
     const c = staticCourses[cIdx];
     const code = String(c.subjectCode || "").toUpperCase().trim();
     if (!code) continue;
     const meta = SUBJECT_META_DEFAULTS[code] || {};
-    const courseId = `crs_${code.toLowerCase()}`;
+    const resolvedCourseId = existingCourseIdByCode.get(code) || `crs_${code.toLowerCase()}`;
 
-    const exCourse = await db.prepare(`SELECT id FROM courses WHERE subject_code = ? OR id = ?`).bind(code, courseId).first().catch(() => null);
-    if (!exCourse) {
-      await db.prepare(
-        `INSERT INTO courses (id, subject_code, title, description, semester_id, semester_label, tag, color, display_order, status, is_archived, updated_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', 0, 'system_seed')`
-      ).bind(
-        courseId,
-        code,
-        String(c.displayName || code),
-        String(meta.description || ""),
-        String(meta.semId || "sem-1"),
-        String(meta.semLabel || "Sem 1"),
-        String(meta.tag || code),
-        String(meta.color || "#2563eb"),
-        cIdx
-      ).run();
-      insertedCourses++;
+    if (!existingCourseIdByCode.has(code)) {
+      courseStmts.push(
+        db.prepare(
+          `INSERT OR IGNORE INTO courses (id, subject_code, title, description, semester_id, semester_label, tag, color, display_order, status, is_archived, updated_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', 0, 'system_seed')`
+        ).bind(
+          resolvedCourseId,
+          code,
+          String(c.displayName || code),
+          String(meta.description || ""),
+          String(meta.semId || "sem-1"),
+          String(meta.semLabel || "Sem 1"),
+          String(meta.tag || code),
+          String(meta.color || "#2563eb"),
+          cIdx
+        )
+      );
     }
-    const resolvedCourseId = exCourse?.id || courseId;
 
     const units = Array.isArray(c.units) ? c.units : [];
     for (let uIdx = 0; uIdx < units.length; uIdx++) {
       const u = units[uIdx];
       const ui = Number.isInteger(u.unitIndex) ? u.unitIndex : uIdx;
-      const unitId = `unit_${code.toLowerCase()}_${ui}`;
-      const exUnit = await db.prepare(`SELECT id FROM course_units WHERE course_id = ? AND unit_index = ?`).bind(resolvedCourseId, ui).first().catch(() => null);
-      const activeUnitId = exUnit?.id || unitId;
-      if (!exUnit) {
-        await db.prepare(
-          `INSERT OR IGNORE INTO course_units (id, course_id, unit_index, title, description, display_order, status)
-           VALUES (?, ?, ?, ?, '', ?, 'published')`
-        ).bind(unitId, resolvedCourseId, ui, String(u.title || `Unit ${ui + 1}`), ui).run();
-        insertedUnits++;
+      const activeUnitId = existingUnitIdByKey.get(`${resolvedCourseId}::${ui}`) || `unit_${code.toLowerCase()}_${ui}`;
+
+      if (!existingUnitIdByKey.has(`${resolvedCourseId}::${ui}`)) {
+        unitStmts.push(
+          db.prepare(
+            `INSERT OR IGNORE INTO course_units (id, course_id, unit_index, title, description, display_order, status)
+             VALUES (?, ?, ?, ?, '', ?, 'published')`
+          ).bind(activeUnitId, resolvedCourseId, ui, String(u.title || `Unit ${ui + 1}`), ui)
+        );
       }
 
       const topics = Array.isArray(u.topics) ? u.topics : [];
@@ -147,11 +184,8 @@ export async function syncStaticCurriculumNonDestructive(db, staticCourses = [])
         if (!topicTitle) continue;
         const topicKey = `${ui}-${tIdx}`;
         const topicId = `top_${code.toLowerCase()}_${ui}_${tIdx}`;
-        const exTopic = await db.prepare(
-          `SELECT id FROM course_topics WHERE course_id = ? AND topic_key = ?`
-        ).bind(resolvedCourseId, topicKey).first().catch(() => null);
-        if (!exTopic) {
-          await db.prepare(
+        topicStmts.push(
+          db.prepare(
             `INSERT OR IGNORE INTO course_topics
              (id, course_id, unit_id, unit_index, topic_index, topic_key, title, difficulty, prerequisites_json, display_order, status)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, 'published')`
@@ -165,14 +199,22 @@ export async function syncStaticCurriculumNonDestructive(db, staticCourses = [])
             topicTitle,
             ui >= 4 ? "Advanced" : ui >= 2 ? "Intermediate" : "Beginner",
             tIdx
-          ).run();
-          insertedTopics++;
-        }
+          )
+        );
       }
     }
   }
 
-  return { insertedCourses, insertedUnits, insertedTopics };
+  await runBatched(db, courseStmts);
+  await runBatched(db, unitStmts);
+  await runBatched(db, topicStmts);
+
+  const after = await countBefore();
+  return {
+    insertedCourses: Math.max(0, after.c - before.c),
+    insertedUnits: Math.max(0, after.u - before.u),
+    insertedTopics: Math.max(0, after.t - before.t)
+  };
 }
 
 async function ensureSeededIfNeeded(db, staticCourses) {
