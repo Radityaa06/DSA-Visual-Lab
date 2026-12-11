@@ -116,8 +116,10 @@ window.TraceLabAdmin = (() => {
   function renderSidebar() {
     const nav = document.getElementById("adSidebarNav");
     if (!nav) return;
+    const query = (document.getElementById("adNavSearch")?.value || "").trim().toLowerCase();
     const groups = [];
     for (const m of MODULES) {
+      if (query && !(m.label + " " + m.sub + " " + m.group).toLowerCase().includes(query)) continue;
       let g = groups.find((x) => x.name === m.group);
       if (!g) { g = { name: m.group, items: [] }; groups.push(g); }
       g.items.push(m);
@@ -126,13 +128,13 @@ window.TraceLabAdmin = (() => {
       const btns = g.items.map((m) => {
         const active = m.id === state.activeModule;
         const allowed = hasPerm(m.perm);
-        return `<button type="button" class="ad-nav-btn ${active ? "is-active" : ""}" data-mod="${esc(m.id)}" ${allowed ? "" : 'style="opacity:.48"'}>` +
+        return `<button type="button" class="ad-nav-btn ${active ? "is-active" : ""}" data-mod="${esc(m.id)}" ${allowed ? "" : 'aria-disabled="true"'}>` +
           `<span class="ad-nav-left"><span class="ad-nav-num">${m.num}</span><span>${esc(m.label)}</span></span>` +
-          `${allowed ? "" : '<span class="ad-nav-pill">Lock</span>'}` +
+          `${allowed ? "" : '<span class="ad-nav-pill">Restricted</span>'}` +
           `</button>`;
       }).join("");
-      return `<div class="ad-nav-group"><div class="ad-nav-label">${esc(g.name)}</div>${btns}</div>`;
-    }).join("");
+      return `<section class="ad-nav-group"><div class="ad-nav-label">${esc(g.name)}<span>${g.items.length}</span></div>${btns}</section>`;
+    }).join("") || '<p class="ad-nav-empty">No matching admin tools.</p>';
 
     nav.querySelectorAll("[data-mod]").forEach((b) => {
       b.addEventListener("click", () => navigate(b.dataset.mod));
@@ -185,6 +187,7 @@ window.TraceLabAdmin = (() => {
 
   async function boot() {
     document.getElementById("adMenuToggle")?.addEventListener("click", () => document.body.classList.toggle("ad-sidebar-open"));
+    document.getElementById("adNavSearch")?.addEventListener("input", renderSidebar);
     document.getElementById("adSideBackdrop")?.addEventListener("click", () => document.body.classList.remove("ad-sidebar-open"));
     document.getElementById("adThemeBtn")?.addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-admin-theme") === "dark" ? "dark" : "light";
