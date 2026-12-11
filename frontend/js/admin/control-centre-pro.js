@@ -21,7 +21,7 @@
 
   A.registerModule("platform-controls", async (host,ctx) => {
     const cw=ctx.hasPerm("dashboard:edit"), ca=ctx.hasPerm("android:edit"), ch=ctx.hasPerm("db:health");
-    const [d,h,apiHealth]=await Promise.all([ctx.api("/api/v1/settings"),ch?ctx.api("/api/v1/admin/database/health").catch(()=>null):Promise.resolve(null),ctx.api("/api/health").catch(()=>null)]);
+    const [d,h]=await Promise.all([ctx.api("/api/v1/settings"),ch?ctx.api("/api/v1/admin/database/health").catch(()=>null):Promise.resolve(null)]);
     const w=JSON.parse(JSON.stringify(d.websiteConfig||{})), a=JSON.parse(JSON.stringify(d.androidConfig||{}));
     w.featureModes={...(w.featureModes||{})}; w.featureMessages={...(w.featureMessages||{})}; w.courseModes={...(w.courseModes||{})}; w.courseMessages={...(w.courseMessages||{})};
     const live=F.filter(x=>mode(w.featureModes[x[0]])==="on").length, locked=F.filter(x=>mode(w.featureModes[x[0]])==="locked").length, limited=C.filter(x=>mode(w.courseModes[x[0]])!=="on").length, maint=active(w);
