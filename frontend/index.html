@@ -5294,6 +5294,11 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(iq)iq.classList.toggle("is-active",showCustomStudio==="interview");
   if(vt)vt.classList.toggle("is-active",showCustomStudio==="vault");
   if(lb)lb.classList.toggle("is-active",showCustomStudio==="labs");
+  [[hb,inOverview],[wb,showWalkthrough],[nb,showNotes],[eb,showCustomStudio==="exam"],[cp,showCustomStudio==="compiler"],[dl,showCustomStudio==="daily"],[iq,showCustomStudio==="interview"],[vt,showCustomStudio==="vault"]].forEach(([el,active])=>{
+   if(!el)return;
+   if(active)el.setAttribute("aria-current","page");
+   else el.removeAttribute("aria-current");
+  });
   document.body.classList.toggle("is-walkthrough-mode",showWalkthrough);
   document.body.classList.toggle("is-custom-studio",!!showCustomStudio);
   document.body.classList.toggle("is-notes-mode",showNotes);
