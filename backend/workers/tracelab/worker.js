@@ -87,6 +87,8 @@ const DEFAULT_WEBSITE_CONFIG = {
 const DEFAULT_ANDROID_CONFIG = {
   maintenanceMode: false,
   maintenanceMessage: "TraceLab Mobile is updating. Please check for an updated APK release shortly.",
+  maintenanceStartsAt: "",
+  maintenanceEndsAt: "",
   bannerText: "",
   welcomeTagline: "471 topics in vibrant visual clarity. Study anywhere with live Admin sync.",
   latestVersionCode: 20,
@@ -484,7 +486,10 @@ async function handleApi(request, env, url) {
       return json({
         target: "android",
         banner: settings.banner,
-        androidConfig: settings.androidConfig,
+        androidConfig: {
+          ...settings.androidConfig,
+          maintenanceMode: isMaintenanceActive(settings.androidConfig),
+        },
         examDates: settings.examDates,
         notifications: notifsRows.results || [],
       }, 200, request);
