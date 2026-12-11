@@ -45,13 +45,15 @@
     if (!h.r2Bound) alerts.push({ kind: "is-amber", msg: "Cloudflare R2 bucket (MEDIA_BUCKET) not bound yet in wrangler.toml" });
 
     host.innerHTML = `
+      <section class="ad-overview-hero"><div><span class="ad-overview-eyebrow">TRACELAB · ADMINISTRATION</span><h2>Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}.</h2><p>Your platform at a glance. Review activity, manage learning content, and handle operational issues from one place.</p></div><div class="ad-overview-actions"><button type="button" class="ad-btn is-primary" data-jump="curriculum">Manage courses</button><button type="button" class="ad-btn" data-jump="users">Manage users</button></div></section>
+      <div class="ad-section-heading"><div><h3>Platform overview</h3><p>Live figures from your TraceLab database</p></div><span class="ad-live-status"><i></i> Connected</span></div>
       <div class="ad-kpi-grid">
-        <div class="ad-kpi"><span>Total Registered Users</span><strong>${k.totalUsers ?? 0}</strong><small>DAU ${k.dau ?? 0} · WAU ${k.wau ?? 0} · MAU ${k.mau ?? 0}</small></div>
-        <div class="ad-kpi"><span>Total Student XP</span><strong>${Number(k.totalStudentXp || 0).toLocaleString()}</strong><small>${k.totalTopicCompletions ?? 0} completed topics</small></div>
-        <div class="ad-kpi"><span>Published Curriculum</span><strong>${k.publishedCourses ?? 7}</strong><small>${k.totalUnits ?? 42} units · ${k.totalTopics ?? 471} topics</small></div>
-        <div class="ad-kpi"><span>Notes &amp; Moderation</span><strong>${k.totalNotes ?? 0}</strong><small>${k.pendingModeration ?? 0} pending review</small></div>
-        <div class="ad-kpi"><span>Quizzes &amp; Attempts</span><strong>${k.totalQuizzes ?? 0}</strong><small>${k.totalQuizAttempts ?? 0} completed attempts</small></div>
-        <div class="ad-kpi"><span>Daily &amp; Prompts</span><strong>${(k.totalDailyProblems ?? 0) + (k.totalDailyGems ?? 0)}</strong><small>${k.totalPrompts ?? 0} prompts · ${k.activeNotifications ?? 0} active alerts</small></div>
+        <div class="ad-kpi"><span>Total registered users</span><strong>${k.totalUsers ?? 0}</strong><small>DAU ${k.dau ?? 0} · WAU ${k.wau ?? 0} · MAU ${k.mau ?? 0}</small></div>
+        <div class="ad-kpi"><span>Student experience points</span><strong>${Number(k.totalStudentXp || 0).toLocaleString()}</strong><small>${k.totalTopicCompletions ?? 0} completed topics</small></div>
+        <div class="ad-kpi"><span>Published courses</span><strong>${k.publishedCourses ?? 7}</strong><small>${k.totalUnits ?? 42} units · ${k.totalTopics ?? 471} topics</small></div>
+        <div class="ad-kpi"><span>Notes and moderation</span><strong>${k.totalNotes ?? 0}</strong><small>${k.pendingModeration ?? 0} pending review</small></div>
+        <div class="ad-kpi"><span>Quizzes and attempts</span><strong>${k.totalQuizzes ?? 0}</strong><small>${k.totalQuizAttempts ?? 0} completed attempts</small></div>
+        <div class="ad-kpi"><span>Daily learning and prompts</span><strong>${(k.totalDailyProblems ?? 0) + (k.totalDailyGems ?? 0)}</strong><small>${k.totalPrompts ?? 0} prompts · ${k.activeNotifications ?? 0} active alerts</small></div>
       </div>
 
       ${alerts.length ? `<div class="ad-card" style="padding:14px 18px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><strong style="font-size:13px">Action Alerts:</strong>${alerts.map((al) => `<span class="ad-badge ${al.kind}">${ctx.esc(al.msg)}</span>`).join("")}</div></div>` : ""}
