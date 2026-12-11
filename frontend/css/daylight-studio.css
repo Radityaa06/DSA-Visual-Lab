@@ -1791,3 +1791,18 @@ input.search::placeholder { color: #8a95a5; }
 
 /* Preserve native hidden state for header controls despite flex display rules. */
 .tl-header-top #adminPortalBtn[hidden], .tl-header-top #pointsPill[hidden], .tl-header-top #headerFocusTimer[hidden] { display: none !important; }
+
+/* TraceLab navigation IA: three task-based menus instead of eight equal-weight tabs */
+.tl-header-menu-groups { display:flex; align-items:center; gap:7px; overflow:visible; }
+.tl-nav-menu { position:relative; flex:0 0 auto; }
+.tl-nav-menu > summary { display:inline-flex; align-items:center; gap:9px; min-height:38px; padding:0 14px; border:1px solid #e2e8f0; border-radius:9px; background:#fff; color:#334155; font:700 13px var(--font-ui); list-style:none; cursor:pointer; user-select:none; }
+.tl-nav-menu > summary::-webkit-details-marker { display:none; }
+.tl-nav-menu[open] > summary,.tl-nav-menu > summary:hover { color:#1d4ed8; border-color:#bfdbfe; background:#eff6ff; }
+.tl-nav-menu-panel { position:absolute; top:calc(100% + 8px); left:0; z-index:700; display:grid; gap:3px; min-width:220px; padding:7px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; box-shadow:0 16px 36px rgba(15,23,42,.13); }
+.tl-nav-menu-panel .tl-nav-tab { display:flex; width:100%; justify-content:flex-start; height:40px; border:0!important; border-radius:8px!important; padding:0 10px!important; background:transparent!important; color:#334155!important; text-decoration:none; }
+.tl-nav-menu-panel .tl-nav-tab:hover,.tl-nav-menu-panel .tl-nav-tab.is-active { background:#eff6ff!important; color:#1d4ed8!important; }
+@media(max-width:780px) {
+ .tl-header-menu-groups { gap:5px; }
+ .tl-nav-menu > summary { min-height:36px; padding:0 10px; font-size:12px; }
+ .tl-nav-menu-panel { min-width:200px; }
+}
