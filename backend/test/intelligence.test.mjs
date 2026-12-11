@@ -63,3 +63,25 @@ test("Browse home inline scripts and the redesigned home controls parse cleanly"
   }
   assert.match(html, /tl-browse-hero-art/);
 });
+
+
+test("student dashboard header retains existing controls and the new course identity layout", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const frontend = path.resolve(here, "../../frontend");
+  const html = fs.readFileSync(path.join(frontend, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(frontend, "css/daylight-studio.css"), "utf8");
+  const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scripts.length > 0, "student dashboard inline scripts should exist");
+  assert.doesNotThrow(() => new vm.Script(scripts.at(-1)[1], { filename: "student-dashboard-header-inline.js" }));
+  for (const id of [
+    "brandHome", "subjectSwitch", "subjectSwitchCode", "subjectSwitchTitle", "subjectMenu",
+    "search", "notifBellBtn", "adminPortalBtn", "accountBtn", "homeBtn", "walkthroughBtn",
+    "notesBtn", "examCenterBtn", "compilerSwitch", "railDailyBtn", "railInterviewBtn",
+    "railVaultBtn", "topPct", "topProgressFill", "labs"
+  ]) assert.ok(html.includes('id="' + id + '"'), "missing existing header control: " + id);
+  assert.match(html, /tl-brand-divider/);
+  assert.match(html, /tl-nav-icon/);
+  assert.match(html, /Course Progress/);
+  assert.match(css, /Student dashboard header refresh/);
+  assert.match(css, /@media \(max-width: 680px\)/);
+});

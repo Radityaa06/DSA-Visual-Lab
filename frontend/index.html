@@ -55,8 +55,8 @@
 
 <a href="#content" class="skip-link">Skip to study content</a><header class="top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div>
  <div class="tl-header-top">
-  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="38" height="38"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
-  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">COURSE</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
+  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard" aria-label="TraceLab home"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="38" height="38"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel" class="tl-sr-only">CSE205 · Data Structures &amp; Algorithms</small></span></div><span class="tl-brand-divider" aria-hidden="true">/</span>
+  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false" aria-label="Choose course"><span class="subject-switch-label">Course:</span><strong id="subjectSwitchCode">CSE205</strong><span class="subject-switch-title" id="subjectSwitchTitle">Data Structures &amp; Algorithms</span><span class="subject-switch-tag">Core Course</span><span class="subject-switch-chevron" aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
   <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search 471 topics, algorithms, notes…" aria-label="Search syllabus topics"></label>
   <div class="topActions">
    <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
@@ -70,18 +70,18 @@
  </div>
  <nav class="tl-header-nav" aria-label="Main education navigation">
   <div class="tl-header-links">
-   <button type="button" id="homeBtn" class="tl-nav-tab is-active">Overview</button>
-   <button type="button" id="walkthroughBtn" class="tl-nav-tab">Concept Flow</button>
-   <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">Study Notes</a>
-   <button type="button" id="examCenterBtn" class="tl-nav-tab">Exam Center</button>
-   <button type="button" id="compilerSwitch" class="tl-nav-tab">Compiler + AI</button>
-   <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily">Daily &amp; Gems</button>
-   <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview">Interview Prep</button>
-   <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault">Prompt Vault</button>
+   <button type="button" id="homeBtn" class="tl-nav-tab is-active"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Overview</button>
+   <button type="button" id="walkthroughBtn" class="tl-nav-tab"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.5 6H12a4 4 0 0 1 4 4v5.5M18 8.5V12" /></svg>Concept Flow</button>
+   <a id="notesBtn" class="tl-nav-tab" href="notes/index.html"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h9l3 3V20H6z"/><path d="M14.5 4v4h4M9 12h6M9 15.5h6"/></svg>Study Notes</a>
+   <button type="button" id="examCenterBtn" class="tl-nav-tab"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m9.5 12-1 8 3.5-2 3.5 2-1-8"/></svg>Exam Center</button>
+   <button type="button" id="compilerSwitch" class="tl-nav-tab"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Compiler + AI</button>
+   <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2M8 2.5l-2 2M16 2.5l2 2"/></svg>Daily &amp; Gems</button>
+   <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12h18M10 12v2h4v-2"/></svg>Interview Prep</button>
+   <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Prompt Vault</button>
   </div>
   <div class="tl-header-meta">
-   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
-   <button type="button" id="labs" class="primary tl-labs-btn">Lab Practicals</button>
+   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-label">Course Progress</span><span class="top-progress-track" aria-hidden="true"><i id="topProgressFill"></i></span></div>
+   <button type="button" id="labs" class="primary tl-labs-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 8.6A2.2 2.2 0 0 0 6.7 21h10.6a2.2 2.2 0 0 0 1.9-3.4L14 9V3M8.2 15h7.6"/></svg>Lab Practicals</button>
   </div>
  </nav>
 </header>
@@ -2356,12 +2356,12 @@ function switchSubject(code){
  try{done=new Set(JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]"));}catch(_e){done=new Set();}
  cur=topics[0];tab="Learn";steps=[];idx=0;a=[5,1,4,2,8];delay=650;key=4;
  activeSubjectTitle=code==="CSE101"?"Computer Programming":code==="INT306"?"Database Management Systems":code==="INT108"?"Python Programming":code==="CSE326"?"Internet Programming":code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
- $("#subjectSwitchCode").textContent=code;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
+ $("#subjectSwitchCode").textContent=code;$("#subjectSwitchTitle").textContent=activeSubjectTitle;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
  $("#subjectMenu").hidden=true;$("#subjectSwitch").setAttribute("aria-expanded","false");$("#search").value="";
  $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent=activeSubjectCode+" practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent="";};
  render();
 }
-function subjectRender(){originalRender();$("#crumb").textContent=activeSubjectCode+" / "+units[cur.i][0];$("#brandSubjectLabel").textContent=activeSubjectCode+" · "+activeSubjectTitle;$("#subjectSwitchCode").textContent=activeSubjectCode;}
+function subjectRender(){originalRender();$("#crumb").textContent=activeSubjectCode+" / "+units[cur.i][0];$("#brandSubjectLabel").textContent=activeSubjectCode+" · "+activeSubjectTitle;$("#subjectSwitchCode").textContent=activeSubjectCode;$("#subjectSwitchTitle").textContent=activeSubjectTitle;}
 render=subjectRender;
 $("#subjectSwitch").addEventListener("click",()=>{const menu=$("#subjectMenu"),open=menu.hidden;menu.hidden=!open;$("#subjectSwitch").setAttribute("aria-expanded",String(open));});
 $("#subjectMenu").addEventListener("click",e=>{const b=e.target.closest("[data-subject]");if(b)switchSubject(b.dataset.subject);});
@@ -5336,6 +5336,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(code&&code!==activeSubjectCode&&valid.includes(code))originalSwitch(code);
   $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
   $("#subjectSwitchCode").textContent=activeSubjectCode;
+  $("#subjectSwitchTitle").textContent=titleFor();
   openTopic(i,j,targetTab);
  }
  function getResumeTarget(){
@@ -5607,6 +5608,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  if(initialCode&&initialCode!==activeSubjectCode)originalSwitch(initialCode);
  $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
  $("#subjectSwitchCode").textContent=activeSubjectCode;
+ $("#subjectSwitchTitle").textContent=titleFor();
  if(sidebarCourseSel)sidebarCourseSel.value=activeSubjectCode;
  if(Number.isInteger(qUnit)&&qUnit>=0){
   openTopic(qUnit,Number.isInteger(qTopic)&&qTopic>=0?qTopic:0,qTab);
