@@ -286,11 +286,25 @@
     renderPublishedNoteDocument,
   };
 
+  async function checkAndShowAdminLink() {
+    const btn = document.getElementById("adminPortalBtn");
+    if (!btn || !window.TraceLabAPI?.getSession) return;
+    try {
+      const s = await window.TraceLabAPI.getSession();
+      if (!s?.access_token) { btn.hidden = true; return; }
+      const me = await window.TraceLabAPI.syncMe();
+      btn.hidden = !(me && me.role && me.role !== "student");
+    } catch {
+      btn.hidden = true;
+    }
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     injectStyles();
     hookLearnRenderer();
     loadCmsCurriculum();
     loadCmsPagesAndDesign();
     loadPhase4Runtime();
+    checkAndShowAdminLink();
   });
 })();
