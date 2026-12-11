@@ -352,11 +352,11 @@ function escapeHtml(value) {
 }
 
 function publicFeatureForPath(path) {
-  if (path === "/v1/exam-sets" || path.startsWith("/v1/quizzes") || path.startsWith("/v1/exams")) return "exams";
+  if (path.startsWith("/v1/exam-sets") || path.startsWith("/v1/quizzes") || path.startsWith("/v1/exams")) return "exams";
   if (path.startsWith("/v1/compiler-ai") || path.startsWith("/v1/compiler") || path.startsWith("/v1/ai-assist")) return "compiler";
-  if (["/v1/checkin", "/v1/daily-problem", "/v1/daily-gem"].includes(path)) return "daily";
-  if (path === "/v1/interview-questions") return "interview";
-  if (path === "/v1/prompts") return "promptVault";
+  if (path.startsWith("/v1/checkin") || path.startsWith("/v1/daily-problem") || path.startsWith("/v1/daily-gem")) return "daily";
+  if (path.startsWith("/v1/interview-questions")) return "interview";
+  if (path.startsWith("/v1/prompts")) return "promptVault";
   if (path.startsWith("/v1/visualizers")) return "labs";
   if (path.startsWith("/v1/cms/pages") || path.startsWith("/v1/topic-content") || path.startsWith("/v1/notes")) return "studyNotes";
   return null;
