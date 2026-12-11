@@ -141,7 +141,11 @@ export function profileHasPermission(actor, permission) {
 }
 
 export async function resolveAdminActor(request, env, helpers) {
-  const passcode = request.headers.get("x-admin-passcode") || "";
+  const authHeader = request.headers.get("authorization") || "";
+  const passcodePrefix = "Bearer tracelab-admin-passcode.";
+  const passcode = authHeader.startsWith(passcodePrefix)
+    ? decodeURIComponent(authHeader.slice(passcodePrefix.length))
+    : "";
   if (env?.ADMIN_PASSCODE && passcode && passcode === env.ADMIN_PASSCODE) {
     return {
       userId: "passcode-super-admin",
