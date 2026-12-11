@@ -51,6 +51,7 @@
 
   Admin.registerModule("platform-controls", async (host, ctx) => {
     const canWrite = ctx.hasPerm("dashboard:edit");
+    const canAndroidWrite = ctx.hasPerm("android:edit");
     const data = await ctx.api("/api/v1/settings");
     const website = JSON.parse(JSON.stringify(data.websiteConfig || {}));
     const android = JSON.parse(JSON.stringify(data.androidConfig || {}));
@@ -98,9 +99,9 @@
             '<div class="ad-field"><label>Read-only notice</label><textarea class="ad-textarea" name="readOnlyMessage" rows="2"' + (canWrite ? "" : " disabled") + '>' + esc(website.readOnlyMessage || "") + '</textarea></div>' +
           '</div>' +
           '<div class="ad-card"><div class="ad-ops-section-head"><div><span class="ad-ops-index">05 / ANDROID AVAILABILITY</span><h3>Android app maintenance</h3><p>Separate app maintenance settings sent through remote config.</p></div></div>' +
-            '<div class="ad-ops-toggle-row"><div><strong>Enable Android maintenance lock</strong><small>Does not affect website availability.</small></div><label class="ad-switch"><input type="checkbox" name="androidMaintenance"' + (android.maintenanceMode ? " checked" : "") + (canWrite ? "" : " disabled") + '><span></span></label></div>' +
-            '<div class="ad-grid-2 ad-ops-grid"><div class="ad-field"><label>Scheduled start (local)</label><input class="ad-input" type="datetime-local" name="androidStartsAt" value="' + esc(localInput(android.maintenanceStartsAt)) + '"' + (canWrite ? "" : " disabled") + '></div><div class="ad-field"><label>Scheduled end (local)</label><input class="ad-input" type="datetime-local" name="androidEndsAt" value="' + esc(localInput(android.maintenanceEndsAt)) + '"' + (canWrite ? "" : " disabled") + '></div></div>' +
-            '<div class="ad-field"><label>Android maintenance message</label><textarea class="ad-textarea" name="androidMaintenanceMessage" rows="2"' + (canWrite ? "" : " disabled") + '>' + esc(android.maintenanceMessage || "") + '</textarea></div>' +
+            '<div class="ad-ops-toggle-row"><div><strong>Enable Android maintenance lock</strong><small>Does not affect website availability.</small></div><label class="ad-switch"><input type="checkbox" name="androidMaintenance"' + (android.maintenanceMode ? " checked" : "") + (canAndroidWrite ? "" : " disabled") + '><span></span></label></div>' +
+            '<div class="ad-grid-2 ad-ops-grid"><div class="ad-field"><label>Scheduled start (local)</label><input class="ad-input" type="datetime-local" name="androidStartsAt" value="' + esc(localInput(android.maintenanceStartsAt)) + '"' + (canAndroidWrite ? "" : " disabled") + '></div><div class="ad-field"><label>Scheduled end (local)</label><input class="ad-input" type="datetime-local" name="androidEndsAt" value="' + esc(localInput(android.maintenanceEndsAt)) + '"' + (canAndroidWrite ? "" : " disabled") + '></div></div>' +
+            '<div class="ad-field"><label>Android maintenance message</label><textarea class="ad-textarea" name="androidMaintenanceMessage" rows="2"' + (canAndroidWrite ? "" : " disabled") + '>' + esc(android.maintenanceMessage || "") + '</textarea></div>' +
           '</div>' +
         '</section>' +
         '<div class="ad-ops-savebar"><div><strong>Publish platform controls</strong><small>Updates take effect on the next request. Settings are revisioned and audit logged.</small></div>' +
@@ -163,18 +164,18 @@
             collabNotes: nextFeatureModes.studyNotes !== "off"
           }
         };
-        const nextAndroid = {
+        const nextAndroid = canAndroidWrite ? {
           ...android,
           maintenanceMode: fd.get("androidMaintenance") === "on",
           maintenanceStartsAt: androidStartsAt,
           maintenanceEndsAt: androidEndsAt,
           maintenanceMessage: String(fd.get("androidMaintenanceMessage") || "").trim().slice(0, 500)
-        };
-        const turningOff = (website.maintenanceMode && !nextWebMaintenance) || (website.readOnlyMode && !nextReadOnly) || (android.maintenanceMode && !nextAndroid.maintenanceMode);
+        } : android;
+        const turningOff = (website.maintenanceMode && !nextWebMaintenance) || (website.readOnlyMode && !nextReadOnly) || (canAndroidWrite && android.maintenanceMode && !nextAndroid.maintenanceMode);
         if (turningOff && !nextWebMaintenance && !nextReadOnly && !nextAndroid.maintenanceMode &&
             !await ctx.confirmDialog({ title: "Restore normal platform access?", message: "This reopens the services controlled by the maintenance switches. Section and course locks remain unchanged.", confirmLabel: "Restore access" })) return;
 
-        await ctx.api("/api/v1/admin/settings", { method: "PUT", body: { websiteConfig: nextWebsite, androidConfig: nextAndroid } });
+        await ctx.api("/api/v1/admin/settings", { method: "PUT", body: canAndroidWrite ? { websiteConfig: nextWebsite, androidConfig: nextAndroid } : { websiteConfig: nextWebsite } });
         ctx.toast("Platform controls published. New access rules are now active.");
         await ctx.navigate("platform-controls");
       } catch (error) {
