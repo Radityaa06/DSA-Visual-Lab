@@ -5512,6 +5512,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(showCourseHome){showHome();return;}
   topicRender();
   window.dispatchEvent(new CustomEvent("tracelab:topic-rendered",{detail:{code:activeSubjectCode,unitIndex:cur?.i||0,topicIndex:cur?.j||0,unitTitle:units?.[cur?.i]?.[0]||"",topicName:cur?.name||"",tab}}));
+  window.addEventListener("tracelab:tracker-ready",()=>window.dispatchEvent(new CustomEvent("tracelab:topic-rendered",{detail:{code:activeSubjectCode,unitIndex:cur?.i||0,topicIndex:cur?.j||0,unitTitle:units?.[cur?.i]?.[0]||"",topicName:cur?.name||"",tab}})),{once:true});
  };
  const originalSwitch=baseSwitch;
  switchSubject=function(code){

@@ -27,6 +27,8 @@ window.addEventListener("tracelab:topic-rendered", (event) => {
 });
 function completeCurrentTopic() {
   if (!current) return;
+  const buttonText = (document.getElementById("markDone")?.textContent || "").toLowerCase();
+  if (!buttonText.includes("mark incomplete")) return;
   send({ activityType: "topic_completed", subjectCode: current.subjectCode, topicKey: current.topicKey });
 }
 document.addEventListener("click", (event) => {
@@ -34,4 +36,5 @@ document.addEventListener("click", (event) => {
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushStudy(); else startedAt = Date.now(); });
 window.addEventListener("pagehide", flushStudy);
+window.dispatchEvent(new CustomEvent("tracelab:tracker-ready"));
 })();
