@@ -87,7 +87,7 @@
      <strong id="browseSemTitle">All Semesters Curriculum</strong>
      <small id="browseSemSubtitle">Viewing all 7 Computer Science core courses</small>
     </div>
-    <button type="button" class="tl-browse-main-cta" id="browseOpenSemHomeBtn">Open Selected Semester Workspace →</button>
+
    </div>
 
    <div class="tl-subject-grid" id="browseCourseGrid"></div>
@@ -101,7 +101,7 @@
     </div>
     <div class="tl-unit-head-actions">
      <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseLaunchVizBtn"><span aria-hidden="true">◎</span> Visual Simulator</button>
-     <button type="button" class="tl-start-btn tl-sm-btn" id="browseLaunchCourseBtn">Enter Course Main Page <span aria-hidden="true">→</span></button>
+
     </div>
    </div>
    <div class="tl-home-units" id="browseUnitsGrid"></div>
@@ -237,9 +237,6 @@
         enterMainWorkspace({ code: btn.dataset.enterCourse });
       });
     });
-    const summaryCard = document.getElementById("browseSummaryEnter");
-    summaryCard?.addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
-    summaryCard?.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enterMainWorkspace({ code: activeCode }); } });
 
     const curCourse = courses.find(c => c.subjectCode === activeCode) || filteredCourses[0] || courses[0];
     if (!curCourse) return;
@@ -247,7 +244,6 @@
 
     document.getElementById("browseUnitsKicker").textContent = `${curCourse.subjectCode} SYLLABUS ROADMAP · ${curCourse.unitCount} UNITS · ${curCourse.topicCount} LESSONS`;
     document.getElementById("browseUnitsTitle").textContent = `${curCourse.displayName} — Syllabus units & lessons`;
-    document.getElementById("browseLaunchCourseBtn").textContent = `Enter ${curCourse.subjectCode} Main Page →`;
 
     const unitsGrid = document.getElementById("browseUnitsGrid");
     unitsGrid.innerHTML = curCourse.units.map((u, ui) => {
@@ -286,10 +282,8 @@
     });
   }
 
-  document.getElementById("browseEnterMainBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
   document.getElementById("browseContinueBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
-  document.getElementById("browseOpenSemHomeBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
-  document.getElementById("browseLaunchCourseBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+
   document.getElementById("browseLaunchVizBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode, unit: 0, topic: 0, tab: "Visualize" }));
   document.getElementById("browseNotesBtn").addEventListener("click", () => { window.location.href = "notes/index.html"; });
 
