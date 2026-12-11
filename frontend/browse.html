@@ -101,6 +101,7 @@
     </div>
     <div class="tl-unit-head-actions">
      <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseLaunchVizBtn"><span aria-hidden="true">◎</span> Visual Simulator</button>
+     <button type="button" class="tl-start-btn tl-sm-btn" id="browseLaunchCourseBtn">Open First Lesson <span aria-hidden="true">→</span></button>
 
     </div>
    </div>
@@ -284,6 +285,7 @@
   document.getElementById("browseContinueBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
 
   document.getElementById("browseLaunchVizBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode, unit: 0, topic: 0, tab: "Visualize" }));
+  document.getElementById("browseLaunchCourseBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode, unit: 0, topic: 0, tab: "Learn" }));
   document.getElementById("browseNotesBtn").addEventListener("click", () => { window.location.href = "notes/index.html"; });
 
   // Search box across all 471 topics
