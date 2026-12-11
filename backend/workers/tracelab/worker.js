@@ -1409,7 +1409,10 @@ export default {
         const noteMessage = escapeHtml(website.featureMessages?.studyNotes || "Study Notes are temporarily locked.");
         return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceLab · Study Notes</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f6fb;color:#172033;font:16px system-ui"><main style="max-width:520px;padding:36px;border:1px solid #e1e6ef;border-radius:20px;background:#fff"><small style="color:#5b55df;font-weight:800;letter-spacing:.12em">TRACELAB · STUDY NOTES</small><h1>Study Notes ${notesMode === "off" ? "unavailable" : "temporarily locked"}</h1><p>${noteMessage}</p><a href="/">Return to TraceLab</a></main></body></html>`, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
       }
-      const courseCode = (url.searchParams.get("course") || "").toUpperCase();
+      const noteCourseCode = notesPath
+        ? [...byCode.keys()].find((code) => new RegExp("^/notes/" + code + "(?:[-./]|$)", "i").test(path)) || ""
+        : "";
+      const courseCode = (url.searchParams.get("course") || noteCourseCode || "").toUpperCase();
       if (courseCode && website.courseModes?.[courseCode]) {
         const courseMode = normalizedAccessMode(website.courseModes[courseCode]);
         if (courseMode !== "on") {
