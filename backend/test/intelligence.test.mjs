@@ -47,3 +47,19 @@ test("new browser scripts and existing admin module parse without syntax errors"
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }), file);
   }
 });
+
+
+test("Browse home inline scripts and the redesigned home controls parse cleanly", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const frontend = path.resolve(here, "../../frontend");
+  const html = fs.readFileSync(path.join(frontend, "browse.html"), "utf8");
+  const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.ok(inlineScripts.length >= 1, "browse page should contain its curriculum interaction script");
+  inlineScripts.forEach((match, index) => {
+    if (match[1].trim()) assert.doesNotThrow(() => new vm.Script(match[1], { filename: "browse-inline-" + index }), "browse inline script " + index);
+  });
+  for (const id of ["browseContinueBtn", "browseNotesBtn", "browseCourseGrid", "browseSemPills", "browseOverallProgressFill", "browseUnitsGrid", "browseLaunchVizBtn", "browseLaunchCourseBtn"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing browse home control: " + id);
+  }
+  assert.match(html, /tl-browse-hero-art/);
+});
