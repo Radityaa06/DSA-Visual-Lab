@@ -52,7 +52,7 @@
 
    host.innerHTML =
     `<section class="tl-studio-shell">` +
-    `<div class="tl-studio-hero"><div><span class="tl-section-kicker">CURATED DEVELOPER TOOLKIT</span><h1>Premium Prompts, Templates &amp; ChatGPT Codes</h1><p class="muted" style="margin:0">${items.length} curated prompts &amp; ready-to-run templates. Admins can publish more from Admin Panel.</p></div>` +
+    `<div class="tl-studio-hero"><div><span class="tl-section-kicker">CURATED DEVELOPER TOOLKIT</span><h1>Premium Prompts, Templates &amp; ChatGPT Codes</h1><p class="muted" style="margin:0">${items.length} curated prompts &amp; ready-to-run engineering templates.</p></div>` +
     `<button type="button" id="pvHomeBtn">⌂ Overview</button></div>` +
     `<div class="row" style="justify-content:space-between">` +
     `<div class="row">` +

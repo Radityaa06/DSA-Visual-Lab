@@ -99,7 +99,6 @@
   const btn = $("#accountBtn");
   const mobileLink = $(".tl-mobile-account-link");
   const ptsPill = $("#pointsPill");
-  const adminBtn = $("#adminBtn");
 
   if (signedIn && user) {
    const full = profile?.fullName || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Account";
@@ -120,7 +119,6 @@
     ptsPill.textContent = "⚡ " + Number(profile?.points || 0) + " pts";
     ptsPill.title = `Streak: ${Number(profile?.streakDays || 0)} days`;
    }
-   if (adminBtn) adminBtn.hidden = !profile?.isAdmin;
   } else {
    if (btn) {
     btn.href = "login.html";
@@ -134,7 +132,6 @@
     if (small) small.textContent = "Sign in";
    }
    if (ptsPill) ptsPill.hidden = true;
-   if (adminBtn) adminBtn.hidden = true;
   }
  }
 
