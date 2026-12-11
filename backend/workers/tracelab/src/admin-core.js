@@ -652,15 +652,15 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
         .run();
     } else if (rev.resource_type === "topic_content") {
       await env.DB.prepare(
-        "UPDATE topic_content SET published_json = ?, draft_json = ?, status = 'published', updated_by = ?, updated_at = ? WHERE topic_id = ?"
+        "UPDATE topic_content SET published_json = ?, draft_json = ?, draft_status = 'published', published_at = ?, updated_by = ?, updated_at = ? WHERE (subject_code || '::' || topic_key) = ? OR topic_id = ?"
       )
-        .bind(JSON.stringify(snap), JSON.stringify(snap), actor.email || actor.userId, now, rev.resource_id)
+        .bind(JSON.stringify(snap), JSON.stringify(snap), now, actor.email || actor.userId, now, rev.resource_id, rev.resource_id)
         .run();
     } else if (rev.resource_type === "cms_page") {
       await env.DB.prepare(
-        "UPDATE cms_pages SET published_layout_json = ?, draft_layout_json = ?, status = 'published', updated_by = ?, updated_at = ? WHERE slug = ?"
+        "UPDATE cms_pages SET published_json = ?, draft_json = ?, status = 'published', published_at = ?, updated_by = ?, updated_at = ? WHERE slug = ? OR id = ?"
       )
-        .bind(JSON.stringify(snap), JSON.stringify(snap), actor.email || actor.userId, now, rev.resource_id)
+        .bind(JSON.stringify(snap), JSON.stringify(snap), now, actor.email || actor.userId, now, rev.resource_id, rev.resource_id)
         .run();
     } else {
       return json({ error: "unsupported_revision_restore_type" }, 400, request);

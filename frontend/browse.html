@@ -92,7 +92,7 @@
  (() => {
   const cat = window.TRACELAB_CATALOG || { totalSubjects: 7, totalTopics: 471, semesters: [], courses: [] };
   let semesters = Array.isArray(cat.semesters) ? cat.semesters.slice() : [];
-  const courses = Array.isArray(cat.courses) ? cat.courses : [];
+  let courses = Array.isArray(cat.courses) ? cat.courses : [];
   let activeSem = (() => { try { return localStorage.getItem("tracelab-active-semester") || "all"; } catch (_e) { return "all"; } })();
   let activeCode = (() => { try { return localStorage.getItem("tracelab-active-subject") || "CSE205"; } catch (_e) { return "CSE205"; } })();
   if (!courses.some(c => c.subjectCode === activeCode)) activeCode = courses[0]?.subjectCode || "CSE205";
@@ -256,7 +256,7 @@
   // Search box across all 471 topics
   const searchInput = document.getElementById("browseSearch");
   const searchRes = document.getElementById("browseSearchResults");
-  const flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
+  let flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
     if (!q) { searchRes.hidden = true; searchRes.innerHTML = ""; return; }
@@ -291,6 +291,29 @@
         btn.textContent = s.user.user_metadata?.full_name || s.user.email?.split("@")[0] || "Account";
       }
     }).catch(() => {});
+  });
+
+  window.addEventListener("tracelab:cms-curriculum", (e) => {
+    const cmsCourses = e.detail?.courses;
+    if (!Array.isArray(cmsCourses) || !cmsCourses.length) return;
+    courses = cmsCourses.map(c => ({
+      subjectCode: c.subjectCode,
+      displayName: c.displayName,
+      unitCount: (c.units || []).length,
+      topicCount: (c.units || []).reduce((acc, u) => acc + (u.topics || []).length, 0),
+      sem: c.semesterId || "sem-1",
+      semLabel: c.semesterLabel || "Core",
+      color: c.color || "#2563eb",
+      tag: c.tag || c.subjectCode,
+      units: (c.units || []).map((u, ui) => ({
+        unitIndex: Number.isInteger(u.unitIndex) ? u.unitIndex : ui,
+        title: u.title,
+        topics: (u.topics || []).map(t => typeof t === "string" ? t : t.title)
+      }))
+    }));
+    flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
+    if (!courses.some(c => c.subjectCode === activeCode)) activeCode = courses[0]?.subjectCode || "CSE205";
+    render();
   });
 
   render();

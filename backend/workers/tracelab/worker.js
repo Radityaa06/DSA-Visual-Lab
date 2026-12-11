@@ -8,6 +8,7 @@ import {
   createRevision,
   handleAdminPhase1,
 } from "./src/admin-core.js";
+import { handlePublicPhase2, handleAdminPhase2 } from "./src/admin-cms.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -346,6 +347,9 @@ async function handleApi(request, env, url) {
 
   if (env.DB) await ensureSchema(env.DB);
 
+  const pub2 = await handlePublicPhase2(request, env, path, { json, staticCourses: courses });
+  if (pub2) return pub2;
+
   // Public platform configuration (semesters, exam dates, global banner, website + android configs)
   if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
     const settings = await getPlatformSettings(env.DB);
@@ -516,6 +520,13 @@ async function handleApi(request, env, url) {
       getPlatformSettings,
     });
     if (p1) return p1;
+
+    const p2 = await handleAdminPhase2(request, env, url, path, actor, {
+      json,
+      readBody,
+      staticCourses: courses,
+    });
+    if (p2) return p2;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
