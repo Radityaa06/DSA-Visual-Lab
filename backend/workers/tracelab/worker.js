@@ -298,11 +298,21 @@ async function getPlatformSettings(db) {
   try {
     if (map.has("websiteConfig")) {
       const parsed = JSON.parse(map.get("websiteConfig"));
+      const featureModes = { ...DEFAULT_WEBSITE_CONFIG.featureModes, ...(parsed?.featureModes || {}) };
+      const legacyModeKeys = {
+        exams: "exams", compiler: "compiler", daily: "daily", interview: "interview",
+        promptVault: "vault", conceptFlow: "walkthrough", studyNotes: "collabNotes",
+      };
+      for (const [modeKey, legacyKey] of Object.entries(legacyModeKeys)) {
+        if (!parsed?.featureModes || parsed.featureModes[modeKey] === undefined) {
+          if (parsed?.featureFlags?.[legacyKey] === false) featureModes[modeKey] = "off";
+        }
+      }
       websiteConfig = {
         ...DEFAULT_WEBSITE_CONFIG,
         ...parsed,
         featureFlags: { ...DEFAULT_WEBSITE_CONFIG.featureFlags, ...(parsed?.featureFlags || {}) },
-        featureModes: { ...DEFAULT_WEBSITE_CONFIG.featureModes, ...(parsed?.featureModes || {}) },
+        featureModes,
         featureMessages: { ...(parsed?.featureMessages || {}) },
         courseModes: { ...DEFAULT_WEBSITE_CONFIG.courseModes, ...(parsed?.courseModes || {}) },
         courseMessages: { ...(parsed?.courseMessages || {}) },
@@ -407,10 +417,18 @@ async function handleApi(request, env, url) {
       if (blocked) return blocked;
     }
     const subjectMatchForAccess = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
-    if (subjectMatchForAccess) {
-      const code = subjectMatchForAccess[1].toUpperCase();
-      const courseMode = normalizedAccessMode(website.courseModes?.[code]);
-      const blocked = accessModeResponse(courseMode, code, website.courseMessages?.[code], request, json);
+    const contentCourseMatch = path.match(/^\/v1\/(?:topic-content|notes|courses)\/([A-Za-z0-9_-]+)/);
+    const requestedCourse = (
+      subjectMatchForAccess?.[1] ||
+      contentCourseMatch?.[1] ||
+      url.searchParams.get("course") ||
+      url.searchParams.get("subject") ||
+      url.searchParams.get("subjectCode") ||
+      ""
+    ).toUpperCase();
+    if (requestedCourse && byCode.has(requestedCourse)) {
+      const courseMode = normalizedAccessMode(website.courseModes?.[requestedCourse]);
+      const blocked = accessModeResponse(courseMode, requestedCourse, website.courseMessages?.[requestedCourse], request, json);
       if (blocked) return blocked;
     }
   }
@@ -1376,6 +1394,7 @@ export default {
       "/password-reset.html", "/auth/callback.html",
     ]);
     if (acceptsHtml && !safeAdminAndAuthRoutes.has(path) && env?.DB) {
+      await ensureSchema(env.DB);
       const platform = await getPlatformSettings(env.DB);
       const website = platform.websiteConfig || DEFAULT_WEBSITE_CONFIG;
       if (isMaintenanceActive(website)) {
