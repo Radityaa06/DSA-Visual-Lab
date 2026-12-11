@@ -196,7 +196,6 @@
 
     document.getElementById("browseSemTitle").textContent = semObj ? semObj.label : "All Semesters Curriculum";
     document.getElementById("browseSemSubtitle").textContent = semObj ? (semObj.subtitle || `${filteredCourses.length} core courses`) : `Viewing all ${courses.length} Computer Science core courses`;
-    document.getElementById("browseOpenSemHomeBtn").textContent = semObj ? `Enter ${(semObj.label || "").replace(/\s*[·\-–—].*$/, "").trim()} Main Page →` : "Open Main Dashboard →";
 
     const courseGrid = document.getElementById("browseCourseGrid");
     courseGrid.innerHTML = filteredCourses.map(c => {
