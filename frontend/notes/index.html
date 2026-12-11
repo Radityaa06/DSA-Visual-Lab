@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/liquidGL.js" defer></script>
-<script>try{localStorage.setItem("dsa-visual-lab-theme","light")}catch(_e){}document.documentElement.dataset.theme="light";</script>
+
 <style id="tracelab-notes-liquidgl-ui">
 :root,
 [data-theme="light"] {
@@ -162,7 +162,7 @@ main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
 </style>
 <style id="tl-notes-daylight-override">html,body{font-size:16.5px !important;line-height:1.7 !important;background:#f5f7fb !important;color:#0f172a !important;}#theme,.theme-btn,[data-theme-toggle]{display:none !important;}</style></head>
 <body data-theme="light">
-<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.body.dataset.theme="dark"}catch(_e){}</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
 <header class="notes-top lgl-host">
  <div class="lgl-glass-pane" aria-hidden="true"></div>
  <a class="notes-brand" href="../index.html" title="Return to TraceLab Dashboard">
