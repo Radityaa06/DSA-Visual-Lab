@@ -136,9 +136,11 @@
         });
         const webStartsAt = isoInput(fd.get("webStartsAt"));
         const webEndsAt = isoInput(fd.get("webEndsAt"));
+        if (webEndsAt && !webStartsAt) throw new Error("Set a website maintenance start before its end.");
         if (webStartsAt && webEndsAt && Date.parse(webEndsAt) <= Date.parse(webStartsAt)) throw new Error("Website maintenance end must be after its start.");
         const androidStartsAt = isoInput(fd.get("androidStartsAt"));
         const androidEndsAt = isoInput(fd.get("androidEndsAt"));
+        if (androidEndsAt && !androidStartsAt) throw new Error("Set an Android maintenance start before its end.");
         if (androidStartsAt && androidEndsAt && Date.parse(androidEndsAt) <= Date.parse(androidStartsAt)) throw new Error("Android maintenance end must be after its start.");
 
         const nextWebsite = {
@@ -171,6 +173,8 @@
           maintenanceEndsAt: androidEndsAt,
           maintenanceMessage: String(fd.get("androidMaintenanceMessage") || "").trim().slice(0, 500)
         } : android;
+        if (canAndroidWrite && nextAndroid.maintenanceMode && !android.maintenanceMode &&
+            !await ctx.confirmDialog({ title: "Enable Android maintenance?", message: "The app will receive a maintenance lock through remote configuration. The website remains available.", confirmLabel: "Enable Android maintenance", danger: true })) return;
         const turningOff = (website.maintenanceMode && !nextWebMaintenance) || (website.readOnlyMode && !nextReadOnly) || (canAndroidWrite && android.maintenanceMode && !nextAndroid.maintenanceMode);
         if (turningOff && !nextWebMaintenance && !nextReadOnly && !nextAndroid.maintenanceMode &&
             !await ctx.confirmDialog({ title: "Restore normal platform access?", message: "This reopens the services controlled by the maintenance switches. Section and course locks remain unchanged.", confirmLabel: "Restore access" })) return;
