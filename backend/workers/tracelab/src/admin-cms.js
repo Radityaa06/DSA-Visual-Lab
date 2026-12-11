@@ -217,12 +217,18 @@ export async function syncStaticCurriculumNonDestructive(db, staticCourses = [])
   };
 }
 
+const p2SeedChecked = new WeakSet();
+
 async function ensureSeededIfNeeded(db, staticCourses) {
   await ensurePhase2Schema(db);
-  const row = await db.prepare(`SELECT COUNT(*) AS n FROM courses`).first().catch(() => ({ n: 0 }));
-  if (!row || Number(row.n) === 0) {
+  if (p2SeedChecked.has(db)) return;
+  const row = await db.prepare(
+    `SELECT (SELECT COUNT(*) FROM courses) AS c, (SELECT COUNT(*) FROM course_topics) AS t`
+  ).first().catch(() => ({ c: 0, t: 0 }));
+  if (!row || Number(row.c) < (staticCourses?.length || 7) || Number(row.t) < 400) {
     await syncStaticCurriculumNonDestructive(db, staticCourses);
   }
+  p2SeedChecked.add(db);
 }
 
 function buildStarterNoteDocument({ subjectCode, courseTitle, unitTitle, title, difficulty }) {
