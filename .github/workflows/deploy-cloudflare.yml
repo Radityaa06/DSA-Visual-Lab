@@ -1,5 +1,5 @@
-name: TraceLab Cloudflare Staging
-# Automatic staging deployment for migration branch only.
+name: TraceLab Isolated Cloudflare Staging
+# Deploy migration branch to tracelab-staging Worker + tracelab-staging D1 only.
 
 on:
   push:
@@ -25,10 +25,10 @@ jobs:
       - name: Run existing backend regression tests
         run: npm test
 
-      - name: Deploy TraceLab Worker and static assets
+      - name: Deploy isolated staging Worker and static assets
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: backend/workers/tracelab
-          command: deploy
+          command: deploy --config wrangler.staging.toml
