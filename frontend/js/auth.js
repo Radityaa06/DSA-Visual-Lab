@@ -110,9 +110,10 @@
    try {
     const { error } = await client.auth.updateUser({ password });
     if (error) throw error;
-    showMessage("Password updated. You can now continue to TraceLab.", "success");
-    recoveryMode = false; mode = "signin"; $("confirmField").hidden = true; $("signInMeta").hidden = false;
-    setTimeout(() => window.location.assign(redirectUrl()), 900);
+    recoveryMode = false; mode = "signin";
+    try { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); } catch (_e) {}
+    showMessage("Password updated successfully. Opening the requested portal…", "success");
+    setTimeout(() => window.location.assign(redirectUrl()), 700);
    } catch (error) { showMessage(error.message || "Could not update your password.", "error"); }
    finally { setBusy(false); }
    return;
@@ -149,7 +150,8 @@
    if ($("authTitle")) $("authTitle").textContent = "Administrator Sign-In";
    if ($("authSubtitle")) $("authSubtitle").textContent = "Sign in with your authorized admin account to enter TraceLab Super Admin Studio.";
   }
-  const recovery = params.get("recovery") === "1";
+  const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+  const recovery = params.get("recovery") === "1" || hashParams.get("type") === "recovery";
   if (params.get("mode") === "signup" && !recovery) setMode("signup");
   if (recovery) {
    recoveryMode = true; mode = "signin";
@@ -168,11 +170,14 @@
    $("submitAuth").querySelector("span").textContent = "Update password";
    $("password").autocomplete = "new-password";
    $("password").placeholder = "New password";
-   showMessage("Enter and confirm your new password below.", "success");
+   showMessage("Enter and confirm your new password below. Do not close this page until the password is updated.", "success");
    return;
   }
   const { data } = await client.auth.getSession();
-  if (data.session) window.location.replace(redirectUrl());
+  if (data.session) {
+   const target = redirectUrl();
+   if (new URL(target).pathname !== window.location.pathname) window.location.replace(target);
+  }
  }
  init();
 })();
