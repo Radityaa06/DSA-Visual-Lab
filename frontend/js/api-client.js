@@ -106,6 +106,7 @@
  }
  const sb=getSupabase();
  if(sb)sb.auth.onAuthStateChange((event,session)=>{state.authenticated=!!session?.access_token;state.user=session?.user||null;if(!session)state.profile=null;if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT","TOKEN_REFRESHED"].includes(event))Promise.resolve().then(bootstrap)});
- window.TraceLabAPI={state,getSupabase,getClientId,checkHealth,request,apiFetch,syncState,loadState,getProfile,getNotifications,markNotificationRead,getSettings,searchRemote,bootstrap};
+ async function getSession(){const sb=getSupabase();if(!sb)return null;try{const{data}=await sb.auth.getSession();return data?.session||null}catch(_e){return null}}
+ window.TraceLabAPI={state,getSupabase,getSession,syncMe:getProfile,getClientId,checkHealth,request,apiFetch,syncState,loadState,getProfile,getNotifications,markNotificationRead,getSettings,searchRemote,bootstrap};
  window.addEventListener("tracelab:app-ready",bootstrap);
 })();

@@ -58,24 +58,48 @@
   </div>
  </div>
 
- <section class="ad-gate" id="adAuthGate">
-  <div class="ad-brand" style="margin-bottom:4px">
-   <img src="assets/tracelab-mark.svg?v=9" alt="">
-   <span><b>TraceLab</b><small>Super Admin Studio</small></span>
+ <section class="ad-gate" id="adAuthGate" style="max-width:460px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px">
+   <div class="ad-brand">
+    <img src="assets/tracelab-mark.svg?v=9" alt="">
+    <span><b>TraceLab</b><small>Super Admin Studio</small></span>
+   </div>
+   <a class="ad-btn is-sm" href="index.html?home=1">← Student Site</a>
   </div>
-  <h2 style="margin:0;font-family:var(--ad-display)" id="adGateHeading">Administrator Sign-In Required</h2>
-  <p style="margin:0;color:var(--ad-muted);font-size:14px" id="adGateCopy">Authenticate with an authorized TraceLab administrator account to manage content, exams, users, and Cloudflare D1 settings.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
-   <a class="ad-btn is-primary" href="login.html?next=admin.html">Sign in with TraceLab Account →</a>
-   <a class="ad-btn" href="index.html?home=1">Back to Student Site</a>
+  <h2 style="margin:4px 0 0;font-family:var(--ad-display)" id="adGateHeading">Administrator Sign-In</h2>
+  <p style="margin:0;color:var(--ad-muted);font-size:13.5px" id="adGateCopy">Sign in directly with your authorized TraceLab admin credentials, Google OAuth, or server passcode.</p>
+
+  <form id="adEmailLoginForm" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+   <div class="ad-field">
+    <label for="adEmailInput">Admin Email / Username</label>
+    <input class="ad-input" id="adEmailInput" type="email" placeholder="jyothiradithya6675@gmail.com" autocomplete="username" required>
+   </div>
+   <div class="ad-field">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+     <label for="adPasswordInput">Password</label>
+     <button type="button" id="adForgotPwBtn" style="border:0;background:none;color:var(--ad-accent);font:700 12px var(--ad-font);cursor:pointer;padding:0">Forgot / Set password?</button>
+    </div>
+    <input class="ad-input" id="adPasswordInput" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+   </div>
+   <button type="submit" class="ad-btn is-primary" id="adEmailSubmitBtn" style="width:100%;justify-content:center;padding:10px 14px">Sign In to Super Admin Studio →</button>
+  </form>
+
+  <div style="display:flex;align-items:center;gap:10px;margin:4px 0;color:var(--ad-muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">
+   <span style="flex:1;height:1px;background:var(--ad-line)"></span>OR AUTHORIZED OAUTH<span style="flex:1;height:1px;background:var(--ad-line)"></span>
   </div>
-  <details style="margin-top:6px;border-top:1px solid var(--ad-line);padding-top:12px">
-   <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--ad-muted)">Server Passcode Unlock (if configured on Worker)</summary>
-   <form id="adPasscodeForm" style="display:flex;gap:8px;margin-top:10px">
-    <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Admin passcode" style="flex:1" autocomplete="off">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+   <button type="button" class="ad-btn" id="adGoogleBtn" style="justify-content:center">Continue with Google</button>
+   <button type="button" class="ad-btn" id="adGithubBtn" style="justify-content:center">Continue with GitHub</button>
+  </div>
+
+  <details style="margin-top:4px;border-top:1px solid var(--ad-line);padding-top:10px">
+   <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ad-muted)">Server Passcode Unlock (Worker ADMIN_PASSCODE)</summary>
+   <form id="adPasscodeForm" style="display:flex;gap:8px;margin-top:8px">
+    <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Enter server admin passcode" style="flex:1" autocomplete="off">
     <button type="submit" class="ad-btn is-primary">Unlock</button>
    </form>
   </details>
+  <div id="adGateMsg" style="font-size:13px;font-weight:600;color:var(--ad-green)" hidden></div>
   <div id="adGateError" style="color:var(--ad-red);font-size:13px;font-weight:600" hidden></div>
  </section>
 

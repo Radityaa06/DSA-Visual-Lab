@@ -209,6 +209,71 @@ window.TraceLabAdmin = (() => {
       await tryAuthenticate();
     });
 
+    const gateErr = document.getElementById("adGateError");
+    const gateMsg = document.getElementById("adGateMsg");
+    const showGateFeedback = (msg, isErr = false) => {
+      if (gateErr) { gateErr.hidden = !isErr; gateErr.textContent = isErr ? msg : ""; }
+      if (gateMsg) { gateMsg.hidden = isErr || !msg; gateMsg.textContent = isErr ? "" : msg; }
+    };
+
+    document.getElementById("adEmailLoginForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showGateFeedback("", false);
+      const email = document.getElementById("adEmailInput")?.value.trim() || "";
+      const password = document.getElementById("adPasswordInput")?.value || "";
+      const sb = window.TraceLabAPI?.getSupabase?.();
+      if (!sb) { showGateFeedback("Authentication client unavailable. Refresh and retry.", true); return; }
+      const btn = document.getElementById("adEmailSubmitBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Verifying Admin Credentials…"; }
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await tryAuthenticate();
+      } catch (err) {
+        showGateFeedback(err?.message || "Invalid email or password. If you usually sign in with Google, use Google below or click 'Forgot / Set password?'.", true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Sign In to Super Admin Studio →"; }
+      }
+    });
+
+    document.getElementById("adForgotPwBtn")?.addEventListener("click", async () => {
+      showGateFeedback("", false);
+      const email = document.getElementById("adEmailInput")?.value.trim() || "";
+      if (!email) { showGateFeedback("Enter your admin email address first, then click Forgot / Set password.", true); return; }
+      const sb = window.TraceLabAPI?.getSupabase?.();
+      if (!sb) return;
+      try {
+        const redir = new URL("login.html?recovery=1&next=admin.html", window.location.href).toString();
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redir });
+        if (error) throw error;
+        showGateFeedback("Password setup / reset email sent to " + email + ". Follow the link to set your admin password.", false);
+      } catch (err) {
+        showGateFeedback(err?.message || "Could not send password reset email.", true);
+      }
+    });
+
+    const startOAuth = async (provider) => {
+      showGateFeedback("", false);
+      const sb = window.TraceLabAPI?.getSupabase?.();
+      if (!sb) { showGateFeedback("Authentication client unavailable.", true); return; }
+      try {
+        const { error } = await sb.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) throw error;
+      } catch (err) {
+        showGateFeedback(err?.message || `${provider} sign-in failed to start.`, true);
+      }
+    };
+    document.getElementById("adGoogleBtn")?.addEventListener("click", () => startOAuth("google"));
+    document.getElementById("adGithubBtn")?.addEventListener("click", () => startOAuth("github"));
+
+    // Also auto-unlock when OAuth hash redirects back onto /admin
+    window.TraceLabAPI?.getSupabase?.()?.auth.onAuthStateChange((ev) => {
+      if (ev === "SIGNED_IN" || ev === "TOKEN_REFRESHED") tryAuthenticate();
+    });
+
     await tryAuthenticate();
   }
 

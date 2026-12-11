@@ -288,11 +288,13 @@
 
   async function checkAndShowAdminLink() {
     const btn = document.getElementById("adminPortalBtn");
-    if (!btn || !window.TraceLabAPI?.getSession) return;
+    if (!btn || !window.TraceLabAPI) return;
     try {
-      const s = await window.TraceLabAPI.getSession();
+      const s = window.TraceLabAPI.getSession
+        ? await window.TraceLabAPI.getSession()
+        : (await window.TraceLabAPI.getSupabase?.()?.auth.getSession())?.data?.session;
       if (!s?.access_token) { btn.hidden = true; return; }
-      const me = await window.TraceLabAPI.syncMe();
+      const me = await (window.TraceLabAPI.getProfile ? window.TraceLabAPI.getProfile() : window.TraceLabAPI.syncMe?.());
       btn.hidden = !(me && me.role && me.role !== "student");
     } catch {
       btn.hidden = true;

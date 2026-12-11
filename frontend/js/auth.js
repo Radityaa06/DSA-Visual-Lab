@@ -141,6 +141,13 @@
  });
  async function init() {
   const params = new URLSearchParams(window.location.search);
+  const nextTarget = params.get("next") || "";
+  if (/admin/i.test(nextTarget)) {
+   const eb = document.querySelector(".auth-eyebrow");
+   if (eb) eb.textContent = "SUPER ADMIN STUDIO";
+   if ($("authTitle")) $("authTitle").textContent = "Administrator Sign-In";
+   if ($("authSubtitle")) $("authSubtitle").textContent = "Sign in with your authorized admin account to enter TraceLab Super Admin Studio.";
+  }
   const recovery = params.get("recovery") === "1";
   if (params.get("mode") === "signup" && !recovery) setMode("signup");
   if (recovery) {
