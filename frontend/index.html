@@ -58,7 +58,7 @@
  <div class="tl-header-top">
   <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard" aria-label="TraceLab home"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="38" height="38"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel" class="tl-sr-only">CSE205 · Data Structures &amp; Algorithms</small></span></div><span class="tl-brand-divider" aria-hidden="true">/</span>
   <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false" aria-label="Choose course"><span class="subject-switch-label">Course:</span><strong id="subjectSwitchCode">CSE205</strong><span class="subject-switch-title" id="subjectSwitchTitle">Data Structures &amp; Algorithms</span><span class="subject-switch-tag">Core Course</span><span class="subject-switch-chevron" aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
-  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search 471 topics, algorithms, notes…" aria-label="Search syllabus topics"></label>
+  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search 471 topics, algorithms, notes, code…" aria-label="Search syllabus topics"><span class="search-shortcut" aria-hidden="true">⌘ K</span></label>
   <div class="topActions">
    <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
    <span id="pointsPill" class="tl-points-pill" hidden title="Earned study XP & streak">0 pts</span>
@@ -67,37 +67,40 @@
    </div>
    <a id="adminPortalBtn" class="ghost-pill tl-admin-portal-link" href="admin.html" hidden style="border-color:rgba(79,70,229,.35);color:#4f46e5;font-weight:700" title="Open TraceLab Super Admin Studio">Admin Studio ↗</a>
    <a id="accountBtn" class="ghost-pill tl-account-nav-link" href="account.html" title="Sign in or manage account" aria-label="Account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><span>Sign in</span></a>
+   <button type="button" id="labs" class="tl-labs-icon-btn" title="Lab Practicals" aria-label="Lab Practicals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 8.6A2.2 2.2 0 0 0 6.7 21h10.6a2.2 2.2 0 0 0 1.9-3.4L14 9V3M8.2 15h7.6"/></svg></button>
   </div>
  </div>
  <nav class="tl-header-nav" aria-label="Main education navigation">
-  <div class="tl-header-links tl-header-menu-groups">
-   <details class="tl-nav-menu" data-nav-menu>
-    <summary><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/></svg>Learn <span aria-hidden="true">▾</span></summary>
-    <div class="tl-nav-menu-panel">
-     <button type="button" id="homeBtn" class="tl-nav-tab is-active">Overview</button>
-     <button type="button" id="walkthroughBtn" class="tl-nav-tab">Concept Flow</button>
-     <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">Study Notes</a>
-    </div>
-   </details>
-   <details class="tl-nav-menu" data-nav-menu>
-    <summary><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="m8 12 2.5 2.5L16 9"/></svg>Practice <span aria-hidden="true">▾</span></summary>
-    <div class="tl-nav-menu-panel">
-     <button type="button" id="examCenterBtn" class="tl-nav-tab">Exam Center</button>
-     <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily">Daily &amp; Gems</button>
-     <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview">Interview Prep</button>
-    </div>
-   </details>
-   <details class="tl-nav-menu" data-nav-menu>
-    <summary><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Build <span aria-hidden="true">▾</span></summary>
-    <div class="tl-nav-menu-panel">
-     <button type="button" id="compilerSwitch" class="tl-nav-tab">Compiler + AI</button>
-     <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault">Prompt Vault</button>
-    </div>
-   </details>
-  </div>
-  <div class="tl-header-meta">
-   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-label">Course Progress</span><span class="top-progress-track" aria-hidden="true"><i id="topProgressFill"></i></span></div>
-   <button type="button" id="labs" class="primary tl-labs-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 8.6A2.2 2.2 0 0 0 6.7 21h10.6a2.2 2.2 0 0 0 1.9-3.4L14 9V3M8.2 15h7.6"/></svg>Lab Practicals</button>
+  <div class="tl-header-links" role="group" aria-label="Workspace">
+   <button type="button" id="homeBtn" class="tl-nav-tab is-active" aria-current="page">Overview</button>
+   <button type="button" id="walkthroughBtn" class="tl-nav-tab">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/><path d="M9.5 6.5h3a2 2 0 0 1 2 2v6"/></svg>
+    Concept Flow
+   </button>
+   <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg>
+    Study Notes
+   </a>
+   <button type="button" id="examCenterBtn" class="tl-nav-tab">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 14.5 5l3.1-.1.8 3 2.3 2-1.1 2.9.7 3-2.7 1.6-1.2 2.9-3.1-.5-2.7 1.5-2.5-1.9-3.1.1-.8-3-2.3-2 1.1-2.9-.7-3 2.7-1.6 1.2-2.9 3.1.5z"/><path d="m8.7 12.1 2.1 2.1 4.6-4.7"/></svg>
+    Exam Center
+   </button>
+   <button type="button" id="compilerSwitch" class="tl-nav-tab">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m8 9-2.5 3L8 15M12 15h4M14 8l-2 8"/></svg>
+    Compiler + AI
+   </button>
+   <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 9.5h17M8 13h3M8 16.5h5"/></svg>
+    Daily &amp; Gems
+   </button>
+   <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12h18M10 12v2h4v-2"/></svg>
+    Interview Prep
+   </button>
+   <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+    Prompt Vault
+   </button>
   </div>
  </nav>
 </header>
