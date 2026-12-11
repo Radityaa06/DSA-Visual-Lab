@@ -37,7 +37,6 @@
    <div class="tl-browse-top-actions">
     <a class="tl-browse-auth-btn" id="adminPortalBtn" href="admin.html" hidden style="border-color:rgba(79,70,229,.35);color:#4f46e5;font-weight:700">Admin Studio ↗</a>
     <a class="tl-browse-auth-btn" id="browseAuthBtn" href="login.html">Sign in</a>
-    <button type="button" class="tl-browse-main-cta" id="browseEnterMainBtn">Open Main Dashboard →</button>
     <a class="tl-browse-auth-btn" href="learning-hub.html">Learning Hub ↗</a>
    </div>
   </div>
@@ -210,16 +209,10 @@
         <div class="tl-sub-prog-wrap"><div class="progress" style="flex:1"><i style="width:${p.pct}%"></i></div><span class="tl-sub-pct">${p.pct}%</span></div>
         <div class="tl-subject-card-foot">
           <small>${c.unitCount} units · ${p.count}/${p.total}</small>
-          <button type="button" class="tl-course-enter-link" data-enter-course="${esc(c.subjectCode)}">${isCur ? "Launch Main Page →" : "Open Course →"}</button>
+          <button type="button" class="tl-course-enter-link" data-enter-course="${esc(c.subjectCode)}">Open Course →</button>
         </div>
       </div>`;
-    }).join("") + (activeSem === "all" ? `<div class="tl-subject-card tl-subject-summary" id="browseSummaryEnter" role="button" tabindex="0">
-      <div class="tl-subject-strip" style="background:linear-gradient(90deg,#2563eb,#059669)" aria-hidden="true"></div>
-      <div class="tl-subject-card-top"><strong style="color:#0f172a!important">MAIN WORKSPACE</strong><span class="tl-sub-tag">${allPct}%</span></div>
-      <b>Go to Main Education Dashboard</b>
-      <div class="tl-sub-prog-wrap"><div class="progress" style="flex:1"><i style="width:${allPct}%"></i></div><span class="tl-sub-pct">${allDone}/${allTotal}</span></div>
-      <div class="tl-subject-card-foot"><small>Exams · AI · Daily XP</small><span class="tl-course-enter-link">Dashboard →</span></div>
-    </div>` : "");
+    }).join("");
 
     courseGrid.querySelectorAll("[data-select-course]").forEach(card => {
       const selectCard = () => {
