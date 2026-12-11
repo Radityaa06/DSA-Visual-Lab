@@ -368,7 +368,7 @@
  }
 
  function buildWalkthroughForTopic(courseObj, unitIdx, unitTitle, topicName) {
-  const key = topicName.toLowerCase().replace(/\\s+/g, " ").trim();
+  const key = topicName.toLowerCase().replace(/\s+/g, " ").trim();
   if (FLAGSHIP[key]) return { ...FLAGSHIP[key], isFlagship: true };
 
   const code = synthesizeSnippet(courseObj.code, topicName, unitTitle);
