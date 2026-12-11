@@ -5719,12 +5719,27 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
    if(vtBtn&&ff.vault===false)vtBtn.hidden=true;
   }
   if(showCourseHome)showHome();
+  applyOperationsAccess(s.websiteConfig);
+  const currentCourseMode=s.websiteConfig.courseModes?.[activeSubjectCode]||"on";
+  if(currentCourseMode!=="on" && !showCourseHome){
+   showAccessLock(currentCourseMode==="off"?"Course unavailable":"Course temporarily locked",
+    s.websiteConfig.courseMessages?.[activeSubjectCode]||activeSubjectCode+" is temporarily locked by TraceLab administrators.",
+    currentCourseMode==="off");
+  }
  });
  const sidebarCourseSel=document.getElementById("sidebarCourseSelect");
  if(sidebarCourseSel){
   sidebarCourseSel.addEventListener("change",()=>{
    const nextCode=sidebarCourseSel.value;
    if(!valid.includes(nextCode))return;
+   const mode=window.__tracelabCourseModes?.[nextCode]||"on";
+   if(mode!=="on"){
+    sidebarCourseSel.value=activeSubjectCode;
+    showAccessLock(mode==="off"?"Course unavailable":"Course temporarily locked",
+     window.__tracelabWebsiteConfig?.courseMessages?.[nextCode]||nextCode+" is temporarily locked by TraceLab administrators.",
+     mode==="off");
+    return;
+   }
    if(showCourseHome)switchSubject(nextCode);
    else openSubjectTopic(nextCode,0,0,"Learn");
   });
