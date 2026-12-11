@@ -25,6 +25,7 @@ window.TraceLabAdmin = (() => {
     { group: "Access, Comms & Ops", id: "notifications", num: "12", label: "Notifications Centre", sub: "Web & Android targeted broadcasts", perm: "notifications:send" },
     { group: "Access, Comms & Ops", id: "android-manager", num: "14", label: "Android App Manager", sub: "Remote config, APK releases & feature toggles", perm: "android:edit" },
     { group: "Access, Comms & Ops", id: "database-platform", num: "17", label: "Database & Platform", sub: "D1 health, backups, imports & maintenance", perm: "db:health" },
+    { group: "Access, Comms & Ops", id: "platform-controls", num: "19", label: "Platform Control", sub: "Maintenance, feature access, course locks & read-only mode", perm: "dashboard:edit" },
   ];
 
   const PASSCODE_KEY = "tracelab-admin-passcode-session";
