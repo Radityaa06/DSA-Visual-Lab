@@ -70,15 +70,30 @@
   </div>
  </div>
  <nav class="tl-header-nav" aria-label="Main education navigation">
-  <div class="tl-header-links">
-   <button type="button" id="homeBtn" class="tl-nav-tab is-active"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Overview</button>
-   <button type="button" id="walkthroughBtn" class="tl-nav-tab"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.5 6H12a4 4 0 0 1 4 4v5.5M18 8.5V12" /></svg>Concept Flow</button>
-   <a id="notesBtn" class="tl-nav-tab" href="notes/index.html"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h9l3 3V20H6z"/><path d="M14.5 4v4h4M9 12h6M9 15.5h6"/></svg>Study Notes</a>
-   <button type="button" id="examCenterBtn" class="tl-nav-tab"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m9.5 12-1 8 3.5-2 3.5 2-1-8"/></svg>Exam Center</button>
-   <button type="button" id="compilerSwitch" class="tl-nav-tab"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Compiler + AI</button>
-   <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2M8 2.5l-2 2M16 2.5l2 2"/></svg>Daily &amp; Gems</button>
-   <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12h18M10 12v2h4v-2"/></svg>Interview Prep</button>
-   <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault"><svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Prompt Vault</button>
+  <div class="tl-header-links tl-header-menu-groups">
+   <details class="tl-nav-menu" data-nav-menu>
+    <summary>Learn <span aria-hidden="true">▾</span></summary>
+    <div class="tl-nav-menu-panel">
+     <button type="button" id="homeBtn" class="tl-nav-tab is-active">Overview</button>
+     <button type="button" id="walkthroughBtn" class="tl-nav-tab">Concept Flow</button>
+     <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">Study Notes</a>
+    </div>
+   </details>
+   <details class="tl-nav-menu" data-nav-menu>
+    <summary>Practice <span aria-hidden="true">▾</span></summary>
+    <div class="tl-nav-menu-panel">
+     <button type="button" id="examCenterBtn" class="tl-nav-tab">Exam Center</button>
+     <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily">Daily &amp; Gems</button>
+     <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview">Interview Prep</button>
+    </div>
+   </details>
+   <details class="tl-nav-menu" data-nav-menu>
+    <summary>Build <span aria-hidden="true">▾</span></summary>
+    <div class="tl-nav-menu-panel">
+     <button type="button" id="compilerSwitch" class="tl-nav-tab">Compiler + AI</button>
+     <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault">Prompt Vault</button>
+    </div>
+   </details>
   </div>
   <div class="tl-header-meta">
    <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-label">Course Progress</span><span class="top-progress-track" aria-hidden="true"><i id="topProgressFill"></i></span></div>
