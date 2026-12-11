@@ -5568,6 +5568,98 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  window.__tracelabOpenTopicIndex=(idx,targetTab="Learn")=>{const t=topics[idx]||topics[0];if(t)openTopic(t.i,t.j,targetTab);};
  window.__tracelabOpenLearn=()=>{openTopic(cur?.i||0,cur?.j||0,"Learn");};
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"auto"});};
+
+ const FEATURE_TARGETS = {
+  conceptFlow:["#walkthroughBtn"],
+  studyNotes:["#notesBtn","#mobileNotesBtn"],
+  exams:["#examCenterBtn",'[data-hub-open="exam"]'],
+  compiler:["#compilerSwitch",'[data-hub-open="compiler"]'],
+  daily:["#railDailyBtn",'[data-hub-open="daily"]'],
+  interview:["#railInterviewBtn",'[data-hub-open="interview"]'],
+  promptVault:["#railVaultBtn",'[data-hub-open="vault"]'],
+  labs:["#labs"]
+ };
+ const HUB_FEATURE = {exam:"exams",compiler:"compiler",daily:"daily",interview:"interview",vault:"promptVault"};
+ window.__tracelabFeatureModes = {};
+ window.__tracelabCourseModes = {};
+ function showAccessLock(title,message,unavailable){
+  const main=document.querySelector("main");
+  if(!main)return;
+  syncMainChrome(false);
+  main.innerHTML='<section class="tl-access-lock"><div class="tl-access-lock-mark">'+(unavailable?'×':'⌑')+'</div><small>TRACELAB · ACCESS CONTROL</small><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(message)+'</p><button type="button" id="tlAccessBackBtn" class="primary">Return to Overview</button></section>';
+  document.getElementById("tlAccessBackBtn")?.addEventListener("click",()=>window.__tracelabGoHome());
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function applyOperationsAccess(config){
+  const modes=config?.featureModes||{};
+  const messages=config?.featureMessages||{};
+  window.__tracelabFeatureModes=modes;
+  window.__tracelabCourseModes=config?.courseModes||{};
+  Object.entries(FEATURE_TARGETS).forEach(([key,selectors])=>{
+   let mode=modes[key]||"on";
+   const legacy=config?.featureFlags||{};
+   const legacyKey=key==="promptVault"?"vault":key==="conceptFlow"?"walkthrough":key==="studyNotes"?"collabNotes":key;
+   if(!modes[key]&&legacy[legacyKey]===false)mode="off";
+   selectors.forEach(selector=>document.querySelectorAll(selector).forEach(el=>{
+    el.hidden=mode==="off";
+    el.classList.toggle("is-feature-locked",mode==="locked");
+    if(mode==="locked"){
+     el.setAttribute("aria-disabled","true");
+     el.title=messages[key]||"Temporarily locked by TraceLab administrators";
+    }else{
+     el.removeAttribute("aria-disabled");
+     if(mode==="on")el.removeAttribute("title");
+    }
+   }));
+   if(mode==="off"&&config?.featureFlags)config.featureFlags[legacyKey]=false;
+  });
+  Object.entries(window.__tracelabCourseModes).forEach(([code,mode])=>{
+   const status=["on","locked","off"].includes(mode)?mode:"on";
+   document.querySelectorAll('#subjectMenu [data-subject="'+code+'"]').forEach(el=>{
+    el.hidden=status==="off";
+    el.classList.toggle("is-feature-locked",status==="locked");
+    el.title=config?.courseMessages?.[code]||"Course access controlled by TraceLab";
+   });
+   document.querySelectorAll('#sidebarCourseSelect option[value="'+code+'"]').forEach(el=>{
+    el.hidden=status==="off";
+    el.disabled=status==="off";
+   });
+   document.querySelectorAll('[data-home-subject="'+code+'"]').forEach(el=>{
+    el.hidden=status==="off";
+    el.classList.toggle("is-feature-locked",status==="locked");
+   });
+  });
+ }
+ document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a,[data-hub-open],[data-home-subject],[data-subject]");
+  if(!t)return;
+  let feature=null,course=null;
+  if(t.id==="walkthroughBtn")feature="conceptFlow";
+  else if(t.id==="notesBtn"||t.id==="mobileNotesBtn")feature="studyNotes";
+  else if(t.id==="examCenterBtn")feature="exams";
+  else if(t.id==="compilerSwitch")feature="compiler";
+  else if(t.id==="railDailyBtn")feature="daily";
+  else if(t.id==="railInterviewBtn")feature="interview";
+  else if(t.id==="railVaultBtn")feature="promptVault";
+  else if(t.id==="labs")feature="labs";
+  else if(t.dataset.hubOpen)feature=HUB_FEATURE[t.dataset.hubOpen]||null;
+  if(t.dataset.homeSubject)course=t.dataset.homeSubject.toUpperCase();
+  if(t.dataset.subject)course=t.dataset.subject.toUpperCase();
+  const featureMode=feature?(window.__tracelabFeatureModes?.[feature]||"on"):"on";
+  const courseMode=course?(window.__tracelabCourseModes?.[course]||"on"):"on";
+  const mode=featureMode!=="on"?featureMode:courseMode;
+  if(mode==="on")return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(mode==="locked"){
+   const msg=feature
+    ? (window.__tracelabWebsiteConfig?.featureMessages?.[feature]||"This section is temporarily locked by TraceLab administrators.")
+    : (window.__tracelabWebsiteConfig?.courseMessages?.[course]||course+" is temporarily locked by TraceLab administrators.");
+   showAccessLock(feature?"Section temporarily locked":"Course temporarily locked",msg,false);
+  }else{
+   showAccessLock(feature?"Section unavailable":"Course unavailable","This item is currently disabled by TraceLab administrators.",true);
+  }
+ },true);
  document.addEventListener("click",e=>{
   if(e.target.closest("#notesBtn")||e.target.closest("#mobileNotesBtn")){
    e.preventDefault();
@@ -5616,6 +5708,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(Array.isArray(s.semesters)&&s.semesters.length)semestersList=s.semesters;
   if(s.websiteConfig){
    window.__tracelabWebsiteConfig=s.websiteConfig;
+   applyOperationsAccess(s.websiteConfig);
    const ff=s.websiteConfig.featureFlags||{};
    const exBtn=document.getElementById("examCenterBtn"),cpBtn=document.getElementById("compilerSwitch"),wtBtn=document.getElementById("walkthroughBtn"),dlBtn=document.getElementById("railDailyBtn"),iqBtn=document.getElementById("railInterviewBtn"),vtBtn=document.getElementById("railVaultBtn");
    if(exBtn&&ff.exams===false)exBtn.hidden=true;
