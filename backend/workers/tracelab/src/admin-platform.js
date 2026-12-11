@@ -303,7 +303,7 @@ export async function handleAdminPhase5(request, env, url, path, actor, helpers)
 
     const [regByDay, attBySubject, dpSubs, xpBuckets, stateRows, aiErrs, notifPerf] = await Promise.all([
       db.prepare(`SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS count FROM user_profiles WHERE created_at >= ? GROUP BY day ORDER BY day ASC`).bind(cutoffIso).all().catch(() => ({ results: [] })),
-      db.prepare(`SELECT subject_code, COUNT(*) AS attempts, ROUND(AVG(score * 100.0 / NULLIF(total,0)), 1) AS avg_pct FROM quiz_attempts WHERE attempted_at >= ? GROUP BY subject_code`).bind(cutoffIso).all().catch(() => ({ results: [] })),
+      db.prepare(`SELECT subject_code, COUNT(*) AS attempts, ROUND(AVG(score * 100.0 / NULLIF(total,0)), 1) AS avg_pct FROM quiz_attempts WHERE created_at >= ? GROUP BY subject_code`).bind(cutoffIso).all().catch(() => ({ results: [] })),
       db.prepare(`SELECT COUNT(*) AS count, COUNT(DISTINCT user_id) AS unique_users FROM daily_problem_submissions WHERE submitted_at >= ?`).bind(cutoffIso).first().catch(() => ({ count: 0, unique_users: 0 })),
       db.prepare(`SELECT CASE WHEN points = 0 THEN '0 XP' WHEN points < 100 THEN '1-99 XP' WHEN points < 500 THEN '100-499 XP' ELSE '500+ XP' END AS bucket, COUNT(*) AS users FROM user_profiles GROUP BY bucket`).all().catch(() => ({ results: [] })),
       db.prepare(`SELECT state_json FROM user_state`).all().catch(() => ({ results: [] })),
@@ -338,8 +338,8 @@ export async function handleAdminPhase5(request, env, url, path, actor, helpers)
     const type = url.searchParams.get("type") || "users";
     let csv = "";
     if (type === "attempts") {
-      const rows = (await db.prepare(`SELECT id, user_id, subject_code, score, total, points_awarded, attempted_at FROM quiz_attempts ORDER BY attempted_at DESC LIMIT 2000`).all().catch(() => ({ results: [] }))).results || [];
-      csv = toCsv(["id", "user_id", "subject_code", "score", "total", "points_awarded", "attempted_at"], rows);
+      const rows = (await db.prepare(`SELECT id, user_id, subject_code, score, total, points_earned, created_at FROM quiz_attempts ORDER BY created_at DESC LIMIT 2000`).all().catch(() => ({ results: [] }))).results || [];
+      csv = toCsv(["id", "user_id", "subject_code", "score", "total", "points_earned", "created_at"], rows);
     } else if (type === "audit") {
       const rows = (await db.prepare(`SELECT id, actor_email, actor_role, action, resource_type, resource_id, status, created_at FROM admin_audit_logs ORDER BY created_at DESC LIMIT 2000`).all().catch(() => ({ results: [] }))).results || [];
       csv = toCsv(["id", "actor_email", "actor_role", "action", "resource_type", "resource_id", "status", "created_at"], rows);

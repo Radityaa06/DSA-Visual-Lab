@@ -8,7 +8,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "start:full": "node server.js --serve-frontend",
-    "test": "node --test test/server.test.mjs"
+    "test": "node --test test/server.test.mjs test/worker.test.mjs"
   },
   "engines": {
     "node": ">=18.0.0"

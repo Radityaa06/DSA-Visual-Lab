@@ -308,7 +308,7 @@ export async function handleAdminPhase4(request, env, url, path, actor, { json, 
     const qRows = (await (subject !== "ALL" ? db.prepare(qSql).bind(subject) : db.prepare(qSql)).all().catch(() => ({ results: [] }))).results || [];
     const examSets = (await db.prepare(`SELECT * FROM exam_sets ORDER BY updated_at DESC LIMIT 100`).all().catch(() => ({ results: [] }))).results || [];
     const attemptsBySubject = (await db.prepare(
-      `SELECT subject_code, COUNT(*) AS attempts, ROUND(AVG(score * 100.0 / NULLIF(total, 0)), 1) AS avgPct, SUM(points_awarded) AS totalPoints
+      `SELECT subject_code, COUNT(*) AS attempts, ROUND(AVG(score * 100.0 / NULLIF(total, 0)), 1) AS avgPct, SUM(points_earned) AS totalPoints
        FROM quiz_attempts GROUP BY subject_code ORDER BY attempts DESC`
     ).all().catch(() => ({ results: [] }))).results || [];
 
