@@ -94,14 +94,14 @@ const topics = courses.flatMap((course) =>
   )
 );
 
-let schemaPromise = null;
+let schemaReady = false;
 
 function corsHeaders(request) {
   const origin = request.headers.get("origin") || "*";
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "GET, PUT, POST, PATCH, DELETE, OPTIONS",
-    "access-control-allow-headers": "content-type, authorization, x-admin-passcode",
+    "access-control-allow-headers": "content-type, authorization",
     "access-control-max-age": "86400",
     "vary": "Origin",
   };
@@ -123,8 +123,8 @@ function json(data, status = 200, request = null, extra = {}) {
 
 async function ensureSchema(db) {
   if (!db) return;
-  if (schemaPromise) return schemaPromise;
-  schemaPromise = (async () => {
+  if (schemaReady) return;
+  {
     const stmts = [
       `CREATE TABLE IF NOT EXISTS user_state (user_id TEXT PRIMARY KEY NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY NOT NULL, email TEXT, full_name TEXT, avatar_url TEXT, role TEXT NOT NULL DEFAULT 'student', points INTEGER NOT NULL DEFAULT 0, streak_days INTEGER NOT NULL DEFAULT 0, last_checkin_date TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
@@ -166,11 +166,8 @@ async function ensureSchema(db) {
         )
         .run();
     }
-  })().catch((err) => {
-    schemaPromise = null;
-    throw err;
-  });
-  return schemaPromise;
+  }
+  schemaReady = true;
 }
 
 async function identity(request) {
