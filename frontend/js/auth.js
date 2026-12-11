@@ -12,7 +12,15 @@
  }
  let mode = "signin";
  let recoveryMode = false;
- const redirectUrl = () => new URL("index.html", window.location.href).toString();
+ const redirectUrl = () => {
+  try {
+   const next = new URLSearchParams(window.location.search).get("next") || "";
+   if (next && /^[a-zA-Z0-9_./-]+$/.test(next) && !next.startsWith("//") && !next.includes("..")) {
+    return new URL(next, window.location.href).toString();
+   }
+  } catch (_e) {}
+  return new URL("index.html", window.location.href).toString();
+ };
  function showMessage(message, kind = "") {
   const box = $("authMessage");
   box.textContent = message;

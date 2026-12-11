@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-admin-theme="light">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#4f46e5">
+ <meta name="robots" content="noindex,nofollow">
+ <title>TraceLab Super Admin Studio</title>
+ <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="css/admin-studio.css">
+ <script>try{const t=localStorage.getItem("tracelab-admin-theme")||"light";document.documentElement.setAttribute("data-admin-theme",t);}catch(_e){}</script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="js/courses-catalog.js"></script>
+ <script src="js/api-client.js"></script>
+</head>
+<body class="ad-body">
+ <div class="ad-side-backdrop" id="adSideBackdrop"></div>
+
+ <div class="ad-shell" id="adShell" hidden>
+  <aside class="ad-sidebar" aria-label="Super Admin navigation">
+   <div class="ad-side-head">
+    <a class="ad-brand" href="#command-centre">
+     <img src="assets/tracelab-mark.svg?v=9" alt="">
+     <span><b>TraceLab</b><small>Super Admin Studio</small></span>
+    </a>
+   </div>
+   <div class="ad-side-scroll" id="adSidebarNav"></div>
+   <div class="ad-side-foot">
+    <span id="adActorEmail">Signing in…</span>
+    <button type="button" class="ad-btn is-sm" id="adThemeBtn" title="Toggle light/dark admin theme">◐</button>
+   </div>
+  </aside>
+
+  <div class="ad-main">
+   <header class="ad-topbar">
+    <div class="ad-top-left">
+     <button type="button" class="ad-menu-btn" id="adMenuToggle" aria-label="Toggle sidebar">☰</button>
+     <div class="ad-top-title">
+      <h1 id="adModuleTitle">Command Centre</h1>
+      <small id="adModuleSub">Real-time platform health, telemetry &amp; operations</small>
+     </div>
+    </div>
+    <div class="ad-top-right">
+     <span class="ad-env-badge">STAGING · CLOUDFLARE D1</span>
+     <span class="ad-role-badge" id="adRoleBadge">—</span>
+     <a class="ad-btn is-sm" href="index.html?home=1" target="_blank" rel="noopener">Preview Site ↗</a>
+     <button type="button" class="ad-btn is-sm" id="adRefreshBtn">↻ Refresh</button>
+     <button type="button" class="ad-btn is-sm is-danger" id="adSignOutBtn">Sign out</button>
+    </div>
+   </header>
+
+   <main class="ad-content" id="adWorkspace">
+    <div class="ad-card"><p>Loading Super Admin Studio…</p></div>
+   </main>
+  </div>
+ </div>
+
+ <section class="ad-gate" id="adAuthGate">
+  <div class="ad-brand" style="margin-bottom:4px">
+   <img src="assets/tracelab-mark.svg?v=9" alt="">
+   <span><b>TraceLab</b><small>Super Admin Studio</small></span>
+  </div>
+  <h2 style="margin:0;font-family:var(--ad-display)" id="adGateHeading">Administrator Sign-In Required</h2>
+  <p style="margin:0;color:var(--ad-muted);font-size:14px" id="adGateCopy">Authenticate with an authorized TraceLab administrator account to manage content, exams, users, and Cloudflare D1 settings.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+   <a class="ad-btn is-primary" href="login.html?next=admin.html">Sign in with TraceLab Account →</a>
+   <a class="ad-btn" href="index.html?home=1">Back to Student Site</a>
+  </div>
+  <details style="margin-top:6px;border-top:1px solid var(--ad-line);padding-top:12px">
+   <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--ad-muted)">Server Passcode Unlock (if configured on Worker)</summary>
+   <form id="adPasscodeForm" style="display:flex;gap:8px;margin-top:10px">
+    <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Admin passcode" style="flex:1" autocomplete="off">
+    <button type="submit" class="ad-btn is-primary">Unlock</button>
+   </form>
+  </details>
+  <div id="adGateError" style="color:var(--ad-red);font-size:13px;font-weight:600" hidden></div>
+ </section>
+
+ <div class="ad-modal-backdrop" id="adModalBackdrop" hidden>
+  <div class="ad-modal" role="dialog" aria-modal="true" id="adModalBox"></div>
+ </div>
+ <div class="ad-toast" id="adToast" hidden></div>
+
+ <script src="js/admin/core.js" defer></script>
+ <script src="js/admin/modules-p1.js" defer></script>
+</body>
+</html>

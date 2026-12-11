@@ -1,4 +1,13 @@
 import catalogData from "../../data/courses.json";
+import {
+  ensurePhase1Schema,
+  loadRolePermissions,
+  profileHasPermission,
+  resolveAdminActor,
+  recordAuditLog,
+  createRevision,
+  handleAdminPhase1,
+} from "./src/admin-core.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -132,6 +141,7 @@ async function ensureSchema(db) {
       await db.prepare(sql).run();
     }
     try { await db.prepare("ALTER TABLE notifications ADD COLUMN target_platform TEXT NOT NULL DEFAULT 'all'").run(); } catch {}
+    await ensurePhase1Schema(db);
 
     const notifCount = await db.prepare("SELECT COUNT(*) AS cnt FROM notifications").first();
     if (!notifCount || Number(notifCount.cnt) === 0) {
@@ -190,20 +200,25 @@ async function ensureUserProfile(db, env, user) {
 
   const existing = await db.prepare("SELECT * FROM user_profiles WHERE user_id = ?").bind(user.id).first();
   if (!existing) {
-    const role = isOwner ? "admin" : "student";
+    const role = isOwner ? "super_admin" : "student";
     await db
       .prepare(
-        "INSERT INTO user_profiles (user_id, email, full_name, avatar_url, role, points, streak_days, last_checkin_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, NULL, ?, ?)"
+        "INSERT INTO user_profiles (user_id, email, full_name, avatar_url, role, points, streak_days, last_checkin_date, last_active_at, is_restricted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, NULL, ?, 0, ?, ?)"
       )
-      .bind(user.id, email, fullName, avatarUrl, role, now, now)
+      .bind(user.id, email, fullName, avatarUrl, role, now, now, now)
       .run();
+    const roleMeta = await loadRolePermissions(db, role);
     return {
       userId: user.id,
       email,
       fullName,
       avatarUrl,
       role,
-      isAdmin: role === "admin",
+      roleKey: roleMeta.roleKey,
+      permissions: roleMeta.permissions,
+      isAdmin: role !== "student",
+      isSuperAdmin: role === "super_admin",
+      isRestricted: false,
       points: 0,
       streakDays: 0,
       lastCheckinDate: null,
@@ -212,37 +227,35 @@ async function ensureUserProfile(db, env, user) {
     };
   }
 
-  const nextRole = isOwner ? "admin" : existing.role || "student";
-  if (existing.email !== email || existing.full_name !== fullName || existing.role !== nextRole) {
+  const nextRole = isOwner ? "super_admin" : (existing.role === "admin" ? "super_admin" : existing.role || "student");
+  const lastTouch = existing.last_active_at || "";
+  const shouldTouch = !lastTouch || (Date.now() - Date.parse(lastTouch) > 5 * 60 * 1000);
+  if (existing.email !== email || existing.full_name !== fullName || existing.role !== nextRole || shouldTouch) {
     await db
-      .prepare("UPDATE user_profiles SET email = ?, full_name = ?, avatar_url = ?, role = ?, updated_at = ? WHERE user_id = ?")
-      .bind(email, fullName || existing.full_name, avatarUrl || existing.avatar_url, nextRole, now, user.id)
+      .prepare("UPDATE user_profiles SET email = ?, full_name = ?, avatar_url = ?, role = ?, last_active_at = ?, updated_at = ? WHERE user_id = ?")
+      .bind(email, fullName || existing.full_name, avatarUrl || existing.avatar_url, nextRole, now, now, user.id)
       .run();
   }
+  const roleMeta = await loadRolePermissions(db, nextRole);
+  const isRestricted = Number(existing.is_restricted || 0) === 1 && !isOwner;
   return {
     userId: existing.user_id,
     email: email || existing.email,
     fullName: fullName || existing.full_name,
     avatarUrl: avatarUrl || existing.avatar_url,
     role: nextRole,
-    isAdmin: nextRole === "admin",
+    roleKey: roleMeta.roleKey,
+    permissions: isRestricted ? [] : roleMeta.permissions,
+    isAdmin: !isRestricted && nextRole !== "student",
+    isSuperAdmin: !isRestricted && (nextRole === "super_admin" || roleMeta.permissions.includes("*")),
+    isRestricted,
+    restrictedReason: existing.restricted_reason || null,
     points: Number(existing.points || 0),
     streakDays: Number(existing.streak_days || 0),
     lastCheckinDate: existing.last_checkin_date || null,
     createdAt: existing.created_at,
     updatedAt: now,
   };
-}
-
-async function requireAdmin(request, env) {
-  const passcode = request.headers.get("x-admin-passcode") || "";
-  if (env?.ADMIN_PASSCODE && passcode && passcode === env.ADMIN_PASSCODE) {
-    return { userId: "passcode-admin", email: "admin@tracelab", fullName: "TraceLab Admin", role: "admin", isAdmin: true };
-  }
-  const user = await identity(request);
-  if (!user) return null;
-  const profile = await ensureUserProfile(env.DB, env, user);
-  return profile.isAdmin ? profile : false;
 }
 
 async function getPlatformSettings(db) {
@@ -491,9 +504,18 @@ async function handleApi(request, env, url) {
 
   // ── Admin Endpoints ────────────────────────────────────────────────
   if (path.startsWith("/v1/admin")) {
-    const admin = await requireAdmin(request, env);
-    if (admin === null) return json({ error: "authentication_required" }, 401, request);
-    if (admin === false) return json({ error: "admin_required" }, 403, request);
+    const actor = await resolveAdminActor(request, env, { identity, ensureUserProfile, ownerEmailSet });
+    if (actor.error) return json({ error: actor.error, reason: actor.reason || undefined }, actor.status || 403, request);
+    const admin = actor;
+
+    const p1 = await handleAdminPhase1(request, env, url, path, actor, {
+      json,
+      readBody,
+      courses,
+      topics,
+      getPlatformSettings,
+    });
+    if (p1) return p1;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
@@ -534,6 +556,7 @@ async function handleApi(request, env, url) {
     }
 
     if (request.method === "POST" && path === "/v1/admin/notifications") {
+      if (!profileHasPermission(actor, "notifications:send")) return json({ error: "forbidden_permission", requiredPermission: "notifications:send" }, 403, request);
       const body = await readBody(request);
       const title = String(body.title || "").trim().slice(0, 120);
       const bodyText = String(body.body || "").trim().slice(0, 600);
@@ -549,34 +572,26 @@ async function handleApi(request, env, url) {
       )
         .bind(id, title, bodyText, kind, link, targetUserId, targetPlatform, admin.email || admin.userId, now)
         .run();
+      await recordAuditLog(env.DB, actor, { action: "notification.create", resourceType: "notification", resourceId: id, newValue: { title, kind, targetPlatform } });
       return json({ ok: true, id, targetPlatform }, 201, request);
     }
 
     const delNotif = path.match(/^\/v1\/admin\/notifications\/([A-Za-z0-9_-]+)$/);
     if (request.method === "DELETE" && delNotif) {
+      if (!profileHasPermission(actor, "notifications:send")) return json({ error: "forbidden_permission", requiredPermission: "notifications:send" }, 403, request);
       await env.DB.prepare("DELETE FROM notifications WHERE id = ?").bind(delNotif[1]).run();
       await env.DB.prepare("DELETE FROM notification_reads WHERE notification_id = ?").bind(delNotif[1]).run();
+      await recordAuditLog(env.DB, actor, { action: "notification.delete", resourceType: "notification", resourceId: delNotif[1] });
       return json({ ok: true }, 200, request);
-    }
-
-    const patchUser = path.match(/^\/v1\/admin\/users\/([A-Za-z0-9_-]+)$/);
-    if (request.method === "PATCH" && patchUser) {
-      const targetId = patchUser[1];
-      const body = await readBody(request);
-      const row = await env.DB.prepare("SELECT * FROM user_profiles WHERE user_id = ?").bind(targetId).first();
-      if (!row) return json({ error: "user_not_found" }, 404, request);
-      const nextRole = ["student", "admin"].includes(body.role) ? body.role : row.role;
-      const delta = Number.isFinite(Number(body.deltaPoints)) ? Math.trunc(Number(body.deltaPoints)) : 0;
-      const nextPoints = Math.max(0, Number(row.points || 0) + delta);
-      const now = new Date().toISOString();
-      await env.DB.prepare("UPDATE user_profiles SET role = ?, points = ?, updated_at = ? WHERE user_id = ?")
-        .bind(nextRole, nextPoints, now, targetId)
-        .run();
-      return json({ ok: true, userId: targetId, role: nextRole, points: nextPoints }, 200, request);
     }
 
     if (request.method === "PUT" && path === "/v1/admin/settings") {
       const body = await readBody(request);
+      if (body.androidConfig !== undefined && !profileHasPermission(actor, "android:edit")) return json({ error: "forbidden_permission", requiredPermission: "android:edit" }, 403, request);
+      if ((body.semesters !== undefined || body.banner !== undefined || body.websiteConfig !== undefined) && !profileHasPermission(actor, "dashboard:edit")) {
+        return json({ error: "forbidden_permission", requiredPermission: "dashboard:edit" }, 403, request);
+      }
+      const prev = await getPlatformSettings(env.DB);
       const now = new Date().toISOString();
       for (const key of ["semesters", "examDates", "banner", "websiteConfig", "androidConfig"]) {
         if (body[key] !== undefined) {
@@ -585,12 +600,18 @@ async function handleApi(request, env, url) {
           )
             .bind(key, JSON.stringify(body[key]), now)
             .run();
+          await createRevision(env.DB, actor, { resourceType: "platform_setting", resourceId: key, status: "published", snapshot: body[key], summary: `Updated ${key}` });
         }
       }
-      return json({ ok: true, settings: await getPlatformSettings(env.DB) }, 200, request);
+      const updated = await getPlatformSettings(env.DB);
+      await recordAuditLog(env.DB, actor, { action: "settings.update", resourceType: "platform_setting", resourceId: Object.keys(body).join(","), previousValue: prev, newValue: updated });
+      return json({ ok: true, settings: updated }, 200, request);
     }
 
     if (request.method === "GET" && path === "/v1/admin/notes") {
+      if (!profileHasPermission(actor, "notes:moderate") && !profileHasPermission(actor, "notes:edit")) {
+        return json({ error: "forbidden_permission", requiredPermission: "notes:moderate" }, 403, request);
+      }
       const rows = await env.DB.prepare(
         "SELECT * FROM collaborative_notes ORDER BY updated_at DESC LIMIT 80"
       ).all();
@@ -599,22 +620,26 @@ async function handleApi(request, env, url) {
 
     const adminNoteMatch = path.match(/^\/v1\/admin\/notes\/([A-Za-z0-9_-]+)$/);
     if (adminNoteMatch) {
+      if (!profileHasPermission(actor, "notes:moderate")) return json({ error: "forbidden_permission", requiredPermission: "notes:moderate" }, 403, request);
       if (request.method === "PATCH") {
         const body = await readBody(request);
         const status = ["approved", "pending", "hidden"].includes(body.status) ? body.status : "approved";
         await env.DB.prepare("UPDATE collaborative_notes SET status = ?, updated_at = ? WHERE id = ?")
           .bind(status, new Date().toISOString(), adminNoteMatch[1])
           .run();
+        await recordAuditLog(env.DB, actor, { action: "note.moderate", resourceType: "collaborative_note", resourceId: adminNoteMatch[1], newValue: { status } });
         return json({ ok: true, status }, 200, request);
       }
       if (request.method === "DELETE") {
         await env.DB.prepare("DELETE FROM collaborative_notes WHERE id = ?").bind(adminNoteMatch[1]).run();
         await env.DB.prepare("DELETE FROM note_votes WHERE note_id = ?").bind(adminNoteMatch[1]).run();
+        await recordAuditLog(env.DB, actor, { action: "note.delete", resourceType: "collaborative_note", resourceId: adminNoteMatch[1] });
         return json({ ok: true }, 200, request);
       }
     }
 
     if (request.method === "POST" && path === "/v1/admin/quizzes") {
+      if (!profileHasPermission(actor, "exams:edit")) return json({ error: "forbidden_permission", requiredPermission: "exams:edit" }, 403, request);
       const body = await readBody(request);
       const subjectCode = String(body.subjectCode || "CSE205").trim().toUpperCase();
       const question = String(body.question || "").trim();
@@ -630,16 +655,20 @@ async function handleApi(request, env, url) {
       )
         .bind(id, subjectCode, Number(body.unitIndex || 0), question, JSON.stringify(options), correctIndex, explanation, points, admin.email || "admin", now)
         .run();
+      await recordAuditLog(env.DB, actor, { action: "quiz.create", resourceType: "quiz_question", resourceId: id, newValue: { subjectCode, question } });
       return json({ ok: true, id }, 201, request);
     }
 
     const delQuiz = path.match(/^\/v1\/admin\/quizzes\/([A-Za-z0-9_-]+)$/);
     if (request.method === "DELETE" && delQuiz) {
+      if (!profileHasPermission(actor, "exams:edit")) return json({ error: "forbidden_permission", requiredPermission: "exams:edit" }, 403, request);
       await env.DB.prepare("DELETE FROM quiz_questions WHERE id = ?").bind(delQuiz[1]).run();
+      await recordAuditLog(env.DB, actor, { action: "quiz.delete", resourceType: "quiz_question", resourceId: delQuiz[1] });
       return json({ ok: true }, 200, request);
     }
 
     if (request.method === "POST" && path === "/v1/admin/daily-problem") {
+      if (!profileHasPermission(actor, "daily:edit")) return json({ error: "forbidden_permission", requiredPermission: "daily:edit" }, 403, request);
       const body = await readBody(request);
       const activeDate = String(body.activeDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
       const title = String(body.title || "").trim();
@@ -664,10 +693,12 @@ async function handleApi(request, env, url) {
           now
         )
         .run();
+      await recordAuditLog(env.DB, actor, { action: "daily_problem.upsert", resourceType: "daily_problem", resourceId: activeDate, newValue: { title, activeDate } });
       return json({ ok: true, id, activeDate }, 201, request);
     }
 
     if (request.method === "POST" && path === "/v1/admin/daily-gem") {
+      if (!profileHasPermission(actor, "daily:edit")) return json({ error: "forbidden_permission", requiredPermission: "daily:edit" }, 403, request);
       const body = await readBody(request);
       const activeDate = String(body.activeDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
       const title = String(body.title || "").trim();
@@ -689,10 +720,12 @@ async function handleApi(request, env, url) {
           now
         )
         .run();
+      await recordAuditLog(env.DB, actor, { action: "daily_gem.upsert", resourceType: "daily_gem", resourceId: activeDate, newValue: { title, activeDate } });
       return json({ ok: true, id, activeDate }, 201, request);
     }
 
     if (request.method === "POST" && path === "/v1/admin/prompts") {
+      if (!profileHasPermission(actor, "prompts:edit")) return json({ error: "forbidden_permission", requiredPermission: "prompts:edit" }, 403, request);
       const body = await readBody(request);
       const title = String(body.title || "").trim();
       const content = String(body.content || "").trim();
@@ -715,12 +748,15 @@ async function handleApi(request, env, url) {
           now
         )
         .run();
+      await recordAuditLog(env.DB, actor, { action: "prompt.create", resourceType: "prompt_template", resourceId: id, newValue: { title } });
       return json({ ok: true, id }, 201, request);
     }
 
     const delPrompt = path.match(/^\/v1\/admin\/prompts\/([A-Za-z0-9_-]+)$/);
     if (request.method === "DELETE" && delPrompt) {
+      if (!profileHasPermission(actor, "prompts:edit")) return json({ error: "forbidden_permission", requiredPermission: "prompts:edit" }, 403, request);
       await env.DB.prepare("DELETE FROM prompt_templates WHERE id = ?").bind(delPrompt[1]).run();
+      await recordAuditLog(env.DB, actor, { action: "prompt.delete", resourceType: "prompt_template", resourceId: delPrompt[1] });
       return json({ ok: true }, 200, request);
     }
 
@@ -775,6 +811,7 @@ async function handleApi(request, env, url) {
       const user = await identity(request);
       if (!user) return json({ error: "authentication_required" }, 401, request);
       const profile = await ensureUserProfile(env.DB, env, user);
+      if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
       const body = await readBody(request);
       const subjectCode = String(body.subjectCode || "CSE205").trim().toUpperCase();
       const topicKey = String(body.topicKey || "0-0").trim().slice(0, 40);
@@ -859,6 +896,7 @@ async function handleApi(request, env, url) {
     const user = await identity(request);
     if (!user) return json({ error: "authentication_required" }, 401, request);
     const profile = await ensureUserProfile(env.DB, env, user);
+    if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
     const body = await readBody(request);
     const subjectCode = String(body.subjectCode || "ALL").trim().toUpperCase();
     const score = Math.max(0, Number(body.score || 0));
@@ -1035,6 +1073,7 @@ async function handleApi(request, env, url) {
     }
 
     if (request.method === "POST") {
+      if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
       const existing = await env.DB.prepare("SELECT * FROM daily_checkins WHERE user_id = ? AND checkin_date = ?")
         .bind(user.id, today)
         .first();
@@ -1081,6 +1120,7 @@ async function handleApi(request, env, url) {
     const user = await identity(request);
     if (!user) return json({ error: "authentication_required" }, 401, request);
     const profile = await ensureUserProfile(env.DB, env, user);
+    if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
     const body = await readBody(request);
     const problemId = String(body.problemId || "").trim();
     const language = String(body.language || "cpp").slice(0, 30);
@@ -1129,6 +1169,7 @@ async function handleApi(request, env, url) {
     const user = await identity(request);
     if (!user) return json({ error: "authentication_required" }, 401, request);
     const profile = await ensureUserProfile(env.DB, env, user);
+    if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
     const body = await readBody(request);
     const gemId = String(body.gemId || "").trim();
     if (!gemId) return json({ error: "missing_gem_id" }, 400, request);
