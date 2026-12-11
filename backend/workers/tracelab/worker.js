@@ -10,6 +10,7 @@ import {
 } from "./src/admin-core.js";
 import { handlePublicPhase2, handleAdminPhase2 } from "./src/admin-cms.js";
 import { handlePublicPhase3, handleAdminPhase3 } from "./src/admin-pages.js";
+import { handlePublicPhase4, handleAdminPhase4, getCompilerAiConfig, logCompilerAiUsage } from "./src/admin-learning.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -354,6 +355,9 @@ async function handleApi(request, env, url) {
   const pub3 = await handlePublicPhase3(request, env, path, { json });
   if (pub3) return pub3;
 
+  const pub4 = await handlePublicPhase4(request, env, path, { json });
+  if (pub4) return pub4;
+
   // Public platform configuration (semesters, exam dates, global banner, website + android configs)
   if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
     const settings = await getPlatformSettings(env.DB);
@@ -534,6 +538,9 @@ async function handleApi(request, env, url) {
 
     const p3 = await handleAdminPhase3(request, env, url, path, actor, { json, readBody });
     if (p3) return p3;
+
+    const p4 = await handleAdminPhase4(request, env, url, path, actor, { json, readBody });
+    if (p4) return p4;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
@@ -944,6 +951,8 @@ async function handleApi(request, env, url) {
   // ── Compiler Proxy (/api/v1/compile) ───────────────────────────────
   if (request.method === "POST" && path === "/v1/compile") {
     try {
+      const cfg = await getCompilerAiConfig(env.DB);
+      if (cfg.compilerEnabled === false) return json({ error: "compiler_disabled_by_admin" }, 403, request);
       const body = await readBody(request);
       if (!body.compiler || typeof body.code !== "string") {
         return json({ error: "missing_compiler_or_code" }, 400, request);
@@ -959,8 +968,10 @@ async function handleApi(request, env, url) {
         signal: AbortSignal.timeout(15000),
       });
       const result = await upstream.json();
+      await logCompilerAiUsage(env.DB, { actionType: "compile", language: String(body.compiler), provider: "wandbox", status: upstream.ok ? "ok" : "error" });
       return json(result, upstream.status, request);
     } catch (err) {
+      await logCompilerAiUsage(env.DB, { actionType: "compile", status: "error", errorMessage: err.message });
       return json({ error: "compile_upstream_failed", message: err.message }, 502, request);
     }
   }
@@ -968,13 +979,15 @@ async function handleApi(request, env, url) {
   // ── AI Code Bot (/api/v1/ai/assist) ────────────────────────────────
   if (request.method === "POST" && path === "/v1/ai/assist") {
     try {
+      const cfg = await getCompilerAiConfig(env.DB);
+      if (cfg.aiEnabled === false) return json({ error: "ai_assistant_disabled_by_admin" }, 403, request);
       const body = await readBody(request);
       const code = String(body.code || "").slice(0, 24000);
       const language = String(body.language || "cpp").slice(0, 30);
       const prompt = String(body.prompt || "Explain this code and check for bugs").slice(0, 2000);
       const stderr = String(body.stderr || "").slice(0, 4000);
       const systemContext =
-        `You are TraceLab AI Bot inside a Computer Science coding studio.\nLanguage: ${language}\nTask: ${prompt}\n` +
+        `${cfg.systemPromptPrefix || "You are TraceLab AI Bot inside a Computer Science coding studio."}\nLanguage: ${language}\nTask: ${prompt}\n` +
         (stderr ? `Compiler/Runtime Error:\n${stderr}\n` : "") +
         `Code:\n\`\`\`${language}\n${code}\n\`\`\`\n` +
         `Respond concisely with crisp formatting: key explanation, bug fixes (if any), and Time & Space Complexity.`;

@@ -267,9 +267,22 @@
     return data;
   }
 
+  async function loadPhase4Runtime() {
+    const [examSets, compCfg, ivQs] = await Promise.all([
+      fetchJson("/api/v1/exam-sets"),
+      fetchJson("/api/v1/compiler-ai/config"),
+      fetchJson("/api/v1/interview-questions"),
+    ]);
+    if (examSets?.examSets) window.__tracelabExamSets = examSets.examSets;
+    if (compCfg) window.__tracelabCompilerConfig = compCfg;
+    if (ivQs?.questions) window.__tracelabInterviewBank = ivQs.questions;
+    window.dispatchEvent(new CustomEvent("tracelab:cms-learning-ready", { detail: { examSets: examSets?.examSets || [], compCfg, ivQs: ivQs?.questions || [] } }));
+  }
+
   window.TraceLabCMS = {
     loadCmsCurriculum,
     loadCmsPagesAndDesign,
+    loadPhase4Runtime,
     renderPublishedNoteDocument,
   };
 
@@ -278,5 +291,6 @@
     hookLearnRenderer();
     loadCmsCurriculum();
     loadCmsPagesAndDesign();
+    loadPhase4Runtime();
   });
 })();
