@@ -11,6 +11,7 @@ import {
 import { handlePublicPhase2, handleAdminPhase2 } from "./src/admin-cms.js";
 import { handlePublicPhase3, handleAdminPhase3 } from "./src/admin-pages.js";
 import { handlePublicPhase4, handleAdminPhase4, getCompilerAiConfig, logCompilerAiUsage } from "./src/admin-learning.js";
+import { handlePublicPhase5, handleAdminPhase5 } from "./src/admin-platform.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -297,7 +298,7 @@ async function getPlatformSettings(db) {
 
 async function readBody(request) {
   const text = await request.text();
-  if (text.length > 256 * 1024) throw new Error("payload_too_large");
+  if (text.length > 1024 * 1024) throw new Error("payload_too_large");
   try {
     return text ? JSON.parse(text) : {};
   } catch {
@@ -357,6 +358,9 @@ async function handleApi(request, env, url) {
 
   const pub4 = await handlePublicPhase4(request, env, path, { json });
   if (pub4) return pub4;
+
+  const pub5 = await handlePublicPhase5(request, env, path, { json });
+  if (pub5) return pub5;
 
   // Public platform configuration (semesters, exam dates, global banner, website + android configs)
   if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
@@ -541,6 +545,14 @@ async function handleApi(request, env, url) {
 
     const p4 = await handleAdminPhase4(request, env, url, path, actor, { json, readBody });
     if (p4) return p4;
+
+    const p5 = await handleAdminPhase5(request, env, url, path, actor, {
+      json,
+      readBody,
+      getPlatformSettings,
+      defaultAndroidConfig: DEFAULT_ANDROID_CONFIG,
+    });
+    if (p5) return p5;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =

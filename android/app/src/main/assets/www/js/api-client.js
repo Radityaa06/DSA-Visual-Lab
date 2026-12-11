@@ -99,12 +99,26 @@
   }
  }
 
+ async function getRemoteConfig() {
+  const targetBase = state.baseUrl || "https://tracelab.jyothiradithya6675.workers.dev";
+  try {
+   const res = await fetch(targetBase + "/api/v1/remote-config?target=android", {
+    headers: { accept: "application/json" },
+   });
+   if (!res.ok) return null;
+   return await res.json();
+  } catch (_e) {
+   return null;
+  }
+ }
+
  window.TraceLabAPI = {
   state,
   getClientId,
   checkHealth,
   syncState,
   searchRemote,
+  getRemoteConfig,
  };
 
  window.addEventListener("tracelab:app-ready", () => {
