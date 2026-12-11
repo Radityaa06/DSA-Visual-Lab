@@ -64,7 +64,7 @@ window.TraceLabAdmin = (() => {
     }
     try {
       const pass = sessionStorage.getItem(PASSCODE_KEY);
-      if (pass) headers["x-admin-passcode"] = pass;
+      if (pass) headers.authorization = "Bearer tracelab-admin-passcode." + encodeURIComponent(pass);
     } catch {}
     if (options.body && typeof options.body !== "string" && !(options.body instanceof FormData)) {
       headers["content-type"] = "application/json";
