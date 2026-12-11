@@ -102,9 +102,10 @@
   event.preventDefault(); clearMessage();
   const email = $("email").value.trim();
   const password = $("password").value;
-  if (!email || !password) { showMessage("Enter your email address and password.", "error"); return; }
+  if ((!recoveryMode && !email) || !password) { showMessage(recoveryMode ? "Enter your new password." : "Enter your email address and password.", "error"); return; }
   if (recoveryMode) {
-   if (password.length < 6) { showMessage("Use a password with at least 6 characters.", "error"); return; }
+   if (password.length < 8) { showMessage("Use a password with at least 8 characters.", "error"); return; }
+   if (password !== $("confirmPassword").value) { showMessage("The passwords do not match.", "error"); return; }
    setBusy(true, "Updating…");
    try {
     const { error } = await client.auth.updateUser({ password });
@@ -156,11 +157,18 @@
    $("authTitle").textContent = "Choose a new password";
    $("authSubtitle").textContent = "Create a new password for your TraceLab account.";
    $("signInMeta").hidden = true; $("googleSignIn").hidden = true; $("githubSignIn").hidden = true;
-   $("confirmField").hidden = true;
+   const emailField = $("email")?.closest(".auth-field");
+   if (emailField) emailField.hidden = true;
+   $("email").required = false;
+   $("confirmField").hidden = false;
+   $("confirmPassword").required = true;
+   $("confirmPassword").value = "";
+   $("confirmPassword").autocomplete = "new-password";
+   $("confirmPassword").placeholder = "Confirm your new password";
    $("submitAuth").querySelector("span").textContent = "Update password";
    $("password").autocomplete = "new-password";
    $("password").placeholder = "New password";
-   showMessage("Enter a new password below.", "success");
+   showMessage("Enter and confirm your new password below.", "success");
    return;
   }
   const { data } = await client.auth.getSession();
