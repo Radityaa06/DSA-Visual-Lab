@@ -12,14 +12,28 @@
  }
  let mode = "signin";
  let recoveryMode = false;
+ const CANONICAL_ORIGIN = "https://tracelab.jyothiradithya6675.workers.dev";
  const redirectUrl = () => {
   try {
    const next = new URLSearchParams(window.location.search).get("next") || "";
    if (next && /^[a-zA-Z0-9_./-]+$/.test(next) && !next.startsWith("//") && !next.includes("..")) {
-    return new URL(next, window.location.href).toString();
+    return new URL(next, CANONICAL_ORIGIN + "/").toString();
    }
   } catch (_e) {}
-  return new URL("index.html", window.location.href).toString();
+  return new URL("index.html", CANONICAL_ORIGIN + "/").toString();
+ };
+ const cleanAuthCallbackUrl = () => {
+  try {
+   const url = new URL(window.location.href);
+   const authKeys = ["code", "state", "access_token", "refresh_token", "expires_in", "expires_at", "token_type", "type", "provider_token", "provider_refresh_token"];
+   let changed = false;
+   for (const key of authKeys) {
+    if (url.searchParams.has(key)) { url.searchParams.delete(key); changed = true; }
+   }
+   const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+   if ([...authKeys].some((key) => hash.has(key))) { url.hash = ""; changed = true; }
+   if (changed) window.history.replaceState(window.history.state, document.title, url.pathname + url.search + url.hash);
+  } catch (_e) {}
  };
  function showMessage(message, kind = "") {
   const box = $("authMessage");
@@ -143,6 +157,15 @@
  });
  async function init() {
   const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+  const recovery = params.get("recovery") === "1" || hashParams.get("type") === "recovery";
+  let session = null;
+  try {
+   const { data, error } = await client.auth.getSession();
+   if (error) throw error;
+   session = data?.session || null;
+   cleanAuthCallbackUrl();
+  } catch (_e) {}
   const nextTarget = params.get("next") || "";
   if (/admin/i.test(nextTarget)) {
    const eb = document.querySelector(".auth-eyebrow");
@@ -150,8 +173,6 @@
    if ($("authTitle")) $("authTitle").textContent = "Administrator Sign-In";
    if ($("authSubtitle")) $("authSubtitle").textContent = "Sign in with your authorized admin account to enter TraceLab Super Admin Studio.";
   }
-  const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
-  const recovery = params.get("recovery") === "1" || hashParams.get("type") === "recovery";
   if (params.get("mode") === "signup" && !recovery) setMode("signup");
   if (recovery) {
    recoveryMode = true; mode = "signin";
@@ -173,8 +194,7 @@
    showMessage("Enter and confirm your new password below. Do not close this page until the password is updated.", "success");
    return;
   }
-  const { data } = await client.auth.getSession();
-  if (data.session) {
+  if (session) {
    const target = redirectUrl();
    if (new URL(target).pathname !== window.location.pathname) window.location.replace(target);
   }
