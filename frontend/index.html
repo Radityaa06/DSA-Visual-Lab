@@ -4,6 +4,7 @@
 <script>(function(){try{var p=new URLSearchParams(location.search),ref=document.referrer||"",internal=ref&&ref.indexOf(location.origin)===0&&/\/(browse|login|account|admin|notes)/.test(ref);if(!p.has("course")&&!p.has("sem")&&!p.has("unit")&&!p.has("topic")&&!p.has("home")&&!p.has("tab")&&!internal&&sessionStorage.getItem("tracelab-sem-selected")!=="1"){location.replace("browse.html");}else{sessionStorage.setItem("tracelab-sem-selected","1");}}catch(_e){}})();</script>
 <meta name="description" content="TraceLab — Learn, visualize and practice Data Structures and Algorithms.">
 <meta name="theme-color" content="#0a84ff">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="TraceLab">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -74,6 +75,7 @@
  <nav class="tl-header-nav" aria-label="Main education navigation">
   <div class="tl-header-links" role="group" aria-label="Workspace">
    <button type="button" id="homeBtn" class="tl-nav-tab is-active" aria-current="page">Overview</button>
+   <a class="tl-nav-tab" href="browse.html">Browse</a>
    <button type="button" id="walkthroughBtn" class="tl-nav-tab">
     <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/><path d="M9.5 6.5h3a2 2 0 0 1 2 2v6"/></svg>
     Concept Flow
@@ -1783,7 +1785,7 @@ function labView(c){
   ["CO6","Identify and integrating emerging data structures and algorithmic ensuring their ability to stay with technological advancements and maintain professional growth in a dynamic field.","Enrichment outcome; no separate experiment is specified in the supplied practical list"]
  ];
  const codeBlock=(key,label)=>'<div class="lab-code-block"><div class="row" style="justify-content:space-between;align-items:center"><b>'+esc(label)+'</b><button type="button" data-copy-code="'+esc(key)+'">Copy code</button></div><pre>'+esc(cppExamples[key]||"Program not available.")+'</pre></div>';
- c.innerHTML='<div class="card"><h3>CSE205 · Official practical syllabus</h3><p class="muted">Mapped against the supplied CSE205 syllabus (Session 2026–27). These are the 12 prescribed experiment groups; each includes C++17 examples, algorithm notes, sample output and complexity.</p><div class="lab-summary-grid"><div><b>12 / 12</b><small>Practical groups mapped</small></div><div><b>6 / 6</b><small>Course outcomes documented</small></div><div><b>6 units</b><small>Theory syllabus retained</small></div></div><h3>Course outcome alignment</h3><div class="table-wrap"><table class="lab-outcomes"><thead><tr><th>CO</th><th>Official course outcome</th><th>TraceLab alignment</th></tr></thead><tbody>'+outcomes.map(o=>'<tr><td><b>'+esc(o[0])+'</b></td><td>'+esc(o[1])+'</td><td>'+esc(o[2])+'</td></tr>').join("")+'</tbody></table></div></div>'+practicals.map((p,i)=>'<details class="card lab-practical" '+(i===0?'open':'')+'><summary><span class="lab-number">'+String(i+1).padStart(2,"0")+'</span><span><b>'+esc(p.name)+'</b><small>'+esc(p.aim)+'</small></span><span class="pill">'+esc(p.co)+'</span></summary><div class="lab-detail"><p><b>Aim</b><br>'+esc(p.aim)+'</p><p><b>Algorithm</b><br>'+esc(p.algorithm)+'</p><p><b>Sample I/O</b><br>'+esc(p.sample)+'</p><p><b>Complexity</b><br>'+esc(p.complexity)+'</p>'+p.codes.map(x=>codeBlock(x[0],x[1])).join("")+'</div></details>').join("");
+ c.innerHTML='<div class="card"><h3>CSE205 · Official practical syllabus</h3><p class="muted">Mapped against the supplied CSE205 syllabus (Session 2026–27). These are the 12 prescribed experiment groups; each includes C++17 examples, algorithm notes, sample output and complexity.</p><div class="lab-summary-grid"><div><b>12 / 12</b><small>Practical groups mapped</small></div><div><b>6 / 6</b><small>Course outcomes documented</small></div><div><b>6 units</b><small>Theory syllabus retained</small></div></div><h3>Course outcome alignment</h3><div class="table-wrap"><table class="lab-outcomes"><thead><tr><th>CO</th><th>Official course outcome</th><th>TraceLab alignment</th></tr></thead><tbody>'+outcomes.map(o=>'<tr><td><b>'+esc(o[0])+'</b></td><td>'+esc(o[1])+'</td><td>'+esc(o[2])+'</td></tr>').join("")+'</tbody></table></div></div>'+practicals.map((p,i)=>'<details class="card lab-practical" '+(i===0?'open':'')+'><summary><span class="lab-number" aria-label="Practical ' +String(i+1).padStart(2,"0")+'">'+String(i+1).padStart(2,"0")+'</span><span><b>'+esc(p.name)+'</b><small style="display:block;margin-top:4px">'+esc(p.aim)+'</small></span><span class="pill">'+esc(p.co)+'</span></summary><div class="lab-detail"><p><b class="tl-field-label">Aim</b><br>'+esc(p.aim)+'</p><p><b class="tl-field-label">Algorithm</b><br>'+esc(p.algorithm)+'</p><p><b class="tl-field-label">Sample I/O</b><br>'+esc(p.sample)+'</p><p><b class="tl-field-label">Complexity</b><br>'+esc(p.complexity)+'</p>'+p.codes.map(x=>codeBlock(x[0],x[1])).join("")+'</div></details>').join("");
  c.querySelectorAll("[data-copy-code]").forEach(b=>b.addEventListener("click",async()=>{const code=cppExamples[b.dataset.copyCode];try{await navigator.clipboard.writeText(code);b.textContent="Copied";}catch(_e){b.textContent="Copy unavailable";}}));
 }
 
@@ -5469,7 +5471,10 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
     +'<line id="tlFocusMinHand" x1="54" y1="54" x2="54" y2="27" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" transform="rotate(0 54 54)"/>'
     +'<line id="tlFocusSecHand" x1="54" y1="58" x2="54" y2="19" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" transform="rotate(0 54 54)"/>'
     +'<circle cx="54" cy="54" r="3.6" fill="#0f172a"/>'
-    +'</svg>';
+    +'</svg>';   let streakDays=0;
+   try { streakDays=Number(JSON.parse(localStorage.getItem("tracelab-checkin-history")||"{}").streakDays||0); } catch (_e) {}
+   const dashboardCard=`<div class="tl-dash-panel" style="margin-top:14px"><div class="tl-dash-panel"><span class="tl-section-kicker">TODAY AT A GLANCE</span><div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="card"><b>Resume lesson</b><p class="muted">${escapeHtml(resumeTarget?resumeTarget.topicName:"Start with the first topic")}</p></div><div class="card"><b>Study streak</b><p class="muted">${streakDays} day(s)</p></div><div class="card"><b>Next exam</b><p class="muted">Review countdowns and timed mocks in Exam Center</p></div><div class="card"><b>Today's problem</b><p class="muted">Open Daily &amp; Gems for the daily challenge</p></div></div></div></div>`;
+
    const homeMarkup='<section id="tlCourseHome" class="tl-course-home">'
     +'<div class="tl-top-bento">'
     +'<div class="tl-home-hero">'
@@ -5484,6 +5489,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
     +'</div>'
     +'<div class="tl-dash-panel tl-focus-card" id="tlFocusCard"><div class="tl-focus-progress" aria-hidden="true"><i id="tlFocusBar" style="width:0%"></i></div><div class="tl-focus-head"><span class="tl-focus-kicker"><i class="tl-focus-dot" aria-hidden="true"></i>STUDY TIMER</span><span class="tl-focus-badge" id="tlFocusModeLabel">25m Focus</span></div><div class="tl-focus-hybrid"><div class="tl-analog-dial">'+analogClockSvg+'</div><div class="tl-focus-digital"><span class="tl-timer-display" id="tlTimerDisplay">'+fmtTimer(focusSeconds)+'</span><small>Analog + Digital Focus</small></div></div><div class="tl-focus-console"><div class="tl-focus-presets" role="group" aria-label="Timer preset"><button type="button" class="is-active" data-focus-min="25">25m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="5">5m</button></div><div class="tl-focus-actions"><button type="button" class="tl-focus-start" id="tlTimerToggle">Start</button><button type="button" class="tl-focus-reset" id="tlTimerReset" title="Reset timer" aria-label="Reset timer">↻</button></div></div></div>'
     +'</div>'
+    +dashboardCard
     +eduToolsGrid
     +'<div class="tl-dash-panel tl-spotlight-card"><div class="tl-spotlight-head"><div><span class="tl-section-kicker">ALL 7 COURSES · '+allTotal+' LESSONS</span><h3>Quick topic finder &amp; bookmarks</h3></div></div><div class="tl-dash-search-row"><span class="tl-search-glyph" aria-hidden="true">⌕</span><input type="search" id="tlDashSearch" placeholder="Search any algorithm, SQL query, C++ OOP or Python topic…" aria-label="Search across all 7 subjects"></div><div id="tlDashResults" class="tl-dash-results" hidden></div><div class="tl-pins-dock"><div class="tl-pins-meta"><span class="tl-section-kicker">PINNED TOPICS ('+pins.length+')</span>'+(pins.length?'<button type="button" class="tl-clear-pins-btn" id="tlClearPins">Clear all</button>':'')+'</div><div class="tl-pins-row" id="tlPinnedShelf">'+pinsMarkup+'</div></div></div>'
     +'</section>';
@@ -5820,4 +5826,13 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 <script src="js/cms-runtime.js" defer></script>
 <script src="js/learning-tracker.js" defer></script>
 <script src="js/liquidgl-init.js" defer></script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("sw.js").catch((error) => {
+   console.error("TraceLab service worker registration failed:", error);
+  });
+ });
+}
+</script>
 </body></html>

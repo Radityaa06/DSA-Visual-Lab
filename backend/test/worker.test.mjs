@@ -389,7 +389,7 @@ test("Phase 4 & 5: Learning CRUD, Compiler non-secret guarantees, Media XSS bloc
   assert.equal(JSON.stringify(dump).includes("test-secret-never-leak"), false);
 });
 
-test("Phase 2 security: server grading, daily rewards, auth/rate limits, CORS and opt-in leaderboard", { skip: !DatabaseSync }, async () => {
+test("Phase 2/4 security: server grading, spaced revision, daily rewards, auth/rate limits, CORS and opt-in leaderboard", { skip: !DatabaseSync }, async () => {
   const { rawDb, db } = makeTestHarness();
   await ensurePhase1Schema(db);
 
@@ -455,6 +455,23 @@ test("Phase 2 security: server grading, daily rewards, auth/rate limits, CORS an
     assert.equal(Object.hasOwn(quizGet.questions[0], "correctIndex"), false);
     assert.equal(Object.hasOwn(quizGet.questions[0], "explanation"), false);
 
+    const revisionAnon = await tracelabWorker.fetch(request("GET", "/v1/quizzes/revision"), env);
+    assert.equal(revisionAnon.status, 401);
+
+    const wrongAttempt = await tracelabWorker.fetch(request("POST", "/v1/quizzes/attempt", {
+      token: "tok-student",
+      body: { subjectCode: "CSE205", answers: [{ questionId: "q-sec-1", selectedIndex: 0 }] },
+    }), env);
+    assert.equal(wrongAttempt.status, 201);
+    rawDb.prepare("UPDATE weak_topic_attempts SET next_review_at = ? WHERE user_id = ? AND question_id = ?")
+      .run(new Date(Date.now() - 1000).toISOString(), "u_student", "q-sec-1");
+
+    const revisionRes = await tracelabWorker.fetch(request("GET", "/v1/quizzes/revision", { token: "tok-student" }), env);
+    assert.equal(revisionRes.status, 200);
+    const revisionJson = await revisionRes.json();
+    assert.equal(revisionJson.questions[0].id, "q-sec-1");
+    assert.equal(Object.hasOwn(revisionJson.questions[0], "correctIndex"), false);
+
     const quizAttempt = await tracelabWorker.fetch(request("POST", "/v1/quizzes/attempt", {
       token: "tok-student",
       body: { subjectCode: "CSE205", answers: [{ questionId: "q-sec-1", selectedIndex: 1 }] },
@@ -463,6 +480,8 @@ test("Phase 2 security: server grading, daily rewards, auth/rate limits, CORS an
     assert.equal(quizAttempt.status, 201);
     assert.equal(quizJson.score, 1);
     assert.equal(quizJson.pointsEarned, 10);
+    const revisionAfterMastery = await (await tracelabWorker.fetch(request("GET", "/v1/quizzes/revision", { token: "tok-student" }), env)).json();
+    assert.equal(revisionAfterMastery.questions.length, 0);
 
     const quizRepeat = await (await tracelabWorker.fetch(request("POST", "/v1/quizzes/attempt", {
       token: "tok-student",

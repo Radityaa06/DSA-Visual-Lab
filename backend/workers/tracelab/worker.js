@@ -177,6 +177,7 @@ async function ensureSchema(db) {
       `CREATE TABLE IF NOT EXISTS quiz_questions (id TEXT PRIMARY KEY NOT NULL, subject_code TEXT NOT NULL, unit_index INTEGER DEFAULT 0, question TEXT NOT NULL, options_json TEXT NOT NULL, correct_index INTEGER NOT NULL, explanation TEXT, points INTEGER NOT NULL DEFAULT 10, created_by TEXT, created_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS quiz_attempts (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, subject_code TEXT NOT NULL, score INTEGER NOT NULL, total INTEGER NOT NULL, points_earned INTEGER NOT NULL, created_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS quiz_question_awards (user_id TEXT NOT NULL, question_id TEXT NOT NULL, points_awarded INTEGER NOT NULL, awarded_at TEXT NOT NULL, PRIMARY KEY (user_id, question_id))`,
+      `CREATE TABLE IF NOT EXISTS weak_topic_attempts (user_id TEXT NOT NULL, question_id TEXT NOT NULL, subject_code TEXT NOT NULL, topic_key TEXT NOT NULL DEFAULT '', wrong_count INTEGER NOT NULL DEFAULT 1, last_wrong_at TEXT NOT NULL, next_review_at TEXT NOT NULL, mastered INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, question_id))`,
       `CREATE TABLE IF NOT EXISTS collaborative_notes (id TEXT PRIMARY KEY NOT NULL, subject_code TEXT NOT NULL, topic_key TEXT NOT NULL, topic_name TEXT NOT NULL, author_id TEXT NOT NULL, author_name TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'approved', upvotes INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS note_votes (user_id TEXT NOT NULL, note_id TEXT NOT NULL, PRIMARY KEY (user_id, note_id))`,
       `CREATE TABLE IF NOT EXISTS prompt_templates (id TEXT PRIMARY KEY NOT NULL, category TEXT NOT NULL, kind TEXT NOT NULL, subject_code TEXT, title TEXT NOT NULL, description TEXT, content TEXT NOT NULL, tags TEXT, is_featured INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
@@ -1149,6 +1150,28 @@ async function handleApi(request, env, url) {
     return json({ questions }, 200, request);
   }
 
+  if (request.method === "GET" && path === "/v1/quizzes/revision") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const rows = await env.DB.prepare(
+      "SELECT w.*, q.subject_code, q.question, q.options_json, q.explanation, q.points FROM weak_topic_attempts w JOIN quiz_questions q ON q.id = w.question_id WHERE w.user_id = ? AND w.mastered = 0 AND w.next_review_at <= ? ORDER BY w.next_review_at ASC LIMIT 20"
+    ).bind(user.id, new Date().toISOString()).all();
+    const questions = (rows.results || []).map((row) => {
+      let options = [];
+      try { options = JSON.parse(row.options_json); } catch {}
+      return {
+        id: row.question_id,
+        subjectCode: row.subject_code,
+        question: row.question,
+        options,
+        explanation: row.explanation || "",
+        wrongCount: Number(row.wrong_count || 1),
+        nextReviewAt: row.next_review_at,
+      };
+    });
+    return json({ questions }, 200, request);
+  }
+
   if (request.method === "POST" && path === "/v1/quizzes/attempt") {
     const user = await identity(request);
     if (!user) return json({ error: "authentication_required" }, 401, request);
@@ -1178,6 +1201,21 @@ async function handleApi(request, env, url) {
         correctAnswer: options[Number(question.correct_index)] || "",
         explanation: question.explanation || "",
       });
+      if (!correct) {
+        const current = await env.DB.prepare(
+          "SELECT wrong_count FROM weak_topic_attempts WHERE user_id = ? AND question_id = ?"
+        ).bind(user.id, questionId).first();
+        const wrongCount = Number(current?.wrong_count || 0) + 1;
+        const delayDays = [1, 3, 7, 14][Math.min(wrongCount - 1, 3)];
+        const nextReview = new Date(Date.now() + delayDays * 86400000).toISOString();
+        await env.DB.prepare(
+          "INSERT INTO weak_topic_attempts (user_id, question_id, subject_code, topic_key, wrong_count, last_wrong_at, next_review_at, mastered) VALUES (?, ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(user_id, question_id) DO UPDATE SET wrong_count=excluded.wrong_count, last_wrong_at=excluded.last_wrong_at, next_review_at=excluded.next_review_at, mastered=0"
+        ).bind(user.id, questionId, String(question.subject_code || subjectCode), String(question.topic_key || ""), wrongCount, new Date().toISOString(), nextReview).run();
+      } else {
+        await env.DB.prepare(
+          "UPDATE weak_topic_attempts SET mastered = 1 WHERE user_id = ? AND question_id = ?"
+        ).bind(user.id, questionId).run();
+      }
       if (correct) {
         const award = await env.DB.prepare(
           "INSERT OR IGNORE INTO quiz_question_awards (user_id, question_id, points_awarded, awarded_at) VALUES (?, ?, ?, ?)"

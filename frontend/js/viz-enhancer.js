@@ -96,12 +96,17 @@
 
   function draw() {
    const f = widget.frames[stepIdx];
+   const customTopic = /sort|search|linked|stack|queue/i.test(detail.topicName || "");
+   const customControls = customTopic
+    ? `<div class="card" style="margin:10px 0"><label for="tlVizCustomInput" style="display:block;font-weight:800;font-size:12px;margin-bottom:6px">Custom input</label>` +
+      `<div class="row"><input id="tlVizCustomInput" value="5,1,4,2,8" aria-label="Custom visualization input" style="flex:1"><button type="button" id="tlVizApplyInput" class="primary">Apply</button></div></div>`
+    : "";
    box.innerHTML =
     `<div class="row" style="justify-content:space-between">` +
     `<div><span class="pill">✦ DOMAIN SIMULATION · ${esc(detail.code)}</span><h3 style="margin:6px 0 4px">${esc(widget.title)}</h3></div>` +
     `<span class="muted" style="font-family:var(--font-mono);font-size:12px">Step ${stepIdx + 1} / ${widget.frames.length}</span>` +
     `</div>` +
-    `<div style="margin-top:10px">${widget.renderFrame(f)}</div>` +
+    `<div style="margin-top:10px">${customControls}<div id="tlVizCustomFrame">${widget.renderFrame(f)}</div></div>` +
     `<div class="row" style="margin-top:12px">` +
     `<button type="button" id="tlVizPrev" ${stepIdx === 0 ? "disabled" : ""}>← Prev</button>` +
     `<button type="button" id="tlVizNext" class="primary" ${stepIdx >= widget.frames.length - 1 ? "disabled" : ""}>Next Step →</button>` +
@@ -110,6 +115,32 @@
    box.querySelector("#tlVizPrev")?.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; draw(); } });
    box.querySelector("#tlVizNext")?.addEventListener("click", () => { if (stepIdx < widget.frames.length - 1) { stepIdx++; draw(); } });
    box.querySelector("#tlVizReset")?.addEventListener("click", () => { stepIdx = 0; draw(); });
+   box.querySelector("#tlVizApplyInput")?.addEventListener("click", () => {
+    const inputEl = box.querySelector("#tlVizCustomInput");
+    const values = String(inputEl?.value || "").split(",").map((v) => Number(v.trim())).filter((v) => Number.isFinite(v));
+    if (!values.length) return;
+    const name = (detail.topicName || "").toLowerCase();
+    if (name.includes("sort")) {
+     const frames = [];
+     let arr = values.slice();
+     frames.push({ active: "-1", arr: arr.slice(), note: "Starting array." });
+     for (let i = 0; i < arr.length - 1; i += 1) {
+      for (let j = 0; j < arr.length - i - 1; j += 1) {
+       if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        frames.push({ active: `${j}-${j + 1}`, arr: arr.slice(), note: `Swapped ${arr[j + 1]} and ${arr[j]}.` });
+       }
+      }
+     }
+     widget.frames = frames.map((frame) => ({ ...frame, renderFrame: null }));
+     widget.renderFrame = (f) => `<div class="row" style="gap:8px">${f.arr.map((v, i) => `<div class="tl-elab-box" style="min-width:58px;text-align:center;border-color:${f.active?.includes(String(i)) ? "var(--accent)" : "var(--line)"}"><b>${i}</b><span>${v}</span></div>`).join("")}</div><div class="explain" style="margin-top:10px">${esc(f.note)}</div>`;
+    } else {
+     widget.frames = values.map((v, i) => ({ active: i, arr: values, note: `Inspect element ${v} at index ${i}.` }));
+     widget.renderFrame = (f) => `<div class="row" style="gap:8px">${f.arr.map((v, i) => `<div class="tl-elab-box" style="min-width:58px;text-align:center;border-color:${i === f.active ? "var(--accent)" : "var(--line)"}"><b>${i}</b><span>${v}</span></div>`).join("")}</div><div class="explain" style="margin-top:10px">${esc(f.note)}</div>`;
+    }
+    stepIdx = 0;
+    draw();
+   });
   }
   draw();
   content.appendChild(box);
