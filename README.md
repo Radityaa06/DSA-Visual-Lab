@@ -6,13 +6,15 @@ Spatial Liquid Glass learning workbench for 7 Computer Science subjects (`CSE205
 
 - `frontend/` — Static Spatial Liquid Glass UI (`index.html`, `css/tracelab-ui.css`, `js/`, `assets/`, `notes/`). Live on Cloudflare Workers at https://tracelab.jyothiradithya6675.workers.dev.
 - `backend/` — Standalone REST API (`server.js`, `data/courses.json`, `migrations/001_schema.sql`, `test/server.test.mjs`) and Cloudflare Worker (`workers/course-api/worker.js` + `wrangler.toml`).
-- `android/` — Standalone Kotlin/Jetpack Compose Android app (`com.tracelab.app`) with its own independent bundled UI (`android/app/src/main/assets/www/`), native Print/PDF bridge, and automatic GitHub Release OTA updates (website edits do not affect Android, and Android edits do not affect the website).
+- `android/` — Standalone Kotlin/Jetpack Compose Android app (`com.tracelab.app`) with its own independent bundled UI (`android/app/src/main/assets/www/`), native Print/PDF bridge, and in-app GitHub Release updates (website edits do not affect Android, and Android edits do not affect the website).
 
 ## Android App Download
 
 - **Android Phone Direct Install APK (Android 7–16 / Android 13+ compatible):** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest/download/TraceLab-Android.apk
 - **Latest Release Page:** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest
 - **Direct Raw Mirror (if release assets are throttled):** https://raw.githubusercontent.com/Radityaa06/DSA-Visual-Lab/main/android/release/TraceLab-Android.apk
+
+The app checks for a newer release when it opens. Select **Download & Install** to download it in-app and open Android's installer; Android requires confirmation for each install and may ask you to allow installs from TraceLab. Apps with an older updater must install this update manually once before in-app APK updates can work.
 
 ## Running Locally
 

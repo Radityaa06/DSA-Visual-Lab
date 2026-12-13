@@ -44,6 +44,7 @@ APK_NAMED="/tmp/TraceLab-Android-v${VERSION}.apk"
 cp "$APK_SRC" "$APK_NAMED"
 
 gh release create "v${VERSION}" "$APK_NAMED" \
+  "$SCRIPT_DIR/release/TraceLab-Android.apk" \
   -R Radityaa06/DSA-Visual-Lab \
   --target main \
   --title "TraceLab Android v${VERSION}" \
