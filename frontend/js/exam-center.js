@@ -81,7 +81,6 @@
 
    let tabBody = "";
    if (activeTab === "schedule") {
-    let lbHtml = '<div class="muted" style="font-size:12.5px">Loading leaderboard…</div>';
     const plannerCards = examDates.map((ex) => {
      const days = Math.max(0, Math.ceil((Date.parse(ex.date) - Date.now()) / 86400000));
      const topics = ["Core definitions", "Worked examples", "PYQ-style dry runs", "Weak-topic revision", "Timed mock"];
@@ -90,11 +89,7 @@
     }).join("");
     tabBody =
      `<div class="tl-exam-cards">${examCardsHtml}</div>` +
-     `<div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">Daily Exam Plan</h3><p class="muted">A five-day preparation sprint generated from the next exam countdown.</p></div>${plannerCards}</div>` +
-     `<div class="card" style="margin-top:4px">` +
-     `<h3>Top Scholars Leaderboard (D1 XP)</h3>` +
-     `<div id="tlExamLeaderboard">${lbHtml}</div>` +
-     `</div>`;
+     `<div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">Daily Exam Plan</h3><p class="muted">A five-day preparation sprint generated from the next exam countdown.</p></div>${plannerCards}</div>`;
    } else if (activeTab === "simulator") {
     if (!simState) {
      tabBody =
@@ -185,7 +180,7 @@
     `<div class="tl-studio-hero"><div><span class="tl-section-kicker">EXAM PREPARATION SUITE</span><h1>Exam Center &amp; Timed Mocks</h1><p class="muted" style="margin:0">MCQ bank: ${allQs.length} questions across 7 courses. Earn XP for every timed mock you complete.</p></div>` +
     `<div class="row"><button type="button" id="exBackHomeBtn">⌂ Overview</button></div></div>` +
     `<nav class="tabs" style="margin-bottom:0">` +
-    `<button type="button" class="tab ${activeTab === "schedule" ? "active" : ""}" data-ex-tab="schedule">Countdown &amp; Leaderboard</button>` +
+    `<button type="button" class="tab ${activeTab === "schedule" ? "active" : ""}" data-ex-tab="schedule">Exam Schedule &amp; Plan</button>` +
     `<button type="button" class="tab ${activeTab === "simulator" ? "active" : ""}" data-ex-tab="simulator">Timed Exam &amp; MCQ Quiz</button>` +
     `<button type="button" class="tab ${activeTab === "revision" ? "active" : ""}" data-ex-tab="revision">Weak Topics</button>` +
     `<button type="button" class="tab ${activeTab === "cheatsheet" ? "active" : ""}" data-ex-tab="cheatsheet">Rapid Formula Sheets</button>` +
@@ -252,26 +247,6 @@
      })
      .catch(() => {
       if (revisionEl) revisionEl.innerHTML = '<p class="muted">Sign in to load your weak-topic revision queue.</p>';
-     });
-   }
-
-   if (activeTab === "schedule") {
-    const lbEl = document.getElementById("tlExamLeaderboard");
-    window.TraceLabAPI?.request("/api/v1/leaderboard")
-     .then((res) => {
-      const list = res?.leaderboard || [];
-      if (!lbEl) return;
-      if (!list.length) {
-       lbEl.innerHTML = '<p class="muted" style="margin:0">Sign in &amp; finish quizzes or daily check-ins to claim #1 on the D1 leaderboard!</p>';
-       return;
-      }
-      lbEl.innerHTML =
-       `<table class="tl-admin-table"><thead><tr><th>#</th><th>Scholar</th><th>XP Points</th><th>Streak</th></tr></thead><tbody>` +
-       list.map((r, i) => `<tr><td><b>#${i + 1}</b></td><td>${esc(r.full_name || "Scholar")}</td><td><strong>${Number(r.points || 0)}</strong></td><td>${Number(r.streak_days || 0)}d</td></tr>`).join("") +
-       `</tbody></table>`;
-     })
-     .catch(() => {
-      if (lbEl) lbEl.innerHTML = '<p class="muted" style="margin:0">Leaderboard updates automatically once signed in on Cloudflare Workers.</p>';
      });
    }
 

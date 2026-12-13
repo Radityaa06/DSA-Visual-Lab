@@ -1,4 +1,4 @@
-const CACHE = "tracelab-offline-v2";
+const CACHE = "tracelab-offline-v3";
 const CORE = [
   "./",
   "./index.html",

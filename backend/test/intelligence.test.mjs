@@ -48,6 +48,34 @@ test("new browser scripts and existing admin module parse without syntax errors"
   }
 });
 
+test("exam schedule omits the public leaderboard and does not request leaderboard data", async () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const frontend = path.resolve(here, "../../frontend");
+  const source = fs.readFileSync(path.join(frontend, "js/exam-center.js"), "utf8");
+  const host = { innerHTML: "" };
+  const requestedRoutes = [];
+  const window = {
+    TraceLabAPI: {
+      request: async (route) => {
+        requestedRoutes.push(route);
+        return {};
+      },
+      getSettings: async () => ({}),
+    },
+  };
+  const document = {
+    getElementById: (id) => id === "content" ? host : null,
+    querySelectorAll: () => [],
+  };
+
+  new vm.Script(source, { filename: "exam-center.js" }).runInNewContext({ window, document });
+  await window.TraceLabExamCenter.open();
+
+  assert.match(host.innerHTML, /Daily Exam Plan/);
+  assert.doesNotMatch(host.innerHTML, /Top Scholars Leaderboard|tlExamLeaderboard|Leaderboard/);
+  assert.ok(!requestedRoutes.includes("/api/v1/leaderboard"));
+});
+
 
 test("Browse home inline scripts and the redesigned home controls parse cleanly", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
