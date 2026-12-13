@@ -83,6 +83,13 @@ export async function ensurePhase1Schema(db) {
     `ALTER TABLE user_profiles ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE user_profiles ADD COLUMN restricted_reason TEXT`,
     `ALTER TABLE user_profiles ADD COLUMN last_active_at TEXT`,
+    `ALTER TABLE user_profiles ADD COLUMN leaderboard_enabled INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE user_profiles ADD COLUMN leaderboard_name TEXT`,
+    `ALTER TABLE quiz_questions ADD COLUMN status TEXT DEFAULT 'published'`,
+    `ALTER TABLE quiz_questions ADD COLUMN topic_key TEXT DEFAULT ''`,
+    `ALTER TABLE daily_problems ADD COLUMN status TEXT DEFAULT 'published'`,
+    `ALTER TABLE daily_gems ADD COLUMN status TEXT DEFAULT 'published'`,
+    `ALTER TABLE daily_problems ADD COLUMN hidden_tests_json TEXT`,
   ];
   for (const sql of safeAlter) {
     try { await db.prepare(sql).run(); } catch {}
@@ -142,7 +149,15 @@ export function profileHasPermission(actor, permission) {
 
 export async function resolveAdminActor(request, env, helpers) {
   const passcode = request.headers.get("x-admin-passcode") || "";
+  const passcodeAttempts = globalThis.__tracelabAdminPasscodeAttempts || (globalThis.__tracelabAdminPasscodeAttempts = new Map());
+  const passcodeKey = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown";
+  const attempt = passcodeAttempts.get(passcodeKey);
+  const nowMs = Date.now();
+  if (attempt && attempt.until > nowMs && attempt.count >= 5) {
+    return { status: 429, error: "too_many_passcode_attempts", retryAfterMs: attempt.until - nowMs };
+  }
   if (env?.ADMIN_PASSCODE && passcode && passcode === env.ADMIN_PASSCODE) {
+    passcodeAttempts.delete(passcodeKey);
     return {
       userId: "passcode-super-admin",
       email: "admin@tracelab",
@@ -156,12 +171,26 @@ export async function resolveAdminActor(request, env, helpers) {
       permissions: ["*"],
     };
   }
+  if (passcode) {
+    const next = attempt && attempt.until > nowMs ? attempt : { count: 0, until: nowMs + 15 * 60 * 1000 };
+    next.count += 1;
+    passcodeAttempts.set(passcodeKey, next);
+  }
   const user = await helpers.identity(request);
   if (!user) return { status: 401, error: "authentication_required" };
   const profile = await helpers.ensureUserProfile(env.DB, env, user);
   const email = (profile.email || "").toLowerCase();
-  const isOwner = helpers.ownerEmailSet(env).has(email);
+  const verifiedEmail =
+    !!(
+      user?.email_confirmed_at ||
+      user?.confirmed_at ||
+      user?.email_confirmed ||
+      user?.email_verified ||
+      user?.identities?.some((identity) => identity?.identity_data?.email_verified)
+    );
+  const isOwner = verifiedEmail && helpers.ownerEmailSet(env).has(email);
   const rawRole = isOwner ? "super_admin" : (profile.role === "admin" ? "super_admin" : profile.role || "student");
+  if (!verifiedEmail && rawRole !== "student") return { status: 403, error: "email_verification_required" };
   if (rawRole === "student") return { status: 403, error: "admin_role_required" };
   const row = await env.DB.prepare("SELECT is_restricted, restricted_reason FROM user_profiles WHERE user_id = ?").bind(profile.userId).first();
   if (Number(row?.is_restricted || 0) === 1 && !isOwner) {
