@@ -95,6 +95,11 @@
   const cat = window.TRACELAB_CATALOG || { totalSubjects: 7, totalTopics: 471, semesters: [], courses: [] };
   let semesters = Array.isArray(cat.semesters) ? cat.semesters.slice() : [];
   let courses = Array.isArray(cat.courses) ? cat.courses : [];
+  courses = courses.slice().sort((a, b) => {
+    const aSem = Number(String(a.semLabel || "").match(/\d+/)?.[0] || 99);
+    const bSem = Number(String(b.semLabel || "").match(/\d+/)?.[0] || 99);
+    return aSem - bSem || String(a.displayName || "").localeCompare(String(b.displayName || ""));
+  });
   let activeSem = (() => { try { return localStorage.getItem("tracelab-active-semester") || "all"; } catch (_e) { return "all"; } })();
   let activeCode = (() => { try { return localStorage.getItem("tracelab-active-subject") || "CSE205"; } catch (_e) { return "CSE205"; } })();
   if (!courses.some(c => c.subjectCode === activeCode)) activeCode = courses[0]?.subjectCode || "CSE205";

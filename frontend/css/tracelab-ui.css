@@ -429,6 +429,15 @@ button.topic.active {
 }
 .course-map-reopen[hidden] { display: none !important; }
 
+:focus-visible {
+ outline: 3px solid rgba(37,99,235,.42) !important;
+ outline-offset: 2px;
+}
+
+button, input, select, textarea, summary, [role="button"], a {
+ font-size: max(12px, 1em);
+}
+
 /* ── Main Content Column ── */
 main {
  position: relative;
