@@ -124,6 +124,8 @@
      `<h3 style="margin:10px 0 6px">${esc(p.title)}</h3>` +
      `<p style="margin:0 0 10px">${esc(p.statement)}</p>` +
      (p.sampleIO || p.sample_io_json ? `<pre style="font-size:12px;padding:11px">${esc(p.sampleIO || p.sample_io_json)}</pre>` : "") +
+     `<label for="dhProblemCode" style="display:block;font-size:12px;font-weight:800;margin:12px 0 6px">Solution code</label>` +
+     `<textarea id="dhProblemCode" rows="10" style="width:100%;font-family:var(--font-mono);font-size:12.5px" placeholder="Paste or write your solution here…">${esc(p.starterCode || p.starter_code || "")}</textarea>` +
      `<div class="row" style="margin-top:12px">` +
      `<button type="button" id="dhSolveInCompiler">⌘ Open Starter in Compiler + AI</button>` +
      `<button type="button" id="dhSubmitProbBtn" class="primary" ${probData.solved ? "disabled" : ""}>${probData.solved ? "✓ Solved Today" : "Mark Solved & Claim +30 XP"}</button>` +
@@ -190,11 +192,19 @@
    });
    document.getElementById("dhSubmitProbBtn")?.addEventListener("click", async () => {
     if (!window.TraceLabAPI?.state?.authenticated) return window.TraceLabAccess?.showUpgrade?.();
+    const code = document.getElementById("dhProblemCode")?.value || "";
+    const starter = p.starterCode || p.starter_code || "";
+    const language = starter.includes("def ") ? "python" : "cpp";
     const res = await window.TraceLabAPI.apiFetch("/api/v1/daily-problem/submit", {
      method: "POST",
-     body: JSON.stringify({ problemId: p.id, language: "cpp" }),
+     body: JSON.stringify({ problemId: p.id, language, code }),
     });
-    feedback = res.alreadySolved ? "Already solved today!" : `Daily problem complete: +${res.pointsEarned} XP!`;
+    if (res.passed === false) {
+     const passedCount = (res.testResults || []).filter((result) => result.passed).length;
+     feedback = `Hidden tests: ${passedCount}/${(res.testResults || []).length} passed.`;
+    } else {
+     feedback = res.alreadySolved ? "Already solved today!" : `Daily problem complete: +${res.pointsEarned} XP!`;
+    }
     await refresh();
     window.TraceLabAPI?.bootstrap?.();
     render();

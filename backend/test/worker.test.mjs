@@ -17,6 +17,7 @@ import { handlePublicPhase2, handleAdminPhase2 } from "../workers/tracelab/src/a
 import { handlePublicPhase3, handleAdminPhase3 } from "../workers/tracelab/src/admin-pages.js";
 import { handlePublicPhase4, handleAdminPhase4 } from "../workers/tracelab/src/admin-learning.js";
 import { handlePublicPhase5, handleAdminPhase5 } from "../workers/tracelab/src/admin-platform.js";
+import tracelabWorker from "../workers/tracelab/worker.js";
 
 const catalog = JSON.parse(fs.readFileSync(path.join(rootDir, "data/courses.json"), "utf8"));
 const staticCourses = catalog.courses || [];
@@ -94,17 +95,17 @@ function makeTestHarness() {
   const db = createD1Shim(rawDb);
 
   // Mock users by bearer token
+  const now = new Date().toISOString();
   const TOKENS = {
-    "tok-super": { id: "u_super", email: "jyothiradithya6675@gmail.com", user_metadata: { full_name: "Owner Super" } },
-    "tok-content": { id: "u_content", email: "editor@tracelab.dev", user_metadata: { full_name: "Content Editor" } },
-    "tok-exam": { id: "u_exam", email: "exams@tracelab.dev", user_metadata: { full_name: "Exam Admin" } },
-    "tok-support": { id: "u_support", email: "support@tracelab.dev", user_metadata: { full_name: "Support Agent" } },
-    "tok-student": { id: "u_student", email: "student@tracelab.dev", user_metadata: { full_name: "Student A" } },
-    "tok-restricted": { id: "u_bad", email: "bad@tracelab.dev", user_metadata: { full_name: "Restricted Student" } },
+    "tok-super": { id: "u_super", email: "jyothiradithya6675@gmail.com", email_confirmed_at: now, user_metadata: { full_name: "Owner Super" } },
+    "tok-content": { id: "u_content", email: "editor@tracelab.dev", email_confirmed_at: now, user_metadata: { full_name: "Content Editor" } },
+    "tok-exam": { id: "u_exam", email: "exams@tracelab.dev", email_confirmed_at: now, user_metadata: { full_name: "Exam Admin" } },
+    "tok-support": { id: "u_support", email: "support@tracelab.dev", email_confirmed_at: now, user_metadata: { full_name: "Support Agent" } },
+    "tok-student": { id: "u_student", email: "student@tracelab.dev", email_confirmed_at: now, user_metadata: { full_name: "Student A" } },
+    "tok-restricted": { id: "u_bad", email: "bad@tracelab.dev", email_confirmed_at: now, user_metadata: { full_name: "Restricted Student" } },
   };
 
   // Pre-seed non-owner staff roles + student profiles
-  const now = new Date().toISOString();
   rawDb.prepare(`INSERT INTO user_profiles (user_id, email, full_name, role, points, is_restricted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run("u_content", "editor@tracelab.dev", "Content Editor", "content_admin", 50, 0, now, now);
   rawDb.prepare(`INSERT INTO user_profiles (user_id, email, full_name, role, points, is_restricted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run("u_exam", "exams@tracelab.dev", "Exam Admin", "exam_admin", 20, 0, now, now);
   rawDb.prepare(`INSERT INTO user_profiles (user_id, email, full_name, role, points, is_restricted, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run("u_support", "support@tracelab.dev", "Support Agent", "support_admin", 10, 0, now, now);
@@ -194,7 +195,7 @@ function makeTestHarness() {
     return json({ error: "not_found" }, 404);
   }
 
-  return { dispatch, rawDb };
+  return { dispatch, rawDb, db };
 }
 
 test("Phase 1: RBAC auth, restricted roles, and Super Admin privilege escalation locks", { skip: !DatabaseSync }, async () => {
@@ -386,4 +387,131 @@ test("Phase 4 & 5: Learning CRUD, Compiler non-secret guarantees, Media XSS bloc
   assert.equal(dbExp.status, 200);
   const dump = await dbExp.json();
   assert.equal(JSON.stringify(dump).includes("test-secret-never-leak"), false);
+});
+
+test("Phase 2 security: server grading, daily rewards, auth/rate limits, CORS and opt-in leaderboard", { skip: !DatabaseSync }, async () => {
+  const { rawDb, db } = makeTestHarness();
+  await ensurePhase1Schema(db);
+
+  const now = new Date().toISOString();
+  const today = now.slice(0, 10);
+  rawDb.prepare(
+    "INSERT INTO quiz_questions (id, subject_code, unit_index, question, options_json, correct_index, explanation, points, created_at) VALUES (?, 'CSE205', 0, 'Server graded?', ?, 1, 'Server explanation', 10, ?)"
+  ).run("q-sec-1", JSON.stringify(["No", "Yes"]), now);
+  rawDb.prepare(
+    "INSERT INTO daily_gems (id, active_date, title, category, summary, points, created_at) VALUES (?, ?, 'Today gem', 'Test', 'Safe summary', 15, ?)"
+  ).run("gem-today", today, now);
+  rawDb.prepare(
+    "INSERT INTO daily_problems (id, active_date, title, subject_code, difficulty, statement, starter_code, hints_json, sample_io_json, hidden_tests_json, points, created_at) VALUES (?, ?, 'Add numbers', 'CSE205', 'Easy', 'Add two numbers', 'int main(){}', '[]', '', ?, 30, ?)"
+  ).run("dp-today", today, JSON.stringify([{ input: "1 2", expected: "3" }]), now);
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const href = String(url);
+    if (href.includes("/auth/v1/user")) {
+      const token = new Headers(options.headers).get("authorization") || "";
+      if (token.includes("tok-student")) {
+        return new Response(JSON.stringify({
+          id: "u_student",
+          email: "student@tracelab.dev",
+          email_confirmed_at: now,
+          user_metadata: { full_name: "Student A" },
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ message: "invalid" }), { status: 401 });
+    }
+    if (href === "https://wandbox.org/api/compile.json") {
+      return new Response(JSON.stringify({ status: "0", program_output: "3\n" }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ error: "unexpected_mock_fetch" }), { status: 500 });
+  };
+
+  try {
+    const env = {
+      DB: db,
+      ASSETS: { fetch: async () => new Response("ok") },
+      ADMIN_PASSCODE: "test-passcode-123",
+      GEMINI_API_KEY: "test-secret-never-leak",
+    };
+
+    const request = (method, pathname, { token, body, origin, passcode } = {}) => {
+      const headers = new Headers();
+      if (token) headers.set("authorization", `Bearer ${token}`);
+      if (body !== undefined) headers.set("content-type", "application/json");
+      if (origin) headers.set("origin", origin);
+      if (passcode) headers.set("x-admin-passcode", passcode);
+      return new Request(`https://tracelab.test${pathname}`, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    };
+
+    const corsRes = await tracelabWorker.fetch(request("GET", "/v1/quizzes", { origin: "https://evil.example" }), env);
+    assert.equal(corsRes.status, 200);
+    assert.equal(corsRes.headers.get("access-control-allow-origin"), null);
+
+    const quizGet = await (await tracelabWorker.fetch(request("GET", "/v1/quizzes"), env)).json();
+    assert.equal(Object.hasOwn(quizGet.questions[0], "correctIndex"), false);
+    assert.equal(Object.hasOwn(quizGet.questions[0], "explanation"), false);
+
+    const quizAttempt = await tracelabWorker.fetch(request("POST", "/v1/quizzes/attempt", {
+      token: "tok-student",
+      body: { subjectCode: "CSE205", answers: [{ questionId: "q-sec-1", selectedIndex: 1 }] },
+    }), env);
+    const quizJson = await quizAttempt.json();
+    assert.equal(quizAttempt.status, 201);
+    assert.equal(quizJson.score, 1);
+    assert.equal(quizJson.pointsEarned, 10);
+
+    const quizRepeat = await (await tracelabWorker.fetch(request("POST", "/v1/quizzes/attempt", {
+      token: "tok-student",
+      body: { subjectCode: "CSE205", answers: [{ questionId: "q-sec-1", selectedIndex: 1 }] },
+    }), env)).json();
+    assert.equal(quizRepeat.pointsEarned, 0);
+
+    const compileAnon = await tracelabWorker.fetch(request("POST", "/v1/compile", {
+      body: { compiler: "g++-head", code: "int main(){}" },
+    }), env);
+    assert.equal(compileAnon.status, 401);
+
+    const gemWrong = await tracelabWorker.fetch(request("POST", "/v1/daily-gem/claim", {
+      token: "tok-student",
+      body: { gemId: "gem-wrong" },
+    }), env);
+    assert.equal(gemWrong.status, 404);
+
+    const gemToday = await tracelabWorker.fetch(request("POST", "/v1/daily-gem/claim", {
+      token: "tok-student",
+      body: { gemId: "gem-today" },
+    }), env);
+    assert.equal(gemToday.status, 201);
+
+    const problemPass = await tracelabWorker.fetch(request("POST", "/v1/daily-problem/submit", {
+      token: "tok-student",
+      body: { problemId: "dp-today", language: "cpp", code: "int main(){return 0;}" },
+    }), env);
+    const problemJson = await problemPass.json();
+    assert.equal(problemPass.status, 201);
+    assert.equal(problemJson.passed, true);
+    assert.equal(problemJson.testResults[0].passed, true);
+
+    const leaderboardOptIn = await tracelabWorker.fetch(request("PUT", "/v1/profile/leaderboard", {
+      token: "tok-student",
+      body: { enabled: true, displayName: "Student Scholar" },
+    }), env);
+    assert.equal(leaderboardOptIn.status, 200);
+    const leaderboard = await (await tracelabWorker.fetch(request("GET", "/v1/leaderboard"), env)).json();
+    assert.ok(leaderboard.leaderboard.some((entry) => entry.displayName === "Student Scholar"));
+
+    let passcodeLimited = null;
+    for (let i = 0; i < 6; i += 1) {
+      passcodeLimited = await tracelabWorker.fetch(request("GET", "/v1/admin/overview", {
+        passcode: "wrong-passcode",
+      }), env);
+    }
+    assert.equal(passcodeLimited.status, 429);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

@@ -5,6 +5,8 @@
 ALTER TABLE user_profiles ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE user_profiles ADD COLUMN restricted_reason TEXT;
 ALTER TABLE user_profiles ADD COLUMN last_active_at TEXT;
+ALTER TABLE user_profiles ADD COLUMN leaderboard_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE user_profiles ADD COLUMN leaderboard_name TEXT;
 
 CREATE TABLE IF NOT EXISTS admin_roles (
   role_key TEXT PRIMARY KEY NOT NULL,

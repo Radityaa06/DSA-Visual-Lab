@@ -1,4 +1,4 @@
-import catalogData from "../../data/courses.json";
+import catalogData from "../../data/courses.json" with { type: "json" };
 import {
   ensurePhase1Schema,
   loadRolePermissions,
@@ -121,9 +121,24 @@ const topics = courses.flatMap((course) =>
 let schemaReady = false;
 
 function corsHeaders(request) {
-  const origin = request.headers.get("origin") || "*";
+  const origin = (request.headers.get("origin") || "").trim();
+  const allowedOrigins = new Set([
+    "http://localhost",
+    "http://localhost:3000",
+    "http://127.0.0.1",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:4000",
+    "https://tracelab.jyothiradithya6675.workers.dev",
+    "https://dsa-visual-lab.pages.dev",
+    "https://appassets.androidplatform.net",
+    "capacitor://localhost",
+    "ionic://localhost",
+    "null",
+  ]);
+  if (origin.startsWith("https://") && origin.endsWith(".pages.dev")) allowedOrigins.add(origin);
+  const allowedOrigin = allowedOrigins.has(origin) ? origin : "";
   return {
-    "access-control-allow-origin": origin,
+    ...(allowedOrigin ? { "access-control-allow-origin": allowedOrigin } : {}),
     "access-control-allow-methods": "GET, PUT, POST, PATCH, DELETE, OPTIONS",
     "access-control-allow-headers": "content-type, authorization",
     "access-control-max-age": "86400",
@@ -161,6 +176,7 @@ async function ensureSchema(db) {
       `CREATE TABLE IF NOT EXISTS gem_claims (user_id TEXT NOT NULL, gem_id TEXT NOT NULL, claimed_at TEXT NOT NULL, PRIMARY KEY (user_id, gem_id))`,
       `CREATE TABLE IF NOT EXISTS quiz_questions (id TEXT PRIMARY KEY NOT NULL, subject_code TEXT NOT NULL, unit_index INTEGER DEFAULT 0, question TEXT NOT NULL, options_json TEXT NOT NULL, correct_index INTEGER NOT NULL, explanation TEXT, points INTEGER NOT NULL DEFAULT 10, created_by TEXT, created_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS quiz_attempts (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, subject_code TEXT NOT NULL, score INTEGER NOT NULL, total INTEGER NOT NULL, points_earned INTEGER NOT NULL, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS quiz_question_awards (user_id TEXT NOT NULL, question_id TEXT NOT NULL, points_awarded INTEGER NOT NULL, awarded_at TEXT NOT NULL, PRIMARY KEY (user_id, question_id))`,
       `CREATE TABLE IF NOT EXISTS collaborative_notes (id TEXT PRIMARY KEY NOT NULL, subject_code TEXT NOT NULL, topic_key TEXT NOT NULL, topic_name TEXT NOT NULL, author_id TEXT NOT NULL, author_name TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'approved', upvotes INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS note_votes (user_id TEXT NOT NULL, note_id TEXT NOT NULL, PRIMARY KEY (user_id, note_id))`,
       `CREATE TABLE IF NOT EXISTS prompt_templates (id TEXT PRIMARY KEY NOT NULL, category TEXT NOT NULL, kind TEXT NOT NULL, subject_code TEXT, title TEXT NOT NULL, description TEXT, content TEXT NOT NULL, tags TEXT, is_featured INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
@@ -216,13 +232,23 @@ function ownerEmailSet(env) {
   return set;
 }
 
+function isVerifiedEmailUser(user) {
+  return !!(
+    user?.email_confirmed_at ||
+    user?.confirmed_at ||
+    user?.email_confirmed ||
+    user?.email_verified ||
+    user?.identities?.some((identity) => identity?.identity_data?.email_verified)
+  );
+}
+
 async function ensureUserProfile(db, env, user) {
   const now = new Date().toISOString();
   const email = (user.email || "").trim().toLowerCase();
   const fullName =
     (user.user_metadata?.full_name || user.user_metadata?.name || email.split("@")[0] || "TraceLab Student").slice(0, 80);
   const avatarUrl = user.user_metadata?.avatar_url || null;
-  const isOwner = ownerEmailSet(env).has(email);
+  const isOwner = isVerifiedEmailUser(user) && ownerEmailSet(env).has(email);
 
   const existing = await db.prepare("SELECT * FROM user_profiles WHERE user_id = ?").bind(user.id).first();
   if (!existing) {
@@ -253,7 +279,12 @@ async function ensureUserProfile(db, env, user) {
     };
   }
 
-  const nextRole = isOwner ? "super_admin" : (existing.role === "admin" ? "super_admin" : existing.role || "student");
+  const emailAdmin = ownerEmailSet(env).has(email);
+  const nextRole = isOwner
+    ? "super_admin"
+    : emailAdmin
+      ? "student"
+      : (existing.role === "admin" ? "super_admin" : existing.role || "student");
   const lastTouch = existing.last_active_at || "";
   const shouldTouch = !lastTouch || (Date.now() - Date.parse(lastTouch) > 5 * 60 * 1000);
   if (existing.email !== email || existing.full_name !== fullName || existing.role !== nextRole || shouldTouch) {
@@ -379,6 +410,32 @@ async function readBody(request) {
     return text ? JSON.parse(text) : {};
   } catch {
     throw new Error("invalid_json");
+  }
+
+  const PUBLIC_COMPILERS = new Set([
+    "gcc-head_c",
+    "g++-head",
+    "clang-head",
+    "python-3.12.0",
+    "python-head",
+    "java-jdk-21",
+    "nodejs-head",
+  ]);
+
+  const publicApiRateLimits = new Map();
+
+  function consumePublicRateLimit(request, key, limit, windowMs) {
+    const identityKey = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown";
+    const bucketKey = `${key}:${identityKey}`;
+    const now = Date.now();
+    const state = publicApiRateLimits.get(bucketKey);
+    if (!state || state.resetAt <= now) {
+      publicApiRateLimits.set(bucketKey, { count: 1, resetAt: now + windowMs });
+      return { allowed: true, remaining: limit - 1, resetAt: now + windowMs };
+    }
+    if (state.count >= limit) return { allowed: false, remaining: 0, resetAt: state.resetAt };
+    state.count += 1;
+    return { allowed: true, remaining: limit - state.count, resetAt: state.resetAt };
   }
 }
 
@@ -531,6 +588,21 @@ async function handleApi(request, env, url) {
     if (!user) return json({ error: "authentication_required" }, 401, request);
     const profile = await ensureUserProfile(env.DB, env, user);
     return json({ profile }, 200, request);
+  }
+
+  if (request.method === "PUT" && path === "/v1/profile/leaderboard") {
+    const user = await identity(request);
+    if (!user) return json({ error: "authentication_required" }, 401, request);
+    const profile = await ensureUserProfile(env.DB, env, user);
+    if (profile.isRestricted) return json({ error: "account_restricted" }, 403, request);
+    const body = await readBody(request);
+    const enabled = body.enabled === true;
+    const name = String(body.displayName || "").trim().replace(/\s+/g, " ").slice(0, 40);
+    if (enabled && name.length < 2) return json({ error: "display_name_required", minimumLength: 2 }, 400, request);
+    await env.DB.prepare(
+      "UPDATE user_profiles SET leaderboard_enabled = ?, leaderboard_name = ?, updated_at = ? WHERE user_id = ?"
+    ).bind(enabled ? 1 : 0, enabled ? name : null, new Date().toISOString(), user.id).run();
+    return json({ ok: true, leaderboardEnabled: enabled, displayName: enabled ? name : null }, 200, request);
   }
 
   // Notifications feed
@@ -844,10 +916,18 @@ async function handleApi(request, env, url) {
       const title = String(body.title || "").trim();
       const statement = String(body.statement || "").trim();
       if (!title || !statement) return json({ error: "title_and_statement_required" }, 400, request);
+      if (!Array.isArray(body.hiddenTests) || body.hiddenTests.length === 0) {
+        return json({ error: "hidden_tests_required" }, 400, request);
+      }
+      const hiddenTests = body.hiddenTests.slice(0, 20).map((test) => ({
+        input: String(test.input ?? test.stdin ?? "").slice(0, 16000),
+        expected: String(test.expected ?? test.stdout ?? "").trim().slice(0, 16000),
+      })).filter((test) => test.expected);
+      if (!hiddenTests.length) return json({ error: "hidden_tests_required" }, 400, request);
       const id = "dp_" + crypto.randomUUID().slice(0, 10);
       const now = new Date().toISOString();
       await env.DB.prepare(
-        "INSERT INTO daily_problems (id, active_date, title, subject_code, difficulty, statement, starter_code, hints_json, sample_io_json, points, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(active_date) DO UPDATE SET title=excluded.title, subject_code=excluded.subject_code, difficulty=excluded.difficulty, statement=excluded.statement, starter_code=excluded.starter_code, hints_json=excluded.hints_json, sample_io_json=excluded.sample_io_json, points=excluded.points"
+        "INSERT INTO daily_problems (id, active_date, title, subject_code, difficulty, statement, starter_code, hints_json, sample_io_json, hidden_tests_json, points, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(active_date) DO UPDATE SET title=excluded.title, subject_code=excluded.subject_code, difficulty=excluded.difficulty, statement=excluded.statement, starter_code=excluded.starter_code, hints_json=excluded.hints_json, sample_io_json=excluded.sample_io_json, hidden_tests_json=excluded.hidden_tests_json, points=excluded.points"
       )
         .bind(
           id,
@@ -859,6 +939,7 @@ async function handleApi(request, env, url) {
           String(body.starterCode || ""),
           JSON.stringify(Array.isArray(body.hints) ? body.hints : []),
           String(body.sampleIO || ""),
+          JSON.stringify(hiddenTests),
           Math.max(10, Math.min(100, Number(body.points || 30))),
           now
         )
@@ -996,10 +1077,18 @@ async function handleApi(request, env, url) {
       )
         .bind(id, subjectCode, topicKey, topicName, user.id, profile.fullName, title, content, now, now)
         .run();
-      await env.DB.prepare("UPDATE user_profiles SET points = points + 10, updated_at = ? WHERE user_id = ?")
-        .bind(now, user.id)
-        .run();
-      return json({ ok: true, id, pointsEarned: 10 }, 201, request);
+      const today = now.slice(0, 10);
+      const awarded = await env.DB.prepare(
+        "SELECT 1 FROM collaborative_notes WHERE author_id = ? AND substr(created_at, 1, 10) = ? AND id != ? LIMIT 1"
+      ).bind(user.id, today, id).first();
+      let pointsEarned = 0;
+      if (!awarded) {
+        await env.DB.prepare("UPDATE user_profiles SET points = points + 10, updated_at = ? WHERE user_id = ?")
+          .bind(now, user.id)
+          .run();
+        pointsEarned = 10;
+      }
+      return json({ ok: true, id, pointsEarned, dailyCapReached: !!awarded }, 201, request);
     }
     return json({ error: "method_not_allowed" }, 405, request);
   }
@@ -1054,8 +1143,6 @@ async function handleApi(request, env, url) {
         unitIndex: Number(q.unit_index || 0),
         question: q.question,
         options,
-        correctIndex: Number(q.correct_index || 0),
-        explanation: q.explanation || "",
         points: Number(q.points || 10),
       };
     });
@@ -1069,9 +1156,37 @@ async function handleApi(request, env, url) {
     if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
     const body = await readBody(request);
     const subjectCode = String(body.subjectCode || "ALL").trim().toUpperCase();
-    const score = Math.max(0, Number(body.score || 0));
-    const total = Math.max(1, Number(body.total || 1));
-    const pointsEarned = Math.min(250, Math.max(0, Number(body.pointsEarned ?? score * 10)));
+    const answers = Array.isArray(body.answers) ? body.answers.slice(0, 80) : null;
+    if (!answers) return json({ error: "answers_required" }, 400, request);
+    let score = 0;
+    let pointsEarned = 0;
+    const results = [];
+    for (const answer of answers) {
+      const questionId = String(answer?.questionId || "").trim();
+      const selectedIndex = Number(answer?.selectedIndex);
+      if (!questionId || !Number.isInteger(selectedIndex) || selectedIndex < 0) continue;
+      const question = await env.DB.prepare("SELECT * FROM quiz_questions WHERE id = ?").bind(questionId).first();
+      if (!question) continue;
+      const options = (() => { try { return JSON.parse(question.options_json); } catch { return []; } })();
+      if (selectedIndex >= options.length) continue;
+      const correct = selectedIndex === Number(question.correct_index);
+      if (correct) score += 1;
+      results.push({
+        questionId,
+        correct,
+        correctIndex: Number(question.correct_index),
+        correctAnswer: options[Number(question.correct_index)] || "",
+        explanation: question.explanation || "",
+      });
+      if (correct) {
+        const award = await env.DB.prepare(
+          "INSERT OR IGNORE INTO quiz_question_awards (user_id, question_id, points_awarded, awarded_at) VALUES (?, ?, ?, ?)"
+        ).bind(user.id, questionId, Number(question.points || 10), new Date().toISOString()).run();
+        if (award?.meta?.changes === 1) pointsEarned += Number(question.points || 10);
+      }
+    }
+    pointsEarned = Math.min(250, pointsEarned);
+    const total = answers.length;
     const id = "att_" + crypto.randomUUID().slice(0, 12);
     const now = new Date().toISOString();
     await env.DB.prepare(
@@ -1083,14 +1198,20 @@ async function handleApi(request, env, url) {
     await env.DB.prepare("UPDATE user_profiles SET points = ?, updated_at = ? WHERE user_id = ?")
       .bind(newTotal, now, user.id)
       .run();
-    return json({ ok: true, id, pointsEarned, totalPoints: newTotal }, 201, request);
+    return json({ ok: true, id, score, total, pointsEarned, totalPoints: newTotal, results }, 201, request);
   }
 
   if (request.method === "GET" && path === "/v1/leaderboard") {
     const rows = await env.DB.prepare(
-      "SELECT full_name, points, streak_days FROM user_profiles ORDER BY points DESC, streak_days DESC LIMIT 15"
+      "SELECT leaderboard_name, points, streak_days FROM user_profiles WHERE leaderboard_enabled = 1 AND leaderboard_name IS NOT NULL ORDER BY points DESC, streak_days DESC LIMIT 15"
     ).all();
-    return json({ leaderboard: rows.results || [] }, 200, request);
+    return json({
+      leaderboard: (rows.results || []).map((row) => ({
+        displayName: row.leaderboard_name,
+        points: Number(row.points || 0),
+        streakDays: Number(row.streak_days || 0),
+      })),
+    }, 200, request);
   }
 
   // ── Compiler Proxy (/api/v1/compile) ───────────────────────────────
@@ -1098,15 +1219,21 @@ async function handleApi(request, env, url) {
     try {
       const cfg = await getCompilerAiConfig(env.DB);
       if (cfg.compilerEnabled === false) return json({ error: "compiler_disabled_by_admin" }, 403, request);
+      const user = await identity(request);
+      if (!user) return json({ error: "authentication_required" }, 401, request);
+      const limit = consumePublicRateLimit(request, "compile", 20, 60 * 60 * 1000);
+      if (!limit.allowed) return json({ error: "rate_limit_exceeded", retryAfterMs: limit.resetAt - Date.now() }, 429, request);
       const body = await readBody(request);
       if (!body.compiler || typeof body.code !== "string") {
         return json({ error: "missing_compiler_or_code" }, 400, request);
       }
+      const compiler = String(body.compiler);
+      if (!PUBLIC_COMPILERS.has(compiler)) return json({ error: "compiler_not_allowed", allowedCompilers: [...PUBLIC_COMPILERS] }, 400, request);
       const upstream = await fetch("https://wandbox.org/api/compile.json", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          compiler: String(body.compiler),
+          compiler,
           code: body.code.slice(0, 64 * 1024),
           stdin: typeof body.stdin === "string" ? body.stdin.slice(0, 16 * 1024) : "",
         }),
@@ -1126,6 +1253,10 @@ async function handleApi(request, env, url) {
     try {
       const cfg = await getCompilerAiConfig(env.DB);
       if (cfg.aiEnabled === false) return json({ error: "ai_assistant_disabled_by_admin" }, 403, request);
+      const user = await identity(request);
+      if (!user) return json({ error: "authentication_required" }, 401, request);
+      const limit = consumePublicRateLimit(request, "ai", 20, 60 * 60 * 1000);
+      if (!limit.allowed) return json({ error: "rate_limit_exceeded", retryAfterMs: limit.resetAt - Date.now() }, 429, request);
       const body = await readBody(request);
       const code = String(body.code || "").slice(0, 24000);
       const language = String(body.language || "cpp").slice(0, 30);
@@ -1279,17 +1410,27 @@ async function handleApi(request, env, url) {
   if (path === "/v1/daily-problem") {
     const today = new Date().toISOString().slice(0, 10);
     const user = await identity(request);
-    const row =
-      (await env.DB.prepare("SELECT * FROM daily_problems WHERE active_date = ?").bind(today).first()) ||
-      (await env.DB.prepare("SELECT * FROM daily_problems ORDER BY active_date DESC LIMIT 1").first());
+    const row = await env.DB.prepare("SELECT * FROM daily_problems WHERE active_date = ?").bind(today).first();
     let solved = false;
     if (user && row) {
-      const sub = await env.DB.prepare("SELECT 1 FROM daily_problem_submissions WHERE user_id = ? AND problem_id = ?")
+      const sub = await env.DB.prepare("SELECT 1 FROM daily_problem_submissions WHERE user_id = ? AND problem_id = ? AND status = 'solved'")
         .bind(user.id, row.id)
         .first();
       solved = !!sub;
     }
-    return json({ problem: row || null, solved, today }, 200, request);
+    const publicProblem = row ? {
+      id: row.id,
+      activeDate: row.active_date,
+      title: row.title,
+      subjectCode: row.subject_code,
+      difficulty: row.difficulty,
+      statement: row.statement,
+      starterCode: row.starter_code,
+      hintsJson: row.hints_json,
+      sampleIO: row.sample_io_json,
+      points: row.points,
+    } : null;
+    return json({ problem: publicProblem, solved, today }, 200, request);
   }
 
   if (request.method === "POST" && path === "/v1/daily-problem/submit") {
@@ -1299,9 +1440,53 @@ async function handleApi(request, env, url) {
     if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
     const body = await readBody(request);
     const problemId = String(body.problemId || "").trim();
-    const language = String(body.language || "cpp").slice(0, 30);
+    const code = typeof body.code === "string" ? body.code.slice(0, 64 * 1024) : "";
+    const language = String(body.language || "cpp").trim().slice(0, 30);
     if (!problemId) return json({ error: "missing_problem_id" }, 400, request);
-    const existing = await env.DB.prepare("SELECT 1 FROM daily_problem_submissions WHERE user_id = ? AND problem_id = ?")
+    if (!code) return json({ error: "code_required" }, 400, request);
+    const today = new Date().toISOString().slice(0, 10);
+    const problem = await env.DB.prepare("SELECT * FROM daily_problems WHERE id = ? AND active_date = ?").bind(problemId, today).first();
+    if (!problem) return json({ error: "problem_not_found_or_not_today" }, 404, request);
+    let hiddenTests = [];
+    try { hiddenTests = JSON.parse(problem.hidden_tests_json || "[]"); } catch {}
+    if (!Array.isArray(hiddenTests) || hiddenTests.length === 0) {
+      return json({ error: "hidden_tests_not_configured" }, 409, request);
+    }
+    const compilerByLanguage = {
+      cpp: "g++-head",
+      c: "gcc-head_c",
+      java: "java-jdk-21",
+      python: "python-3.12.0",
+      javascript: "nodejs-head",
+    };
+    const compiler = compilerByLanguage[language.toLowerCase()] || compilerByLanguage.cpp;
+    const results = [];
+    for (let index = 0; index < hiddenTests.length; index += 1) {
+      const test = hiddenTests[index] || {};
+      const stdin = String(test.input ?? test.stdin ?? "");
+      const expected = String(test.expected ?? test.stdout ?? "").trim();
+      try {
+        const upstream = await fetch("https://wandbox.org/api/compile.json", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ compiler, code, stdin: stdin.slice(0, 16 * 1024) }),
+          signal: AbortSignal.timeout(15000),
+        });
+        const output = await upstream.json();
+        const actual = String(output?.program_output ?? output?.stdout ?? "").trim();
+        results.push({ case: index + 1, passed: upstream.ok && actual === expected });
+      } catch {
+        results.push({ case: index + 1, passed: false });
+      }
+    }
+    const passed = results.every((result) => result.passed);
+    if (!passed) {
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO daily_problem_submissions (user_id, problem_id, language, status, points_awarded, submitted_at) VALUES (?, ?, ?, 'failed', 0, ?)"
+      ).bind(user.id, problemId, language, new Date().toISOString()).run();
+      return json({ ok: false, passed: false, testResults: results }, 200, request);
+    }
+    const existing = await env.DB.prepare("SELECT 1 FROM daily_problem_submissions WHERE user_id = ? AND problem_id = ? AND status = 'solved'")
       .bind(user.id, problemId)
       .first();
     if (existing) return json({ ok: true, alreadySolved: true, points: profile.points }, 200, request);
@@ -1309,23 +1494,21 @@ async function handleApi(request, env, url) {
     const now = new Date().toISOString();
     const newPoints = profile.points + reward;
     await env.DB.prepare(
-      "INSERT INTO daily_problem_submissions (user_id, problem_id, language, status, points_awarded, submitted_at) VALUES (?, ?, ?, 'solved', ?, ?)"
+      "INSERT INTO daily_problem_submissions (user_id, problem_id, language, status, points_awarded, submitted_at) VALUES (?, ?, ?, 'solved', ?, ?) ON CONFLICT(user_id, problem_id) DO UPDATE SET language=excluded.language, status='solved', points_awarded=excluded.points_awarded, submitted_at=excluded.submitted_at"
     )
       .bind(user.id, problemId, language, reward, now)
       .run();
     await env.DB.prepare("UPDATE user_profiles SET points = ?, updated_at = ? WHERE user_id = ?")
       .bind(newPoints, now, user.id)
       .run();
-    return json({ ok: true, pointsEarned: reward, points: newPoints }, 201, request);
+    return json({ ok: true, passed: true, testResults: results, pointsEarned: reward, points: newPoints }, 201, request);
   }
 
   // ── Daily Gems ─────────────────────────────────────────────────────
   if (path === "/v1/daily-gem") {
     const today = new Date().toISOString().slice(0, 10);
     const user = await identity(request);
-    const row =
-      (await env.DB.prepare("SELECT * FROM daily_gems WHERE active_date = ?").bind(today).first()) ||
-      (await env.DB.prepare("SELECT * FROM daily_gems ORDER BY active_date DESC LIMIT 1").first());
+    const row = await env.DB.prepare("SELECT * FROM daily_gems WHERE active_date = ?").bind(today).first();
     let claimed = false;
     let totalClaims = 0;
     if (user) {
@@ -1349,6 +1532,9 @@ async function handleApi(request, env, url) {
     const body = await readBody(request);
     const gemId = String(body.gemId || "").trim();
     if (!gemId) return json({ error: "missing_gem_id" }, 400, request);
+    const today = new Date().toISOString().slice(0, 10);
+    const todaysGem = await env.DB.prepare("SELECT id FROM daily_gems WHERE active_date = ?").bind(today).first();
+    if (!todaysGem || todaysGem.id !== gemId) return json({ error: "gem_not_found_or_not_today" }, 404, request);
     const existing = await env.DB.prepare("SELECT 1 FROM gem_claims WHERE user_id = ? AND gem_id = ?")
       .bind(user.id, gemId)
       .first();
