@@ -1,39 +1,7 @@
 (() => {
  "use strict";
 
- const BUILTIN_QUESTIONS = [
-  // CSE205 DSA
-  { id: "b-dsa-1", subjectCode: "CSE205", question: "What is the worst-case time complexity of searching for a key in a balanced AVL tree with n nodes?", options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"], correctIndex: 1, explanation: "AVL trees maintain height balance O(log n), guaranteeing O(log n) lookup even in the worst case.", points: 10 },
-  { id: "b-dsa-2", subjectCode: "CSE205", question: "Which tree traversal prints keys of a Binary Search Tree in non-decreasing sorted order?", options: ["Preorder", "Inorder", "Postorder", "Level-order"], correctIndex: 1, explanation: "Inorder traversal visits Left subtree → Root → Right subtree, producing sorted keys for a BST.", points: 10 },
-  { id: "b-dsa-3", subjectCode: "CSE205", question: "Which data structure is primarily used by Breadth-First Search (BFS) on an unweighted graph?", options: ["Stack", "Queue", "Min-Heap", "Disjoint Set"], correctIndex: 1, explanation: "BFS explores vertices level by level using a FIFO Queue.", points: 10 },
-  { id: "b-dsa-4", subjectCode: "CSE205", question: "Dijkstra's shortest-path algorithm fails when graphs contain:", options: ["Cycles", "Disconnected components", "Negative edge weights", "Equal edge weights"], correctIndex: 2, explanation: "Greedy relaxation assumes non-negative edge weights; Bellman-Ford handles negative weights.", points: 10 },
-  { id: "b-dsa-5", subjectCode: "CSE205", question: "In Open Addressing hashing, which probing avoids primary clustering completely (given coprime step)?", options: ["Linear probing", "Quadratic probing", "Double hashing", "Chaining"], correctIndex: 2, explanation: "Double hashing uses a second hash function h2(k) so probe steps differ per key, avoiding both primary and secondary clustering.", points: 10 },
-  // CSE202 OOP
-  { id: "b-oop-1", subjectCode: "CSE202", question: "Which C++ mechanism resolves the Diamond Problem in multiple inheritance?", options: ["Friend class", "Virtual base class", "Pure virtual function", "Mutable keyword"], correctIndex: 1, explanation: "Declaring the shared base class with virtual inheritance ensures only one shared subobject exists.", points: 10 },
-  { id: "b-oop-2", subjectCode: "CSE202", question: "Runtime polymorphism in C++ relies on which combination?", options: ["Function overloading + static binding", "Virtual function + base class pointer/reference", "Inline function + templates", "Friend function + constructor"], correctIndex: 1, explanation: "Calling a virtual function via a base pointer or reference dispatches dynamically using the vptr/vtable.", points: 10 },
-  { id: "b-oop-3", subjectCode: "CSE202", question: "Why should a polymorphic base class declare its destructor as virtual?", options: ["To overload delete operator", "To prevent object slicing", "So deleting through a base pointer invokes the derived destructor first", "To enable copy elision"], correctIndex: 2, explanation: "Without a virtual destructor, deleting a derived object via a base pointer triggers undefined behavior / leaks derived resources.", points: 10 },
-  { id: "b-oop-4", subjectCode: "CSE202", question: "Which C++ operator CANNOT be overloaded?", options: ["+", "[]", "::", "()"], correctIndex: 2, explanation: "Scope resolution (::), sizeof, ., .*, and ?: cannot be overloaded in C++.", points: 10 },
-  // CSE310 Java
-  { id: "b-java-1", subjectCode: "CSE310", question: "In Java, which collection guarantees unique elements AND insertion order?", options: ["HashSet", "TreeSet", "LinkedHashSet", "PriorityQueue"], correctIndex: 2, explanation: "LinkedHashSet combines hash table lookup with a doubly linked list preserving insertion order.", points: 10 },
-  { id: "b-java-2", subjectCode: "CSE310", question: "Which keyword prevents a method in Java from being overridden by subclasses?", options: ["static", "final", "abstract", "volatile"], correctIndex: 1, explanation: "Marking a method final locks its implementation against subclass overriding.", points: 10 },
-  { id: "b-java-3", subjectCode: "CSE310", question: "Which exception is checked at compile time in Java?", options: ["NullPointerException", "ArithmeticException", "IOException", "ArrayIndexOutOfBoundsException"], correctIndex: 2, explanation: "IOException extends Exception (not RuntimeException), making it a checked exception.", points: 10 },
-  // CSE326 Web
-  { id: "b-web-1", subjectCode: "CSE326", question: "Which CSS display mode creates two-dimensional row and column track layouts?", options: ["display: block", "display: flex", "display: grid", "display: inline-block"], correctIndex: 2, explanation: "CSS Grid natively manages simultaneous 2D rows and columns; Flexbox is primarily 1D.", points: 10 },
-  { id: "b-web-2", subjectCode: "CSE326", question: "Which HTTP method is idempotent and replaces the target representation completely?", options: ["POST", "PUT", "CONNECT", "PATCH"], correctIndex: 1, explanation: "PUT is defined as an idempotent full replacement of the resource at the target URI.", points: 10 },
-  { id: "b-web-3", subjectCode: "CSE326", question: "In the Event Loop, which queue runs before the next macrotask (setTimeout)?", options: ["Render queue", "Microtask queue (Promise.then)", "Worker queue", "Idle callback"], correctIndex: 1, explanation: "All pending microtasks (e.g. resolved Promise callbacks) drain completely before moving to the next macrotask.", points: 10 },
-  // INT108 Python
-  { id: "b-py-1", subjectCode: "INT108", question: "Which built-in Python container is immutable and hashable (when containing hashable elements)?", options: ["list", "dict", "set", "tuple"], correctIndex: 3, explanation: "Tuples are immutable sequences and can be used as dictionary keys if all inner elements are hashable.", points: 10 },
-  { id: "b-py-2", subjectCode: "INT108", question: "What does `enumerate(['a','b'], start=1)` yield on its first iteration?", options: ["(0, 'a')", "(1, 'a')", "('a', 1)", "[1, 'a']"], correctIndex: 1, explanation: "Passing start=1 starts counting indices from 1, yielding (1, 'a').", points: 10 },
-  { id: "b-py-3", subjectCode: "INT108", question: "Why should mutable default arguments like `def f(x=[]):` be avoided in Python?", options: ["SyntaxError at runtime", "The default list is created once at function definition and shared across calls", "Lists cannot be inside parameters", "Recursion limit drops"], correctIndex: 1, explanation: "Default expressions evaluate once at def-time, causing state leaks across invocations; use None instead.", points: 10 },
-  // INT306 DBMS
-  { id: "b-db-1", subjectCode: "INT306", question: "Which normal form removes transitive dependencies of non-prime attributes on candidate keys?", options: ["1NF", "2NF", "3NF", "4NF"], correctIndex: 2, explanation: "Third Normal Form (3NF) eliminates non-prime transitive dependencies while 2NF removes partial dependencies.", points: 10 },
-  { id: "b-db-2", subjectCode: "INT306", question: "Which ACID property ensures committed transactions survive system crashes?", options: ["Atomicity", "Consistency", "Isolation", "Durability"], correctIndex: 3, explanation: "Durability guarantees committed writes persist in non-volatile storage / WAL despite crashes.", points: 10 },
-  { id: "b-db-3", subjectCode: "INT306", question: "Which SQL clause filters groups AFTER `GROUP BY` aggregation?", options: ["WHERE", "HAVING", "ORDER BY", "DISTINCT"], correctIndex: 1, explanation: "WHERE filters rows before grouping; HAVING filters grouped rows after aggregates are computed.", points: 10 },
-  // CSE101 C Programming
-  { id: "b-c-1", subjectCode: "CSE101", question: "If `int *p` points to `int arr[5]` element 0 on a 64-bit system where sizeof(int)=4, what does `p + 2` advance by?", options: ["2 bytes", "4 bytes", "8 bytes", "16 bytes"], correctIndex: 2, explanation: "Pointer arithmetic scales by sizeof(*p): 2 * 4 bytes = 8 bytes.", points: 10 },
-  { id: "b-c-2", subjectCode: "CSE101", question: "Which C standard library function allocates zero-initialized contiguous memory for an array?", options: ["malloc", "calloc", "realloc", "free"], correctIndex: 1, explanation: "calloc(nmemb, size) allocates memory and initializes all bits to zero.", points: 10 },
-  { id: "b-c-3", subjectCode: "CSE101", question: "What is the key difference between a `struct` and a `union` in C?", options: ["Unions cannot hold arrays", "Union members share the same memory location", "Structs have no padding", "Unions do not allow pointers"], correctIndex: 1, explanation: "In a union, all members overlap starting at the same base address; total size equals the largest member (plus alignment).", points: 10 },
- ];
+ const BUILTIN_QUESTIONS = [];
 
  const CHEAT_SHEETS = [
   { code: "CSE205", title: "Sorting & Graph Complexities", items: ["QuickSort: Avg O(n log n), Worst O(n²), In-place", "MergeSort: Always O(n log n), Stable, Space O(n)", "HeapSort: Always O(n log n), In-place, Unstable", "BFS / DFS: O(V + E) adjacency list", "Dijkstra (Min-Heap): O((V + E) log V) · Non-negative weights"] },
@@ -114,8 +82,15 @@
    let tabBody = "";
    if (activeTab === "schedule") {
     let lbHtml = '<div class="muted" style="font-size:12.5px">Loading leaderboard…</div>';
+    const plannerCards = examDates.map((ex) => {
+     const days = Math.max(0, Math.ceil((Date.parse(ex.date) - Date.now()) / 86400000));
+     const topics = ["Core definitions", "Worked examples", "PYQ-style dry runs", "Weak-topic revision", "Timed mock"];
+     const plan = topics.map((topic, i) => `<li><b>Day ${i + 1}:</b> ${esc(topic)}${days ? ` · ${Math.max(1, days - i)} days left` : ""}</li>`).join("");
+     return `<div class="card"><span class="pill">${esc(ex.title)}</span><h3 style="margin-top:8px">${days} days remaining</h3><ol class="study-list">${plan}</ol></div>`;
+    }).join("");
     tabBody =
      `<div class="tl-exam-cards">${examCardsHtml}</div>` +
+     `<div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">Daily Exam Plan</h3><p class="muted">A five-day preparation sprint generated from the next exam countdown.</p></div>${plannerCards}</div>` +
      `<div class="card" style="margin-top:4px">` +
      `<h3>Top Scholars Leaderboard (D1 XP)</h3>` +
      `<div id="tlExamLeaderboard">${lbHtml}</div>` +
@@ -132,17 +107,23 @@
       `<button type="button" id="exStartSimBtn" class="primary">Start Timed Exam →</button>` +
       `</div></div>`;
     } else if (simState.finished) {
-     const score = simState.questions.reduce((acc, q, idx) => acc + (simState.answers[idx] === q.correctIndex ? 1 : 0), 0);
+     const score = Number.isInteger(simState.score)
+      ? simState.score
+      : simState.questions.reduce((acc, q) => {
+          const result = (simState.results || []).find((item) => item.questionId === q.id);
+          return acc + (result?.correct ? 1 : 0);
+        }, 0);
      const pct = Math.round((score / simState.questions.length) * 100);
      const reviewHtml = simState.questions
       .map((q, idx) => {
        const chosen = simState.answers[idx];
-       const ok = chosen === q.correctIndex;
+       const result = (simState.results || []).find((item) => item.questionId === q.id);
+       const ok = !!result?.correct;
        return (
         `<div class="card">` +
         `<div class="row" style="justify-content:space-between"><b>Q${idx + 1}. [${esc(q.subjectCode)}] ${esc(q.question)}</b><span class="pill" style="background:${ok ? "rgba(22,163,74,.14)" : "rgba(220,38,38,.12)"};color:${ok ? "var(--green)" : "var(--red)"}">${ok ? "✓ Correct (+10 XP)" : "✗ Missed"}</span></div>` +
-        `<p style="margin:8px 0 4px"><b>Your Answer:</b> ${chosen !== undefined ? esc(q.options[chosen]) : "Unanswered"} · <b>Correct Answer:</b> ${esc(q.options[q.correctIndex])}</p>` +
-        `<p class="muted" style="margin:0;font-size:13px">${esc(q.explanation || "")}</p>` +
+        `<p style="margin:8px 0 4px"><b>Your Answer:</b> ${chosen !== undefined ? esc(q.options[chosen]) : "Unanswered"} · <b>Correct Answer:</b> ${esc(result?.correctAnswer || "")}</p>` +
+        `<p class="muted" style="margin:0;font-size:13px">${esc(result?.explanation || "")}</p>` +
         `</div>`
        );
       })
@@ -150,6 +131,11 @@
      tabBody =
       `<div class="tl-studio-hero"><div><span class="pill">EXAM SUBMITTED</span><h1>Score: ${score} / ${simState.questions.length} (${pct}%)</h1><p class="muted" style="margin:0">${simState.xpMessage}</p></div><button type="button" id="exResetSimBtn" class="primary">Take Another Exam</button></div>` +
       reviewHtml;
+    } else if (activeTab === "revision") {
+     tabBody =
+      `<div class="card"><span class="pill">SPACED REVISION</span><h3 style="margin-top:8px">Weak-topic review queue</h3>` +
+      `<p class="muted">Wrong answers return after 1, 3, 7, or 14 days until you answer them correctly.</p>` +
+      `<div id="tlRevisionList" class="grid">Loading revision questions…</div></div>`;
     } else {
      const q = simState.questions[simState.index];
      const paletteHtml = simState.questions
@@ -201,12 +187,73 @@
     `<nav class="tabs" style="margin-bottom:0">` +
     `<button type="button" class="tab ${activeTab === "schedule" ? "active" : ""}" data-ex-tab="schedule">Countdown &amp; Leaderboard</button>` +
     `<button type="button" class="tab ${activeTab === "simulator" ? "active" : ""}" data-ex-tab="simulator">Timed Exam &amp; MCQ Quiz</button>` +
+    `<button type="button" class="tab ${activeTab === "revision" ? "active" : ""}" data-ex-tab="revision">Weak Topics</button>` +
     `<button type="button" class="tab ${activeTab === "cheatsheet" ? "active" : ""}" data-ex-tab="cheatsheet">Rapid Formula Sheets</button>` +
     `</nav>` +
     tabBody +
     `</section>`;
 
    wireEvents(allQs);
+
+   if (activeTab === "revision") {
+    const revisionEl = document.getElementById("tlRevisionList");
+    window.TraceLabAPI?.apiFetch("/api/v1/quizzes/revision")
+     .then((res) => {
+      const list = res?.questions || [];
+      if (!revisionEl) return;
+      revisionEl.innerHTML = list.length
+       ? list.map((q, i) => `<div class="card"><span class="pill">${esc(q.subjectCode)} · Missed ${q.wrongCount}x</span><h3 style="margin-top:8px">${esc(q.question)}</h3><div class="tl-quiz-options">${q.options.map((opt, oi) => `<button type="button" class="tl-quiz-opt" data-revision-answer="${i}-${oi}"><span>${String.fromCharCode(65 + oi)}.</span><span>${esc(opt)}</span></button>`).join("")}</div></div>`).join("")
+       : '<p class="muted">No weak questions are due. Keep practicing!</p>';
+      revisionEl.querySelectorAll("[data-revision-answer]").forEach((button) => {
+       button.addEventListener("click", async () => {
+        const [questionIndex, selectedIndex] = button.dataset.revisionAnswer.split("-").map(Number);
+        const question = list[questionIndex];
+        const card = button.closest(".card");
+        if (!question || !Number.isInteger(selectedIndex) || !card) return;
+        const answerButtons = card.querySelectorAll("[data-revision-answer]");
+        answerButtons.forEach((answerButton) => { answerButton.disabled = true; });
+        try {
+         const response = await window.TraceLabAPI?.apiFetch("/api/v1/quizzes/attempt", {
+          method: "POST",
+          body: JSON.stringify({
+           subjectCode: question.subjectCode,
+           answers: [{ questionId: question.id, selectedIndex }],
+          }),
+         });
+         const result = response?.results?.[0];
+         if (!result) throw new Error("The server did not return a graded answer.");
+         const correctButton = card.querySelector(`[data-revision-answer="${questionIndex}-${result.correctIndex}"]`);
+         correctButton?.classList.add("is-correct");
+         if (!result.correct) button.classList.add("is-wrong");
+         const feedback = document.createElement("p");
+         feedback.className = "muted";
+         feedback.dataset.revisionFeedback = "";
+         feedback.setAttribute("aria-live", "polite");
+         feedback.style.marginTop = "12px";
+         feedback.textContent = result.correct
+          ? `Correct — mastered.${Number(response.pointsEarned) > 0 ? ` +${Number(response.pointsEarned)} XP.` : ""}`
+          : `Not quite. Correct answer: ${result.correctAnswer || "unavailable"}${result.explanation ? ` — ${result.explanation}` : ""}`;
+         card.append(feedback);
+         window.TraceLabAPI?.bootstrap?.();
+        } catch (error) {
+         answerButtons.forEach((answerButton) => { answerButton.disabled = false; });
+         let feedback = card.querySelector("[data-revision-feedback]");
+         if (!feedback) {
+          feedback = document.createElement("p");
+          feedback.className = "muted";
+          feedback.dataset.revisionFeedback = "";
+          feedback.setAttribute("aria-live", "polite");
+          card.append(feedback);
+         }
+         feedback.textContent = `Could not submit your answer: ${error?.message || "server unavailable"}`;
+        }
+       });
+      });
+     })
+     .catch(() => {
+      if (revisionEl) revisionEl.innerHTML = '<p class="muted">Sign in to load your weak-topic revision queue.</p>';
+     });
+   }
 
    if (activeTab === "schedule") {
     const lbEl = document.getElementById("tlExamLeaderboard");
@@ -253,20 +300,24 @@
    stopTimer();
    if (!simState || simState.finished) return;
    simState.finished = true;
-   const score = simState.questions.reduce((acc, q, idx) => acc + (simState.answers[idx] === q.correctIndex ? 1 : 0), 0);
-   const earned = score * 10;
-   simState.xpMessage = `You earned +${earned} XP!`;
+  simState.xpMessage = "Grading exam on the server…";
    try {
+   const answers = simState.questions.map((q, idx) => ({
+    questionId: q.id,
+    selectedIndex: simState.answers[idx],
+   })).filter((answer) => Number.isInteger(answer.selectedIndex));
     const res = await window.TraceLabAPI?.apiFetch("/api/v1/quizzes/attempt", {
      method: "POST",
-     body: JSON.stringify({ subjectCode: simState.subjectCode, score, total: simState.questions.length, pointsEarned: earned }),
+    body: JSON.stringify({ subjectCode: simState.subjectCode, answers }),
     });
     if (res?.ok) {
+    simState.score = res.score;
+    simState.results = res.results || [];
      simState.xpMessage = `+${res.pointsEarned} XP saved to your profile (Total: ${res.totalPoints} pts)!`;
      window.TraceLabAPI?.bootstrap?.();
     }
    } catch {
-    simState.xpMessage = `Score: ${score}/${simState.questions.length}. Sign in to bank your +${earned} XP to your cloud profile!`;
+     simState.xpMessage = "Could not grade this exam on the server. Please try again.";
    }
    render();
   }

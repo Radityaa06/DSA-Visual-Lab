@@ -1,16 +1,11 @@
-name: TraceLab Cloudflare Staging
+name: TraceLab Isolated Cloudflare Staging
+# Deploy migration branch to tracelab-staging Worker + tracelab-staging D1 only.
 
 on:
   push:
     branches:
       - migration/cloudflare-full-stack
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Branch to deploy to Cloudflare staging
-        required: true
-        default: migration/cloudflare-full-stack
-        type: string
 
 permissions:
   contents: read
@@ -19,10 +14,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout selected migration branch
+      - name: Checkout migration branch
         uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -32,10 +25,11 @@ jobs:
       - name: Run existing backend regression tests
         run: npm test
 
-      - name: Deploy TraceLab Worker and static assets
+      - name: Deploy isolated staging Worker and static assets
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: backend/workers/tracelab
-          command: deploy
+          wranglerVersion: "4.173.1"
+          command: deploy --config wrangler.staging.toml

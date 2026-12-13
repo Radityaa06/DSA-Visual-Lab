@@ -99,3 +99,11 @@
   .tl-account-guest, .tl-account-profile { flex-wrap: wrap; }
   .tl-account-guest-actions { width: 100%; margin-left: 0; }
 }
+
+
+/* Account state and native hidden behaviour */
+.tl-account-page [hidden] { display:none !important; }
+.tl-form-actions { display:flex; gap:9px; flex-wrap:wrap; }
+#profileForm[hidden] { display:none !important; }
+#currentPasswordField[hidden] { display:none !important; }
+.tl-setting-row select { min-height:42px; padding:0 12px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; color:#0f172a; font:600 13px var(--font-ui); }

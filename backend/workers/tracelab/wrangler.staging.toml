@@ -1,0 +1,17 @@
+name = "tracelab-staging"
+account_id = "0336e77e8f6329ad0e14618722e38c95"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../../../frontend"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/health", "/v1/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tracelab-staging"
+database_id = "fd2648b8-1040-4dff-bb0c-4e775c526ce1"
+
+[triggers]
+crons = ["*/5 * * * *"]
