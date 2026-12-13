@@ -1026,3 +1026,12 @@
   .tl-subject-grid { grid-template-columns: 1fr !important; }
   .tl-subject-card { min-height: 140px; }
 }
+
+@media (max-width: 560px) {
+  .tl-browse-brand small { display: none; }
+  .tl-browse-top-actions #adminPortalBtn,
+  .tl-browse-top-actions .tl-browse-main-cta { display: none !important; }
+  .tl-browse-header-inner { padding: 10px 12px; gap: 8px; }
+  .tl-browse-search-box { height: 40px; }
+  .tl-browse-auth-btn { padding: 0 10px; height: 36px; }
+}
