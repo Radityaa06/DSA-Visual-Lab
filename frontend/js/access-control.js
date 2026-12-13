@@ -112,7 +112,7 @@
    if (mobileLink) {
     mobileLink.href = "account.html";
     const small = mobileLink.querySelector("small");
-    if (small) small.textContent = first;
+    if (small) small.textContent = "Me";
    }
    if (ptsPill) {
     ptsPill.hidden = false;
@@ -127,9 +127,9 @@
     if (span) span.textContent = "Sign in";
    }
    if (mobileLink) {
-    mobileLink.href = "login.html";
+    mobileLink.href = "account.html";
     const small = mobileLink.querySelector("small");
-    if (small) small.textContent = "Sign in";
+    if (small) small.textContent = "Me";
    }
    if (ptsPill) ptsPill.hidden = true;
   }
