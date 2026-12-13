@@ -367,6 +367,10 @@ input.search { font-size: 14px !important; }
   display: none !important;
 }
 
+.layout#appLayout.course-map-collapsed > #courseMapSidebar {
+  display: none !important;
+}
+
 #courseMapSidebar {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
