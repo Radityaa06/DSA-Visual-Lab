@@ -32,7 +32,7 @@
    if (window.location.port === "4000") return window.location.origin;
    return "http://" + host + ":4000";
   }
-  return "https://tracelab.jyothiradithya6675.workers.dev";
+  return "";
  }
 
  const state = {
@@ -100,20 +100,15 @@
  }
 
  async function getRemoteConfig() {
-  if (!state.baseUrl || typeof fetch !== "function") return null;
-  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-  const tid = ctrl ? setTimeout(() => ctrl.abort(), 4500) : 0;
+  const targetBase = state.baseUrl || "https://tracelab.jyothiradithya6675.workers.dev";
   try {
-   const res = await fetch(state.baseUrl + "/api/v1/remote-config?target=android", {
+   const res = await fetch(targetBase + "/api/v1/remote-config?target=android", {
     headers: { accept: "application/json" },
-    signal: ctrl ? ctrl.signal : undefined,
    });
    if (!res.ok) return null;
    return await res.json();
   } catch (_e) {
    return null;
-  } finally {
-   if (tid) clearTimeout(tid);
   }
  }
 

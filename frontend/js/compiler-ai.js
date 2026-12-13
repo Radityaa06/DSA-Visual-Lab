@@ -33,6 +33,16 @@
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
  }
 
+ function renderSafeMarkdown(text) {
+  const escaped = esc(text);
+  return escaped
+   .replace(/^### (.+)$/gm, "<h4>$1</h4>")
+   .replace(/^## (.+)$/gm, "<h3>$1</h3>")
+   .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+   .replace(/`([^`]+)`/g, "<code>$1</code>")
+   .replace(/\n/g, "<br>");
+ }
+
  let state = {
   lang: "cpp",
   code: STARTER.cpp.code,
@@ -78,7 +88,8 @@
   if (state.running) return;
   const codeEl = document.getElementById("tlCompCode");
   const stdinEl = document.getElementById("tlCompStdin");
-  if (codeEl) state.code = codeEl.value;
+  if (cmEditor) state.code = cmEditor.state.doc.toString();
+  else if (codeEl) state.code = codeEl.value;
   if (stdinEl) state.stdin = stdinEl.value;
 
   state.running = true;
@@ -114,7 +125,8 @@
 
  async function askBot(promptText) {
   const codeEl = document.getElementById("tlCompCode");
-  if (codeEl) state.code = codeEl.value;
+  if (cmEditor) state.code = cmEditor.state.doc.toString();
+  else if (codeEl) state.code = codeEl.value;
   const q = String(promptText || "").trim();
   if (!q) return;
 
@@ -158,7 +170,7 @@
     (m) =>
      `<div class="tl-collab-note" style="background:${m.role === "user" ? "var(--accent-soft)" : "var(--glass-subtle)"};border-color:${m.role === "user" ? "var(--accent)" : "var(--line)"}">` +
      `<div class="tl-collab-meta"><b>${m.role === "user" ? "You" : "🤖 TraceLab AI Bot"}</b>${m.provider ? `<small>${esc(m.provider)}</small>` : ""}</div>` +
-     `<div style="white-space:pre-wrap;font-size:12.5px;line-height:1.55">${esc(m.text)}</div>` +
+      `<div style="font-size:12.5px;line-height:1.55">${m.role === "bot" ? renderSafeMarkdown(m.text) : esc(m.text)}</div>` +
      `</div>`
    )
    .join("");
@@ -177,7 +189,8 @@
    `<button type="button" id="tlCompTemplateBtn">Reset Starter</button>` +
    `<button type="button" id="tlCompRunBtn" class="primary" ${state.running ? "disabled" : ""}>${state.running ? "Running…" : "▶ Run Code"}</button>` +
    `</div></div>` +
-   `<textarea id="tlCompCode" rows="15" spellcheck="false" style="width:100%;font-family:var(--font-mono);font-size:12.5px;background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:13px">${esc(state.code)}</textarea>` +
+   `<div id="tlCompEditor" style="height:360px;border:1px solid var(--line);border-radius:14px;overflow:hidden"></div>` +
+   `<textarea id="tlCompCode" hidden rows="15" spellcheck="false">${esc(state.code)}</textarea>` +
    `<label style="display:grid;gap:4px;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--muted)">Standard Input (stdin)<input id="tlCompStdin" value="${esc(state.stdin)}" placeholder="Optional input lines passed to your program"></label>` +
    `<div style="margin-top:12px"><span class="tl-section-kicker">OUTPUT CONSOLE</span>` +
    `<pre style="margin-top:6px;min-height:90px;max-height:220px">${esc(state.output)}${state.stderr ? "\n\n--- STDERR ---\n" + esc(state.stderr) : ""}</pre>` +
@@ -226,7 +239,64 @@
   });
   const feed = document.getElementById("tlBotFeed");
   if (feed) feed.scrollTop = feed.scrollHeight;
+   initCodeMirrorEditor();
  }
+
+  let cmEditor = null;
+  async function initCodeMirrorEditor() {
+   const host = document.getElementById("tlCompEditor");
+   if (!host) return;
+   if (cmEditor) {
+    cmEditor.destroy();
+    cmEditor = null;
+   }
+   try {
+    const [{ basicSetup, EditorView }, { EditorState }, languageModules] = await Promise.all([
+     import("https://esm.sh/codemirror@6.0.1"),
+     import("https://esm.sh/@codemirror/state@6.5.2"),
+     Promise.all([
+      import("https://esm.sh/@codemirror/lang-cpp@6.0.2"),
+      import("https://esm.sh/@codemirror/lang-python@6.1.6"),
+      import("https://esm.sh/@codemirror/lang-java@6.1.3"),
+      import("https://esm.sh/@codemirror/lang-javascript@6.2.2"),
+     ]),
+    ]);
+    const [cpp, python, java, javascript] = languageModules;
+    const language = state.lang === "python" ? python.python()
+     : state.lang === "java" ? java.java()
+     : state.lang === "javascript" ? javascript.javascript()
+     : state.lang === "c" ? cpp.cpp()
+     : cpp.cpp();
+    cmEditor = new EditorView({
+     state: EditorState.create({
+      doc: state.code,
+     extensions: [
+      basicSetup,
+      language,
+      EditorView.updateListener.of((update) => {
+       if (update.docChanged) state.code = update.state.doc.toString();
+      }),
+      EditorView.theme({
+       "&": { height: "360px", backgroundColor: "var(--code-bg)", color: "var(--code-ink)", fontSize: "12.5px" },
+       ".cm-scroller": { fontFamily: "JetBrains Mono, monospace", overflow: "auto" },
+       ".cm-gutters": { backgroundColor: "var(--glass-subtle)", color: "var(--muted)", border: "none" },
+      }),
+     ],
+     }),
+     parent: host,
+    });
+    const hiddenCode = document.getElementById("tlCompCode");
+    if (hiddenCode) hiddenCode.value = state.code;
+   } catch (_e) {
+    const textarea = document.getElementById("tlCompCode");
+    if (textarea) {
+     textarea.hidden = false;
+     textarea.style.cssText = "width:100%;font-family:var(--font-mono);font-size:12.5px;background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:13px";
+     textarea.value = state.code;
+     textarea.addEventListener("input", () => { state.code = textarea.value; });
+    }
+   }
+  }
 
  window.TraceLabCompilerAI = { open: openCompiler };
 })();

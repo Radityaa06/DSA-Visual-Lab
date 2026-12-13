@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS daily_problems (
   starter_code TEXT,
   hints_json TEXT,
   sample_io_json TEXT,
+  hidden_tests_json TEXT,
   points INTEGER NOT NULL DEFAULT 30,
   created_at TEXT NOT NULL
 );
@@ -106,6 +107,14 @@ CREATE TABLE IF NOT EXISTS quiz_attempts (
   total INTEGER NOT NULL,
   points_earned INTEGER NOT NULL,
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS quiz_question_awards (
+  user_id TEXT NOT NULL,
+  question_id TEXT NOT NULL,
+  points_awarded INTEGER NOT NULL,
+  awarded_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, question_id)
 );
 
 CREATE TABLE IF NOT EXISTS collaborative_notes (

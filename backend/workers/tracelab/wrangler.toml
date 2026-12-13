@@ -12,3 +12,6 @@ run_worker_first = ["/api/*", "/health", "/v1/*"]
 binding = "DB"
 database_name = "tracelab-app"
 database_id = "c1c2d649-ad1d-4cb2-9b4b-e71c2036a88e"
+
+[triggers]
+crons = ["*/5 * * * *"]

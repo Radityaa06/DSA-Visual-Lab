@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head>
+<head><script src="js/canonical-host.js"></script><script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="theme-color" content="#2563eb">
@@ -14,12 +14,13 @@
  <link rel="stylesheet" href="css/tracelab-ui.css">
  <link rel="stylesheet" href="css/daylight-studio.css">
  <link rel="stylesheet" href="css/browse.css">
- <script>try{localStorage.setItem("dsa-visual-lab-theme","light");}catch(_e){}document.documentElement.dataset.theme="light";</script>
+
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/courses-catalog.js"></script>
  <script src="js/api-client.js" defer></script>
+ <script src="js/cms-runtime.js" defer></script>
 </head>
-<body class="tl-browse-page" data-theme="light">
+<body class="tl-browse-page" data-theme="light"><script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
  <header class="tl-browse-header">
   <div class="tl-browse-header-inner">
    <a class="tl-browse-brand" href="browse.html">
@@ -34,31 +35,51 @@
     <div id="browseSearchResults" class="tl-browse-search-results" hidden></div>
    </div>
    <div class="tl-browse-top-actions">
+    <a class="tl-browse-auth-btn" id="adminPortalBtn" href="admin.html" hidden style="border-color:rgba(79,70,229,.35);color:#4f46e5;font-weight:700">Admin Studio ↗</a>
     <a class="tl-browse-auth-btn" id="browseAuthBtn" href="login.html">Sign in</a>
+    <a class="tl-browse-auth-btn" href="learning-hub.html">Learning Hub ↗</a>
    </div>
   </div>
  </header>
 
  <main class="tl-browse-container" id="browseRoot">
   <section class="tl-browse-banner">
-   <div>
-    <span class="tl-course-code" id="browseTopBadge">7 COURSES · 42 UNITS · 471 LESSONS</span>
+   <div class="tl-browse-banner-copy">
+    <span class="tl-course-code" id="browseTopBadge"><span class="tl-live-dot"></span> 7 COURSES · 42 UNITS · 471 LESSONS</span>
     <h1>Explore courses by semester &amp; syllabus</h1>
     <p>Choose your semester and course to browse every unit and lesson, or launch straight into the main interactive learning workspace.</p>
+    <div class="tl-browse-hero-actions">
+     <button type="button" class="tl-start-btn" id="browseContinueBtn">Continue Learning <span aria-hidden="true">→</span></button>
+     <button type="button" class="tl-secondary-btn" id="browseNotesBtn">Study Notes Library</button>
+    </div>
+    <div class="tl-browse-hero-meta"><span><b>07</b> core courses</span><i></i><span><b>471</b> guided lessons</span><i></i><span><b>3</b> semesters</span></div>
    </div>
-   <div class="tl-unit-head-actions">
-    <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseNotesBtn">Study Notes Library</button>
-    <button type="button" class="tl-start-btn tl-sm-btn" id="browseContinueBtn">Continue Learning →</button>
+   <div class="tl-browse-hero-art" aria-hidden="true">
+    <svg class="tl-hero-network" viewBox="0 0 560 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+     <defs><linearGradient id="tlLine" x1="80" y1="30" x2="510" y2="250" gradientUnits="userSpaceOnUse"><stop stop-color="#7AA7F8"/><stop offset="1" stop-color="#C8D9F6"/></linearGradient></defs>
+     <circle cx="310" cy="146" r="122" stroke="#E2EBFA" stroke-width="1.5"/>
+     <circle cx="310" cy="146" r="91" stroke="#E8EFFB" stroke-width="1.5" stroke-dasharray="4 7"/>
+     <path d="M152 145H215C236 145 241 105 263 105H306M215 145C236 145 241 205 263 205H306M306 105H359C378 105 378 76 397 76H445M306 205H359C378 205 378 234 397 234H445" stroke="url(#tlLine)" stroke-width="2.4" stroke-linecap="round"/>
+     <path d="M359 105V205" stroke="#DCE7F8" stroke-width="1.5" stroke-dasharray="4 6"/>
+     <circle cx="310" cy="146" r="5" fill="#2563EB"/><circle cx="215" cy="145" r="4" fill="#77A0EE"/>
+    </svg>
+    <div class="tl-art-node tl-art-node-main"><span class="tl-art-node-icon">⌘</span><span>Object Oriented<br>Programming</span></div>
+    <div class="tl-art-node tl-art-node-top"><span class="tl-art-node-icon">✦</span><span>Learning<br>Milestones</span></div>
+    <div class="tl-art-node tl-art-node-mid"><span class="tl-art-node-icon">▤</span><span>Programming<br>Style</span></div>
+    <div class="tl-art-node tl-art-node-bottom"><span class="tl-art-node-icon">⌘</span><span>Computer<br>Programming</span></div>
+    <div class="tl-art-course-card">
+     <div class="tl-art-card-head"><span class="tl-art-app-icon">▦</span><b>Internet<br>Programming</b><small>Web Dev</small></div>
+     <div class="tl-art-mini-stats"><span><b>◉</b> Exams · AI</span><span><b>◷</b> Daily XP</span></div>
+     <div class="tl-art-unit"><i></i><span><b>Unit 01</b><small></small></span></div>
+     <div class="tl-art-unit"><i></i><span><b>Unit 02</b><small></small></span></div>
+    </div>
    </div>
   </section>
-
   <section class="tl-home-section">
    <div class="tl-browse-sem-row">
-    <div>
-     <span class="tl-section-kicker" id="browseOverallKicker">ALL COURSES · 0 / 471 COMPLETED (0%)</span>
-     <h2 style="margin:4px 0 0">Select your semester</h2>
-    </div>
+    <div class="tl-semester-title"><h2>Select your semester</h2><span>Choose a learning track</span></div>
     <div class="tl-semester-bar" id="browseSemPills"></div>
+    <div class="tl-semester-progress"><div class="tl-semester-progress-track"><i id="browseOverallProgressFill"></i></div><strong id="browseOverallKicker">0 / 471 completed (0%)</strong></div>
    </div>
 
    <div class="tl-browse-sem-cta-bar" id="browseSemBar">
@@ -66,7 +87,7 @@
      <strong id="browseSemTitle">All Semesters Curriculum</strong>
      <small id="browseSemSubtitle">Viewing all 7 Computer Science core courses</small>
     </div>
-    <button type="button" class="tl-browse-main-cta" id="browseOpenSemHomeBtn">Open Selected Semester Workspace →</button>
+
    </div>
 
    <div class="tl-subject-grid" id="browseCourseGrid"></div>
@@ -74,13 +95,14 @@
 
   <section class="tl-home-section">
    <div class="tl-bento-head">
-    <div>
+    <div class="tl-roadmap-heading">
      <span class="tl-section-kicker" id="browseUnitsKicker">CSE205 SYLLABUS ROADMAP</span>
      <h2 id="browseUnitsTitle">Data Structures &amp; Algorithms — Syllabus units &amp; lessons</h2>
     </div>
     <div class="tl-unit-head-actions">
-     <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseLaunchVizBtn">Visual Simulator</button>
-     <button type="button" class="tl-start-btn tl-sm-btn" id="browseLaunchCourseBtn">Enter Course Main Page →</button>
+     <button type="button" class="tl-secondary-btn tl-sm-btn" id="browseLaunchVizBtn"><span aria-hidden="true">◎</span> Visual Simulator</button>
+     <button type="button" class="tl-start-btn tl-sm-btn" id="browseLaunchCourseBtn">Open First Lesson <span aria-hidden="true">→</span></button>
+
     </div>
    </div>
    <div class="tl-home-units" id="browseUnitsGrid"></div>
@@ -91,13 +113,31 @@
  (() => {
   const cat = window.TRACELAB_CATALOG || { totalSubjects: 7, totalTopics: 471, semesters: [], courses: [] };
   let semesters = Array.isArray(cat.semesters) ? cat.semesters.slice() : [];
-  const courses = Array.isArray(cat.courses) ? cat.courses : [];
+  let courses = Array.isArray(cat.courses) ? cat.courses : [];
+  courses = courses.slice().sort((a, b) => {
+    const aSem = Number(String(a.semLabel || "").match(/\d+/)?.[0] || 99);
+    const bSem = Number(String(b.semLabel || "").match(/\d+/)?.[0] || 99);
+    return aSem - bSem || String(a.displayName || "").localeCompare(String(b.displayName || ""));
+  });
   let activeSem = (() => { try { return localStorage.getItem("tracelab-active-semester") || "all"; } catch (_e) { return "all"; } })();
   let activeCode = (() => { try { return localStorage.getItem("tracelab-active-subject") || "CSE205"; } catch (_e) { return "CSE205"; } })();
   if (!courses.some(c => c.subjectCode === activeCode)) activeCode = courses[0]?.subjectCode || "CSE205";
   const expanded = new Set();
 
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const courseIcons = {
+    CSE205: '<path d="M8 8h7v7H8zM25 8h7v7h-7zM8 25h7v7H8zM25 25h7v7h-7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 11h10M11 15v10M25 15v10M15 28h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    CSE202: '<circle cx="20" cy="8" r="4" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="30" r="4" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="30" r="4" stroke="currentColor" stroke-width="2"/><path d="M20 12v7M9 26v-7h22v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    CSE310: '<path d="M14 29c-2-2-2-5 0-7 2-2 2-5 0-7M22 29c-2-2-2-5 0-7 2-2 2-5 0-7M30 29c-2-2-2-5 0-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 34h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    CSE326: '<rect x="5" y="8" width="30" height="25" rx="4" stroke="currentColor" stroke-width="2"/><path d="M5 15h30M11 11h1M16 11h1M21 11h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    INT108: '<path d="M25 10c-8-7-17 2-11 9l4 4-3 3c-3 3-1 8 4 8s8-5 5-9l-3-3 3-3c3-3 4-6 1-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="25" cy="13" r="1.3" fill="currentColor"/>',
+    INT306: '<ellipse cx="20" cy="9" rx="13" ry="5" stroke="currentColor" stroke-width="2"/><path d="M7 9v22c0 3 6 5 13 5s13-2 13-5V9M7 20c0 3 6 5 13 5s13-2 13-5" stroke="currentColor" stroke-width="2"/>',
+    CSE101: '<rect x="5" y="8" width="30" height="25" rx="4" stroke="currentColor" stroke-width="2"/><path d="m12 17 5 4-5 4M21 26h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  function courseIcon(code) {
+    return '<span class="tl-course-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none">' + (courseIcons[code] || courseIcons.CSE205) + '</svg></span>';
+  }
+
 
   function getDoneSet(code) {
     try {
@@ -136,7 +176,9 @@
       allDone += d.size;
     });
     const allPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
-    document.getElementById("browseOverallKicker").textContent = `ALL COURSES · ${allDone} / ${allTotal} COMPLETED (${allPct}%)`;
+    document.getElementById("browseOverallKicker").textContent = `${allDone} / ${allTotal} completed (${allPct}%)`;
+    const overallFill = document.getElementById("browseOverallProgressFill");
+    if (overallFill) overallFill.style.width = `${allPct}%`;
 
     const pillsHost = document.getElementById("browseSemPills");
     pillsHost.innerHTML =
@@ -160,7 +202,6 @@
 
     document.getElementById("browseSemTitle").textContent = semObj ? semObj.label : "All Semesters Curriculum";
     document.getElementById("browseSemSubtitle").textContent = semObj ? (semObj.subtitle || `${filteredCourses.length} core courses`) : `Viewing all ${courses.length} Computer Science core courses`;
-    document.getElementById("browseOpenSemHomeBtn").textContent = semObj ? `Enter ${(semObj.label || "").replace(/\s*[·\-–—].*$/, "").trim()} Main Page →` : "Open Main Dashboard →";
 
     const courseGrid = document.getElementById("browseCourseGrid");
     courseGrid.innerHTML = filteredCourses.map(c => {
@@ -168,28 +209,31 @@
       const isCur = c.subjectCode === activeCode;
       return `<div class="tl-subject-card ${isCur ? "is-current" : ""}" data-select-course="${esc(c.subjectCode)}" role="button" tabindex="0" style="--sub-accent:${esc(c.color)}">
         <div class="tl-subject-strip" aria-hidden="true"></div>
-        <div class="tl-subject-card-top"><strong>${esc(c.subjectCode)} · ${esc(c.semLabel)}</strong><span class="tl-sub-tag">${esc(c.tag)}</span></div>
+        <div class="tl-subject-card-top"><div class="tl-subject-card-meta"><strong>${esc(c.subjectCode)} <i>·</i> ${esc(c.semLabel)}</strong><span class="tl-sub-tag">${esc(c.tag)}</span></div>${courseIcon(c.subjectCode)}</div>
         <b>${esc(c.displayName)}</b>
         <div class="tl-sub-prog-wrap"><div class="progress" style="flex:1"><i style="width:${p.pct}%"></i></div><span class="tl-sub-pct">${p.pct}%</span></div>
         <div class="tl-subject-card-foot">
           <small>${c.unitCount} units · ${p.count}/${p.total}</small>
-          <button type="button" class="tl-course-enter-link" data-enter-course="${esc(c.subjectCode)}">${isCur ? "Launch Main Page →" : "Open Course →"}</button>
+          <button type="button" class="tl-course-enter-link" data-enter-course="${esc(c.subjectCode)}">Open Course →</button>
         </div>
       </div>`;
-    }).join("") + (activeSem === "all" ? `<div class="tl-subject-card tl-subject-summary" id="browseSummaryEnter" role="button" tabindex="0">
-      <div class="tl-subject-strip" style="background:linear-gradient(90deg,#2563eb,#059669)" aria-hidden="true"></div>
-      <div class="tl-subject-card-top"><strong style="color:#0f172a!important">MAIN WORKSPACE</strong><span class="tl-sub-tag">${allPct}%</span></div>
-      <b>Go to Main Education Dashboard</b>
-      <div class="tl-sub-prog-wrap"><div class="progress" style="flex:1"><i style="width:${allPct}%"></i></div><span class="tl-sub-pct">${allDone}/${allTotal}</span></div>
-      <div class="tl-subject-card-foot"><small>Exams · AI · Daily XP</small><span class="tl-course-enter-link">Dashboard →</span></div>
-    </div>` : "");
+    }).join("");
 
     courseGrid.querySelectorAll("[data-select-course]").forEach(card => {
-      card.addEventListener("click", e => {
-        if (e.target.closest("[data-enter-course]")) return;
+      const selectCard = () => {
         activeCode = card.dataset.selectCourse;
         try { localStorage.setItem("tracelab-active-subject", activeCode); } catch (_e) {}
         render();
+      };
+      card.addEventListener("click", e => {
+        if (e.target.closest("[data-enter-course]")) return;
+        selectCard();
+      });
+      card.addEventListener("keydown", e => {
+        if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-enter-course]")) {
+          e.preventDefault();
+          selectCard();
+        }
       });
     });
     courseGrid.querySelectorAll("[data-enter-course]").forEach(btn => {
@@ -198,7 +242,6 @@
         enterMainWorkspace({ code: btn.dataset.enterCourse });
       });
     });
-    document.getElementById("browseSummaryEnter")?.addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
 
     const curCourse = courses.find(c => c.subjectCode === activeCode) || filteredCourses[0] || courses[0];
     if (!curCourse) return;
@@ -206,7 +249,6 @@
 
     document.getElementById("browseUnitsKicker").textContent = `${curCourse.subjectCode} SYLLABUS ROADMAP · ${curCourse.unitCount} UNITS · ${curCourse.topicCount} LESSONS`;
     document.getElementById("browseUnitsTitle").textContent = `${curCourse.displayName} — Syllabus units & lessons`;
-    document.getElementById("browseLaunchCourseBtn").textContent = `Enter ${curCourse.subjectCode} Main Page →`;
 
     const unitsGrid = document.getElementById("browseUnitsGrid");
     unitsGrid.innerHTML = curCourse.units.map((u, ui) => {
@@ -245,22 +287,16 @@
     });
   }
 
-  // Remove legacy dashboard/hub shortcuts from the browse header action group.
-  document.querySelectorAll(".tl-browse-top-actions a, .tl-browse-top-actions button").forEach((action) => {
-    const label = action.textContent.trim().replace(/[→↗]\s*$/, "").trim();
-    if (label === "Open Main Dashboard" || label === "Learning Hub") action.remove();
-  });
-
   document.getElementById("browseContinueBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
-  document.getElementById("browseOpenSemHomeBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
-  document.getElementById("browseLaunchCourseBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode }));
+
   document.getElementById("browseLaunchVizBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode, unit: 0, topic: 0, tab: "Visualize" }));
+  document.getElementById("browseLaunchCourseBtn").addEventListener("click", () => enterMainWorkspace({ code: activeCode, unit: 0, topic: 0, tab: "Learn" }));
   document.getElementById("browseNotesBtn").addEventListener("click", () => { window.location.href = "notes/index.html"; });
 
   // Search box across all 471 topics
   const searchInput = document.getElementById("browseSearch");
   const searchRes = document.getElementById("browseSearchResults");
-  const flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
+  let flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
     if (!q) { searchRes.hidden = true; searchRes.innerHTML = ""; return; }
@@ -295,6 +331,29 @@
         btn.textContent = s.user.user_metadata?.full_name || s.user.email?.split("@")[0] || "Account";
       }
     }).catch(() => {});
+  });
+
+  window.addEventListener("tracelab:cms-curriculum", (e) => {
+    const cmsCourses = e.detail?.courses;
+    if (!Array.isArray(cmsCourses) || !cmsCourses.length) return;
+    courses = cmsCourses.map(c => ({
+      subjectCode: c.subjectCode,
+      displayName: c.displayName,
+      unitCount: (c.units || []).length,
+      topicCount: (c.units || []).reduce((acc, u) => acc + (u.topics || []).length, 0),
+      sem: c.semesterId || "sem-1",
+      semLabel: c.semesterLabel || "Core",
+      color: c.color || "#2563eb",
+      tag: c.tag || c.subjectCode,
+      units: (c.units || []).map((u, ui) => ({
+        unitIndex: Number.isInteger(u.unitIndex) ? u.unitIndex : ui,
+        title: u.title,
+        topics: (u.topics || []).map(t => typeof t === "string" ? t : t.title)
+      }))
+    }));
+    flatTopics = courses.flatMap(c => c.units.flatMap((u, ui) => u.topics.map((name, tj) => ({ code: c.subjectCode, title: c.displayName, ui, tj, name }))));
+    if (!courses.some(c => c.subjectCode === activeCode)) activeCode = courses[0]?.subjectCode || "CSE205";
+    render();
   });
 
   render();
