@@ -1,0 +1,557 @@
+:root,
+html[data-theme="light"],
+body[data-theme="light"] {
+  --bg: #f4f6fb !important;
+  --glass: #ffffff !important;
+  --glass-strong: #ffffff !important;
+  --glass-subtle: #f7f8fc !important;
+  --panel: #ffffff !important;
+  --surface-2: #eef1f8 !important;
+  --soft: #eceeff !important;
+  --ink: #1b2034 !important;
+  --text: #1b2034 !important;
+  --muted: #64708a !important;
+  --line: #e4e8f1 !important;
+  --line-strong: #cbd2e2 !important;
+  --glass-border: #e4e8f1 !important;
+  --glass-highlight: none !important;
+  --accent: #5358df !important;
+  --accent-strong: #4247c3 !important;
+  --accent-soft: rgba(83, 88, 223, 0.1) !important;
+  --blue: #5358df !important;
+  --green: #0c9b82 !important;
+  --amber: #bd7800 !important;
+  --red: #d84a57 !important;
+  --navy: #242943 !important;
+  --accent-2: #0c9b82 !important;
+  --font-ui: "DM Sans", "Avenir Next", system-ui, sans-serif !important;
+  --font-display: "Manrope", "Avenir Next", system-ui, sans-serif !important;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  --shadow: 0 12px 32px rgba(27, 32, 52, 0.07) !important;
+  --shadow-sm: 0 3px 12px rgba(27, 32, 52, 0.055) !important;
+  --shadow-xs: 0 1px 3px rgba(27, 32, 52, 0.06) !important;
+  --shadow-md: 0 14px 30px rgba(27, 32, 52, 0.1) !important;
+  --shadow-float: 0 24px 58px rgba(27, 32, 52, 0.16) !important;
+  --lgl-tint: transparent !important;
+  color-scheme: light !important;
+}
+
+html[data-theme="dark"],
+body[data-theme="dark"] {
+  --bg: #111524 !important;
+  --glass: #191f32 !important;
+  --glass-strong: #202842 !important;
+  --glass-subtle: #1b2237 !important;
+  --panel: #191f32 !important;
+  --surface-2: #222a42 !important;
+  --soft: #292d50 !important;
+  --ink: #edf0fc !important;
+  --text: #edf0fc !important;
+  --muted: #a4aec8 !important;
+  --line: #303852 !important;
+  --line-strong: #46516f !important;
+  --glass-border: #303852 !important;
+  --glass-highlight: none !important;
+  --accent: #9a9cff !important;
+  --accent-strong: #b6b7ff !important;
+  --accent-soft: rgba(154, 156, 255, 0.14) !important;
+  --blue: #9a9cff !important;
+  --green: #48c8ad !important;
+  --amber: #f1bd5d !important;
+  --red: #ff8490 !important;
+  --navy: #0d1120 !important;
+  --accent-2: #48c8ad !important;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.25) !important;
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.16) !important;
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.3) !important;
+  --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.4) !important;
+  --lgl-tint: rgba(17, 21, 36, 0.72) !important;
+  color-scheme: dark !important;
+}
+
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+
+body {
+  font-family: var(--font-ui) !important;
+  line-height: 1.6 !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  background-image:
+    radial-gradient(ellipse 70% 44% at 8% 0%, rgba(83, 88, 223, 0.1), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 96% 12%, rgba(20, 169, 145, 0.075), transparent 72%) !important;
+}
+
+html[data-theme="dark"] body::before,
+body[data-theme="dark"]::before {
+  background-image:
+    radial-gradient(ellipse 70% 44% at 8% 0%, rgba(83, 88, 223, 0.17), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 96% 12%, rgba(20, 169, 145, 0.11), transparent 72%) !important;
+}
+
+header.top {
+  top: 0 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--glass) !important;
+  box-shadow: 0 4px 18px rgba(27, 32, 52, 0.04) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+header.top > .lgl-glass-pane {
+  display: none !important;
+}
+
+.brand-mark {
+  border-radius: 13px !important;
+  background: #eef0ff !important;
+  border: 1px solid #dfe1ff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .brand-mark,
+body[data-theme="dark"] .brand-mark {
+  background: #272b4d !important;
+  border-color: #3a3f6b !important;
+}
+
+.tl-nav-tab {
+  border: 0 !important;
+  border-radius: 11px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding-inline: 12px !important;
+  color: var(--muted) !important;
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease !important;
+}
+
+.tl-nav-tab:hover {
+  color: var(--ink) !important;
+  background: var(--surface-2) !important;
+}
+
+.tl-nav-tab.is-active {
+  color: var(--accent-strong) !important;
+  background: var(--accent-soft) !important;
+  border: 0 !important;
+}
+
+.search-wrap,
+.subject-switch,
+.tl-sidebar-select {
+  border-radius: 13px !important;
+  background: var(--glass-subtle) !important;
+  border-color: var(--line) !important;
+}
+
+button,
+input,
+select,
+textarea {
+  border-radius: 11px;
+}
+
+button.primary,
+button.tl-start-btn,
+.tl-start-btn,
+.m-scope-toggle button.is-active {
+  background: linear-gradient(135deg, #5f63e8, #474cc9) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px rgba(83, 88, 223, 0.2) !important;
+}
+
+button.primary:hover:not(:disabled),
+button.tl-start-btn:hover:not(:disabled),
+.tl-start-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.layout#appLayout {
+  gap: 20px !important;
+  padding-top: 22px !important;
+}
+
+#courseMapSidebar {
+  background: var(--glass) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 19px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.unit,
+.topic-group {
+  border-color: var(--line) !important;
+  border-radius: 13px !important;
+  background: var(--glass-subtle) !important;
+  box-shadow: none !important;
+}
+
+button.topic.active,
+#courseMapSidebar button.topic.active {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+  border-radius: 9px !important;
+}
+
+main {
+  max-width: 1160px !important;
+}
+
+.topic-heading-copy #crumb {
+  background: var(--accent-soft) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--accent-strong) !important;
+}
+
+.tl-home-hero {
+  background:
+    radial-gradient(circle at 90% 12%, rgba(134, 139, 255, 0.33), transparent 35%),
+    linear-gradient(120deg, #242943 0%, #30375e 62%, #284d59 100%) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 23px !important;
+  box-shadow: 0 18px 36px rgba(34, 41, 67, 0.18) !important;
+}
+
+.tl-home-hero::before,
+.tl-home-hero::after {
+  opacity: 0.25 !important;
+  filter: blur(1px);
+}
+
+.tl-home-hero h1,
+.tl-home-hero .tl-hero-prog-row strong,
+.tl-home-hero .tl-course-code,
+.tl-home-hero .tl-cockpit-stats {
+  color: #ffffff !important;
+}
+
+.tl-home-hero p,
+.tl-home-hero .muted {
+  color: #d6daed !important;
+}
+
+.tl-home-hero .tl-course-code {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.tl-home-hero .progress,
+.tl-home-hero .tl-home-progress {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.tl-edu-tool,
+.tl-home-unit,
+.tl-dash-panel,
+.tl-spotlight-card,
+.tl-course-home .card,
+.card,
+.panel {
+  background: var(--glass) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 17px !important;
+  box-shadow: var(--shadow-sm) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.tl-focus-card {
+  background: var(--glass) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 21px !important;
+  color: var(--ink) !important;
+}
+
+.tl-focus-card .tl-focus-kicker,
+.tl-focus-card small {
+  color: var(--muted) !important;
+}
+
+.tl-focus-card .tl-timer-display {
+  color: var(--ink) !important;
+}
+
+.tl-focus-card .tl-focus-badge {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.tl-focus-presets button,
+.tl-focus-reset {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.tl-focus-presets button.is-active,
+.tl-focus-start {
+  background: linear-gradient(135deg, #5f63e8, #474cc9) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.tl-focus-card #tlFocusArc {
+  stroke: var(--accent) !important;
+}
+
+.tl-edu-tool b,
+.tl-home-unit h3,
+.tl-subject-card b,
+.tl-spotlight-card h3 {
+  color: var(--ink) !important;
+}
+
+.tl-edu-tool small,
+.tl-home-unit small,
+.tl-subject-card small,
+.tl-chip-num {
+  color: var(--muted) !important;
+}
+
+.tl-subject-card .tl-subject-card-top strong {
+  color: var(--accent-strong) !important;
+}
+
+.tl-edu-tool,
+.tl-home-unit,
+.tl-subject-card {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+.tl-edu-tool:hover,
+.tl-home-unit:hover,
+.tl-subject-card:hover {
+  border-color: rgba(83, 88, 223, 0.38) !important;
+  box-shadow: var(--shadow-md) !important;
+  transform: translateY(-3px);
+}
+
+.tl-tool-ico.is-blue,
+.tl-tool-ico.is-indigo {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+}
+
+.tl-tool-ico.is-green {
+  background: rgba(12, 155, 130, 0.1) !important;
+  color: #087c69 !important;
+}
+
+.tl-tool-ico.is-amber {
+  background: rgba(189, 120, 0, 0.11) !important;
+  color: #9b6200 !important;
+}
+
+.tl-subject-strip {
+  height: 4px;
+  opacity: 0.88;
+}
+
+body.tl-mobile-shell .tl-home-hero::before,
+body.tl-mobile-shell .tl-home-hero::after {
+  display: none !important;
+}
+
+body.tl-mobile-shell .m-hero-stat {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+}
+
+body.tl-mobile-shell .m-progress-track i {
+  background: linear-gradient(90deg, #5358df, #0c9b82) !important;
+}
+
+body.tl-mobile-shell .m-stat-btn:nth-child(1) strong {
+  color: var(--accent-strong) !important;
+}
+
+body.tl-mobile-shell .m-stat-btn:nth-child(2) strong {
+  color: #0c9b82 !important;
+}
+
+body.tl-mobile-shell .m-stat-btn:nth-child(3) strong {
+  color: #6a6fea !important;
+}
+
+body.tl-mobile-shell .tl-subject-card {
+  background: var(--glass) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+
+body.tl-mobile-shell .tl-subject-card b,
+body.tl-mobile-shell .tl-subject-card .tl-subject-card-top strong {
+  color: var(--ink) !important;
+}
+
+body.tl-mobile-shell .tl-subject-strip {
+  background: linear-gradient(90deg, #5358df, #0c9b82) !important;
+}
+
+body.tl-mobile-shell .m-course-pill.is-active {
+  background: linear-gradient(135deg, #5f63e8, #474cc9) !important;
+  border-color: transparent !important;
+}
+
+.tl-floating-dock,
+#tracelab-mobile-app-nav,
+body.tl-mobile-shell #tracelab-mobile-app-nav {
+  border: 1px solid var(--line) !important;
+  background: var(--glass) !important;
+  box-shadow: var(--shadow-md) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.tl-floating-dock .lgl-glass-pane,
+#tracelab-mobile-app-nav .lgl-glass-pane {
+  display: none !important;
+}
+
+#tracelab-mobile-app-nav button,
+#tracelab-mobile-app-nav a,
+body.tl-mobile-shell #tracelab-mobile-app-nav button {
+  border-radius: 13px !important;
+  color: var(--muted) !important;
+}
+
+#tracelab-mobile-app-nav button.is-active,
+#tracelab-mobile-app-nav a.is-active,
+body.tl-mobile-shell #tracelab-mobile-app-nav button.is-active {
+  background: var(--accent-soft) !important;
+  color: var(--accent-strong) !important;
+  box-shadow: none !important;
+}
+
+#tracelab-intro {
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(83, 88, 223, 0.2), transparent 48%),
+    radial-gradient(ellipse at 88% 82%, rgba(20, 169, 145, 0.15), transparent 45%),
+    var(--bg) !important;
+}
+
+.intro-shell {
+  border-radius: 26px !important;
+  border-color: var(--line) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+.intro-visual {
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, #e9ebff, #dff4ef) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.intro-ring {
+  border-color: rgba(83, 88, 223, 0.34) !important;
+}
+
+.intro-ring.r2 {
+  border-color: rgba(20, 169, 145, 0.4) !important;
+}
+
+.intro-node {
+  background: #5358df !important;
+  box-shadow: 0 0 14px rgba(83, 88, 223, 0.45) !important;
+}
+
+.intro-core {
+  border: 0 !important;
+  box-shadow: 0 10px 24px rgba(27, 32, 52, 0.14) !important;
+}
+
+.intro-name span {
+  background: linear-gradient(120deg, #5358df, #0c9b82) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+
+.intro-track span {
+  background: linear-gradient(90deg, #5358df, #0c9b82) !important;
+}
+
+@keyframes tlFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #content > #tlCourseHome > * {
+    animation: tlFadeRise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  #content > #tlCourseHome > *:nth-child(2) { animation-delay: 50ms; }
+  #content > #tlCourseHome > *:nth-child(3) { animation-delay: 90ms; }
+  #content > #tlCourseHome > *:nth-child(4) { animation-delay: 130ms; }
+}
+
+@media (max-width: 760px) {
+  header.top {
+    box-shadow: 0 3px 14px rgba(27, 32, 52, 0.05) !important;
+  }
+
+  .layout#appLayout {
+    padding: 15px 14px 94px !important;
+  }
+
+  .tl-home-hero,
+  .tl-focus-card {
+    border-radius: 20px !important;
+  }
+
+  #tracelab-mobile-app-nav {
+    border-radius: 19px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body.tl-mobile-shell {
+    background: var(--bg) !important;
+  }
+
+  body.tl-mobile-shell header.top {
+    border-bottom-left-radius: 18px !important;
+    border-bottom-right-radius: 18px !important;
+  }
+
+  body.tl-mobile-shell #tracelab-mobile-app-nav {
+    border-radius: 20px !important;
+    background: var(--glass) !important;
+  }
+
+  body.tl-mobile-shell .m-continue-hero,
+  body.tl-mobile-shell .tl-home-hero {
+    border-radius: 21px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
