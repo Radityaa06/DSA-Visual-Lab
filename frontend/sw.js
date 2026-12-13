@@ -1,4 +1,4 @@
-const CACHE = "tracelab-offline-v1";
+const CACHE = "tracelab-offline-v2";
 const CORE = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const CORE = [
   "./notes/INT306-database-management-systems.html",
   "./css/tracelab-ui.css",
   "./css/daylight-studio.css",
+  "./css/tracelab-refresh.css",
   "./js/courses-catalog.js",
   "./js/api-client.js",
   "./js/compiler-ai.js",

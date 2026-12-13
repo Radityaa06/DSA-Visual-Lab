@@ -16,6 +16,7 @@
 <script src="js/api-client.js"></script>
 <link rel="stylesheet" href="css/tracelab-ui.css">
 <link rel="stylesheet" href="css/awesome-ui.css">
+<link rel="stylesheet" href="css/tracelab-refresh.css">
 </head><body data-theme="light" class="tl-mobile-shell">
 <script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark"){document.documentElement.dataset.theme="dark";document.body.dataset.theme="dark";}}catch(_e){}</script>
 <div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
@@ -5503,7 +5504,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  showCourseHome=true;
  render();
  window.__tracelabAppReady=true;
- window.dispatchEvent(new Event("tracelab:app-ready"));
+ window.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new Event("tracelab:app-ready")),{once:true});
 })();
 </script>
 <div id="tracelab-mobile-map-backdrop" aria-hidden="true"></div>

@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="TraceLab">
 <meta property="og:title" content="TraceLab — CSE205 DSA Learning Lab">
 <meta property="og:description" content="Learn, visualize and practice Data Structures and Algorithms.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <meta name="tracelab-api-base" content="">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/api-client.js"></script>
@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/tracelab-platform.css">
 <link rel="stylesheet" href="css/daylight-studio.css">
 <link rel="stylesheet" href="css/mobile-redesign.css">
+<link rel="stylesheet" href="css/tracelab-refresh.css">
 <meta name="google-adsense-account" content="ca-pub-3803346161015494">
 </head><body data-theme="light">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}");var t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
@@ -5473,7 +5474,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
     +'<circle cx="54" cy="54" r="3.6" fill="#0f172a"/>'
     +'</svg>';   let streakDays=0;
    try { streakDays=Number(JSON.parse(localStorage.getItem("tracelab-checkin-history")||"{}").streakDays||0); } catch (_e) {}
-   const dashboardCard=`<div class="tl-dash-panel" style="margin-top:14px"><div class="tl-dash-panel"><span class="tl-section-kicker">TODAY AT A GLANCE</span><div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="card"><b>Resume lesson</b><p class="muted">${escapeHtml(resumeTarget?resumeTarget.topicName:"Start with the first topic")}</p></div><div class="card"><b>Study streak</b><p class="muted">${streakDays} day(s)</p></div><div class="card"><b>Next exam</b><p class="muted">Review countdowns and timed mocks in Exam Center</p></div><div class="card"><b>Today's problem</b><p class="muted">Open Daily &amp; Gems for the daily challenge</p></div></div></div></div>`;
+   const dashboardCard=`<div class="tl-dash-panel" style="margin-top:14px"><div class="tl-dash-panel"><span class="tl-section-kicker">TODAY AT A GLANCE</span><div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="card"><b>Resume lesson</b><p class="muted">${escapeHtml(resumeTarget?resumeTarget.name:"Start with the first topic")}</p></div><div class="card"><b>Study streak</b><p class="muted">${streakDays} day(s)</p></div><div class="card"><b>Next exam</b><p class="muted">Review countdowns and timed mocks in Exam Center</p></div><div class="card"><b>Today's problem</b><p class="muted">Open Daily &amp; Gems for the daily challenge</p></div></div></div></div>`;
 
    const homeMarkup='<section id="tlCourseHome" class="tl-course-home">'
     +'<div class="tl-top-bento">'
@@ -5788,7 +5789,8 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   done=new Set(mergedProgress[activeSubjectCode]||[]);
   if(typeof render==="function")render();
  });
- window.dispatchEvent(new Event("tracelab:app-ready"));
+ window.__tracelabAppReady=true;
+ window.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new Event("tracelab:app-ready")),{once:true});
 })();
 </script>
 <div id="tracelab-mobile-map-backdrop" aria-hidden="true"></div>
