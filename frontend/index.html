@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/tracelab-access.css">
 <link rel="stylesheet" href="css/tracelab-platform.css">
 <link rel="stylesheet" href="css/daylight-studio.css">
+<link rel="stylesheet" href="css/mobile-redesign.css">
 <meta name="google-adsense-account" content="ca-pub-3803346161015494">
 </head><body data-theme="light">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}");var t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
@@ -5488,6 +5489,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
     +'</section>';
    main.innerHTML='<div class="topic-heading" hidden><div class="topic-heading-copy"><small class="muted" id="crumb">'+escapeHtml(code)+' / STUDIO OVERVIEW</small><h1 id="title">'+escapeHtml(name)+'</h1><p class="muted" id="desc">Bright Daylight CS Learning Studio</p></div></div><div class="topic-actions" hidden><div class="topic-actions-left"><button id="markDone" type="button">✓ Mark topic complete</button><button type="button" id="bookmarkBtn" class="topic-nav-btn">☆ Pin</button><span class="muted" id="topicState"></span></div><div class="topic-nav-group"><button type="button" id="prevTopicBtn" class="topic-nav-btn">← Prev topic</button><button type="button" id="nextTopicBtn" class="topic-nav-btn">Next topic →</button></div></div><nav class="tabs" id="tabs" hidden></nav><div id="content"></div>';
    document.getElementById("content").innerHTML=homeMarkup;
+   window.dispatchEvent(new Event("tracelab:home-rendered"));
    document.getElementById("tlStartLearning")?.addEventListener("click",()=>openTopic(0,0,"Learn"));
    document.getElementById("tlUnitStartBtn")?.addEventListener("click",()=>{if(resumeTarget)openSubjectTopic(resumeTarget.code,resumeTarget.i,resumeTarget.j,"Learn");else openTopic(0,0,"Learn");});
    document.getElementById("tlUnitVizBtn")?.addEventListener("click",()=>openTopic(0,0,"Visualize"));
@@ -5784,14 +5786,29 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 })();
 </script>
 <div id="tracelab-mobile-map-backdrop" aria-hidden="true"></div>
-<nav id="tracelab-mobile-app-nav" class="lgl-host" aria-label="Mobile navigation"><div class="lgl-glass-pane" aria-hidden="true"></div>
- <button type="button" data-mobile-action="topics"><span aria-hidden="true">☷</span><small>Topics</small></button>
- <button type="button" data-mobile-action="learn" class="is-active"><span aria-hidden="true">⌂</span><small>Learn</small></button>
- <button type="button" data-mobile-action="labs"><span aria-hidden="true">▤</span><small>Labs</small></button>
- <button type="button" data-mobile-action="notes" id="mobileNotesBtn"><span aria-hidden="true">▤</span><small>Notes</small></button>
- <a href="account.html" class="tl-mobile-account-link" aria-label="Open account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Account</small></a>
+<dialog id="tracelab-mobile-practice-panel" aria-labelledby="tracelab-mobile-practice-title">
+ <div class="tl-mobile-practice-head">
+  <div><span class="tl-section-kicker">PRACTICE &amp; TOOLS</span><h2 id="tracelab-mobile-practice-title">Choose a study tool</h2></div>
+  <button type="button" data-practice-close aria-label="Close practice tools">×</button>
+ </div>
+ <div class="tl-mobile-practice-grid">
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="compiler"><span aria-hidden="true">⌘</span><b>Code lab + AI</b><small>Compile and debug</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="exam"><span aria-hidden="true">✓</span><b>Mock tests</b><small>Exam center</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="daily"><span aria-hidden="true">◷</span><b>Daily problem</b><small>Problem, gems &amp; streak</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="labs"><span aria-hidden="true">▤</span><b>Lab practicals</b><small>Course experiments</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="visualizer"><span aria-hidden="true">◉</span><b>Visual simulator</b><small>Explore algorithms</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="interview"><span aria-hidden="true">◇</span><b>Interview prep</b><small>Questions by course</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="notes"><span aria-hidden="true">▧</span><b>Study notes</b><small>Course library</small></button>
+  <button type="button" class="tl-mobile-practice-card" data-practice-target="vault"><span aria-hidden="true">✦</span><b>Prompt vault</b><small>AI templates</small></button>
+ </div>
+</dialog>
+<nav id="tracelab-mobile-app-nav" class="lgl-host" aria-label="Primary mobile navigation"><div class="lgl-glass-pane" aria-hidden="true"></div>
+ <button type="button" data-mobile-action="home" class="is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
+ <button type="button" data-mobile-action="learn" aria-controls="courseMapSidebar" aria-expanded="false"><span aria-hidden="true">▤</span><small>Learn</small></button>
+ <button type="button" data-mobile-action="practice"><span aria-hidden="true">⌘</span><small>Practice</small></button>
+ <a href="account.html" class="tl-mobile-account-link" data-mobile-action="me" aria-label="Me: account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Me</small></a>
 </nav>
-<script src="js/access-control.js" defer></script>
+<script src="js/access-control.js?v=2" defer></script>
 <script src="js/walkthrough-studio.js" defer></script>
 <script src="js/exam-center.js" defer></script>
 <script src="js/notes-collab.js" defer></script>
@@ -5799,7 +5816,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 <script src="js/viz-enhancer.js" defer></script>
 <script src="js/daily-hub.js" defer></script>
 <script src="js/prompt-vault.js" defer></script>
-<script src="js/mobile-nav.js" defer></script>
+<script src="js/mobile-nav.js?v=4" defer></script>
 <script src="js/cms-runtime.js" defer></script>
 <script src="js/learning-tracker.js" defer></script>
 <script src="js/liquidgl-init.js" defer></script>
