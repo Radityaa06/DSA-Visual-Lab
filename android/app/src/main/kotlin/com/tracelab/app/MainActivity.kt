@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
         TraceLabWebAppScreen(
           activity = this,
           onWebViewReady = { wv -> webViewRef = wv },
-          onShowCustomView = { view, callback ->
+          showCustomView = { view, callback ->
             customViewCallback?.onCustomViewHidden()
             customViewCallback = callback
             val container = FrameLayout(this).apply {
@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
             customViewContainer = container
             (window.decorView as? ViewGroup)?.addView(container)
           },
-          onHideCustomView = {
+          hideCustomView = {
             customViewContainer?.let { container ->
               (window.decorView as? ViewGroup)?.removeView(container)
             }
@@ -171,8 +171,8 @@ class MainActivity : ComponentActivity() {
 fun TraceLabWebAppScreen(
   activity: MainActivity,
   onWebViewReady: (WebView) -> Unit,
-  onShowCustomView: (View, WebChromeClient.CustomViewCallback) -> Unit,
-  onHideCustomView: () -> Unit,
+  showCustomView: (View, WebChromeClient.CustomViewCallback) -> Unit,
+  hideCustomView: () -> Unit,
 ) {
   val context = LocalContext.current
   var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
@@ -253,12 +253,12 @@ fun TraceLabWebAppScreen(
           webChromeClient = object : WebChromeClient() {
             override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
               if (view != null && callback != null) {
-                onShowCustomView(view, callback)
+                showCustomView(view, callback)
               }
             }
 
             override fun onHideCustomView() {
-              onHideCustomView()
+              hideCustomView()
             }
           }
 

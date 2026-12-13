@@ -48,6 +48,22 @@ test("new browser scripts and existing admin module parse without syntax errors"
   }
 });
 
+test("YouTube embeds set a referrer policy and Android fullscreen delegates to the host", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const root = path.resolve(here, "../..");
+  const frontendHtml = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8");
+  const androidHtml = fs.readFileSync(path.join(root, "android/app/src/main/assets/www/index.html"), "utf8");
+  const androidActivity = fs.readFileSync(path.join(root, "android/app/src/main/kotlin/com/tracelab/app/MainActivity.kt"), "utf8");
+
+  for (const html of [frontendHtml, androidHtml]) {
+    assert.match(html, /<meta name="referrer" content="strict-origin-when-cross-origin">/);
+    assert.match(html, /widget_referrer:isStandaloneApp/);
+  }
+  assert.match(androidActivity, /showCustomView\(view, callback\)/);
+  assert.match(androidActivity, /hideCustomView\(\)/);
+  assert.doesNotMatch(androidActivity, /onShowCustomView\(view, callback\)/);
+});
+
 test("exam schedule omits the public leaderboard and does not request leaderboard data", async () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const frontend = path.resolve(here, "../../frontend");
