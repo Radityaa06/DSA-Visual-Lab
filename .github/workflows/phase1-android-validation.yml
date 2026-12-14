@@ -20,6 +20,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+
+      - name: Restore Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Require and decode the existing release keystore
         env:
