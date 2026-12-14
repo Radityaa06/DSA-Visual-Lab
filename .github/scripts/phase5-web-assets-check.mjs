@@ -21,8 +21,14 @@ assert.deepEqual(missing, [], `Missing bundled offline assets: ${missing.join(",
 
 // Responsive breakpoints and accessibility fallbacks must remain in the Android theme.
 const css = read("css/premium-glass.css");
-for (const token of ["@media(max-width:390px)", "@media(min-width:520px)", "@media(min-width:700px)", "prefers-reduced-motion", "body[data-theme=\"dark\"]"]) {
-  assert.ok(css.includes(token), `Responsive/theme regression: missing ${token}`);
+for (const [label, pattern] of [
+  ["390px compact layout", /@media\\s*\\(max-width:\\s*390px\\)/],
+  ["520px tablet layout", /@media\\s*\\(min-width:\\s*520px\\)/],
+  ["700px wide layout", /@media\\s*\\(min-width:\\s*700px\\)/],
+  ["reduced motion", /prefers-reduced-motion/],
+  ["dark theme", /body\\[data-theme="dark"\\]/],
+]) {
+  assert.match(css, pattern, `Responsive/theme regression: missing ${label}`);
 }
 
 // The app must expose the three-destination dock and full-screen lesson state.
