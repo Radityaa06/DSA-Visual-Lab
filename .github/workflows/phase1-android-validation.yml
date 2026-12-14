@@ -28,11 +28,17 @@ jobs:
       - name: Require and decode the existing release keystore
         env:
           KEYSTORE_B64: ${{ secrets.TRACELAB_KEYSTORE_BASE64 }}
+          TRACELAB_KEYSTORE_PASS: ${{ secrets.TRACELAB_KEYSTORE_PASS }}
+          TRACELAB_KEY_ALIAS: ${{ secrets.TRACELAB_KEY_ALIAS }}
+          TRACELAB_KEY_PASS: ${{ secrets.TRACELAB_KEY_PASS }}
         run: |
           set -euo pipefail
           test -n "$KEYSTORE_B64" || { echo "Release keystore secret is missing; refusing to create an installable APK."; exit 1; }
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tracelab-release.keystore"
-          test -s "$RUNNER_TEMP/tracelab-release.keystore"
+          test -s "$RUNNER_TEMP/tracelab-release.keystore" || { echo "::error::Decoded release keystore is empty."; exit 1; }
+          for name in TRACELAB_KEYSTORE_PASS TRACELAB_KEY_ALIAS TRACELAB_KEY_PASS; do
+            if [ -z "${!name:-}" ]; then echo "::error::$name secret is missing."; exit 1; fi
+          done
           echo "TRACELAB_KEYSTORE_FILE=$RUNNER_TEMP/tracelab-release.keystore" >> "$GITHUB_ENV"
 
       - name: Download the current v1.2.18 APK for signing comparison
@@ -40,7 +46,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/baseline"
-          gh release download v1.2.18 -R "${{ github.repository }}" -p "TraceLab-Android.apk" -D "$RUNNER_TEMP/baseline"
+          if ! gh release download v1.2.18 -R "${{ github.repository }}" -p "TraceLab-Android.apk" -D "$RUNNER_TEMP/baseline"; then
+            echo "::error::Could not download the v1.2.18 baseline APK."; exit 1
+          fi
+          test -s "$RUNNER_TEMP/baseline/TraceLab-Android.apk" || { echo "::error::Baseline APK is missing or empty."; exit 1; }
 
       - name: Run tests and build version 1.2.19
         working-directory: android
@@ -48,7 +57,7 @@ jobs:
           TRACELAB_KEYSTORE_PASS: ${{ secrets.TRACELAB_KEYSTORE_PASS }}
           TRACELAB_KEY_ALIAS: ${{ secrets.TRACELAB_KEY_ALIAS }}
           TRACELAB_KEY_PASS: ${{ secrets.TRACELAB_KEY_PASS }}
-          TRACELAB_VERSION_CODE: "19"
+          TRACELAB_VERSION_CODE: "29"
           TRACELAB_VERSION_NAME: "1.2.19"
         run: |
           set -euo pipefail
@@ -79,12 +88,19 @@ jobs:
           BASE="$RUNNER_TEMP/baseline/TraceLab-Android.apk"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           APKANALYZER="$(find "$ANDROID_HOME" -name apkanalyzer | head -n 1)"
-          test -s "$APK"
-          test -s "$BASE"
-          test "$("$APKANALYZER" manifest application-id "$APK")" = "com.tracelab.app"
-          test "$("$APKANALYZER" manifest version-code "$APK")" = "19"
-          test "$("$APKANALYZER" manifest application-id "$BASE")" = "com.tracelab.app"
-          test "$("$APKANALYZER" manifest version-code "$BASE")" = "18"
+          for file in "$APK" "$BASE"; do
+            if [ ! -s "$file" ]; then echo "::error::Required APK missing or empty: $file"; exit 1; fi
+          done
+          check_manifest() {
+            local file="$1" expected_id="$2" expected_code="$3" label="$4" actual_id actual_code
+            actual_id="$("$APKANALYZER" manifest application-id "$file")" || { echo "::error::$label: unable to read package ID."; return 1; }
+            actual_code="$("$APKANALYZER" manifest version-code "$file")" || { echo "::error::$label: unable to read versionCode."; return 1; }
+            [ "$actual_id" = "$expected_id" ] || { echo "::error::$label package mismatch: expected $expected_id, got $actual_id."; return 1; }
+            [ "$actual_code" = "$expected_code" ] || { echo "::error::$label versionCode mismatch: expected $expected_code, got $actual_code."; return 1; }
+            echo "$label metadata OK: $actual_id versionCode=$actual_code"
+          }
+          check_manifest "$BASE" "com.tracelab.app" "28" "Baseline v1.2.18" || exit 1
+          check_manifest "$APK" "com.tracelab.app" "29" "New v1.2.19" || exit 1
           set +e
           "$APKSIGNER" verify --verbose --print-certs "$BASE" > "$RUNNER_TEMP/base-verify.txt" 2>&1
           BASE_STATUS=$?
@@ -98,19 +114,28 @@ jobs:
           echo "--- NEW APK SIGNER REPORT ---"
           cat "$RUNNER_TEMP/new-verify.txt"
           if [ "$BASE_STATUS" -ne 0 ] || [ "$NEW_STATUS" -ne 0 ]; then
-            echo "APK signature verification failed; refusing upgrade test."
+            echo "::error::APK signature verification failed; refusing upgrade test."
             exit 1
           fi
           sed -n '/certificate SHA-256 digest:/{s/.*: //;p;q;}' "$RUNNER_TEMP/base-verify.txt" > "$RUNNER_TEMP/base-cert.txt"
           sed -n '/certificate SHA-256 digest:/{s/.*: //;p;q;}' "$RUNNER_TEMP/new-verify.txt" > "$RUNNER_TEMP/new-cert.txt"
           if [ ! -s "$RUNNER_TEMP/base-cert.txt" ] || [ ! -s "$RUNNER_TEMP/new-cert.txt" ]; then
-            echo "Could not extract signing certificate SHA-256 digest."
+            echo "::error::Could not extract signing certificate SHA-256 digest."
             exit 1
           fi
           echo "Baseline v1.2.18 certificate SHA-256: $(cat "$RUNNER_TEMP/base-cert.txt")"
           echo "New v1.2.19 certificate SHA-256: $(cat "$RUNNER_TEMP/new-cert.txt")"
-          diff -u "$RUNNER_TEMP/base-cert.txt" "$RUNNER_TEMP/new-cert.txt"
-          echo "Package ID, versionCode 19, and release signing certificate match v1.2.18."
+          if ! diff -u "$RUNNER_TEMP/base-cert.txt" "$RUNNER_TEMP/new-cert.txt"; then
+            echo "::error::Signing certificate mismatch. New APK cannot upgrade v1.2.18; refusing installation."
+            exit 1
+          fi
+          echo "Package ID, versionCode 29, and signing certificate match the v1.2.18 baseline."
+
+      - name: Enable KVM for Android emulator
+        run: |
+          if [ ! -e /dev/kvm ]; then echo "::error::KVM device /dev/kvm is unavailable on this runner."; exit 1; fi
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
 
       - name: Install over v1.2.18 and capture navigation screenshots
         uses: reactivecircus/android-emulator-runner@v2
@@ -119,21 +144,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: Pixel_2
-          script: |
-            set -euo pipefail
-            adb install "$RUNNER_TEMP/baseline/TraceLab-Android.apk"
-            adb install -r "$RUNNER_TEMP/phase1/TraceLab-Android-v1.2.19.apk"
-            adb shell am force-stop com.tracelab.app
-            adb shell am start -n com.tracelab.app/.MainActivity
-            sleep 18
-            mkdir -p "$RUNNER_TEMP/phase1/screenshots"
-            adb exec-out screencap -p > "$RUNNER_TEMP/phase1/screenshots/01-today.png"
-            adb shell input tap 540 1750
-            sleep 3
-            adb exec-out screencap -p > "$RUNNER_TEMP/phase1/screenshots/02-path.png"
-            adb shell input tap 900 1750
-            sleep 2
-            adb exec-out screencap -p > "$RUNNER_TEMP/phase1/screenshots/03-jump-sheet.png"
+          disable-animations: true
+          script: bash .github/scripts/phase1-emulator-check.sh
 
       - name: Upload phase 1 APK and screenshots
         uses: actions/upload-artifact@v4
