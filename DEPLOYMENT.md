@@ -1,5 +1,5 @@
 # TraceLab deployment source
 
-The production `tracelab` Cloudflare Worker and its static frontend are deployed from the `migration/cloudflare-full-stack` branch by `.github/workflows/deploy-cloudflare.yml`.
+The production `tracelab` Cloudflare Worker and its static frontend (`frontend/`) are live at https://tracelab.jyothiradithya6675.workers.dev and deployed from `main` (`backend/workers/tracelab/wrangler.toml`).
 
-Do not deploy `main` directly to the Worker: it is not the complete admin-portal build. Keep the production branch and Worker asset bundle aligned.
+`.github/workflows/deploy-cloudflare.yml` deploys the isolated staging Worker (`tracelab-staging`) from `migration/cloudflare-full-stack`. Keep `main` and the production Worker asset bundle aligned.

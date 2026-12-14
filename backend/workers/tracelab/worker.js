@@ -95,8 +95,8 @@ const DEFAULT_ANDROID_CONFIG = {
   maintenanceEndsAt: "",
   bannerText: "",
   welcomeTagline: "471 topics in vibrant visual clarity. Study anywhere with live Admin sync.",
-  latestVersionCode: 20,
-  latestVersionName: "1.2.10",
+  latestVersionCode: 40,
+  latestVersionName: "1.2.30",
   forceUpdate: false,
   apkUrl: "https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest",
   featureFlags: {
@@ -229,7 +229,7 @@ async function identity(request) {
 }
 
 async function sendPasswordReset(email) {
-  const redirect = new URL("/admin", "https://tracelab-app.pages.dev");
+  const redirect = new URL("/admin", "https://tracelab.jyothiradithya6675.workers.dev");
   redirect.searchParams.set("recovery", "1");
   const response = await fetch(
     SUPABASE_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect.toString()),

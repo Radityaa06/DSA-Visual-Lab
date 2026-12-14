@@ -2,6 +2,9 @@
 
 TraceLab is a computer science learning workspace for 7 subjects (`CSE205`, `CSE202`, `CSE310`, `CSE326`, `INT108`, `INT306`, `CSE101` — 471 topics), with separate **Frontend** (`frontend/`) and **Backend** (`backend/`) workspaces.
 
+- **Live Website:** https://tracelab.jyothiradithya6675.workers.dev
+- **Admin Portal:** https://tracelab.jyothiradithya6675.workers.dev/admin.html
+
 ## Project Structure
 
 - `frontend/` — Existing static production UI (`index.html`, `css/`, `js/`, `assets/`, `notes/`), currently served by the TraceLab Cloudflare Worker.

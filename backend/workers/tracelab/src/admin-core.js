@@ -427,7 +427,7 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
         maintenanceAndroid: !!settings.androidConfig?.maintenanceMode,
       },
       deployment: {
-        branch: "migration/cloudflare-full-stack",
+        branch: "main",
         service: "tracelab-cloudflare",
         stagingUrl: "https://tracelab.jyothiradithya6675.workers.dev",
       },

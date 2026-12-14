@@ -383,7 +383,7 @@ window.TraceLabAdmin = (() => {
       try {
         const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
         const redir = isLocalHost
-          ? new URL("https://tracelab-app.pages.dev/admin")
+          ? new URL("https://tracelab.jyothiradithya6675.workers.dev/admin")
           : new URL(window.location.pathname, window.location.origin);
         redir.searchParams.set("recovery", "1");
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redir.toString() });

@@ -13,8 +13,9 @@
  const themeBtn = document.getElementById("tlMobileThemeBtn");
  const adminPortalLink = document.getElementById("androidAdminPortalBtn");
  if (!nav) return;
- if (adminPortalLink && api.state?.baseUrl) {
-  adminPortalLink.href = new URL("/admin.html", api.state.baseUrl).href;
+ if (adminPortalLink) {
+  const portalBase = api.state?.baseUrl || "https://tracelab.jyothiradithya6675.workers.dev";
+  adminPortalLink.href = new URL("/admin.html", portalBase).href;
  }
 
  const SUBJECT_META = {

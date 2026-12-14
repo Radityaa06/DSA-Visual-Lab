@@ -294,7 +294,13 @@
         : (await window.TraceLabAPI.getSupabase?.()?.auth.getSession())?.data?.session;
       if (!s?.access_token) { btn.hidden = true; return; }
       const me = await (window.TraceLabAPI.getProfile ? window.TraceLabAPI.getProfile() : window.TraceLabAPI.syncMe?.());
-      btn.hidden = !(me && me.role && me.role !== "student");
+      const isAdmin = !!(me && me.role && me.role !== "student");
+      btn.hidden = !isAdmin;
+      if (isAdmin && window.TraceLabAndroid?.isStandaloneApp?.()) {
+        btn.href = new URL("/admin.html", baseUrl()).href;
+        btn.target = "_blank";
+        btn.rel = "noopener";
+      }
     } catch {
       btn.hidden = true;
     }
