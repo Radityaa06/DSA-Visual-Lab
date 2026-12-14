@@ -9,6 +9,7 @@ on:
       - ".github/workflows/phase1-android-validation.yml"
       - ".github/scripts/phase1-emulator-check.sh"
       - ".github/scripts/phase5-web-assets-check.mjs"
+      - "android/phase5-web-assets-check.mjs"
 
 permissions:
   contents: read
