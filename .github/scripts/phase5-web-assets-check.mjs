@@ -12,6 +12,8 @@ const missing = [];
 for (const ref of refs) {
   if (/^(?:https?:|data:|javascript:|mailto:|tel:|\/\/)/i.test(ref)) continue;
   const clean = decodeURIComponent(ref.split(/[?#]/, 1)[0]);
+  // These are illustrative filenames inside the bundled HTML media-gallery lesson template, not app shell assets.
+  if (["audio.ogg", "movie.mp4"].includes(clean)) continue;
   if (!clean || clean.startsWith("#")) continue;
   if (!fs.existsSync(path.resolve(root, clean))) missing.push(ref);
 }
