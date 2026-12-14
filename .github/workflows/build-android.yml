@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "android/**"
+      - "frontend/**"
       - ".github/workflows/build-android.yml"
       - "!android/release/**"
   workflow_dispatch:
@@ -36,6 +37,15 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tracelab-release.keystore"
           test -s "$RUNNER_TEMP/tracelab-release.keystore" || { echo "::error::Release keystore is empty or invalid."; exit 1; }
           echo "TRACELAB_KEYSTORE_FILE=$RUNNER_TEMP/tracelab-release.keystore" >> "$GITHUB_ENV"
+
+      - name: Bundle latest frontend into Android assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          rsync -a --delete --exclude='.nojekyll' frontend/ android/app/src/main/assets/www/
+          touch android/app/src/main/assets/www/.nojekyll
+          test -f android/app/src/main/assets/www/index.html
+          test -f android/app/src/main/assets/www/css/tracelab-professional.css
+          grep -q 'tracelab-professional.css' android/app/src/main/assets/www/browse.html
 
       - name: Run unit tests & build signed release APK
         working-directory: android
