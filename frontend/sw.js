@@ -1,4 +1,4 @@
-const CACHE = "tracelab-offline-v3";
+const CACHE = "tracelab-offline-v4";
 const CORE = [
   "./",
   "./index.html",
@@ -15,6 +15,8 @@ const CORE = [
   "./css/daylight-studio.css",
   "./css/mobile-redesign.css",
   "./css/tracelab-refresh.css",
+  "./css/campus-connect-inspired.css?v=1",
+  "./css/tracelab-professional.css?v=1",
   "./js/courses-catalog.js",
   "./js/api-client.js",
   "./js/access-control.js?v=2",
@@ -29,20 +31,35 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("tracelab-offline-") && key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("tracelab-offline-") && key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.pathname === "/health" || url.pathname.startsWith("/v1/")) return;
+
+  // Network-first so deployed website updates appear immediately, with offline cache fallback.
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-      if (response.ok && new URL(event.request.url).origin === self.location.origin) {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-      }
-      return response;
-    }).catch(() => event.request.mode === "navigate"
-      ? caches.match("./index.html").then((response) => response || Response.error())
-      : Response.error()))
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request).then((cached) =>
+          cached || (event.request.mode === "navigate"
+            ? caches.match("./index.html").then((response) => response || Response.error())
+            : Response.error())
+        )
+      )
   );
 });

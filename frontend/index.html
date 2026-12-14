@@ -5843,9 +5843,20 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 <script>
 if ("serviceWorker" in navigator) {
  window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js").catch((error) => {
-   console.error("TraceLab service worker registration failed:", error);
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+   if (!hadController) return;
+   try {
+    if (sessionStorage.getItem("tracelab-sw-reloaded") === "v4") return;
+    sessionStorage.setItem("tracelab-sw-reloaded", "v4");
+   } catch (_e) {}
+   window.location.reload();
   });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+   .then((reg) => reg.update().catch(() => {}))
+   .catch((error) => {
+    console.error("TraceLab service worker registration failed:", error);
+   });
  });
 }
 </script>
