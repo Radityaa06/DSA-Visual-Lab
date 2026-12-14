@@ -251,3 +251,7 @@ body.tl-mobile-shell #tracelab-intro .intro-track span { animation:tlSplashLoad 
  body.tl-mobile-shell #tracelab-intro .intro-core,
  body.tl-mobile-shell #tracelab-intro .intro-float { animation:none !important; }
 }
+
+
+/* Lessons use the full viewport; the three-tab dock returns on exit. */
+body.tl-mobile-shell.tl-in-lesson #tracelab-mobile-app-nav { display:none!important; }
