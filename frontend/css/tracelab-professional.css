@@ -1,0 +1,67 @@
+/* TraceLab Professional Design System — v2 */
+:root,html[data-theme="light"],body[data-theme="light"]{
+ --bg:#f5f6f8!important;--glass:#fff!important;--glass-strong:#fff!important;--glass-subtle:#f8fafc!important;
+ --panel:#fff!important;--surface-2:#f0f2f5!important;--soft:#eef1f5!important;
+ --ink:#17202e!important;--text:#17202e!important;--muted:#697586!important;
+ --line:#e3e7ed!important;--line-strong:#cbd3dd!important;--glass-border:#e3e7ed!important;
+ --glass-highlight:none!important;--accent:#315efb!important;--accent-strong:#244bd6!important;
+ --accent-soft:rgba(49,94,251,.09)!important;--blue:#315efb!important;--green:#16856b!important;
+ --amber:#b7791f!important;--red:#c44752!important;--navy:#111c2e!important;
+ --shadow:0 6px 24px rgba(20,32,50,.055)!important;--shadow-sm:0 2px 10px rgba(20,32,50,.045)!important;
+ --shadow-xs:0 1px 3px rgba(20,32,50,.04)!important;--shadow-md:0 8px 26px rgba(20,32,50,.07)!important;
+ --shadow-float:0 16px 42px rgba(20,32,50,.10)!important;--radius:16px!important;
+ --font-ui:Inter,"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ --font-display:Inter,"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ color-scheme:light!important
+}
+html[data-theme="dark"],body[data-theme="dark"]{
+ --bg:#0d1420!important;--glass:#151f2e!important;--glass-strong:#1a2738!important;--glass-subtle:#121c2a!important;
+ --panel:#151f2e!important;--surface-2:#1c2939!important;--soft:#202e40!important;
+ --ink:#edf2f8!important;--text:#edf2f8!important;--muted:#9aa8b8!important;
+ --line:#29384a!important;--line-strong:#405269!important;--glass-border:#29384a!important;
+ --glass-highlight:none!important;--accent:#6d91ff!important;--accent-strong:#91aaff!important;
+ --accent-soft:rgba(109,145,255,.14)!important;--blue:#6d91ff!important;--green:#4ac3a1!important;
+ --amber:#e5b65f!important;--red:#ff8791!important;--navy:#0a111b!important;
+ --shadow:0 8px 28px rgba(0,0,0,.22)!important;--shadow-sm:0 3px 12px rgba(0,0,0,.18)!important;
+ --shadow-xs:0 1px 4px rgba(0,0,0,.15)!important;--shadow-md:0 10px 30px rgba(0,0,0,.26)!important;
+ --shadow-float:0 18px 46px rgba(0,0,0,.34)!important;color-scheme:dark!important
+}
+html,body{background:var(--bg)!important}
+body{font-family:var(--font-ui)!important;letter-spacing:-.012em!important}
+body::before,html[data-theme="dark"] body::before,body[data-theme="dark"]::before{background:none!important;opacity:0!important}
+h1,h2,h3,h4,.page-title,.section-title{font-family:var(--font-display)!important;letter-spacing:-.035em!important;color:var(--ink)}
+h1{font-weight:750!important}
+h2,h3{font-weight:700!important}
+a{color:var(--accent-strong)}
+button,input,select,textarea{border-radius:10px!important;box-shadow:none!important}
+button{font-weight:650!important}
+button.primary,.primary{background:var(--accent)!important;border:1px solid var(--accent)!important;box-shadow:none!important}
+button.primary:hover,.primary:hover{background:var(--accent-strong)!important}
+.card,.panel,.glass-card,.glass-panel,.surface-card,.stat-card,.topic-card,.course-card,
+[class*="glass-card"],[class*="surface-card"],[class*="stat-card"]{
+ border:1px solid var(--line)!important;box-shadow:var(--shadow-sm)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+.card:hover,.panel:hover,.glass-card:hover,.topic-card:hover,.course-card:hover{
+ box-shadow:var(--shadow-md)!important;border-color:var(--line-strong)!important
+}
+#tracelab-mobile-app-nav{
+ background:var(--glass-strong)!important;border:1px solid var(--line)!important;
+ box-shadow:0 -4px 22px rgba(15,23,42,.08)!important;backdrop-filter:blur(18px)!important
+}
+#tracelab-mobile-app-nav button,#tracelab-mobile-app-nav a{
+ color:var(--muted)!important;border-radius:12px!important;box-shadow:none!important
+}
+#tracelab-mobile-app-nav button.is-active,#tracelab-mobile-app-nav a.is-active{
+ color:var(--accent)!important;background:var(--accent-soft)!important
+}
+#tracelab-mobile-app-nav small{font-weight:650!important;letter-spacing:0!important}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{
+ outline:3px solid color-mix(in srgb,var(--accent) 24%,transparent)!important;outline-offset:2px!important
+}
+.notice,.alert,.announcement,.welcome-banner{border:1px solid var(--line)!important;box-shadow:none!important}
+@media(max-width:700px){
+ body{font-size:14px!important}
+ h1{font-size:clamp(1.65rem,7vw,2.15rem)!important}
+ .card,.panel,.glass-card,.glass-panel,.surface-card{border-radius:15px!important}
+}
