@@ -101,18 +101,22 @@ jobs:
             const tabs = await page.locator("#tracelab-mobile-app-nav [data-tab]").evaluateAll(buttons => buttons.map(button => button.querySelector("small")?.textContent.trim()));
             assert.equal(tabs.length, 3, "Dock must contain exactly three destinations");
             assert.deepEqual(tabs, ["Today", "Path", "Jump"]);
+            await page.waitForTimeout(550);
             await page.screenshot({ path: process.env.RUNNER_TEMP + "/phase1/01-today.png" });
 
             await page.locator("[data-tab='path']").click();
             await page.waitForSelector("#content .m-courses-screen");
+            await page.waitForTimeout(550);
             await page.screenshot({ path: process.env.RUNNER_TEMP + "/phase1/02-path.png" });
 
             await page.locator("[data-tab='jump']").click();
             await page.waitForSelector("#content .m-jump-screen");
+            await page.waitForTimeout(550);
             await page.screenshot({ path: process.env.RUNNER_TEMP + "/phase1/03-jump.png" });
             await page.locator("#mJumpSearch").fill("binary search");
             await page.waitForSelector("#content [data-jump-code]");
             assert.ok(await page.locator("#content [data-jump-code]").count() > 0, "Jump search should return a topic");
+            await page.waitForTimeout(550);
             await page.screenshot({ path: process.env.RUNNER_TEMP + "/phase1/04-jump-results.png" });
             await page.locator("#content [data-jump-code]").first().click();
             await page.waitForFunction(() => document.body.classList.contains("tl-in-lesson"));
