@@ -49,8 +49,21 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew testDebugUnitTest assembleRelease --no-daemon
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          OUT_APK="app/build/outputs/apk/release/app-release.apk"
+          # Match the canonical Android release workflow: explicitly apply the
+          # existing release key after Gradle packaging.
+          "$APKSIGNER" sign \
+            --ks "$TRACELAB_KEYSTORE_FILE" \
+            --ks-pass "env:TRACELAB_KEYSTORE_PASS" \
+            --ks-key-alias "$TRACELAB_KEY_ALIAS" \
+            --key-pass "env:TRACELAB_KEY_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            "$OUT_APK"
           mkdir -p "$RUNNER_TEMP/phase1"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/phase1/TraceLab-Android-v1.2.19.apk"
+          cp "$OUT_APK" "$RUNNER_TEMP/phase1/TraceLab-Android-v1.2.19.apk"
 
       - name: Verify package, version and exact signing certificate match
         env:
