@@ -7,6 +7,7 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/phase1-android-validation.yml"
+      - ".github/scripts/phase1-emulator-check.sh"
 
 permissions:
   contents: read
@@ -124,6 +125,11 @@ jobs:
             exit 1
           fi
           echo "Baseline v1.2.18 certificate SHA-256: $(cat "$RUNNER_TEMP/base-cert.txt")"
+          BASE_CERT="$(cat "$RUNNER_TEMP/base-cert.txt" | tr '[:upper:]' '[:lower:]')"
+          case "$BASE_CERT" in
+            6343cf48c752*) echo "Baseline signing certificate matches the verified v1.2.18 fingerprint prefix." ;;
+            *) echo "::error::Baseline signing certificate does not start with the verified 6343cf48c752 fingerprint."; exit 1 ;;
+          esac
           echo "New v1.2.19 certificate SHA-256: $(cat "$RUNNER_TEMP/new-cert.txt")"
           if ! diff -u "$RUNNER_TEMP/base-cert.txt" "$RUNNER_TEMP/new-cert.txt"; then
             echo "::error::Signing certificate mismatch. New APK cannot upgrade v1.2.18; refusing installation."
