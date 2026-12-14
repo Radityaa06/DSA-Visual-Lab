@@ -26,7 +26,9 @@
  const VIZ_KEYWORDS = /sort|search|array|bubble|insertion|selection|merge|quick|heap|stack|queue|deque|linked|list|tree|bst|inorder|preorder|postorder|bfs|dfs|dijkstra|bellman|floyd|hash|probing|recursion|hanoi|pointer|loop|sql|join|normalization|er|flexbox|grid|dom|class|inheritance|polymorphism/i;
 
  const state = {
-  tab: "home",        // "home" | "courses" | "studio" | "notes"
+  tab: "today",       // "today" | "path" | "jump" plus preserved feature screens
+  jumpQuery: "",
+  jumpSubject: "ALL",
   inLesson: false,
   returnTab: "courses",
   studioMode: "visualizer", // "visualizer" | "flow" | "labs"
@@ -65,7 +67,7 @@
  function syncDockAndBody() {
   document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
-  const navTabs = ["home", "courses", "studio", "notes", "progress"];
+  const navTabs = ["today", "path", "jump"];
   nav.dataset.activeTab = state.inLesson ? "lesson" : state.tab;
   nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(state.tab))));
   document.body.dataset.mobileTab = state.inLesson ? "lesson" : state.tab;
@@ -116,7 +118,7 @@
   const host = api.ensureContentHost();
   if (!host) return;
   api.enterShellMode("home");
-  setTopbar("TraceLab", "7 CSE Subjects · Offline Studio", false);
+  setTopbar("Today", "Your next step across 7 subjects", false);
 
   const resume = api.getResumeTarget();
   const activeCode = api.getActiveCode();
@@ -285,7 +287,7 @@
 
   const activeCode = api.getActiveCode();
   const activeTitle = api.getActiveTitle();
-  setTopbar(activeCode + " · Topics", activeTitle, false);
+  setTopbar("Path · " + activeCode, activeTitle, false);
 
   const coursePills = api.catalog
    .map(([sc]) => {
@@ -443,6 +445,74 @@
     openLessonFrom("courses", btn.dataset.hitCode, Number(btn.dataset.hitI), Number(btn.dataset.hitJ), "Learn");
    });
   });
+ }
+
+
+ function renderJump() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  api.enterShellMode("jump");
+  setTopbar("Jump", "Search all 471 topics · 7 subjects", false);
+
+  const catalog = api.catalog || [];
+  const subjectPills = [
+   '<button type="button" class="m-course-pill ' + (state.jumpSubject === "ALL" ? "is-active" : "") + '" data-jump-subject="ALL"><b>ALL</b><span>7 subjects</span></button>',
+   ...catalog.map(([code, title]) => '<button type="button" class="m-course-pill ' + (state.jumpSubject === code ? "is-active" : "") + '" data-jump-subject="' + esc(code) + '"><b>' + esc(code) + '</b><span>' + esc(SUBJECT_META[code]?.tag || title) + '</span></button>')
+  ].join("");
+  const q = state.jumpQuery.trim().toLowerCase();
+  const corpus = api.allTopicIndex();
+  const hits = q ? corpus.filter((item) => {
+   const subjectMatches = state.jumpSubject === "ALL" || item.code === state.jumpSubject;
+   return subjectMatches && (item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q) || item.subject.toLowerCase().includes(q));
+  }).slice(0, 40) : [];
+  const results = q
+   ? (hits.length ? hits.map((h) => `
+      <button type="button" class="m-topic-row" data-jump-code="${esc(h.code)}" data-jump-i="${h.i}" data-jump-j="${h.j}">
+       <span class="m-row-badge">${esc(h.code)}</span>
+       <div class="m-row-copy"><b>${esc(h.name)}</b><small>Unit ${h.i + 1} · ${esc(h.subject)}</small></div>
+       <span class="m-row-arrow">→</span>
+      </button>`).join("") : '<div class="m-empty-card">No matching topics. Try another subject or search term.</div>')
+   : '<div class="m-empty-card">Search by topic, subject code, or concept. Results cover all seven subjects.</div>';
+
+  host.innerHTML = `
+   <section class="m-screen m-jump-screen">
+    <div class="m-section-card">
+     <span class="m-kicker">FIND ANY LESSON</span>
+     <h1>Where do you want to go?</h1>
+     <p class="m-jump-description">Search the full TraceLab curriculum or narrow the results to one subject.</p>
+     <div class="m-search-box">
+      <span class="m-search-glyph" aria-hidden="true">⌕</span>
+      <input type="search" id="mJumpSearch" placeholder="Search algorithms, SQL, arrays, trees…" value="${esc(state.jumpQuery)}" aria-label="Search all TraceLab topics">
+      ${state.jumpQuery ? '<button type="button" id="mJumpClear" class="m-search-clear" aria-label="Clear search">×</button>' : ""}
+     </div>
+     <div class="m-course-pills m-jump-subjects" aria-label="Filter by subject">${subjectPills}</div>
+    </div>
+    <div class="m-section-head"><div><span class="m-kicker">${q ? hits.length + (hits.length === 40 ? "+" : "") + " MATCHING TOPICS" : "471 TOPICS · 7 SUBJECTS"}</span><h2>${q ? "Search results" : "Ready when you are"}</h2></div></div>
+    <div class="m-jump-results">${results}</div>
+   </section>
+  `;
+
+  const input = host.querySelector("#mJumpSearch");
+  input?.addEventListener("input", () => {
+   const position = input.selectionStart;
+   state.jumpQuery = input.value;
+   renderJump();
+   const next = document.getElementById("mJumpSearch");
+   next?.focus();
+   if (next && typeof position === "number") next.setSelectionRange(position, position);
+  });
+  host.querySelector("#mJumpClear")?.addEventListener("click", () => {
+   state.jumpQuery = "";
+   renderJump();
+   document.getElementById("mJumpSearch")?.focus();
+  });
+  host.querySelectorAll("[data-jump-subject]").forEach((btn) => btn.addEventListener("click", () => {
+   state.jumpSubject = btn.dataset.jumpSubject;
+   renderJump();
+  }));
+  host.querySelectorAll("[data-jump-code]").forEach((btn) => btn.addEventListener("click", () => {
+   openLessonFrom("jump", btn.dataset.jumpCode, Number(btn.dataset.jumpI), Number(btn.dataset.jumpJ), "Learn");
+  }));
  }
 
  function renderStudio() {
@@ -723,15 +793,17 @@
  }
 
  function renderScreen(tabName) {
-  const navTabs = ["home", "courses", "studio", "notes", "progress"];
-  const previousTab = state.tab || "home";
-  const nextTab = tabName || "home";
-  const direction = navTabs.indexOf(nextTab) >= navTabs.indexOf(previousTab) ? "next" : "prev";
+  const aliases = { home: "today", courses: "path" };
+  const order = { today: 0, path: 1, jump: 2, studio: 1, notes: 1, progress: 1 };
+  const previousTab = state.tab || "today";
+  const nextTab = aliases[tabName] || tabName || "today";
+  const direction = (order[nextTab] ?? 0) >= (order[previousTab] ?? 0) ? "next" : "prev";
   state.tab = nextTab;
   state.inLesson = false;
   syncDockAndBody();
-  if (state.tab === "home") renderHome();
-  else if (state.tab === "courses") renderCourses();
+  if (state.tab === "today") renderHome();
+  else if (state.tab === "path") renderCourses();
+  else if (state.tab === "jump") renderJump();
   else if (state.tab === "studio") renderStudio();
   else if (state.tab === "notes") renderNotes();
   else if (state.tab === "progress") renderProgress();
@@ -802,14 +874,14 @@
    exitLessonTo(state.returnTab);
    return true;
   }
-  if (state.tab !== "home") {
-   renderScreen("home");
+  if (state.tab !== "today") {
+   renderScreen("today");
    return true;
   }
   return false;
  };
 
- window.__tracelabGoHome = () => renderScreen("home");
+ window.__tracelabGoHome = () => renderScreen("today");
 
  // Override desktop-originated jump buttons seamlessly inside Studio/Notes
  const wtOpenCheck = document.getElementById("content");
@@ -818,5 +890,5 @@
  }
 
  // Render immediately since index.html inline script already finished
- renderScreen("home");
+ renderScreen("today");
 })();
