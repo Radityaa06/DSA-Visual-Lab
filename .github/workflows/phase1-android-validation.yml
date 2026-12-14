@@ -97,9 +97,9 @@ jobs:
             await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
             await page.waitForSelector("#tracelab-mobile-app-nav [data-tab='today']");
             await page.waitForSelector("#content .m-screen", { timeout: 30000 });
-            const tabs = await page.locator("#tracelab-mobile-app-nav [data-tab]").allTextContents();
+            const tabs = await page.locator("#tracelab-mobile-app-nav [data-tab]").evaluateAll(buttons => buttons.map(button => button.querySelector("small")?.textContent.trim()));
             assert.equal(tabs.length, 3, "Dock must contain exactly three destinations");
-            assert.deepEqual(tabs.map(x => x.trim()), ["Today", "Path", "Jump"]);
+            assert.deepEqual(tabs, ["Today", "Path", "Jump"]);
             await page.screenshot({ path: process.env.RUNNER_TEMP + "/phase1/01-today.png" });
 
             await page.locator("[data-tab='path']").click();
@@ -127,6 +127,7 @@ jobs:
           NODE
 
       - name: Upload APK and screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: TraceLab-Phase1-v1.2.19
