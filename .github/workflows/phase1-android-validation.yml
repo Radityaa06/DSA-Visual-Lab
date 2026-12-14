@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/tracelab-three-tab-navigation-phase1
+      - feat/tracelab-brand-refresh
     paths:
       - "android/**"
       - ".github/workflows/phase1-android-validation.yml"
