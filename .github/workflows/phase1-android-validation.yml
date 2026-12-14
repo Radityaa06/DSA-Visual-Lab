@@ -85,6 +85,9 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           "$APKSIGNER" verify --print-certs "$BASE" | grep "Signer #1 certificate SHA-256 digest:" | sed 's/.*: //' > "$RUNNER_TEMP/base-cert.txt"
           "$APKSIGNER" verify --print-certs "$APK" | grep "Signer #1 certificate SHA-256 digest:" | sed 's/.*: //' > "$RUNNER_TEMP/new-cert.txt"
+          echo "Baseline v1.2.18 certificate SHA-256: $(cat "$RUNNER_TEMP/base-cert.txt")"
+          echo "New v1.2.19 certificate SHA-256: $(cat "$RUNNER_TEMP/new-cert.txt")"
+          keytool -list -v -keystore "$TRACELAB_KEYSTORE_FILE" -storepass "$TRACELAB_KEYSTORE_PASS" -alias "$TRACELAB_KEY_ALIAS" | grep -E "SHA256:"
           diff -u "$RUNNER_TEMP/base-cert.txt" "$RUNNER_TEMP/new-cert.txt"
           echo "Package ID, versionCode 19, and release signing certificate match v1.2.18."
 
