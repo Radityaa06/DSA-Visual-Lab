@@ -1,4 +1,4 @@
-name: TraceLab Phase 1 Android validation
+name: TraceLab Phase 1 Android validation # includes Phase 5 responsive/offline audit
 
 on:
   push:
