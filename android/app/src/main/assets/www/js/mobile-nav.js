@@ -865,6 +865,11 @@
 
  // Android hardware Back key handler called from MainActivity.kt
  window.__tracelabMobileBack = () => {
+  if (document.getElementById("tlJumpSheet")) {
+   document.getElementById("tlJumpSheet").remove();
+   syncDockAndBody();
+   return true;
+  }
   if (state.inLesson) {
    exitLessonTo(state.returnTab);
    return true;
