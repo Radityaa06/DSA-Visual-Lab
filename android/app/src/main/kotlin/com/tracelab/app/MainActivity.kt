@@ -1,16 +1,13 @@
 package com.tracelab.app
 
 import android.annotation.SuppressLint
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintManager
-import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -36,7 +33,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -48,22 +44,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import com.tracelab.app.ui.theme.TraceLabTheme
-import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 private const val APP_HOST = "appassets.androidplatform.net"
 private const val APP_ENTRY_URL = "https://$APP_HOST/assets/www/index.html"
@@ -199,18 +190,7 @@ fun TraceLabWebAppScreen(
 ) {
   val context = LocalContext.current
   var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
-  var downloadedApk by remember { mutableStateOf<File?>(null) }
-  var isDownloadingUpdate by remember { mutableStateOf(false) }
-  var downloadProgress by remember { mutableStateOf(0) }
-  var downloadError by remember { mutableStateOf<String?>(null) }
-  var canInstallApks by remember {
-    mutableStateOf(
-      Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-        activity.packageManager.canRequestPackageInstalls(),
-    )
-  }
   val snackbarHostState = remember { SnackbarHostState() }
-  val coroutineScope = rememberCoroutineScope()
 
   LaunchedEffect(Unit) {
     try {
@@ -218,51 +198,6 @@ fun TraceLabWebAppScreen(
     } catch (exception: IOException) {
       Log.w("TraceLabAppUpdater", "Couldn't check for a newer app release.", exception)
       snackbarHostState.showSnackbar("Couldn't check for app updates. Check your connection.")
-    }
-  }
-
-  DisposableEffect(activity) {
-    val observer = LifecycleEventObserver { _, event ->
-      if (event == Lifecycle.Event.ON_RESUME) {
-        canInstallApks = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-          activity.packageManager.canRequestPackageInstalls()
-      }
-    }
-    activity.lifecycle.addObserver(observer)
-    onDispose { activity.lifecycle.removeObserver(observer) }
-  }
-
-  fun startInstaller(apkFile: File) {
-    try {
-      val apkUri = FileProvider.getUriForFile(
-        context,
-        "${context.packageName}.fileprovider",
-        apkFile,
-      )
-      val installIntent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(apkUri, "application/vnd.android.package-archive")
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      }
-      context.startActivity(installIntent)
-    } catch (exception: ActivityNotFoundException) {
-      downloadError = "Android couldn't open the package installer. Try again later."
-    } catch (exception: SecurityException) {
-      downloadError = "Android denied access to the downloaded update. Please try again."
-    }
-  }
-
-  fun openInstallPermissionSettings() {
-    try {
-      context.startActivity(
-        Intent(
-          Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-          Uri.parse("package:${context.packageName}"),
-        ),
-      )
-    } catch (exception: ActivityNotFoundException) {
-      downloadError = "Couldn't open Android's install-permission settings."
-    } catch (exception: SecurityException) {
-      downloadError = "Android denied access to install-permission settings."
     }
   }
 
@@ -360,93 +295,32 @@ fun TraceLabWebAppScreen(
   val pending = availableUpdate
   if (pending != null) {
     AlertDialog(
-      onDismissRequest = {
-        if (!isDownloadingUpdate) {
-          availableUpdate = null
-          downloadedApk?.delete()
-        }
-      },
+      onDismissRequest = { availableUpdate = null },
       title = { Text("Update Available · v${pending.version}") },
       text = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          val message = when {
-            isDownloadingUpdate -> "Downloading update… $downloadProgress%"
-            downloadError != null -> downloadError!!
-            downloadedApk != null && !canInstallApks ->
-              "The APK is downloaded. Allow TraceLab to install apps from Android settings, then return here."
-            downloadedApk != null ->
-              "The APK is downloaded. Android will ask you to confirm installation."
-            else -> "${pending.notes}\n\nAndroid will ask you to confirm the installation."
-          }
-          Text(message)
-          if (isDownloadingUpdate) {
-            LinearProgressIndicator(
-              progress = { downloadProgress / 100f },
-              modifier = Modifier.fillMaxWidth(),
-            )
-          }
-        }
+        Text(
+          "${pending.notes}\\n\\nFor a safer installation flow, TraceLab opens its official GitHub release page. Download the APK there and let Android handle installation.",
+        )
       },
       confirmButton = {
         TextButton(
-          enabled = !isDownloadingUpdate,
           onClick = {
-            val apkFile = downloadedApk
-            if (apkFile != null) {
-              if (canInstallApks) {
-                startInstaller(apkFile)
-              } else {
-                openInstallPermissionSettings()
-              }
-            } else {
-              isDownloadingUpdate = true
-              downloadProgress = 0
-              downloadError = null
-              coroutineScope.launch {
-                try {
-                  val downloaded = AppUpdater.downloadApk(context.cacheDir, pending) {
-                    downloadProgress = it
-                  }
-                  try {
-                    AppUpdater.validateDownloadedApk(context, downloaded, pending)
-                  } catch (exception: IOException) {
-                    downloaded.delete()
-                    throw exception
-                  }
-                  downloadedApk = downloaded
-                  canInstallApks = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-                    activity.packageManager.canRequestPackageInstalls()
-                  if (canInstallApks) startInstaller(downloaded)
-                } catch (exception: CancellationException) {
-                  throw exception
-                } catch (exception: Exception) {
-                  Log.e("TraceLabAppUpdater", "Couldn't download or validate the update.", exception)
-                  downloadError = exception.message ?: "Couldn't download the update. Please try again."
-                } finally {
-                  isDownloadingUpdate = false
-                }
-              }
+            val opened = runCatching {
+              context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdater.LATEST_RELEASE_PAGE)),
+              )
+            }.isSuccess
+            if (!opened) {
+              snackbarHostState.currentSnackbarData?.dismiss()
             }
+            availableUpdate = null
           },
         ) {
-          Text(
-            when {
-              isDownloadingUpdate -> "Downloading…"
-              downloadedApk != null && canInstallApks -> "Install Update"
-              downloadedApk != null -> "Allow Install"
-              else -> "Download & Install"
-            },
-          )
+          Text("Open official release")
         }
       },
       dismissButton = {
-        TextButton(
-          enabled = !isDownloadingUpdate,
-          onClick = {
-            availableUpdate = null
-            downloadedApk?.delete()
-          },
-        ) {
+        TextButton(onClick = { availableUpdate = null }) {
           Text("Later")
         }
       },
