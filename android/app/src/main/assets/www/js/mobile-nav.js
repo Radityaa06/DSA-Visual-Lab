@@ -65,8 +65,15 @@
  function syncDockAndBody() {
   document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
+  const navTabs = ["home", "courses", "studio", "notes", "progress"];
+  nav.dataset.activeTab = state.inLesson ? "lesson" : state.tab;
+  nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(state.tab))));
+  document.body.dataset.mobileTab = state.inLesson ? "lesson" : state.tab;
   nav.querySelectorAll("[data-tab]").forEach((btn) => {
-   btn.classList.toggle("is-active", !state.inLesson && btn.dataset.tab === state.tab);
+   const active = !state.inLesson && btn.dataset.tab === state.tab;
+   btn.classList.toggle("is-active", active);
+   if (active) btn.setAttribute("aria-current", "page");
+   else btn.removeAttribute("aria-current");
   });
   syncThemeButton();
   syncTimerPill();
@@ -716,7 +723,11 @@
  }
 
  function renderScreen(tabName) {
-  state.tab = tabName || "home";
+  const navTabs = ["home", "courses", "studio", "notes", "progress"];
+  const previousTab = state.tab || "home";
+  const nextTab = tabName || "home";
+  const direction = navTabs.indexOf(nextTab) >= navTabs.indexOf(previousTab) ? "next" : "prev";
+  state.tab = nextTab;
   state.inLesson = false;
   syncDockAndBody();
   if (state.tab === "home") renderHome();
@@ -725,10 +736,13 @@
   else if (state.tab === "notes") renderNotes();
   else if (state.tab === "progress") renderProgress();
   const screen = document.querySelector("#content .m-screen");
-  if (screen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-   screen.classList.remove("m-screen-enter");
-   void screen.offsetWidth;
-   screen.classList.add("m-screen-enter");
+  if (screen) {
+   screen.dataset.screen = state.tab;
+   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    screen.classList.remove("m-screen-enter", "tl-screen-next", "tl-screen-prev");
+    void screen.offsetWidth;
+    screen.classList.add("m-screen-enter", direction === "next" ? "tl-screen-next" : "tl-screen-prev");
+   }
   }
   window.scrollTo({ top: 0, behavior: "auto" });
  }
