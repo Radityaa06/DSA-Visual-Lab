@@ -65,10 +65,11 @@
  function syncDockAndBody() {
   document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
-  const navTabs = ["home", "courses", "studio", "notes", "progress"];
-  nav.dataset.activeTab = state.inLesson ? "lesson" : state.tab;
-  nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(state.tab))));
-  document.body.dataset.mobileTab = state.inLesson ? "lesson" : state.tab;
+  const navTabs = ["today", "path", "jump"];
+  const activeTab = state.tab === "home" ? "today" : state.tab === "courses" ? "path" : "";
+  nav.dataset.activeTab = state.inLesson ? "lesson" : activeTab;
+  nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(activeTab))));
+  document.body.dataset.mobileTab = state.inLesson ? "lesson" : (activeTab || state.tab);
   nav.querySelectorAll("[data-tab]").forEach((btn) => {
    const active = !state.inLesson && btn.dataset.tab === state.tab;
    btn.classList.toggle("is-active", active);
@@ -722,10 +723,66 @@
   });
  }
 
+ function openJumpSheet() {
+  document.getElementById("tlJumpSheet")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "tlJumpSheet";
+  overlay.className = "tl-jump-overlay";
+  const subjects = api.catalog.map(([code, title]) =>
+   `<button type="button" class="tl-jump-subject" data-jump-subject="${esc(code)}"><b>${esc(code)}</b><span>${esc(title)}</span></button>`
+  ).join("");
+  overlay.innerHTML = `
+   <div class="tl-jump-backdrop" data-jump-close></div>
+   <section class="tl-jump-sheet" role="dialog" aria-modal="true" aria-labelledby="tlJumpTitle">
+    <div class="tl-jump-grabber"></div>
+    <div class="tl-jump-heading"><div><span>QUICK NAVIGATION</span><h2 id="tlJumpTitle">Jump to a topic</h2></div><button type="button" aria-label="Close" data-jump-close>×</button></div>
+    <label class="tl-jump-search"><span aria-hidden="true">⌕</span><input id="tlJumpSearch" type="search" placeholder="Search all 7 subjects…" autocomplete="off"></label>
+    <div class="tl-jump-results" id="tlJumpResults"><p>Choose a subject or search across all topics.</p></div>
+    <div class="tl-jump-subjects" aria-label="Choose subject">${subjects}</div>
+   </section>`;
+  document.body.appendChild(overlay);
+  const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (event) => { if (event.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  overlay.querySelectorAll("[data-jump-close]").forEach((el) => el.addEventListener("click", close));
+  const results = overlay.querySelector("#tlJumpResults");
+  const search = overlay.querySelector("#tlJumpSearch");
+  const open = (code, i, j) => {
+   close();
+   openLessonFrom("courses", code, i, j, "Learn");
+  };
+  overlay.querySelectorAll("[data-jump-subject]").forEach((btn) => btn.addEventListener("click", () => {
+   const code = btn.dataset.jumpSubject;
+   close();
+   api.switchCourseOnly(code);
+   state.expandedUnits = new Set([0]);
+   state.courseSearch = "";
+   renderScreen("courses");
+  }));
+  search.addEventListener("input", () => {
+   const q = search.value.trim().toLowerCase();
+   if (!q) { results.innerHTML = "<p>Choose a subject or search across all topics.</p>"; return; }
+   const hits = api.allTopicIndex().filter((item) =>
+    item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q) || item.subject.toLowerCase().includes(q)
+   ).slice(0, 30);
+   results.innerHTML = hits.length ? hits.map((item, index) =>
+    `<button type="button" class="tl-jump-result" data-jump-hit="${index}"><b>${esc(item.name)}</b><span>${esc(item.code)} · Unit ${item.i + 1} · ${esc(item.subject)}</span></button>`
+   ).join("") : "<p>No matching topics. Try another search.</p>";
+   results.querySelectorAll("[data-jump-hit]").forEach((btn) => btn.addEventListener("click", () => {
+    const item = hits[Number(btn.dataset.jumpHit)];
+    if (item) open(item.code, item.i, item.j);
+   }));
+  });
+  search.focus();
+ }
+
  function renderScreen(tabName) {
   const navTabs = ["home", "courses", "studio", "notes", "progress"];
   const previousTab = state.tab || "home";
-  const nextTab = tabName || "home";
+  let nextTab = tabName || "home";
+  if (nextTab === "jump") { openJumpSheet(); return; }
+  if (nextTab === "today") nextTab = "home";
+  if (nextTab === "path") nextTab = "courses";
   const direction = navTabs.indexOf(nextTab) >= navTabs.indexOf(previousTab) ? "next" : "prev";
   state.tab = nextTab;
   state.inLesson = false;
