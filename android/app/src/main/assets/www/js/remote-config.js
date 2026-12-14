@@ -2,7 +2,8 @@
  "use strict";
 
  const CACHE_KEY = "tracelab-android-remote-config-v1";
- const APP_VERSION_CODE = 20;
+ const APP_VERSION_CODE = 29;
+ const DISMISS_KEY = "tracelab-android-dismissed-banner-v1";
 
  function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -53,8 +54,12 @@
 
   const needsUpdate = !!ac.forceUpdate || Number(ac.latestVersionCode || 0) > APP_VERSION_CODE;
 
+  const bannerId = String(ac.bannerId || cfg.banner?.id || cfg.notifications?.[0]?.id || topBannerMsg || "");
+  let dismissed = "";
+  try { dismissed = localStorage.getItem(DISMISS_KEY) || ""; } catch {}
+  const bannerDismissed = !!bannerId && dismissed === bannerId;
   let bar = document.getElementById("tlAndroidRemoteBar");
-  if (topBannerMsg || needsUpdate) {
+  if ((topBannerMsg && !bannerDismissed) || needsUpdate) {
    if (!bar) {
     bar = document.createElement("div");
     bar.id = "tlAndroidRemoteBar";
@@ -69,7 +74,10 @@
      `<a href="${esc(ac.apkUrl)}" target="_blank" rel="noopener" style="padding:5px 10px;border-radius:9px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:11.5px;white-space:nowrap">Download APK</a>`;
    } else {
     bar.innerHTML = `<span>📢 ${esc(topBannerMsg)}</span><button type="button" style="border:0;background:transparent;color:#1e3a8a;font-size:16px;padding:0 4px" aria-label="Dismiss">×</button>`;
-    bar.querySelector("button")?.addEventListener("click", () => bar.remove());
+    bar.querySelector("button")?.addEventListener("click", () => {
+     try { localStorage.setItem(DISMISS_KEY, bannerId); } catch {}
+     bar.remove();
+    });
    }
   } else if (bar) {
    bar.remove();
