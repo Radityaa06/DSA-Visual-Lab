@@ -54,7 +54,7 @@
   button.id = "tlNotificationButton";
   button.className = "tl-notification-button";
   button.setAttribute("aria-label", "Notifications");
-  button.innerHTML = '<span aria-hidden="true">♧</span><i id="tlNotificationDot" hidden></i>';
+  button.innerHTML = '<span aria-hidden="true">🔔</span><i id="tlNotificationDot" hidden></i>';
   const theme = document.getElementById("tlMobileThemeBtn");
   right.insertBefore(button, theme || null);
   button.addEventListener("click", openInbox);
