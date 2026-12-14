@@ -402,6 +402,8 @@
    </section>
   `;
 
+  host.querySelector("[data-pick-course].is-active")?.scrollIntoView({ block: "nearest", inline: "center" });
+
   host.querySelectorAll("[data-pick-course]").forEach((btn) => {
    btn.addEventListener("click", () => {
     api.switchCourseOnly(btn.dataset.pickCourse);
@@ -640,6 +642,18 @@
    api.focus.reset();
    renderNotes();
   });
+  const notesFrame = host.querySelector("#tlNotesFrame");
+  notesFrame?.addEventListener("load", () => {
+   try {
+    const doc = notesFrame.contentDocument;
+    if (!doc || doc.getElementById("tl-embedded-notes-chrome")) return;
+    const style = doc.createElement("style");
+    style.id = "tl-embedded-notes-chrome";
+    style.textContent = "header.notes-top nav{display:none!important}header.notes-top{top:0!important;margin-top:0!important;border-radius:0 0 16px 16px!important}";
+    doc.head.appendChild(style);
+   } catch (_e) {}
+  });
+
   host.querySelectorAll("[data-m-note]").forEach((btn) => {
    btn.addEventListener("click", () => {
     const k = btn.dataset.mNote;
