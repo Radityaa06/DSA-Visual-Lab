@@ -14,7 +14,7 @@ Spatial Liquid Glass learning workbench for 7 Computer Science subjects (`CSE205
 - **Latest Release Page:** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest
 - **Direct Raw Mirror (if release assets are throttled):** https://raw.githubusercontent.com/Radityaa06/DSA-Visual-Lab/main/android/release/TraceLab-Android.apk
 
-The app checks for a newer release when it opens. Select **Download & Install** to download it in-app and open Android's installer; Android requires confirmation for each install and may ask you to allow installs from TraceLab. Apps with an older updater must install this update manually once before in-app APK updates can work.
+The app checks for a newer release when it opens. Select **Open official release** to visit the GitHub release page in your browser, download the APK, and install it through Android's normal package installer. TraceLab does not request permission to install packages or silently install updates.
 
 ## Running Locally
 
