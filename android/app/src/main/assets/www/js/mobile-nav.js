@@ -620,6 +620,80 @@
   syncTimerPill();
  }
 
+
+ function renderProgress() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  api.enterShellMode("progress");
+  setTopbar("My Progress", "Your learning journey across TraceLab", false);
+
+  const pins = api.getBookmarks() || [];
+  const resume = api.getResumeTarget();
+  let totalDone = 0, totalTopics = 0;
+  const rows = api.catalog.map(([code, title, getUnits]) => {
+   const units = getUnits();
+   const p = api.savedProgressFor(code, units);
+   totalDone += p.count;
+   totalTopics += p.total;
+   return { code, title, units, ...p };
+  });
+  const overall = totalTopics ? Math.round(totalDone / totalTopics * 100) : 0;
+  const courseCards = rows.map((r) => `
+   <button type="button" class="m-progress-course" data-progress-course="${esc(r.code)}">
+    <span class="m-progress-course-top"><b>${esc(r.code)}</b><strong>${r.pct}%</strong></span>
+    <span class="m-progress-course-name">${esc(r.title)}</span>
+    <span class="m-progress-track"><i style="width:${r.pct}%"></i></span>
+    <small>${r.count} of ${r.total} topics completed · ${r.units.length} units</small>
+   </button>`).join("");
+  const pinsHtml = pins.length ? pins.map((p, idx) => `
+   <button type="button" class="m-progress-pin" data-progress-pin="${idx}">
+    <span>★ ${esc(p.code)}</span><b>${esc(p.name)}</b><i>Open lesson →</i>
+   </button>`).join("") : '<p class="m-progress-empty">Your saved topics will appear here. Pin a lesson to keep it close for revision.</p>';
+
+  host.innerHTML = `
+   <section class="m-screen m-progress-screen">
+    <div class="m-progress-overview">
+     <div class="m-progress-overview-copy">
+      <span class="m-kicker">YOUR STUDY OVERVIEW</span>
+      <h1>Small steps. Real progress.</h1>
+      <p>Track completed topics across all seven TraceLab subjects and jump back into your learning.</p>
+     </div>
+     <div class="m-progress-ring" style="--progress:${overall}%"><strong>${overall}%</strong><small>OVERALL</small></div>
+    </div>
+    <div class="m-progress-metrics">
+     <div><strong>${totalDone}</strong><span>Topics completed</span></div>
+     <div><strong>${totalTopics-totalDone}</strong><span>Topics remaining</span></div>
+     <div><strong>${rows.length}</strong><span>Subjects available</span></div>
+    </div>
+    ${resume ? `<button type="button" class="m-progress-resume" id="mProgressResume"><span class="m-kicker">PICK UP WHERE YOU LEFT OFF</span><b>${esc(resume.name)}</b><small>${esc(resume.code)} · Unit ${resume.i+1}</small><strong>Continue learning →</strong></button>` : ""}
+    <div class="m-section-head"><div><span class="m-kicker">SUBJECT BREAKDOWN</span><h2>Progress by course</h2></div></div>
+    <div class="m-progress-course-list">${courseCards}</div>
+    <div class="m-section-card">
+     <div class="m-section-head"><div><span class="m-kicker">REVISION SHORTLIST</span><h2>Saved topics (${pins.length})</h2></div>${pins.length ? '<button type="button" class="m-text-btn" id="mProgressClearPins">Clear</button>' : ""}</div>
+     <div class="m-progress-pins">${pinsHtml}</div>
+    </div>
+   </section>
+  `;
+
+  host.querySelectorAll("[data-progress-course]").forEach((btn) => btn.addEventListener("click", () => {
+   api.switchCourseOnly(btn.dataset.progressCourse);
+   state.expandedUnits = new Set([0]);
+   state.courseSearch = "";
+   renderScreen("courses");
+  }));
+  host.querySelectorAll("[data-progress-pin]").forEach((btn) => btn.addEventListener("click", () => {
+   const p = pins[Number(btn.dataset.progressPin)];
+   if (p) openLessonFrom("progress", p.code, p.i, p.j, "Learn");
+  }));
+  host.querySelector("#mProgressClearPins")?.addEventListener("click", () => {
+   api.saveBookmarks([]);
+   renderProgress();
+  });
+  host.querySelector("#mProgressResume")?.addEventListener("click", () => {
+   if (resume) openLessonFrom("progress", resume.code, resume.i, resume.j, "Learn");
+  });
+ }
+
  function renderScreen(tabName) {
   state.tab = tabName || "home";
   state.inLesson = false;
@@ -628,6 +702,7 @@
   else if (state.tab === "courses") renderCourses();
   else if (state.tab === "studio") renderStudio();
   else if (state.tab === "notes") renderNotes();
+  else if (state.tab === "progress") renderProgress();
   window.scrollTo({ top: 0, behavior: "auto" });
  }
 
