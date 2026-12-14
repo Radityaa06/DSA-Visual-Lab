@@ -66,7 +66,7 @@
   document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
   const navTabs = ["today", "path", "jump"];
-  const activeTab = state.tab === "home" ? "today" : state.tab === "courses" ? "path" : "";
+  const activeTab = ["home", "studio", "notes", "progress"].includes(state.tab) ? "today" : state.tab === "courses" ? "path" : "";
   nav.dataset.activeTab = state.inLesson ? "lesson" : activeTab;
   nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(activeTab))));
   document.body.dataset.mobileTab = state.inLesson ? "lesson" : (activeTab || state.tab);
@@ -741,7 +741,7 @@
     <div class="tl-jump-subjects" aria-label="Choose subject">${subjects}</div>
    </section>`;
   document.body.appendChild(overlay);
-  const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+  const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); syncDockAndBody(); };
   const onKey = (event) => { if (event.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
   overlay.querySelectorAll("[data-jump-close]").forEach((el) => el.addEventListener("click", close));
@@ -780,7 +780,17 @@
   const navTabs = ["home", "courses", "studio", "notes", "progress"];
   const previousTab = state.tab || "home";
   let nextTab = tabName || "home";
-  if (nextTab === "jump") { openJumpSheet(); return; }
+  if (nextTab === "jump") {
+   nav.dataset.activeTab = "jump";
+   nav.style.setProperty("--nav-index", "2");
+   nav.querySelectorAll("[data-tab]").forEach((btn) => {
+    const active = btn.dataset.tab === "jump";
+    btn.classList.toggle("is-active", active);
+    if (active) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+   });
+   openJumpSheet();
+   return;
+  }
   if (nextTab === "today") nextTab = "home";
   if (nextTab === "path") nextTab = "courses";
   const direction = navTabs.indexOf(nextTab) >= navTabs.indexOf(previousTab) ? "next" : "prev";
