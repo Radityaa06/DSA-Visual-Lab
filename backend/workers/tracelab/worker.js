@@ -91,8 +91,8 @@ const DEFAULT_ANDROID_CONFIG = {
   maintenanceEndsAt: "",
   bannerText: "",
   welcomeTagline: "471 topics in vibrant visual clarity. Study anywhere with live Admin sync.",
-  latestVersionCode: 20,
-  latestVersionName: "1.2.10",
+  latestVersionCode: 29,
+  latestVersionName: "1.2.19",
   forceUpdate: false,
   apkUrl: "https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest",
   featureFlags: {
