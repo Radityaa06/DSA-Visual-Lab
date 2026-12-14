@@ -161,6 +161,10 @@
    .join("");
 
   const f = api.focus.getState();
+  const topicCount = api.allTopicIndex().length;
+  const activeUnits = api.getUnits();
+  const activeDone = api.getDoneSet();
+  const nextTopics = activeUnits.flatMap((u, i) => u[1].map((name, j) => ({ code: activeCode, i, j, name }))).filter((t) => !activeDone.has(t.i + "-" + t.j)).slice(0, 3);
 
   host.innerHTML = `
    <section class="m-screen m-home-screen">
@@ -185,14 +189,16 @@
      </div>
     </div>
 
+    <div class="m-next-up-card"><div class="m-section-head"><div><span class="m-kicker">UP NEXT</span><h2>Keep your momentum</h2></div></div><div class="m-next-up-list">${nextTopics.length ? nextTopics.map((t, index) => `<button type="button" class="m-next-up-row" data-next-i="${t.i}" data-next-j="${t.j}"><span>${index + 1}</span><b>${esc(t.name)}</b><small>Unit ${t.i + 1} · ${esc(t.code)}</small><i>→</i></button>`).join("") : '<p class="m-empty-inline">You have completed every topic in this subject. Choose another subject to continue.</p>'}</div></div>
+
     <div class="m-quick-stats">
      <button type="button" class="m-stat-btn" id="mQuickExplore">
       <strong>7</strong>
       <span>Courses</span>
      </button>
      <button type="button" class="m-stat-btn" id="mQuickFlow">
-      <strong>471</strong>
-      <span>Concept Flows</span>
+      <strong>${topicCount}</strong>
+      <span>Indexed Topics</span>
      </button>
      <button type="button" class="m-stat-btn" id="mQuickFocus">
       <strong>${f.running ? api.fmtTimer(f.seconds) : f.preset + "m"}</strong>
@@ -235,6 +241,7 @@
    </section>
   `;
 
+  host.querySelectorAll("[data-next-i]").forEach((btn) => btn.addEventListener("click", () => openLessonFrom("home", activeCode, Number(btn.dataset.nextI), Number(btn.dataset.nextJ), "Learn")));
   host.querySelectorAll("[data-overview-go]").forEach((btn) => {
    btn.addEventListener("click", () => renderScreen(btn.dataset.overviewGo));
   });
