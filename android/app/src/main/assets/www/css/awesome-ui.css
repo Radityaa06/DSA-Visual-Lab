@@ -422,7 +422,7 @@ button.primary {
 }
 @media (min-width: 760px) {
  .tl-subject-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
  }
 }
 .tl-subject-card {
@@ -1247,10 +1247,10 @@ body[data-theme="dark"] .m-studio-switcher button.is-active {
  color: var(--accent);
 }
 
-/* ── 4-Tab Navy Bottom Dock (Works across all Android sizes) ── */
+/* ── 5-Tab Navy Bottom Dock (Works across all Android sizes) ── */
 body.tl-mobile-shell #tracelab-mobile-app-nav {
  display: grid !important;
- grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+ grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
  gap: 6px;
  position: fixed;
  left: 12px;
