@@ -299,7 +299,7 @@ fun TraceLabWebAppScreen(
       title = { Text("Update Available · v${pending.version}") },
       text = {
         Text(
-          "${pending.notes}\\n\\nFor a safer installation flow, TraceLab opens its official GitHub release page. Download the APK there and let Android handle installation.",
+          "${pending.notes}\n\nFor a safer installation flow, TraceLab opens its official GitHub release page. Download the APK there and let Android handle installation.",
         )
       },
       confirmButton = {
