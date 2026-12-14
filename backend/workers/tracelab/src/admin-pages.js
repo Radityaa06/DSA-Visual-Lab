@@ -18,6 +18,15 @@ const DEFAULT_DASHBOARD_SETTINGS = {
     focusClock: true,
     roadmap: true
   },
+  featureFlags: {
+    notes: true,
+    exams: true,
+    compiler: true,
+    labs: true,
+    daily: true,
+    interview: true,
+    vault: true
+  },
   courseCard: {
     showProgress: true,
     showUnitCount: true,
@@ -25,7 +34,6 @@ const DEFAULT_DASHBOARD_SETTINGS = {
   },
   navigation: {
     overviewLabel: "Overview",
-    walkthroughLabel: "Concept Flow",
     notesLabel: "Study Notes",
     examLabel: "Exam Center",
     compilerLabel: "Compiler + AI",
@@ -33,7 +41,7 @@ const DEFAULT_DASHBOARD_SETTINGS = {
     interviewLabel: "Interview Prep",
     vaultLabel: "Prompt Vault",
     labsLabel: "Lab Practicals",
-    navOrder: ["overview", "walkthrough", "notes", "exams", "compiler", "daily", "interview", "vault"],
+    navOrder: ["overview", "notes", "exams", "compiler", "daily", "interview", "vault"],
     mobileNav: {
       topicsLabel: "Topics",
       learnLabel: "Learn",

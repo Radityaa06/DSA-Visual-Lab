@@ -1,0 +1,2 @@
+# Copy to .dev.vars locally and replace the placeholder with your existing passcode.
+ADMIN_PASSCODE="replace-with-your-server-admin-passcode"

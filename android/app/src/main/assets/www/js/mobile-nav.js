@@ -11,7 +11,11 @@
  const subEl = document.getElementById("tlMobileSub");
  const timerPill = document.getElementById("tlMobileTimerPill");
  const themeBtn = document.getElementById("tlMobileThemeBtn");
+ const adminPortalLink = document.getElementById("androidAdminPortalBtn");
  if (!nav) return;
+ if (adminPortalLink && api.state?.baseUrl) {
+  adminPortalLink.href = new URL("/admin.html", api.state.baseUrl).href;
+ }
 
  const SUBJECT_META = {
   CSE205: { tag: "DSA", full: "Data Structures & Algorithms" },
@@ -29,7 +33,7 @@
   tab: "home",        // "home" | "courses" | "studio" | "notes"
   inLesson: false,
   returnTab: "courses",
-  studioMode: "visualizer", // "visualizer" | "flow" | "labs"
+  studioMode: "visualizer", // "visualizer" | "labs"
   noteCode: api.getActiveCode() || "ALL",
   courseSearch: "",
   searchScope: "course", // "course" | "all"
@@ -122,6 +126,7 @@
   const resumeUnit = "Unit " + (resumeI + 1);
 
   const pins = api.getBookmarks() || [];
+  const visualizerCount = api.allTopicIndex().filter((item) => VIZ_KEYWORDS.test(item.name)).length;
   const pinsHtml = pins.length
    ? pins
       .map(
@@ -166,7 +171,7 @@
      <div class="tl-home-actions">
       <button type="button" class="tl-start-btn" id="mContinueBtn">Continue Lesson →</button>
       <button type="button" class="tl-secondary-btn" id="mContinueVizBtn">Visualize</button>
-      <button type="button" class="tl-secondary-btn" id="mHomeStudioBtn">✦ Studio</button>
+      <button type="button" class="tl-secondary-btn" id="mHomeStudioBtn">✦ Visualizer Lab</button>
      </div>
      <div class="m-hero-bar">
       <div class="m-hero-bar-labels">
@@ -182,9 +187,9 @@
       <strong>7</strong>
       <span>Courses</span>
      </button>
-     <button type="button" class="m-stat-btn" id="mQuickFlow">
-      <strong>471</strong>
-      <span>Concept Flows</span>
+     <button type="button" class="m-stat-btn" id="mQuickVisualizer">
+      <strong>${visualizerCount}</strong>
+      <span>Visualizer Topics</span>
      </button>
      <button type="button" class="m-stat-btn" id="mQuickFocus">
       <strong>${f.running ? api.fmtTimer(f.seconds) : f.preset + "m"}</strong>
@@ -220,12 +225,12 @@
    openLessonFrom("home", resumeCode, resumeI, resumeJ, "Visualize");
   });
   host.querySelector("#mHomeStudioBtn")?.addEventListener("click", () => {
-   state.studioMode = "flow";
+   state.studioMode = "visualizer";
    renderScreen("studio");
   });
   host.querySelector("#mQuickExplore")?.addEventListener("click", () => renderScreen("courses"));
-  host.querySelector("#mQuickFlow")?.addEventListener("click", () => {
-   state.studioMode = "flow";
+  host.querySelector("#mQuickVisualizer")?.addEventListener("click", () => {
+   state.studioMode = "visualizer";
    renderScreen("studio");
   });
   host.querySelector("#mQuickFocus")?.addEventListener("click", () => renderScreen("notes"));
@@ -421,27 +426,15 @@
   const host = api.ensureContentHost();
   if (!host) return;
   const activeCode = api.getActiveCode();
-  const modeLabel =
-   state.studioMode === "flow" ? "Concept Flow" : state.studioMode === "labs" ? "Lab Practicals" : "Visualizer Lab";
+  const modeLabel = state.studioMode === "labs" ? "Lab Practicals" : "Visualizer Lab";
   setTopbar("Studio · " + modeLabel, activeCode + " · Interactive Tools", false);
 
   const tabsHtml = `
    <div class="m-studio-switcher" role="tablist">
     <button type="button" class="${state.studioMode === "visualizer" ? "is-active" : ""}" data-studio-mode="visualizer">Visualizer</button>
-    <button type="button" class="${state.studioMode === "flow" ? "is-active" : ""}" data-studio-mode="flow">Concept Flow</button>
     <button type="button" class="${state.studioMode === "labs" ? "is-active" : ""}" data-studio-mode="labs">Labs</button>
    </div>
   `;
-
-  if (state.studioMode === "flow") {
-   api.openFlowInContent();
-   const switcherWrap = document.createElement("div");
-   switcherWrap.className = "m-studio-flow-bar";
-   switcherWrap.innerHTML = tabsHtml;
-   host.prepend(switcherWrap);
-   wireStudioModeButtons(switcherWrap);
-   return;
-  }
 
   if (state.studioMode === "labs") {
    api.enterShellMode("studio");

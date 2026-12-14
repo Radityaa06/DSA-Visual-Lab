@@ -1,17 +1,139 @@
-(function(){
- const intro=document.getElementById("tracelab-intro");if(!intro)return;
- let seenIntro=false;try{seenIntro=sessionStorage.getItem("tracelab-intro-seen")==="1"}catch(_e){}
- const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const MIN_DURATION=(reduced||seenIntro)?0:220,startedAt=performance.now();
- let closed=false,ready=Boolean(window.__tracelabAppReady)||document.readyState==="complete",raf=0,resizeObserver=null,finishTimer=0,safetyTimer=0,particles=[],canvasSize={w:0,h:0};
- const canvas=document.getElementById("tracelab-particles"),ctx=canvas&&canvas.getContext?canvas.getContext("2d"):null;
- function resize(){if(!canvas||!ctx)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5),w=rect.width,h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);canvasSize={w,h};particles=Array.from({length:Math.min(22,Math.max(12,Math.round(w*h/28000)))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:.8+Math.random()*1.6,a:.25+Math.random()*.5}));}
- const closeNow=()=>{if(closed)return;closed=true;clearTimeout(finishTimer);clearTimeout(safetyTimer);try{sessionStorage.setItem("tracelab-intro-seen","1")}catch(_e){}intro.classList.add("is-leaving");if(raf)cancelAnimationFrame(raf);if(resizeObserver)resizeObserver.disconnect();window.removeEventListener("resize",resize);window.setTimeout(()=>intro.remove(),reduced?50:320);};
- const finish=()=>{if(closed||!ready)return;const remaining=MIN_DURATION-(performance.now()-startedAt);if(remaining>0){clearTimeout(finishTimer);finishTimer=window.setTimeout(finish,remaining);return}closeNow();};
- intro.addEventListener("click",closeNow);
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!closed)closeNow()},{once:true});
- const markReady=()=>{ready=true;finish()};
- if(ready){finish();}else{window.addEventListener("tracelab:app-ready",markReady,{once:true});window.addEventListener("DOMContentLoaded",markReady,{once:true});window.addEventListener("load",markReady,{once:true});}
- safetyTimer=window.setTimeout(closeNow,1400);
- if(!reduced&&ctx){resizeObserver=window.ResizeObserver?new ResizeObserver(resize):null;if(resizeObserver)resizeObserver.observe(canvas);else window.addEventListener("resize",resize);resize();const draw=now=>{if(closed)return;const {w,h}=canvasSize,dark=document.body.dataset.theme==="dark";ctx.clearRect(0,0,w,h);const t=(now-startedAt)/1000;for(let i=0;i<particles.length;i++){const p=particles[i];p.x+=p.vx+Math.sin(t*.8+i)*.08;p.y+=p.vy;if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=(dark?"rgba(96,165,250,":"rgba(10,132,255,")+p.a+")";ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<105){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=(dark?"rgba(56,189,248,":"rgba(99,102,241,")+((1-dist/105)*.18)+")";ctx.lineWidth=.75;ctx.stroke();}}}raf=requestAnimationFrame(draw)};raf=requestAnimationFrame(draw);}
+(() => {
+  const intro = document.getElementById("tracelab-intro");
+  if (!intro) return;
+
+  const seenKey = "tracelab-intro-seen";
+  try {
+    if (sessionStorage.getItem(seenKey) === "1") {
+      intro.remove();
+      return;
+    }
+  } catch {}
+
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+  const minimumDuration = reducedMotion ? 0 : 2400;
+  const startedAt = performance.now();
+  let closed = false;
+  let ready = Boolean(window.__tracelabAppReady) || document.readyState === "complete";
+  let frame = 0;
+  let finishTimer = 0;
+  let safetyTimer = 0;
+  let resizeObserver = null;
+  let particles = [];
+  let canvasSize = { width: 0, height: 0 };
+
+  const canvas = document.getElementById("tracelab-particles");
+  const context = canvas?.getContext?.("2d") || null;
+
+  const closeIntro = () => {
+    if (closed) return;
+    closed = true;
+    clearTimeout(finishTimer);
+    clearTimeout(safetyTimer);
+    try {
+      sessionStorage.setItem(seenKey, "1");
+    } catch {}
+    intro.classList.add("is-leaving");
+    if (frame) cancelAnimationFrame(frame);
+    resizeObserver?.disconnect();
+    window.removeEventListener("resize", resizeCanvas);
+    window.removeEventListener("tracelab:app-ready", markReady);
+    window.removeEventListener("load", markReady);
+    document.removeEventListener("DOMContentLoaded", markReady);
+    document.removeEventListener("keydown", handleKeydown);
+    window.setTimeout(() => intro.remove(), reducedMotion ? 50 : 560);
+  };
+
+  const finishWhenReady = () => {
+    if (closed || !ready) return;
+    const remaining = minimumDuration - (performance.now() - startedAt);
+    if (remaining > 0) {
+      clearTimeout(finishTimer);
+      finishTimer = window.setTimeout(finishWhenReady, remaining);
+      return;
+    }
+    closeIntro();
+  };
+
+  function markReady() {
+    ready = true;
+    finishWhenReady();
+  }
+
+  function handleKeydown(event) {
+    if (event.key === "Escape") closeIntro();
+  }
+
+  function resizeCanvas() {
+    if (!canvas || !context) return;
+    const bounds = canvas.getBoundingClientRect();
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(bounds.width * pixelRatio);
+    canvas.height = Math.round(bounds.height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    canvasSize = { width: bounds.width, height: bounds.height };
+    const count = Math.min(22, Math.max(12, Math.round(bounds.width * bounds.height / 28000)));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * bounds.width,
+      y: Math.random() * bounds.height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      radius: 0.8 + Math.random() * 1.6,
+      alpha: 0.25 + Math.random() * 0.5,
+    }));
+  }
+
+  function drawParticles(timestamp) {
+    if (closed || !context) return;
+    const { width, height } = canvasSize;
+    const dark = document.body.dataset.theme === "dark";
+    const elapsed = (timestamp - startedAt) / 1000;
+    context.clearRect(0, 0, width, height);
+
+    for (let index = 0; index < particles.length; index += 1) {
+      const particle = particles[index];
+      particle.x += particle.vx + Math.sin(elapsed * 0.8 + index) * 0.08;
+      particle.y += particle.vy;
+      if (particle.x < 0) particle.x = width;
+      if (particle.x > width) particle.x = 0;
+      if (particle.y < 0) particle.y = height;
+      if (particle.y > height) particle.y = 0;
+
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      context.fillStyle = `${dark ? "rgba(96,165,250," : "rgba(10,132,255,"}${particle.alpha})`;
+      context.fill();
+
+      for (let nextIndex = index + 1; nextIndex < particles.length; nextIndex += 1) {
+        const next = particles[nextIndex];
+        const distance = Math.hypot(particle.x - next.x, particle.y - next.y);
+        if (distance >= 105) continue;
+        context.beginPath();
+        context.moveTo(particle.x, particle.y);
+        context.lineTo(next.x, next.y);
+        context.strokeStyle = `${dark ? "rgba(56,189,248," : "rgba(99,102,241,"}${(1 - distance / 105) * 0.18})`;
+        context.lineWidth = 0.75;
+        context.stroke();
+      }
+    }
+
+    frame = requestAnimationFrame(drawParticles);
+  }
+
+  intro.addEventListener("click", closeIntro);
+  document.addEventListener("keydown", handleKeydown);
+  window.addEventListener("tracelab:app-ready", markReady, { once: true });
+  window.addEventListener("load", markReady, { once: true });
+  document.addEventListener("DOMContentLoaded", markReady, { once: true });
+
+  if (ready) markReady();
+  safetyTimer = window.setTimeout(markReady, 6500);
+
+  if (!reducedMotion && context) {
+    resizeObserver = window.ResizeObserver ? new ResizeObserver(resizeCanvas) : null;
+    if (resizeObserver) resizeObserver.observe(canvas);
+    else window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    frame = requestAnimationFrame(drawParticles);
+  }
 })();

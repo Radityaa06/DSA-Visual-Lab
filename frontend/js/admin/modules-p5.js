@@ -166,6 +166,21 @@
     const data = await ctx.api("/api/v1/admin/android");
     const ac = JSON.parse(JSON.stringify(data.config || {}));
     const ff = ac.featureFlags || {};
+    const rawAndroidContent =
+      ac.androidContent && typeof ac.androidContent === "object" && !Array.isArray(ac.androidContent)
+        ? ac.androidContent
+        : { featuredTip: "Practice DSA dry runs offline anytime." };
+    const androidContentEntries = Object.entries(rawAndroidContent)
+      .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value))
+      .map(([key, value]) => [String(key), String(value)]);
+    const structuredAndroidContent = Object.fromEntries(
+      Object.entries(rawAndroidContent).filter(([, value]) =>
+        value !== null && typeof value === "object",
+      ),
+    );
+    if (!androidContentEntries.length && !Object.keys(structuredAndroidContent).length) {
+      androidContentEntries.push(["featuredTip", "Practice DSA dry runs offline anytime."]);
+    }
 
     host.innerHTML = `
       <div class="ad-card" style="margin-bottom:14px;background:var(--ad-amber-soft);border-color:rgba(217,119,6,.3)">
@@ -181,7 +196,7 @@
               <div class="ad-field"><label>Latest Version Name</label><input class="ad-input" name="latestVersionName" value="${ctx.esc(ac.latestVersionName || "1.2.9")}" ${canWrite ? "" : "disabled"}></div>
               <div class="ad-field"><label>Version Code</label><input class="ad-input" type="number" name="latestVersionCode" value="${Number(ac.latestVersionCode || 20)}" ${canWrite ? "" : "disabled"}></div>
             </div>
-            <div class="ad-field"><label>APK Download URL</label><input class="ad-input" name="apkUrl" value="${ctx.esc(ac.apkUrl || "")}" ${canWrite ? "" : "disabled"}></div>
+            <div class="ad-field"><label>APK Download URL (HTTPS)</label><input class="ad-input" type="url" name="apkUrl" value="${ctx.esc(ac.apkUrl || "")}" ${canWrite ? "" : "disabled"}></div>
             <div class="ad-field"><label>Update Notes / Prompt</label><textarea class="ad-textarea" name="updateMessage" rows="2" ${canWrite ? "" : "disabled"}>${ctx.esc(ac.updateMessage || "")}</textarea></div>
             <label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--ad-line);border-radius:8px;font-size:13px">
               <input type="checkbox" name="forceUpdate" ${ac.forceUpdate ? "checked" : ""} ${canWrite ? "" : "disabled"}> Require APK Update Prompt on Older Builds
@@ -205,43 +220,115 @@
               <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="ff_examCenter" ${ff.examCenter !== false ? "checked" : ""} ${canWrite ? "" : "disabled"}> Exam Center</label>
               <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="ff_compiler" ${ff.compiler !== false ? "checked" : ""} ${canWrite ? "" : "disabled"}> Mobile Compiler</label>
             </div>
-            <div class="ad-field"><label>Android-Specific Content Highlights JSON</label><textarea class="ad-textarea" name="androidContentJson" rows="4" style="font-family:var(--ad-mono);font-size:12px" ${canWrite ? "" : "disabled"}>${ctx.esc(JSON.stringify(ac.androidContent || { featuredTip: "Practice DSA dry runs offline anytime." }, null, 2))}</textarea></div>
+            <div>
+              <strong style="font-size:13px">In-app text fields</strong>
+              <p style="margin:3px 0 8px;color:var(--ad-muted);font-size:12px">Edit each label and its text directly. Existing structured settings are preserved.</p>
+              <div id="androidContentRows" style="display:grid;gap:8px">
+                ${androidContentEntries.map(([key, value]) => `
+                  <div data-android-content-row style="display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2fr) auto;gap:6px">
+                    <input class="ad-input" name="androidContentKey" aria-label="Content field name" value="${ctx.esc(key)}" ${canWrite ? "" : "disabled"}>
+                    <input class="ad-input" name="androidContentValue" aria-label="Content field text" value="${ctx.esc(value)}" ${canWrite ? "" : "disabled"}>
+                    <button type="button" class="ad-btn is-sm" data-remove-content ${canWrite ? "" : "disabled"} aria-label="Remove content field">Remove</button>
+                  </div>
+                `).join("")}
+              </div>
+              ${canWrite ? `<button type="button" class="ad-btn is-sm" id="addAndroidContentRow" style="margin-top:8px">Add text field</button>` : ""}
+              ${Object.keys(structuredAndroidContent).length ? `
+                <details style="margin-top:10px">
+                  <summary style="cursor:pointer;color:var(--ad-muted);font-size:12px">Preserved structured settings (${Object.keys(structuredAndroidContent).length})</summary>
+                  <pre style="max-height:160px;overflow:auto;white-space:pre-wrap">${ctx.esc(JSON.stringify(structuredAndroidContent, null, 2))}</pre>
+                </details>
+              ` : ""}
+            </div>
             ${canWrite ? `<button type="submit" class="ad-btn is-primary">Publish Android Remote Config</button>` : ""}
           </div>
         </div>
       </form>
     `;
 
+    host.querySelector("#addAndroidContentRow")?.addEventListener("click", () => {
+      const rows = host.querySelector("#androidContentRows");
+      if (!rows) return;
+      const row = document.createElement("div");
+      row.dataset.androidContentRow = "";
+      row.style.cssText = "display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2fr) auto;gap:6px";
+      row.innerHTML = `<input class="ad-input" name="androidContentKey" aria-label="Content field name" placeholder="Field name"><input class="ad-input" name="androidContentValue" aria-label="Content field text" placeholder="Text shown in app"><button type="button" class="ad-btn is-sm" data-remove-content aria-label="Remove content field">Remove</button>`;
+      rows.append(row);
+    });
+    host.querySelector("#androidContentRows")?.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      target.closest("[data-remove-content]")?.closest("[data-android-content-row]")?.remove();
+    });
+
     host.querySelector("#amForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canWrite) return;
       const fd = new FormData(e.target);
-      let androidContent = {};
-      try { androidContent = JSON.parse(String(fd.get("androidContentJson") || "{}")); } catch { ctx.toast("Android-specific JSON must be valid JSON.", "error"); return; }
-      await ctx.api("/api/v1/admin/android", {
-        method: "PUT",
-        body: {
-          config: {
-            latestVersionName: fd.get("latestVersionName"),
-            latestVersionCode: Number(fd.get("latestVersionCode") || 20),
-            apkUrl: fd.get("apkUrl"),
-            updateMessage: fd.get("updateMessage"),
-            forceUpdate: fd.get("forceUpdate") === "on",
-            maintenanceMode: fd.get("maintenanceMode") === "on",
-            maintenanceMessage: fd.get("maintenanceMessage"),
-            welcomeTagline: fd.get("welcomeTagline"),
-            bannerText: fd.get("bannerText"),
-            featureFlags: {
-              courses: fd.get("ff_courses") === "on",
-              studio: fd.get("ff_studio") === "on",
-              notes: fd.get("ff_notes") === "on",
-              examCenter: fd.get("ff_examCenter") === "on",
-              compiler: fd.get("ff_compiler") === "on",
-            },
-            androidContent
-          }
+      const versionCode = Number(fd.get("latestVersionCode"));
+      if (!Number.isSafeInteger(versionCode) || versionCode < 1) {
+        ctx.toast("Version code must be a positive whole number.", "error");
+        return;
+      }
+      const apkUrl = String(fd.get("apkUrl") || "").trim();
+      if (apkUrl) {
+        try {
+          if (new URL(apkUrl).protocol !== "https:") throw new Error();
+        } catch {
+          ctx.toast("APK download URL must be a valid HTTPS address.", "error");
+          return;
         }
-      });
-      ctx.toast("Android remote config published.");
+      }
+
+      const androidContent = { ...structuredAndroidContent };
+      const keys = new Set();
+      const rows = [...host.querySelectorAll("[data-android-content-row]")];
+      for (const row of rows) {
+        const key = String(row.querySelector('[name="androidContentKey"]')?.value || "").trim();
+        const value = String(row.querySelector('[name="androidContentValue"]')?.value || "").trim();
+        if (!key && !value) continue;
+        if (!key || !value) {
+          ctx.toast("Complete both the field name and text, or remove the empty row.", "error");
+          return;
+        }
+        const normalizedKey = key.toLowerCase();
+        if (keys.has(normalizedKey)) {
+          ctx.toast(`The in-app text field “${key}” is listed more than once.`, "error");
+          return;
+        }
+        keys.add(normalizedKey);
+        androidContent[key] = value;
+      }
+      try {
+        await ctx.api("/api/v1/admin/android", {
+          method: "PUT",
+          body: {
+            config: {
+              latestVersionName: fd.get("latestVersionName"),
+              latestVersionCode: versionCode,
+              apkUrl,
+              updateMessage: fd.get("updateMessage"),
+              forceUpdate: fd.get("forceUpdate") === "on",
+              maintenanceMode: fd.get("maintenanceMode") === "on",
+              maintenanceMessage: fd.get("maintenanceMessage"),
+              welcomeTagline: fd.get("welcomeTagline"),
+              bannerText: fd.get("bannerText"),
+              featureFlags: {
+                courses: fd.get("ff_courses") === "on",
+                studio: fd.get("ff_studio") === "on",
+                notes: fd.get("ff_notes") === "on",
+                examCenter: fd.get("ff_examCenter") === "on",
+                compiler: fd.get("ff_compiler") === "on",
+              },
+              androidContent,
+            },
+          },
+        });
+        ctx.toast("Android remote config published.");
+        await ctx.navigate("android-manager");
+      } catch (error) {
+        ctx.toast(error instanceof Error ? error.message : "Android remote config could not be saved.", "error");
+      }
     });
   });
 

@@ -27,7 +27,6 @@ window.TraceLabAdmin = (() => {
     { group: "Access, Comms & Ops", id: "database-platform", num: "17", label: "Database & Platform", sub: "D1 health, backups, imports & maintenance", perm: "db:health" },
   ];
 
-  const PASSCODE_KEY = "tracelab-admin-passcode-session";
   const handlers = new Map();
   let state = {
     actor: null,
@@ -58,14 +57,14 @@ window.TraceLabAdmin = (() => {
     const apiClient = window.TraceLabAPI;
     const base = apiClient?.state?.baseUrl || "https://tracelab.jyothiradithya6675.workers.dev";
     const headers = { accept: "application/json", ...(options.headers || {}) };
+    try {
+      const passcode = sessionStorage.getItem("tracelab-admin-passcode-session");
+      if (passcode) headers["x-admin-passcode"] = passcode;
+    } catch {}
     if (apiClient?.getSession) {
       const s = await apiClient.getSession();
       if (s?.access_token) headers.authorization = "Bearer " + s.access_token;
     }
-    try {
-      const pass = sessionStorage.getItem(PASSCODE_KEY);
-      if (pass) headers["x-admin-passcode"] = pass;
-    } catch {}
     if (options.body && typeof options.body !== "string" && !(options.body instanceof FormData)) {
       headers["content-type"] = "application/json";
       options = { ...options, body: JSON.stringify(options.body) };
@@ -172,6 +171,14 @@ window.TraceLabAdmin = (() => {
     esc,
     toast,
     hasPerm,
+    modules: () => MODULES.map(({ id, num, group, label, sub, perm }) => ({
+      id,
+      num,
+      group,
+      label,
+      sub,
+      perm,
+    })),
     openModal,
     closeModal,
     confirmDialog,
@@ -197,16 +204,9 @@ window.TraceLabAdmin = (() => {
     });
     document.getElementById("adRefreshBtn")?.addEventListener("click", () => navigate(state.activeModule));
     document.getElementById("adSignOutBtn")?.addEventListener("click", async () => {
-      try { sessionStorage.removeItem(PASSCODE_KEY); } catch {}
+      try { sessionStorage.removeItem("tracelab-admin-passcode-session"); } catch {}
       try { await window.TraceLabAPI?.getSupabase?.()?.auth.signOut(); } catch {}
       location.reload();
-    });
-    document.getElementById("adPasscodeForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const val = document.getElementById("adPasscodeInput").value.trim();
-      if (!val) return;
-      try { sessionStorage.setItem(PASSCODE_KEY, val); } catch {}
-      await tryAuthenticate();
     });
 
     const gateErr = document.getElementById("adGateError");
@@ -216,12 +216,74 @@ window.TraceLabAdmin = (() => {
       if (gateMsg) { gateMsg.hidden = isErr || !msg; gateMsg.textContent = isErr ? "" : msg; }
     };
 
+    const emailLoginForm = document.getElementById("adEmailLoginForm");
+    const recoveryForm = document.getElementById("adRecoveryForm");
+    const passcodeArea = document.getElementById("adPasscodeArea");
+    const passcodeForm = document.getElementById("adPasscodeForm");
+    const passcodeInput = document.getElementById("adPasscodeInput");
+    const passcodeToggle = document.getElementById("adPasscodeToggle");
+    let recoverySessionActive = false;
+    const showRecoveryForm = (email = "") => {
+      if (emailLoginForm) emailLoginForm.hidden = true;
+      if (recoveryForm) recoveryForm.hidden = false;
+      if (passcodeArea) passcodeArea.hidden = true;
+      if (passcodeForm) passcodeForm.hidden = true;
+      passcodeToggle?.setAttribute("aria-expanded", "false");
+      document.getElementById("adGateHeading").textContent = "Set a New Password";
+      document.getElementById("adGateCopy").textContent = "Choose a new password for your administrator account.";
+      if (email) document.getElementById("adEmailInput").value = email;
+      showGateFeedback("", false);
+    };
+    const showSignInForm = () => {
+      recoverySessionActive = false;
+      if (emailLoginForm) emailLoginForm.hidden = false;
+      if (recoveryForm) recoveryForm.hidden = true;
+      if (passcodeArea) passcodeArea.hidden = false;
+      document.getElementById("adGateHeading").textContent = "Administrator Sign-In";
+      document.getElementById("adGateCopy").textContent = "Sign in with an authorized email and password to continue.";
+      document.getElementById("adNewPasswordInput").value = "";
+      document.getElementById("adConfirmNewPasswordInput").value = "";
+      window.history.replaceState(null, "", window.location.pathname);
+      showGateFeedback("", false);
+    };
+
+    passcodeToggle?.addEventListener("click", () => {
+      const isExpanded = passcodeToggle.getAttribute("aria-expanded") === "true";
+      passcodeToggle.setAttribute("aria-expanded", String(!isExpanded));
+      if (passcodeForm) passcodeForm.hidden = isExpanded;
+    });
+
+    const sb = window.TraceLabAPI?.getSupabase?.();
+    if (sb) {
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          recoverySessionActive = true;
+          showRecoveryForm(session?.user?.email || "");
+        }
+      });
+    }
+
+    if (new URLSearchParams(window.location.search).get("recovery") === "1") {
+      if (!sb) {
+        showRecoveryForm();
+        showGateFeedback("Authentication client unavailable. Refresh and request a new reset link.", true);
+      } else {
+        try {
+          const { data, error } = await sb.auth.getSession();
+          showRecoveryForm(data?.session?.user?.email || "");
+          if (error) showGateFeedback(error.message, true);
+        } catch (err) {
+          showRecoveryForm();
+          showGateFeedback(err?.message || "Could not validate the reset link. Request a new one and try again.", true);
+        }
+      }
+    }
+
     document.getElementById("adEmailLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       showGateFeedback("", false);
       const email = document.getElementById("adEmailInput")?.value.trim() || "";
       const password = document.getElementById("adPasswordInput")?.value || "";
-      const sb = window.TraceLabAPI?.getSupabase?.();
       if (!sb) { showGateFeedback("Authentication client unavailable. Refresh and retry.", true); return; }
       const btn = document.getElementById("adEmailSubmitBtn");
       if (btn) { btn.disabled = true; btn.textContent = "Verifying Admin Credentials…"; }
@@ -230,51 +292,110 @@ window.TraceLabAdmin = (() => {
         if (error) throw error;
         await tryAuthenticate();
       } catch (err) {
-        showGateFeedback(err?.message || "Invalid email or password. If you usually sign in with Google, use Google below or click 'Forgot / Set password?'.", true);
+        showGateFeedback(err?.message || "Invalid email or password. Check your credentials and try again.", true);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "Sign In to Super Admin Studio →"; }
+        if (btn) { btn.disabled = false; btn.textContent = "Sign in to TraceLab Admin →"; }
       }
     });
 
-    document.getElementById("adForgotPwBtn")?.addEventListener("click", async () => {
+    passcodeForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
       showGateFeedback("", false);
+      const passcode = passcodeInput?.value || "";
+      if (!passcode) {
+        showGateFeedback("Enter the server admin passcode to unlock the admin workspace.", true);
+        return;
+      }
+      try {
+        sessionStorage.setItem("tracelab-admin-passcode-session", passcode);
+      } catch {
+        showGateFeedback("This browser cannot store a session passcode. Enable session storage or use email/password sign-in.", true);
+        return;
+      }
+
+      const btn = document.getElementById("adPasscodeSubmitBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Checking…"; }
+      try {
+        const authenticated = await tryAuthenticate();
+        if (authenticated) {
+          passcodeInput.value = "";
+        } else {
+          try { sessionStorage.removeItem("tracelab-admin-passcode-session"); } catch {}
+          passcodeInput.value = "";
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Unlock"; }
+      }
+    });
+
+    recoveryForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showGateFeedback("", false);
+      const password = document.getElementById("adNewPasswordInput").value;
+      const confirmation = document.getElementById("adConfirmNewPasswordInput").value;
+      if (!recoverySessionActive) {
+        showGateFeedback("This reset link is invalid or expired. Request a new reset link from admin sign-in.", true);
+        return;
+      }
+      if (password.length < 6) {
+        showGateFeedback("Your new password must be at least 6 characters.", true);
+        return;
+      }
+      if (password !== confirmation) {
+        showGateFeedback("The passwords do not match. Please check both fields.", true);
+        return;
+      }
+      if (!sb) {
+        showGateFeedback("Authentication client unavailable. Refresh and request a new reset link.", true);
+        return;
+      }
+
+      const btn = document.getElementById("adRecoverySubmitBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Updating password…"; }
+      try {
+        const { error } = await sb.auth.updateUser({ password });
+        if (error) throw error;
+        showSignInForm();
+        document.getElementById("adPasswordInput").value = "";
+        showGateFeedback("Password updated. Sign in with your new password.", false);
+      } catch (err) {
+        showGateFeedback(err?.message || "Could not update the password. Request a new reset link and try again.", true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Set new password →"; }
+      }
+    });
+
+    document.getElementById("adRecoveryBackBtn")?.addEventListener("click", showSignInForm);
+
+    document.getElementById("adForgotPwBtn")?.addEventListener("click", async (event) => {
+      showGateFeedback("", false);
+      const btn = event.currentTarget;
+      if (btn.disabled) return;
       const email = document.getElementById("adEmailInput")?.value.trim() || "";
       if (!email) { showGateFeedback("Enter your admin email address first, then click Forgot / Set password.", true); return; }
-      const sb = window.TraceLabAPI?.getSupabase?.();
-      if (!sb) return;
+      if (!sb) { showGateFeedback("Authentication client unavailable. Refresh and retry.", true); return; }
+      btn.disabled = true;
+      btn.textContent = "Sending reset link…";
       try {
-        const redir = new URL("login.html?recovery=1&next=admin.html", window.location.href).toString();
-        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redir });
+        const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+        const redir = isLocalHost
+          ? new URL("https://tracelab-app.pages.dev/admin")
+          : new URL(window.location.pathname, window.location.origin);
+        redir.searchParams.set("recovery", "1");
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redir.toString() });
         if (error) throw error;
-        showGateFeedback("Password setup / reset email sent to " + email + ". Follow the link to set your admin password.", false);
+        showGateFeedback("If this address belongs to an admin account, a reset link has been sent. It will open the password form here.", false);
       } catch (err) {
-        showGateFeedback(err?.message || "Could not send password reset email.", true);
+        const message = err?.message || "Could not send password reset email.";
+        showGateFeedback(/rate.?limit|too many requests/i.test(message)
+          ? "Email reset requests are temporarily rate-limited. Check your inbox and spam folder for an earlier link, then wait for the provider's cooldown before trying once more."
+          : message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Forgot / Set password?";
       }
     });
 
-    const startOAuth = async (provider) => {
-      showGateFeedback("", false);
-      const sb = window.TraceLabAPI?.getSupabase?.();
-      if (!sb) { showGateFeedback("Authentication client unavailable.", true); return; }
-      try {
-        const { error } = await sb.auth.signInWithOAuth({
-          provider,
-          options: { redirectTo: window.location.origin + window.location.pathname }
-        });
-        if (error) throw error;
-      } catch (err) {
-        showGateFeedback(err?.message || `${provider} sign-in failed to start.`, true);
-      }
-    };
-    document.getElementById("adGoogleBtn")?.addEventListener("click", () => startOAuth("google"));
-    document.getElementById("adGithubBtn")?.addEventListener("click", () => startOAuth("github"));
-
-    // Also auto-unlock when OAuth hash redirects back onto /admin
-    window.TraceLabAPI?.getSupabase?.()?.auth.onAuthStateChange((ev) => {
-      if (ev === "SIGNED_IN" || ev === "TOKEN_REFRESHED") tryAuthenticate();
-    });
-
-    await tryAuthenticate();
   }
 
   async function tryAuthenticate() {
@@ -291,10 +412,10 @@ window.TraceLabAdmin = (() => {
       document.getElementById("adActorEmail").textContent = res.actor.email || res.actor.fullName;
       document.getElementById("adRoleBadge").textContent = (res.actor.roleKey || res.actor.role || "admin").replace(/_/g, " ");
       navigate(state.activeModule);
+      return true;
     } catch (err) {
       shell.hidden = true;
       gate.hidden = false;
-      try { sessionStorage.removeItem(PASSCODE_KEY); } catch {}
       if (err.status === 403) {
         document.getElementById("adGateHeading").textContent = "Administrator Role Required";
         errBox.textContent = err.data?.error === "account_restricted"
@@ -302,9 +423,18 @@ window.TraceLabAdmin = (() => {
           : "Signed-in account does not hold an authorized admin role.";
         errBox.hidden = false;
       } else if (err.status && err.status !== 401) {
-        errBox.textContent = "Error checking admin access: " + err.message;
+        errBox.textContent = err.status === 429
+          ? "Too many server passcode attempts. Wait for the cooldown before trying again."
+          : "Error checking admin access: " + err.message;
+        errBox.hidden = false;
+      } else {
+        const isLocalWorker = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) && window.location.port === "8787";
+        errBox.textContent = isLocalWorker
+          ? "Passcode was not accepted by the local Worker. Set ADMIN_PASSCODE in backend/workers/tracelab/.dev.vars to the same value, then restart Wrangler."
+          : "Server passcode was not accepted. Check it or use authorized email/password sign-in.";
         errBox.hidden = false;
       }
+      return false;
     }
   }
 

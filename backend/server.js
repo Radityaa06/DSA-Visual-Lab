@@ -2,6 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { apiV2Failure, apiV2Success } from "./api/v2-contract.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, "data");
@@ -39,6 +40,33 @@ function loadCatalog(coursesPath = COURSES_FILE) {
     }
   }
   return { raw, courses, byCode, topicIndex };
+}
+
+function formatCourseDetailsV2(course) {
+  const units = (course.units || []).map((unit, unitIndex) => {
+    const index = Number.isInteger(unit.unitIndex) ? unit.unitIndex : unitIndex;
+    const topics = (unit.topics || []).map((title, topicIndex) => ({
+      topicKey: `${index}-${topicIndex}`,
+      topicIndex,
+      title: String(title),
+      difficulty: null,
+    }));
+    return {
+      unitIndex: index,
+      title: String(unit.title || `Unit ${index + 1}`),
+      description: "",
+      topicCount: topics.length,
+      topics,
+    };
+  });
+  return {
+    subjectCode: course.subjectCode,
+    displayName: course.displayName,
+    description: "",
+    unitCount: units.length,
+    topicCount: units.reduce((sum, unit) => sum + unit.topicCount, 0),
+    units,
+  };
 }
 
 function readStateStore(stateFile) {
@@ -153,6 +181,37 @@ export function createBackendApp(options = {}) {
         topics: catalog.topicIndex.length,
         timestamp: new Date().toISOString(),
       });
+    }
+
+    const v2CoursePath = pathname.match(/^\/api\/v2\/courses(?:\/([A-Za-z0-9_-]+))?$/);
+    if (v2CoursePath) {
+      if (req.method !== "GET") {
+        return sendJson(res, apiV2Failure("method_not_allowed", "This route only supports GET."), 405);
+      }
+
+      if (!v2CoursePath[1]) {
+        const subjects = catalog.courses.map((course) => {
+          const details = formatCourseDetailsV2(course);
+          return {
+            subjectCode: details.subjectCode,
+            displayName: details.displayName,
+            description: details.description,
+            unitCount: details.unitCount,
+            topicCount: details.topicCount,
+          };
+        });
+        return sendJson(res, apiV2Success(subjects));
+      }
+
+      const course = catalog.byCode.get(v2CoursePath[1].toUpperCase());
+      if (!course) {
+        return sendJson(
+          res,
+          apiV2Failure("course_not_found", "The requested course was not found."),
+          404,
+        );
+      }
+      return sendJson(res, apiV2Success(formatCourseDetailsV2(course)));
     }
 
     // List all subjects

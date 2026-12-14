@@ -219,7 +219,7 @@ export async function syncStaticCurriculumNonDestructive(db, staticCourses = [])
 
 const p2SeedChecked = new WeakSet();
 
-async function ensureSeededIfNeeded(db, staticCourses) {
+export async function ensureSeededIfNeeded(db, staticCourses) {
   await ensurePhase2Schema(db);
   if (p2SeedChecked.has(db)) return;
   const row = await db.prepare(

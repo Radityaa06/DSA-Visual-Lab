@@ -385,10 +385,34 @@
   // ========================================================================
   Admin.registerModule("dashboard-settings", async (host, ctx) => {
     const canWrite = ctx.hasPerm("dashboard:edit");
-    const resp = await ctx.api("/api/v1/admin/dashboard-settings");
+    const [resp, websiteSettings] = await Promise.all([
+      ctx.api("/api/v1/admin/dashboard-settings"),
+      ctx.api("/api/v1/settings?target=website"),
+    ]);
     const cfg = JSON.parse(JSON.stringify(resp.draft));
+    const websiteConfig = websiteSettings.websiteConfig || {};
 
     host.innerHTML = `
+      <section class="ad-card" style="margin-bottom:14px;border-color:${websiteConfig.maintenanceMode ? "var(--ad-red)" : "var(--ad-line)"}">
+        <div class="ad-card-head">
+          <div>
+            <h3 style="margin:0">Website Maintenance Mode</h3>
+            <p style="margin:5px 0 0;font-size:12px;color:var(--ad-muted)">Show a maintenance screen to website visitors. Android maintenance is managed separately in Android App Manager.</p>
+          </div>
+          <span class="ad-badge ${websiteConfig.maintenanceMode ? "is-red" : "is-green"}">${websiteConfig.maintenanceMode ? "Website offline" : "Website live"}</span>
+        </div>
+        <form id="websiteMaintenanceForm" style="display:grid;gap:10px">
+          <label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--ad-line);border-radius:8px;font-size:13px">
+            <input type="checkbox" name="websiteMaintenanceMode" ${websiteConfig.maintenanceMode ? "checked" : ""} ${canWrite ? "" : "disabled"}>
+            Enable website maintenance mode
+          </label>
+          <div class="ad-field">
+            <label for="websiteMaintenanceMessage">Visitor message</label>
+            <textarea class="ad-textarea" id="websiteMaintenanceMessage" name="websiteMaintenanceMessage" rows="2" ${canWrite ? "" : "disabled"}>${ctx.esc(websiteConfig.maintenanceMessage || "")}</textarea>
+          </div>
+          ${canWrite ? `<div><button type="submit" class="ad-btn is-primary is-sm">Save Website Maintenance</button></div>` : ""}
+        </form>
+      </section>
       <form id="dsForm" style="display:flex;flex-direction:column;gap:14px">
         <div class="ad-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
@@ -439,11 +463,31 @@
           </div>
 
           <div class="ad-card">
+            <h3 style="margin-bottom:10px">Website Feature Availability</h3>
+            <p style="margin:0 0 8px;color:var(--ad-muted);font-size:12px">Turn learner-facing sections on or off. This affects the website only; Android has separate controls below.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;font-size:13px">
+              ${Object.entries({
+                notes: "Study Notes",
+                exams: "Exam Center",
+                compiler: "Compiler & AI",
+                labs: "Visualizer & Labs",
+                daily: "Daily Learning",
+                interview: "Interview Prep",
+                vault: "Prompt Vault",
+              }).map(([key, label]) => `
+                <label style="display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--ad-line);border-radius:8px;background:var(--ad-surface-2)">
+                  <input type="checkbox" name="ff_${key}" ${cfg.featureFlags?.[key] !== false ? "checked" : ""} ${canWrite ? "" : "disabled"}>
+                  ${ctx.esc(label)}
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="ad-card">
             <h3 style="margin-bottom:10px">Navigation &amp; Labels</h3>
             <div class="ad-grid-2" style="gap:8px">
               ${[
                 ["overviewLabel", "Overview Tab"],
-                ["walkthroughLabel", "Concept Flow Label"],
                 ["notesLabel", "Study Notes Label"],
                 ["examLabel", "Exam Center Label"],
                 ["compilerLabel", "Compiler + AI Label"],
@@ -487,11 +531,52 @@
       </form>
     `;
 
+    host.querySelector("#websiteMaintenanceForm")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!canWrite) return;
+      const formData = new FormData(event.currentTarget);
+      try {
+        await ctx.api("/api/v1/admin/settings", {
+          method: "PUT",
+          body: {
+            websiteConfig: {
+              ...websiteConfig,
+              maintenanceMode: formData.get("websiteMaintenanceMode") === "on",
+              maintenanceMessage: String(formData.get("websiteMaintenanceMessage") || "").trim(),
+            },
+          },
+        });
+        ctx.toast(formData.get("websiteMaintenanceMode") === "on" ? "Website maintenance mode enabled." : "Website maintenance mode disabled.");
+        await ctx.navigate("dashboard-settings");
+      } catch (error) {
+        ctx.toast(error instanceof Error ? error.message : "Website maintenance settings could not be saved.", "error");
+      }
+    });
+
     function readFormPayload() {
       const fd = new FormData(host.querySelector("#dsForm"));
       const visKeys = ["progressCards", "xpCards", "streakCards", "recentlyStudied", "bookmarkedTopics", "dailyProblem", "dailyGem", "announcements", "focusClock", "roadmap"];
       const cardVisibility = {};
       visKeys.forEach((k) => { cardVisibility[k] = fd.get("vis_" + k) === "on"; });
+      const readPositiveNumbers = (fieldName, label) => {
+        const rawValue = fd.get(fieldName);
+        const parts = typeof rawValue === "string" ? rawValue.split(",").map((value) => value.trim()) : [];
+        const values = parts.map(Number);
+        if (!values.length || parts.some((value) => !value) || values.some((value) => !Number.isFinite(value) || value <= 0)) {
+          throw new Error(`${label} must be a comma-separated list of positive numbers.`);
+        }
+        return values;
+      };
+      const focusTimerPresets = readPositiveNumbers("focusTimerPresets", "Focus presets");
+      const visualizerSpeeds = readPositiveNumbers("visualizerSpeeds", "Visualizer speeds");
+      const rawDefaultSpeed = fd.get("defaultVisualizerSpeed");
+      const defaultVisualizerSpeed =
+        typeof rawDefaultSpeed === "string" && rawDefaultSpeed.trim()
+          ? Number(rawDefaultSpeed)
+          : Number.NaN;
+      if (!Number.isFinite(defaultVisualizerSpeed) || !visualizerSpeeds.includes(defaultVisualizerSpeed)) {
+        throw new Error("Default visualizer speed must be included in the visualizer speed presets.");
+      }
       return {
         mainHeading: String(fd.get("mainHeading") || "").trim(),
         welcomeMessage: String(fd.get("welcomeMessage") || "").trim(),
@@ -499,11 +584,19 @@
         heroDescription: String(fd.get("heroDescription") || "").trim(),
         sectionOrder: String(fd.get("sectionOrder") || "").split(",").map((s) => s.trim()).filter(Boolean),
         cardVisibility,
+        featureFlags: {
+          notes: fd.get("ff_notes") === "on",
+          exams: fd.get("ff_exams") === "on",
+          compiler: fd.get("ff_compiler") === "on",
+          labs: fd.get("ff_labs") === "on",
+          daily: fd.get("ff_daily") === "on",
+          interview: fd.get("ff_interview") === "on",
+          vault: fd.get("ff_vault") === "on",
+        },
         courseCard: { showProgress: true, showUnitCount: true, ctaLabel: String(fd.get("ctaLabel") || "Open →") },
         navigation: {
           ...cfg.navigation,
           overviewLabel: fd.get("nav_overviewLabel"),
-          walkthroughLabel: fd.get("nav_walkthroughLabel"),
           notesLabel: fd.get("nav_notesLabel"),
           examLabel: fd.get("nav_examLabel"),
           compilerLabel: fd.get("nav_compilerLabel"),
@@ -519,22 +612,30 @@
           enableCompletionToggle: fd.get("enableCompletionToggle") === "on",
           enableBookmarks: fd.get("enableBookmarks") === "on",
           enableCloudProgress: fd.get("enableCloudProgress") === "on",
-          focusTimerPresets: String(fd.get("focusTimerPresets") || "25,45,15").split(",").map((n) => Number(n.trim())).filter((n) => n > 0),
-          visualizerSpeeds: String(fd.get("visualizerSpeeds") || "0.5,1,1.5,2").split(",").map((n) => Number(n.trim())).filter((n) => n > 0),
-          defaultVisualizerSpeed: Number(fd.get("defaultVisualizerSpeed") || 1),
+          focusTimerPresets,
+          visualizerSpeeds,
+          defaultVisualizerSpeed,
         }
       };
     }
 
     host.querySelector("#dsSaveDraftBtn")?.addEventListener("click", async () => {
-      await ctx.api("/api/v1/admin/dashboard-settings/draft", { method: "PUT", body: { settings: readFormPayload() } });
-      ctx.toast("Dashboard settings draft saved.");
+      try {
+        await ctx.api("/api/v1/admin/dashboard-settings/draft", { method: "PUT", body: { settings: readFormPayload() } });
+        ctx.toast("Dashboard settings draft saved.");
+      } catch (error) {
+        ctx.toast(error instanceof Error ? error.message : "Dashboard settings draft could not be saved.", "error");
+      }
     });
 
     host.querySelector("#dsForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await ctx.api("/api/v1/admin/dashboard-settings/publish", { method: "POST", body: { settings: readFormPayload() } });
-      ctx.toast("Dashboard settings published live!");
+      try {
+        await ctx.api("/api/v1/admin/dashboard-settings/publish", { method: "POST", body: { settings: readFormPayload() } });
+        ctx.toast("Dashboard settings published live!");
+      } catch (error) {
+        ctx.toast(error instanceof Error ? error.message : "Dashboard settings could not be published.", "error");
+      }
     });
   });
 
