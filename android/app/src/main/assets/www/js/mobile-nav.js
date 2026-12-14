@@ -68,11 +68,12 @@
   document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
   const navTabs = ["today", "path", "jump"];
-  nav.dataset.activeTab = state.inLesson ? "lesson" : state.tab;
-  nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(state.tab))));
-  document.body.dataset.mobileTab = state.inLesson ? "lesson" : state.tab;
+  const activeTab = navTabs.includes(state.tab) ? state.tab : "today";
+  nav.dataset.activeTab = state.inLesson ? "lesson" : activeTab;
+  nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(activeTab))));
+  document.body.dataset.mobileTab = state.inLesson ? "lesson" : activeTab;
   nav.querySelectorAll("[data-tab]").forEach((btn) => {
-   const active = !state.inLesson && btn.dataset.tab === state.tab;
+   const active = !state.inLesson && btn.dataset.tab === activeTab;
    btn.classList.toggle("is-active", active);
    if (active) btn.setAttribute("aria-current", "page");
    else btn.removeAttribute("aria-current");
