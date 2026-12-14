@@ -2089,7 +2089,7 @@ function render(){
  $("#topicState").textContent=done.has(cur.i+"-"+cur.j)?"Completed":"";
  $("#markDone").textContent=done.has(cur.i+"-"+cur.j)?"↶ Mark incomplete":"✓ Mark topic complete";
  syncTopicSteppers();
- const tabItems=["Learn","Visualize",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Practice","Video clarification"];
+ const tabItems=["Learn","Visualize","Practice",...(hasPseudocode(cur.name)?["Pseudocode"]:[]),"Code","Complexity","Video clarification"];
  $("#tabs").innerHTML=tabItems.map(label=>{const key=label==="Video clarification"?"Watch Video":label;return '<button class="tab '+(key===tab?'active':'')+(key==="Watch Video"?' video-clarification-tab':'')+'" data-t="'+key+'">'+(key==="Watch Video"?'▶ ':'')+label+'</button>'}).join("");
  $("#tabs").onclick=e=>{const button=e.target.closest("[data-t]");if(button){stop();tab=button.dataset.t;render()}};
  content();
