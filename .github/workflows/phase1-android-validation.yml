@@ -52,6 +52,15 @@ jobs:
           fi
           test -s "$RUNNER_TEMP/baseline/TraceLab-Android.apk" || { echo "::error::Baseline APK is missing or empty."; exit 1; }
 
+      - name: Validate Android web asset JavaScript
+        working-directory: android/app/src/main/assets/www
+        run: |
+          set -euo pipefail
+          for file in js/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+
       - name: Run tests and build version 1.2.19
         working-directory: android
         env:
