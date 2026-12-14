@@ -1,3 +1,4 @@
+@import url("brand-system.css");
 /* TraceLab unified student experience — Campus Connect-inspired, original implementation. */
 :root{--tl-brand:#315fe8;--tl-brand-deep:#1d3fae;--tl-ink:#172033;--tl-muted:#68748a;--tl-canvas:#f4f6fb;--tl-line:#e6eaf2;--tl-card:#fff;--tl-radius:22px}
 html,body{max-width:100%;overflow-x:clip}
