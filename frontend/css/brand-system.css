@@ -70,3 +70,6 @@ body.tl-mobile-shell .m-course-pill.is-active{background:linear-gradient(135deg,
 @media(prefers-reduced-motion:no-preference){#content>#tlCourseHome>*{animation:tlBrandRise 360ms cubic-bezier(.2,.7,.2,1) both}@keyframes tlBrandRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
 @media(max-width:760px){.layout#appLayout{padding:15px 14px 94px!important}.tl-home-hero,.tl-focus-card{border-radius:19px!important}#tracelab-mobile-app-nav{border-radius:18px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Cache-busted brand mark for every webview and browser surface. */
+img.brand-mark,.intro-core img{content:url("../assets/tracelab-mark.svg?brand=2")!important}
