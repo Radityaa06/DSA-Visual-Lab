@@ -93,6 +93,7 @@
   if (fresh) {
    try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch {}
    applyConfig(fresh);
+   window.dispatchEvent(new CustomEvent("tracelab:remote-config-updated", { detail: fresh }));
   }
  }
 
