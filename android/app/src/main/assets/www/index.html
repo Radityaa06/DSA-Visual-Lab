@@ -13,7 +13,9 @@
 <meta property="og:title" content="TraceLab — CSE205 DSA Learning Lab">
 <meta property="og:description" content="Learn, visualize and practice Data Structures and Algorithms.">
 <meta name="tracelab-api-base" content="">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/api-client.js"></script>
+<script src="js/mobile-auth.js" defer></script>
 <link rel="stylesheet" href="css/tracelab-ui.css">
 <link rel="stylesheet" href="css/awesome-ui.css">
 <link rel="stylesheet" href="css/tracelab-refresh.css">
@@ -61,6 +63,7 @@
    </div>
   </div>
   <div class="tl-mtop-right">
+   <a class="tl-mtop-auth" href="login.html" aria-label="Sign in to TraceLab">Sign in</a>
    <button type="button" id="tlMobileTimerPill" class="tl-mtop-timer" hidden aria-label="Study Focus Timer"></button>
    <button type="button" id="tlMobileThemeBtn" class="tl-mtop-theme" aria-label="Toggle dark mode">☾</button>
   </div>
@@ -72,6 +75,17 @@
  <div class="topActions">
   <button type="button" id="homeBtn" class="ghost-pill" title="Course Dashboard Overview">⌂ Overview</button>
   <button type="button" id="walkthroughBtn" class="ghost-pill" title="Interactive Concept Flow studio across all 7 courses">✦ Concept Flow</button>
+  <a id="androidSignInBtn" class="ghost-pill" href="login.html" title="Sign in to sync your learning">Sign in</a>
+  <a id="androidAdminPortalBtn" class="ghost-pill tl-admin-portal-link" href="#" title="Open the secure website and Android admin control center">Manage Website &amp; App ↗</a>
+  <script>
+   (() => {
+    const adminPortalLink = document.getElementById("androidAdminPortalBtn");
+    const adminApiBase = window.TraceLabAPI?.state?.baseUrl;
+    if (adminPortalLink && adminApiBase) {
+     adminPortalLink.href = new URL("/admin.html", adminApiBase).href;
+    }
+   })();
+  </script>
   <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
   <a id="notesBtn" class="study-notes-link" href="notes/index.html" aria-label="Open TraceLab study notes in this window">Notes</a>
   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>

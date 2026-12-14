@@ -82,6 +82,7 @@ export async function ensurePhase1Schema(db) {
   const safeAlter = [
     `ALTER TABLE user_profiles ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE user_profiles ADD COLUMN restricted_reason TEXT`,
+    `ALTER TABLE user_profiles ADD COLUMN restricted_until TEXT`,
     `ALTER TABLE user_profiles ADD COLUMN last_active_at TEXT`,
     `ALTER TABLE user_profiles ADD COLUMN leaderboard_enabled INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE user_profiles ADD COLUMN leaderboard_name TEXT`,
@@ -101,6 +102,8 @@ export async function ensurePhase1Schema(db) {
     `CREATE TABLE IF NOT EXISTS admin_audit_logs (id TEXT PRIMARY KEY NOT NULL, actor_id TEXT NOT NULL, actor_email TEXT, actor_role TEXT NOT NULL, action TEXT NOT NULL, resource_type TEXT NOT NULL, resource_id TEXT, previous_json TEXT, new_json TEXT, status TEXT NOT NULL DEFAULT 'published', created_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS idx_audit_created_at ON admin_audit_logs(created_at DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_audit_resource ON admin_audit_logs(resource_type, resource_id)`,
+    `CREATE TABLE IF NOT EXISTS admin_activity_reviews (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, signal_type TEXT NOT NULL, window_key TEXT NOT NULL, evidence_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL, reviewed_by TEXT, reviewed_at TEXT, created_at TEXT NOT NULL, UNIQUE(user_id, signal_type, window_key))`,
+    `CREATE INDEX IF NOT EXISTS idx_activity_reviews_status ON admin_activity_reviews(status, last_seen_at DESC)`,
     `CREATE TABLE IF NOT EXISTS content_revisions (id TEXT PRIMARY KEY NOT NULL, resource_type TEXT NOT NULL, resource_id TEXT NOT NULL, version_num INTEGER NOT NULL, status TEXT NOT NULL CHECK (status IN ('draft','scheduled','published','archived')), snapshot_json TEXT NOT NULL, summary TEXT, author_id TEXT NOT NULL, author_email TEXT, created_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS idx_revisions_lookup ON content_revisions(resource_type, resource_id, version_num DESC)`,
     `CREATE TABLE IF NOT EXISTS scheduled_publications (id TEXT PRIMARY KEY NOT NULL, resource_type TEXT NOT NULL, resource_id TEXT NOT NULL, payload_json TEXT NOT NULL, scheduled_for TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_by TEXT NOT NULL, created_at TEXT NOT NULL, published_at TEXT)`,
@@ -197,8 +200,14 @@ export async function resolveAdminActor(request, env, helpers) {
   const rawRole = isOwner ? "super_admin" : (profile.role === "admin" ? "super_admin" : profile.role || "student");
   if (!verifiedEmail && rawRole !== "student") return { status: 403, error: "email_verification_required" };
   if (rawRole === "student") return { status: 403, error: "admin_role_required" };
-  const row = await env.DB.prepare("SELECT is_restricted, restricted_reason FROM user_profiles WHERE user_id = ?").bind(profile.userId).first();
-  if (Number(row?.is_restricted || 0) === 1 && !isOwner) {
+  const row = await env.DB.prepare("SELECT is_restricted, restricted_reason, restricted_until FROM user_profiles WHERE user_id = ?").bind(profile.userId).first();
+  const restrictionExpired = row?.restricted_until && row.restricted_until <= new Date().toISOString();
+  if (restrictionExpired) {
+    await env.DB.prepare("UPDATE user_profiles SET is_restricted = 0, restricted_reason = NULL, restricted_until = NULL WHERE user_id = ?")
+      .bind(profile.userId)
+      .run();
+  }
+  if (Number(row?.is_restricted || 0) === 1 && !restrictionExpired && !isOwner) {
     return { status: 403, error: "account_restricted", reason: row?.restricted_reason || "Account restricted by administrator" };
   }
   const roleMeta = await loadRolePermissions(env.DB, rawRole);
@@ -487,24 +496,30 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
     const limit = Math.min(50, Math.max(5, Number(url.searchParams.get("limit")) || 20));
     const offset = (page - 1) * limit;
+    const now = new Date().toISOString();
 
     const where = [];
     const binds = [];
     if (q) {
-      where.push("(LOWER(COALESCE(email,'')) LIKE ? OR LOWER(COALESCE(full_name,'')) LIKE ? OR LOWER(user_id) LIKE ?)");
+      where.push("(LOWER(COALESCE(u.email,'')) LIKE ? OR LOWER(COALESCE(u.full_name,'')) LIKE ? OR LOWER(u.user_id) LIKE ?)");
       binds.push(`%${q}%`, `%${q}%`, `%${q}%`);
     }
     if (roleFilter && roleFilter !== "all") {
-      if (roleFilter === "super_admin") where.push("role IN ('super_admin', 'admin')");
-      else { where.push("role = ?"); binds.push(roleFilter); }
+      if (roleFilter === "super_admin") where.push("u.role IN ('super_admin', 'admin')");
+      else { where.push("u.role = ?"); binds.push(roleFilter); }
     }
-    if (statusFilter === "restricted") where.push("COALESCE(is_restricted, 0) = 1");
-    else if (statusFilter === "active") where.push("COALESCE(is_restricted, 0) = 0");
+    if (statusFilter === "restricted") {
+      where.push("COALESCE(u.is_restricted, 0) = 1 AND (u.restricted_until IS NULL OR u.restricted_until > ?)");
+      binds.push(now);
+    } else if (statusFilter === "active") {
+      where.push("(COALESCE(u.is_restricted, 0) = 0 OR (u.restricted_until IS NOT NULL AND u.restricted_until <= ?))");
+      binds.push(now);
+    }
 
     const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
-    const countRow = await env.DB.prepare(`SELECT COUNT(*) AS c FROM user_profiles ${whereSql}`).bind(...binds).first();
+    const countRow = await env.DB.prepare(`SELECT COUNT(*) AS c FROM user_profiles u ${whereSql}`).bind(...binds).first();
     const rows = await env.DB.prepare(
-      `SELECT u.*, s.state_json FROM user_profiles u LEFT JOIN user_state s ON s.user_id = u.user_id ${whereSql} ORDER BY COALESCE(u.last_active_at, u.updated_at) DESC LIMIT ? OFFSET ?`
+      `SELECT u.*, s.state_json, COALESCE(ar.review_count, 0) AS activity_review_count FROM user_profiles u LEFT JOIN user_state s ON s.user_id = u.user_id LEFT JOIN (SELECT user_id, COUNT(*) AS review_count FROM admin_activity_reviews WHERE status = 'pending' GROUP BY user_id) ar ON ar.user_id = u.user_id ${whereSql} ORDER BY COALESCE(u.last_active_at, u.updated_at) DESC LIMIT ? OFFSET ?`
     )
       .bind(...binds, limit, offset)
       .all();
@@ -526,8 +541,10 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
         role: r.role === "admin" ? "super_admin" : r.role || "student",
         points: Number(r.points || 0),
         streakDays: Number(r.streak_days || 0),
-        isRestricted: Number(r.is_restricted || 0) === 1,
+        isRestricted: Number(r.is_restricted || 0) === 1 && (!r.restricted_until || r.restricted_until > now),
         restrictedReason: r.restricted_reason || "",
+        restrictedUntil: r.restricted_until || null,
+        activityReviewCount: Number(r.activity_review_count || 0),
         topicsCompleted,
         lastCheckinDate: r.last_checkin_date || null,
         createdAt: r.created_at,
@@ -543,11 +560,12 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
     const blocked = deny("users:view");
     if (blocked) return blocked;
     const uid = userActMatch[1];
-    const [prof, attempts, checkins, notes, audit] = await Promise.all([
+    const [prof, attempts, checkins, notes, submissions, audit] = await Promise.all([
       env.DB.prepare("SELECT * FROM user_profiles WHERE user_id = ?").bind(uid).first(),
       env.DB.prepare("SELECT id, subject_code, score, total, points_earned, created_at FROM quiz_attempts WHERE user_id = ? ORDER BY created_at DESC LIMIT 20").bind(uid).all(),
       env.DB.prepare("SELECT checkin_date, points_awarded, streak_day FROM daily_checkins WHERE user_id = ? ORDER BY checkin_date DESC LIMIT 14").bind(uid).all(),
       env.DB.prepare("SELECT id, subject_code, topic_name, title, status, created_at FROM collaborative_notes WHERE author_id = ? ORDER BY created_at DESC LIMIT 15").bind(uid).all(),
+      env.DB.prepare("SELECT problem_id, language, status, points_awarded, submitted_at FROM daily_problem_submissions WHERE user_id = ? ORDER BY submitted_at DESC LIMIT 20").bind(uid).all(),
       env.DB.prepare("SELECT id, action, actor_email, previous_json, new_json, created_at FROM admin_audit_logs WHERE resource_type = 'user' AND resource_id = ? ORDER BY created_at DESC LIMIT 15").bind(uid).all(),
     ]);
     if (!prof) return json({ error: "user_not_found" }, 404, request);
@@ -556,8 +574,125 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
       quizAttempts: attempts.results || [],
       checkins: checkins.results || [],
       notes: notes.results || [],
+      problemSubmissions: submissions.results || [],
       adminHistory: audit.results || [],
     }, 200, request);
+  }
+
+  if (request.method === "GET" && path === "/v1/admin/activity-reviews") {
+    const blocked = deny("users:view");
+    if (blocked) return blocked;
+    const quizCutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const submissionCutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const [quizBursts, failedSubmissions] = await Promise.all([
+      env.DB.prepare(
+        "SELECT a.user_id, u.email, u.full_name, COUNT(*) AS event_count, MIN(a.created_at) AS first_event_at, MAX(a.created_at) AS last_event_at FROM quiz_attempts a JOIN user_profiles u ON u.user_id = a.user_id WHERE a.created_at >= ? GROUP BY a.user_id HAVING COUNT(*) >= 5"
+      ).bind(quizCutoff).all(),
+      env.DB.prepare(
+        "SELECT s.user_id, u.email, u.full_name, COUNT(*) AS event_count, MIN(s.submitted_at) AS first_event_at, MAX(s.submitted_at) AS last_event_at FROM daily_problem_submissions s JOIN user_profiles u ON u.user_id = s.user_id WHERE s.status = 'failed' AND s.submitted_at >= ? GROUP BY s.user_id HAVING COUNT(*) >= 5"
+      ).bind(submissionCutoff).all(),
+    ]);
+
+    const now = new Date().toISOString();
+    const windowKey = now.slice(0, 13);
+    const candidates = [
+      ...(quizBursts.results || []).map((row) => ({
+        ...row,
+        signalType: "rapid_quiz_attempts",
+        description: "At least 5 quiz attempts recorded in a 10-minute window.",
+      })),
+      ...(failedSubmissions.results || []).map((row) => ({
+        ...row,
+        signalType: "repeated_failed_submissions",
+        description: "At least 5 failed coding submissions recorded in a 15-minute window.",
+      })),
+    ];
+
+    for (const candidate of candidates) {
+      const evidence = {
+        eventCount: Number(candidate.event_count),
+        firstEventAt: candidate.first_event_at,
+        lastEventAt: candidate.last_event_at,
+        description: candidate.description,
+      };
+      const id = "review_" + crypto.randomUUID().slice(0, 14);
+      await env.DB.prepare(
+        "INSERT INTO admin_activity_reviews (id, user_id, signal_type, window_key, evidence_json, status, first_seen_at, last_seen_at, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?) ON CONFLICT(user_id, signal_type, window_key) DO UPDATE SET evidence_json = excluded.evidence_json, last_seen_at = excluded.last_seen_at"
+      ).bind(id, candidate.user_id, candidate.signalType, windowKey, JSON.stringify(evidence), now, now, now).run();
+    }
+
+    const reviews = await env.DB.prepare(
+      "SELECT r.id, r.user_id, r.signal_type, r.evidence_json, r.status, r.first_seen_at, r.last_seen_at, u.email, u.full_name, u.role, u.is_restricted, u.restricted_reason, u.restricted_until FROM admin_activity_reviews r JOIN user_profiles u ON u.user_id = r.user_id WHERE r.status = 'pending' ORDER BY r.last_seen_at DESC LIMIT 100"
+    ).all();
+    return json({
+      reviews: (reviews.results || []).map((row) => {
+        let evidence = {};
+        try { evidence = JSON.parse(row.evidence_json || "{}"); } catch {}
+        return {
+          id: row.id,
+          userId: row.user_id,
+          email: row.email || "",
+          fullName: row.full_name || "Student",
+          role: row.role === "admin" ? "super_admin" : row.role || "student",
+          signalType: row.signal_type,
+          evidence,
+          status: row.status,
+          firstSeenAt: row.first_seen_at,
+          lastSeenAt: row.last_seen_at,
+          isRestricted: Number(row.is_restricted || 0) === 1 && (!row.restricted_until || row.restricted_until > now),
+          restrictedReason: row.restricted_reason || "",
+          restrictedUntil: row.restricted_until || null,
+        };
+      }),
+    }, 200, request);
+  }
+
+  const activityReviewMatch = path.match(/^\/v1\/admin\/activity-reviews\/([A-Za-z0-9_-]+)$/);
+  if (request.method === "PATCH" && activityReviewMatch) {
+    const blocked = deny("users:restrict");
+    if (blocked) return blocked;
+    const body = await readBody(request);
+    const status = String(body.status || "");
+    if (!["reviewed", "dismissed"].includes(status)) return json({ error: "invalid_review_status" }, 400, request);
+    const review = await env.DB.prepare("SELECT * FROM admin_activity_reviews WHERE id = ?").bind(activityReviewMatch[1]).first();
+    if (!review) return json({ error: "activity_review_not_found" }, 404, request);
+    const now = new Date().toISOString();
+    await env.DB.prepare("UPDATE admin_activity_reviews SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?")
+      .bind(status, actor.userId, now, activityReviewMatch[1]).run();
+    await recordAuditLog(env.DB, actor, {
+      action: `activity_review.${status}`,
+      resourceType: "user",
+      resourceId: review.user_id,
+      previousValue: { status: review.status, signalType: review.signal_type },
+      newValue: { status, signalType: review.signal_type },
+    });
+    return json({ ok: true, id: activityReviewMatch[1], status }, 200, request);
+  }
+
+  const resetPasswordMatch = path.match(/^\/v1\/admin\/users\/([A-Za-z0-9_-]+)\/password-reset$/);
+  if (request.method === "POST" && resetPasswordMatch) {
+    const blocked = deny("users:restrict");
+    if (blocked) return blocked;
+    const targetId = resetPasswordMatch[1];
+    const target = await env.DB.prepare("SELECT user_id, email, role FROM user_profiles WHERE user_id = ?").bind(targetId).first();
+    if (!target) return json({ error: "user_not_found" }, 404, request);
+    const targetRole = target.role === "admin" ? "super_admin" : target.role || "student";
+    if (targetRole === "super_admin" && !actor.isSuperAdmin) return json({ error: "cannot_reset_super_admin_password" }, 403, request);
+    if (!target.email) return json({ error: "user_email_unavailable" }, 400, request);
+    if (typeof helpers.sendPasswordReset !== "function") return json({ error: "password_reset_unavailable" }, 503, request);
+    try {
+      await helpers.sendPasswordReset(target.email);
+    } catch (error) {
+      console.error("Admin password reset email failed", error);
+      return json({ error: "password_reset_email_failed" }, 502, request);
+    }
+    await recordAuditLog(env.DB, actor, {
+      action: "user.password_reset_email",
+      resourceType: "user",
+      resourceId: targetId,
+      newValue: { email: target.email },
+    });
+    return json({ ok: true, userId: targetId }, 200, request);
   }
 
   const patchUser = path.match(/^\/v1\/admin\/users\/([A-Za-z0-9_-]+)$/);
@@ -597,6 +732,7 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
 
     let nextRestricted = Number(row.is_restricted || 0);
     let nextReason = row.restricted_reason || null;
+    let nextRestrictedUntil = row.restricted_until || null;
     if (body.isRestricted !== undefined) {
       const blocked = deny("users:restrict");
       if (blocked) return blocked;
@@ -608,24 +744,35 @@ export async function handleAdminPhase1(request, env, url, path, actor, helpers)
       }
       nextRestricted = body.isRestricted ? 1 : 0;
       nextReason = body.isRestricted ? String(body.restrictedReason || "Restricted by administrator").trim().slice(0, 240) : null;
+      if (!body.isRestricted) {
+        nextRestrictedUntil = null;
+      } else if (body.restrictedUntil === null || body.restrictedUntil === undefined || body.restrictedUntil === "") {
+        nextRestrictedUntil = null;
+      } else {
+        const restrictedUntil = new Date(body.restrictedUntil);
+        if (!Number.isFinite(restrictedUntil.getTime()) || restrictedUntil.getTime() <= Date.now()) {
+          return json({ error: "invalid_restriction_expiry" }, 400, request);
+        }
+        nextRestrictedUntil = restrictedUntil.toISOString();
+      }
     }
 
     const now = new Date().toISOString();
     await env.DB.prepare(
-      "UPDATE user_profiles SET role = ?, points = ?, is_restricted = ?, restricted_reason = ?, updated_at = ? WHERE user_id = ?"
+      "UPDATE user_profiles SET role = ?, points = ?, is_restricted = ?, restricted_reason = ?, restricted_until = ?, updated_at = ? WHERE user_id = ?"
     )
-      .bind(nextRole, nextPoints, nextRestricted, nextReason, now, targetId)
+      .bind(nextRole, nextPoints, nextRestricted, nextReason, nextRestrictedUntil, now, targetId)
       .run();
 
     await recordAuditLog(env.DB, actor, {
       action: "user.update",
       resourceType: "user",
       resourceId: targetId,
-      previousValue: { role: currentRole, points: Number(row.points || 0), isRestricted: Number(row.is_restricted || 0) === 1 },
-      newValue: { role: nextRole, points: nextPoints, isRestricted: nextRestricted === 1, restrictedReason: nextReason },
+      previousValue: { role: currentRole, points: Number(row.points || 0), isRestricted: Number(row.is_restricted || 0) === 1, restrictedUntil: row.restricted_until || null },
+      newValue: { role: nextRole, points: nextPoints, isRestricted: nextRestricted === 1, restrictedReason: nextReason, restrictedUntil: nextRestrictedUntil },
     });
 
-    return json({ ok: true, userId: targetId, role: nextRole, points: nextPoints, isRestricted: nextRestricted === 1 }, 200, request);
+    return json({ ok: true, userId: targetId, role: nextRole, points: nextPoints, isRestricted: nextRestricted === 1, restrictedUntil: nextRestrictedUntil }, 200, request);
   }
 
   // ── 4. Audit Logs & Revision History ───────────────────────────────

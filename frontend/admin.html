@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en" data-admin-theme="light">
-<head><script src="js/canonical-host.js"></script>
+<html lang="en" data-admin-theme="dark">
+<head>
+ <script src="js/canonical-host.js"></script>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#4f46e5">
+ <meta name="theme-color" content="#0b1220">
  <meta name="robots" content="noindex,nofollow">
- <title>TraceLab Super Admin Studio</title>
+ <title>TraceLab Admin Studio · Website &amp; Android</title>
  <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=10">
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
  <link rel="stylesheet" href="css/admin-studio.css">
- <script>try{const t=localStorage.getItem("tracelab-admin-theme")||"light";document.documentElement.setAttribute("data-admin-theme",t);}catch(_e){}</script>
+ <script>try{const t=localStorage.getItem("tracelab-admin-theme")||"dark";document.documentElement.setAttribute("data-admin-theme",t);}catch(_e){}</script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/courses-catalog.js"></script>
  <script src="js/api-client.js"></script>
@@ -24,7 +25,7 @@
    <div class="ad-side-head">
     <a class="ad-brand" href="#command-centre">
      <img src="assets/tracelab-mark.svg?v=10" alt="">
-     <span><b>TraceLab</b><small>Super Admin Studio</small></span>
+     <span><b>TraceLab</b><small>Website &amp; Android Admin</small></span>
     </a>
    </div>
    <div class="ad-side-search"><input class="ad-input" id="adNavSearch" type="search" placeholder="Find a setting or tool…" aria-label="Search admin navigation"></div><div class="ad-side-scroll" id="adSidebarNav"></div>
@@ -53,53 +54,80 @@
    </header>
 
    <main class="ad-content" id="adWorkspace">
-    <div class="ad-card"><p>Loading Super Admin Studio…</p></div>
+    <div class="ad-card"><p>Loading website and Android admin tools…</p></div>
    </main>
   </div>
  </div>
 
- <section class="ad-gate ad-login-card" id="adAuthGate">
-  <div class="ad-login-top">
-   <a class="ad-brand" href="index.html?home=1" aria-label="TraceLab student site">
+ <section class="ad-gate" id="adAuthGate">
+  <div class="ad-gate-visual">
+   <div class="ad-gate-brand">
     <img src="assets/tracelab-mark.svg?v=10" alt="">
-    <span><b>TraceLab</b><small>SUPER ADMIN STUDIO</small></span>
-   </a>
-   <a class="ad-login-back" href="index.html?home=1">Student site <span aria-hidden="true">↗</span></a>
+    <span><b>TraceLab</b><small>CONTROL CENTER</small></span>
+   </div>
+   <div class="ad-gate-visual-copy">
+    <span class="ad-gate-eyebrow">ONE SECURE WORKSPACE</span>
+    <h1>Every surface.<br><span>One control room.</span></h1>
+    <p>Manage the learning website and Android app from a single admin workspace.</p>
+    <div class="ad-gate-platforms" aria-label="Website and Android">
+     <span>WEBSITE</span><span>ANDROID</span>
+    </div>
+   </div>
+   <div class="ad-gate-visual-foot"><span aria-hidden="true"></span>AUTHORIZED ADMIN ACCESS</div>
   </div>
-  <div class="ad-login-intro">
-   <span class="ad-login-kicker"><i></i> RESTRICTED ACCESS</span>
-   <h2 id="adGateHeading">Admin sign in</h2>
-   <p id="adGateCopy">Access the TraceLab control room with an authorized administrator account.</p>
-  </div>
-  <form id="adEmailLoginForm" class="ad-login-form">
+
+  <div class="ad-gate-main">
+   <div class="ad-gate-top">
+    <a class="ad-btn is-sm ad-gate-student-link" href="index.html?home=1">← Student Site</a>
+   </div>
+   <div class="ad-gate-heading">
+    <span class="ad-gate-kicker">ADMIN PORTAL</span>
+    <h2 id="adGateHeading">Administrator Sign-In</h2>
+    <p id="adGateCopy">Sign in with an authorized email and password to continue.</p>
+   </div>
+
+  <form id="adEmailLoginForm" class="ad-gate-form">
    <div class="ad-field">
-    <label for="adEmailInput">ADMIN EMAIL</label>
-    <input class="ad-input" id="adEmailInput" name="admin-identity" type="email" placeholder="Enter your admin email" autocomplete="new-password" autocapitalize="none" spellcheck="false" required>
+    <label for="adEmailInput">Admin email</label>
+    <input class="ad-input" id="adEmailInput" type="email" placeholder="name@yourdomain.com" autocomplete="username" required>
    </div>
    <div class="ad-field">
-    <div class="ad-login-label-row">
-     <label for="adPasswordInput">PASSWORD</label>
-     <button type="button" id="adForgotPwBtn" class="ad-login-link">Forgot password?</button>
+    <div class="ad-field-heading">
+     <label for="adPasswordInput">Password</label>
+     <button type="button" class="ad-text-btn" id="adForgotPwBtn">Forgot / Set password?</button>
     </div>
     <input class="ad-input" id="adPasswordInput" name="admin-secret" type="password" placeholder="Enter your password" autocomplete="new-password" required>
    </div>
-   <button type="submit" class="ad-btn is-primary ad-login-submit" id="adEmailSubmitBtn">Sign in to Admin Studio <span aria-hidden="true">→</span></button>
+   <button type="submit" class="ad-btn is-primary ad-gate-submit" id="adEmailSubmitBtn">Sign in to TraceLab Admin <span aria-hidden="true">→</span></button>
   </form>
-  <div class="ad-login-divider"><span></span><small>OR CONTINUE WITH</small><span></span></div>
-  <div class="ad-login-oauth">
-   <button type="button" class="ad-btn" id="adGoogleBtn"><span class="ad-oauth-mark">G</span> Google</button>
-   <button type="button" class="ad-btn" id="adGithubBtn"><span class="ad-oauth-mark">⌘</span> GitHub</button>
+
+   <div class="ad-passcode-area" id="adPasscodeArea">
+    <button type="button" class="ad-passcode-toggle" id="adPasscodeToggle" aria-expanded="false" aria-controls="adPasscodeForm">
+     <span>Use server passcode</span>
+     <span class="ad-passcode-toggle-icon" aria-hidden="true">+</span>
+    </button>
+    <form id="adPasscodeForm" class="ad-passcode-form" aria-label="Unlock admin with server passcode" hidden>
+     <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Server admin passcode" autocomplete="off" required>
+     <button type="submit" class="ad-btn is-primary" id="adPasscodeSubmitBtn">Unlock</button>
+    </form>
+   </div>
+
+  <form id="adRecoveryForm" class="ad-gate-form" hidden>
+   <div class="ad-field">
+    <label for="adNewPasswordInput">New password</label>
+    <input class="ad-input" id="adNewPasswordInput" type="password" placeholder="Create a new password" autocomplete="new-password" minlength="6" required>
+   </div>
+   <div class="ad-field">
+    <label for="adConfirmNewPasswordInput">Confirm new password</label>
+    <input class="ad-input" id="adConfirmNewPasswordInput" type="password" placeholder="Enter the new password again" autocomplete="new-password" minlength="6" required>
+   </div>
+   <button type="submit" class="ad-btn is-primary ad-gate-submit" id="adRecoverySubmitBtn">Set new password <span aria-hidden="true">→</span></button>
+   <button type="button" class="ad-text-btn ad-recovery-back" id="adRecoveryBackBtn">Back to sign in</button>
+  </form>
+
+  <div id="adGateMsg" class="ad-gate-feedback is-success" aria-live="polite" hidden></div>
+  <div id="adGateError" class="ad-gate-feedback is-error" aria-live="assertive" hidden></div>
   </div>
-  <details class="ad-login-passcode">
-   <summary>Use server passcode <span>＋</span></summary>
-   <form id="adPasscodeForm">
-    <input class="ad-input" id="adPasscodeInput" type="password" placeholder="Server admin passcode" autocomplete="off">
-    <button type="submit" class="ad-btn is-primary">Unlock</button>
-   </form>
-  </details>
-  <div class="ad-login-feedback" id="adGateMsg" role="status" hidden></div>
-  <div class="ad-login-feedback is-error" id="adGateError" role="alert" hidden></div>
-  <p class="ad-login-footnote"><span aria-hidden="true">◇</span> Secure administrator access · TraceLab</p>
  </section>
 
  <div class="ad-modal-backdrop" id="adModalBackdrop" hidden>

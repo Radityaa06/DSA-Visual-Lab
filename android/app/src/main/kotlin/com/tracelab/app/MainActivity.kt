@@ -54,6 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import com.tracelab.app.ui.theme.TraceLabTheme
+import org.json.JSONObject
 import java.io.IOException
 
 private const val APP_HOST = "appassets.androidplatform.net"
@@ -82,9 +83,11 @@ class MainActivity : ComponentActivity() {
   private var webViewRef: WebView? = null
   private var customViewContainer: FrameLayout? = null
   private var customViewCallback: WebChromeClient.CustomViewCallback? = null
+  private var pendingAuthCallback: Uri? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    pendingAuthCallback = intent?.data?.takeIf(::isAuthCallback)
     enableEdgeToEdge()
 
     onBackPressedDispatcher.addCallback(
@@ -159,6 +162,34 @@ class MainActivity : ComponentActivity() {
             customViewCallback = null
           },
         )
+      }
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    val callback = intent.data?.takeIf(::isAuthCallback) ?: return
+    pendingAuthCallback = callback
+    webViewRef?.let(::dispatchPendingAuthCallback)
+  }
+
+  private fun isAuthCallback(uri: Uri): Boolean =
+    uri.scheme == "tracelab" && uri.host == "auth" && uri.path == "/callback"
+
+  fun dispatchPendingAuthCallback(webView: WebView) {
+    val callback = pendingAuthCallback ?: return
+    val encodedCallback = JSONObject.quote(callback.toString())
+    webView.evaluateJavascript(
+      """
+      (function(url) {
+        return typeof window.__tracelabHandleOAuthCallback === "function"
+          && window.__tracelabHandleOAuthCallback(url) === true;
+      })($encodedCallback)
+      """.trimIndent(),
+    ) { handled ->
+      if (handled == "true" && pendingAuthCallback == callback) {
+        pendingAuthCallback = null
       }
     }
   }
@@ -241,6 +272,11 @@ fun TraceLabWebAppScreen(
           }
 
           webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+              super.onPageFinished(view, url)
+              activity.dispatchPendingAuthCallback(view)
+            }
+
             override fun shouldInterceptRequest(
               view: WebView,
               request: WebResourceRequest,

@@ -13,10 +13,13 @@ const CORE = [
   "./notes/INT306-database-management-systems.html",
   "./css/tracelab-ui.css",
   "./css/daylight-studio.css",
+  "./css/mobile-redesign.css",
   "./css/tracelab-refresh.css",
   "./js/courses-catalog.js",
   "./js/api-client.js",
+  "./js/access-control.js?v=2",
   "./js/compiler-ai.js",
+  "./js/mobile-nav.js?v=4",
   "./js/exam-center.js",
   "./js/daily-hub.js",
 ];

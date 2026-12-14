@@ -195,7 +195,6 @@
     const nav = cfg.navigation || {};
     const labelMap = {
       homeBtn: nav.overviewLabel,
-      walkthroughBtn: nav.walkthroughLabel,
       notesBtn: nav.notesLabel,
       examCenterBtn: nav.examLabel,
       compilerSwitch: nav.compilerLabel,

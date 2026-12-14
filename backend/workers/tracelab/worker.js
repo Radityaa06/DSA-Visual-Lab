@@ -13,6 +13,8 @@ import { handlePublicPhase3, handleAdminPhase3 } from "./src/admin-pages.js";
 import { handlePublicPhase4, handleAdminPhase4, getCompilerAiConfig, logCompilerAiUsage } from "./src/admin-learning.js";
 import { handlePublicPhase5, handleAdminPhase5, runDueScheduledPublications } from "./src/admin-platform.js";
 import { handlePublicPhase6, handleAdminPhase6, ensurePhase6Schema } from "./src/admin-intelligence.js";
+import { handlePublicApiV2 } from "./src/course-api-v2.js";
+import { handleUserApiV2 } from "./src/user-api-v2.js";
 
 const SUPABASE_URL = "https://lwzujhuudtdjhccqgtik.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
@@ -57,8 +59,10 @@ const DEFAULT_WEBSITE_CONFIG = {
   heroTitle: "",
   heroSubtitle: "Master 7 core Computer Science courses through visual traces, timed exam mocks, live compilation + AI tutoring, and collaborative notes.",
   featureFlags: {
+    notes: true,
     exams: true,
     compiler: true,
+    labs: true,
     daily: true,
     interview: true,
     vault: true,
@@ -125,9 +129,11 @@ function corsHeaders(request) {
   const allowedOrigins = new Set([
     "http://localhost",
     "http://localhost:3000",
+    "http://localhost:5173",
     "http://127.0.0.1",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:4000",
+    "http://127.0.0.1:5173",
     "https://tracelab.jyothiradithya6675.workers.dev",
     "https://dsa-visual-lab.pages.dev",
     "https://appassets.androidplatform.net",
@@ -222,6 +228,24 @@ async function identity(request) {
   return typeof user.id === "string" ? user : null;
 }
 
+async function sendPasswordReset(email) {
+  const redirect = new URL("/admin", "https://tracelab-app.pages.dev");
+  redirect.searchParams.set("recovery", "1");
+  const response = await fetch(
+    SUPABASE_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect.toString()),
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({ email }),
+    }
+  );
+  if (!response.ok) throw new Error("supabase_auth_status_" + response.status);
+}
+
 function ownerEmailSet(env) {
   const set = new Set(OWNER_EMAILS);
   if (typeof env?.ADMIN_EMAILS === "string") {
@@ -295,7 +319,13 @@ async function ensureUserProfile(db, env, user) {
       .run();
   }
   const roleMeta = await loadRolePermissions(db, nextRole);
-  const isRestricted = Number(existing.is_restricted || 0) === 1 && !isOwner;
+  const restrictionExpired = existing.restricted_until && existing.restricted_until <= now;
+  if (restrictionExpired) {
+    await db.prepare("UPDATE user_profiles SET is_restricted = 0, restricted_reason = NULL, restricted_until = NULL WHERE user_id = ?")
+      .bind(user.id)
+      .run();
+  }
+  const isRestricted = Number(existing.is_restricted || 0) === 1 && !restrictionExpired && !isOwner;
   return {
     userId: existing.user_id,
     email: email || existing.email,
@@ -308,6 +338,7 @@ async function ensureUserProfile(db, env, user) {
     isSuperAdmin: !isRestricted && (nextRole === "super_admin" || roleMeta.permissions.includes("*")),
     isRestricted,
     restrictedReason: existing.restricted_reason || null,
+    restrictedUntil: restrictionExpired ? null : existing.restricted_until || null,
     points: Number(existing.points || 0),
     streakDays: Number(existing.streak_days || 0),
     lastCheckinDate: existing.last_checkin_date || null,
@@ -348,6 +379,15 @@ async function getPlatformSettings(db) {
         featureMessages: { ...(parsed?.featureMessages || {}) },
         courseModes: { ...DEFAULT_WEBSITE_CONFIG.courseModes, ...(parsed?.courseModes || {}) },
         courseMessages: { ...(parsed?.courseMessages || {}) },
+      };
+    }
+  } catch {}
+  try {
+    if (map.has("dashboard_settings")) {
+      const dashboardSettings = JSON.parse(map.get("dashboard_settings"));
+      websiteConfig = {
+        ...websiteConfig,
+        featureFlags: { ...websiteConfig.featureFlags, ...(dashboardSettings?.featureFlags || {}) },
       };
     }
   } catch {}
@@ -438,6 +478,32 @@ async function readBody(request) {
     state.count += 1;
     return { allowed: true, remaining: limit - state.count, resetAt: state.resetAt };
   }
+}
+
+const PUBLIC_COMPILERS = new Set([
+  "gcc-head_c",
+  "g++-head",
+  "clang-head",
+  "python-3.12.0",
+  "python-head",
+  "java-jdk-21",
+  "nodejs-head",
+]);
+
+const publicApiRateLimits = new Map();
+
+function consumePublicRateLimit(request, key, limit, windowMs) {
+  const identityKey = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown";
+  const bucketKey = `${key}:${identityKey}`;
+  const now = Date.now();
+  const state = publicApiRateLimits.get(bucketKey);
+  if (!state || state.resetAt <= now) {
+    publicApiRateLimits.set(bucketKey, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, remaining: limit - 1, resetAt: now + windowMs };
+  }
+  if (state.count >= limit) return { allowed: false, remaining: 0, resetAt: state.resetAt };
+  state.count += 1;
+  return { allowed: true, remaining: limit - state.count, resetAt: state.resetAt };
 }
 
 async function handleApi(request, env, url) {
@@ -531,6 +597,17 @@ async function handleApi(request, env, url) {
   }
 
   if (env.DB) await ensureSchema(env.DB);
+
+  const apiV2 = await handlePublicApiV2(request, env, path, { json, staticCourses: courses });
+  if (apiV2) return apiV2;
+
+  const userApiV2 = await handleUserApiV2(request, env, path, {
+    json,
+    identity,
+    ensureUserProfile,
+    readBody,
+  });
+  if (userApiV2) return userApiV2;
 
   const pub2 = await handlePublicPhase2(request, env, path, { json, staticCourses: courses });
   if (pub2) return pub2;
@@ -677,7 +754,7 @@ async function handleApi(request, env, url) {
   if (path === "/v1/state") {
     const user = await identity(request);
     if (!user) return json({ error: "authentication_required" }, 401, request);
-    await ensureUserProfile(env.DB, env, user);
+    const profile = await ensureUserProfile(env.DB, env, user);
     if (request.method === "GET") {
       const row = await env.DB.prepare("SELECT state_json, updated_at FROM user_state WHERE user_id = ?")
         .bind(user.id)
@@ -691,6 +768,7 @@ async function handleApi(request, env, url) {
       return json({ state }, 200, request);
     }
     if (request.method === "PUT" || request.method === "POST") {
+      if (profile.isRestricted) return json({ error: "account_restricted", reason: profile.restrictedReason || undefined }, 403, request);
       try {
         const payload = await readBody(request);
         const previous = await env.DB.prepare("SELECT state_json FROM user_state WHERE user_id = ?").bind(user.id).first();
@@ -733,6 +811,7 @@ async function handleApi(request, env, url) {
       courses,
       topics,
       getPlatformSettings,
+      sendPasswordReset,
     });
     if (p1) return p1;
 

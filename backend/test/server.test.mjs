@@ -49,6 +49,27 @@ test("GET /api/v1/subjects and /api/v1/subjects/:code return course syllabus", a
   });
 });
 
+test("API v2 course endpoints return the versioned catalog contract", async () => {
+  await withServer(async (baseUrl) => {
+    const listRes = await fetch(`${baseUrl}/api/v2/courses`);
+    assert.equal(listRes.status, 200);
+    const list = await listRes.json();
+    assert.equal(list.meta.apiVersion, 2);
+    assert.equal(list.data.length, 7);
+    assert.equal(list.data.reduce((sum, course) => sum + course.topicCount, 0), 471);
+
+    const detailsRes = await fetch(`${baseUrl}/api/v2/courses/CSE205`);
+    assert.equal(detailsRes.status, 200);
+    const details = await detailsRes.json();
+    assert.equal(details.data.subjectCode, "CSE205");
+    assert.equal(details.data.units[0].topics[0].title, "Basic concepts and notations");
+
+    const missingRes = await fetch(`${baseUrl}/api/v2/courses/UNKNOWN`);
+    assert.equal(missingRes.status, 404);
+    assert.equal((await missingRes.json()).error.code, "course_not_found");
+  });
+});
+
 test("GET /api/v1/search finds matching topics across courses", async () => {
   await withServer(async (baseUrl) => {
     const res = await fetch(`${baseUrl}/api/v1/search?q=Dijkstra`);

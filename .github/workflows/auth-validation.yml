@@ -23,7 +23,7 @@ jobs:
           node --check frontend/js/access-control.js
           node --check frontend/js/api-client.js
           node --check frontend/js/mobile-nav.js
-          node --check frontend/js/walkthrough-studio.js
+          node --check frontend/js/admin/modules-p3.js
       - name: Verify auth, account and guest-gate assets are wired
         run: |
           test -f frontend/login.html

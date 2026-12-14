@@ -43,6 +43,12 @@
     if (h.maintenanceWeb) alerts.push({ kind: "is-red", msg: "Website Maintenance Mode is currently ON" });
     if (h.maintenanceAndroid) alerts.push({ kind: "is-red", msg: "Android App Maintenance Lock is currently ON" });
     if (!h.r2Bound) alerts.push({ kind: "is-amber", msg: "Cloudflare R2 bucket (MEDIA_BUCKET) not bound yet in wrangler.toml" });
+    const controlModules = ctx.modules().filter((module) => module.id !== "command-centre");
+    const controlGroups = [...new Set(controlModules.map((module) => module.group))]
+      .map((group) => ({
+        group,
+        modules: controlModules.filter((module) => module.group === group),
+      }));
 
     host.innerHTML = `
       <section class="ad-overview-hero"><div><span class="ad-overview-eyebrow">TRACELAB · ADMINISTRATION</span><h2>Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}.</h2><p>Your platform at a glance. Review activity, manage learning content, and handle operational issues from one place.</p></div><div class="ad-overview-actions"><button type="button" class="ad-btn is-primary" data-jump="curriculum">Manage courses</button><button type="button" class="ad-btn" data-jump="users">Manage users</button></div></section>
@@ -74,6 +80,32 @@
           </div>
         </div>
       </div>
+
+      <section class="ad-card">
+        <div class="ad-card-head">
+          <div>
+            <h3>Website &amp; Android Control Desk</h3>
+            <p style="margin:4px 0 0;color:var(--ad-muted);font-size:12px">
+              Open the visual editors for site content, courses, exams, AI settings and app configuration. Code releases remain an engineering task.
+            </p>
+          </div>
+          <span class="ad-badge is-accent">One admin workspace · role-protected</span>
+        </div>
+        ${controlGroups.map(({ group, modules }) => `
+          <div style="margin-top:16px">
+            <h4 style="margin:0 0 8px;font-size:12px;color:var(--ad-muted);text-transform:uppercase;letter-spacing:.08em">${ctx.esc(group)}</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px">
+              ${modules.map((module) => {
+                const allowed = ctx.hasPerm(module.perm);
+                return `<button type="button" class="ad-btn" data-jump="${ctx.esc(module.id)}" ${allowed ? "" : "disabled"} style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:74px">
+                  <span style="display:flex;width:100%;justify-content:space-between;gap:8px"><strong>${ctx.esc(module.label)}</strong><small>${allowed ? ctx.esc(module.num) : "Locked"}</small></span>
+                  <small style="color:var(--ad-muted);font-weight:500">${ctx.esc(module.sub)}</small>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </section>
 
       <div class="ad-grid-2">
         <section class="ad-card">
@@ -142,7 +174,117 @@
   let userState = { q: "", role: "all", status: "all", page: 1, tab: "directory" };
 
   Admin.registerModule("users", async (host, ctx) => {
+    async function openUserActivity(userId) {
+      const res = await ctx.api(`/api/v1/admin/users/${userId}/activity`);
+      const profile = res.user || {};
+      ctx.openModal(
+        `<h3 style="margin:0">Account activity · ${ctx.esc(profile.full_name || profile.email || userId)}</h3>` +
+        `<p style="margin:0;color:var(--ad-muted);font-size:12px">Activity data is provided for review context. Signals do not automatically establish misconduct.</p>` +
+        `<pre class="ad-pre">${ctx.esc(JSON.stringify({ quizAttempts: res.quizAttempts, problemSubmissions: res.problemSubmissions, checkins: res.checkins, notes: res.notes, adminHistory: res.adminHistory }, null, 2))}</pre>` +
+        `<div style="display:flex;justify-content:flex-end"><button type="button" class="ad-btn" id="mClose">Close</button></div>`,
+        (box, close) => box.querySelector("#mClose").addEventListener("click", close)
+      );
+    }
+
+    function openRestrictionDialog(user, onComplete) {
+      const expiryOptions = [
+        ["1h", "1 hour"],
+        ["24h", "24 hours"],
+        ["7d", "7 days"],
+        ["30d", "30 days"],
+        ["permanent", "Permanent"],
+      ];
+      ctx.openModal(
+        `<h3 style="margin:0">Restrict account · ${ctx.esc(user.fullName || user.email || user.userId)}</h3>` +
+        `<p style="margin:0;color:var(--ad-muted);font-size:12px">The account will lose access to learner actions until the selected expiry. Permanent restrictions remain until restored manually.</p>` +
+        `<div class="ad-field"><label for="restrictionDuration">Restriction duration</label><select class="ad-select" id="restrictionDuration">${expiryOptions.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></div>` +
+        `<div class="ad-field"><label for="restrictionReason">Reason for restriction</label><textarea class="ad-textarea" id="restrictionReason" maxlength="240" rows="3" placeholder="Add a concise reason for the audit trail"></textarea></div>` +
+        `<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="ad-btn" id="restrictionCancel">Cancel</button><button type="button" class="ad-btn is-danger" id="restrictionConfirm">Restrict account</button></div>`,
+        (box, close) => {
+          box.querySelector("#restrictionCancel").addEventListener("click", close);
+          box.querySelector("#restrictionConfirm").addEventListener("click", async () => {
+            const duration = box.querySelector("#restrictionDuration").value;
+            const msByDuration = { "1h": 60 * 60 * 1000, "24h": 24 * 60 * 60 * 1000, "7d": 7 * 24 * 60 * 60 * 1000, "30d": 30 * 24 * 60 * 60 * 1000 };
+            const restrictedUntil = duration === "permanent" ? null : new Date(Date.now() + msByDuration[duration]).toISOString();
+            const restrictedReason = box.querySelector("#restrictionReason").value.trim();
+            try {
+              await ctx.api(`/api/v1/admin/users/${user.userId}`, {
+                method: "PATCH",
+                body: { isRestricted: true, restrictedReason, restrictedUntil },
+              });
+              close();
+              ctx.toast(duration === "permanent" ? "Permanent restriction applied" : "Temporary restriction applied");
+              await onComplete();
+            } catch (error) {
+              ctx.toast(error.data?.error || error.message, "error");
+            }
+          });
+        }
+      );
+    }
+
+    async function drawActivityReviews() {
+      const data = await ctx.api("/api/v1/admin/activity-reviews");
+      const reviews = data.reviews || [];
+      host.innerHTML = `
+        <div class="ad-tabs">
+          <button type="button" class="ad-tab" data-utab="directory">User Directory</button>
+          ${ctx.hasPerm("users:roles") ? `<button type="button" class="ad-tab" data-utab="rbac">Roles &amp; RBAC Matrix</button>` : ""}
+          <button type="button" class="ad-tab is-active" data-utab="activity-review">Activity Review (${reviews.length})</button>
+        </div>
+        <section class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h3>Signals for manual review</h3>
+              <p style="margin:5px 0 0;font-size:12px">Signals identify unusual activity patterns only; they are not proof of misconduct and never restrict accounts automatically.</p>
+            </div>
+            <span class="ad-badge is-amber">Human review required</span>
+          </div>
+          ${reviews.length ? `<div class="ad-table-wrap"><table class="ad-table">
+            <thead><tr><th>Account</th><th>Signal</th><th>Evidence</th><th>Last seen</th><th>Access</th><th>Review actions</th></tr></thead>
+            <tbody>${reviews.map((review) => `
+              <tr>
+                <td><strong>${ctx.esc(review.fullName)}</strong><div style="font-size:11px;color:var(--ad-muted)">${ctx.esc(review.email || review.userId)}</div></td>
+                <td><span class="ad-badge is-amber">${review.signalType === "rapid_quiz_attempts" ? "Rapid quiz attempts" : "Repeated failed submissions"}</span></td>
+                <td>${ctx.esc(review.evidence?.description || "")}<div style="font:10px var(--ad-mono);color:var(--ad-muted);margin-top:4px">${Number(review.evidence?.eventCount || 0)} events · ${ctx.esc(review.evidence?.firstEventAt || "")}</div></td>
+                <td style="font:10px var(--ad-mono);color:var(--ad-muted)">${ctx.esc((review.lastSeenAt || "").replace("T", " ").slice(0, 16))}</td>
+                <td>${review.isRestricted ? `<span class="ad-badge is-red">Restricted</span>` : `<span class="ad-badge is-green">Active</span>`}</td>
+                <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <button type="button" class="ad-btn is-sm" data-review-activity="${ctx.esc(review.userId)}">Inspect</button>
+                  ${ctx.hasPerm("users:restrict") && !review.isRestricted && (review.role !== "super_admin" || ctx.getState().actor?.isSuperAdmin) ? `<button type="button" class="ad-btn is-sm is-danger" data-review-restrict="${ctx.esc(review.userId)}" data-review-name="${ctx.esc(review.fullName)}" data-review-email="${ctx.esc(review.email)}">Restrict</button>` : ""}
+                  ${ctx.hasPerm("users:restrict") ? `<button type="button" class="ad-btn is-sm" data-review-close="${ctx.esc(review.id)}" data-review-status="reviewed">Reviewed</button><button type="button" class="ad-btn is-sm" data-review-close="${ctx.esc(review.id)}" data-review-status="dismissed">Dismiss</button>` : ""}
+                </div></td>
+              </tr>
+            `).join("")}</tbody>
+          </table></div>` : `<p style="margin:0;padding:16px 0;color:var(--ad-muted)">No activity signals are waiting for review.</p>`}
+        </section>
+      `;
+      host.querySelectorAll("[data-utab]").forEach((button) => button.addEventListener("click", () => { userState.tab = button.dataset.utab; draw(); }));
+      host.querySelectorAll("[data-review-activity]").forEach((button) => button.addEventListener("click", () => openUserActivity(button.dataset.reviewActivity)));
+      host.querySelectorAll("[data-review-restrict]").forEach((button) => button.addEventListener("click", () => openRestrictionDialog({
+        userId: button.dataset.reviewRestrict,
+        fullName: button.dataset.reviewName,
+        email: button.dataset.reviewEmail,
+      }, draw)));
+      host.querySelectorAll("[data-review-close]").forEach((button) => button.addEventListener("click", async () => {
+        try {
+          await ctx.api(`/api/v1/admin/activity-reviews/${button.dataset.reviewClose}`, {
+            method: "PATCH",
+            body: { status: button.dataset.reviewStatus },
+          });
+          ctx.toast(button.dataset.reviewStatus === "reviewed" ? "Activity marked reviewed" : "Activity signal dismissed");
+          draw();
+        } catch (error) {
+          ctx.toast(error.data?.error || error.message, "error");
+        }
+      }));
+    }
+
     async function draw() {
+      if (userState.tab === "activity-review") {
+        await drawActivityReviews();
+        return;
+      }
       if (userState.tab === "rbac") {
         const res = await ctx.api("/api/v1/admin/roles");
         const roles = res.roles || [];
@@ -152,6 +294,7 @@
           <div class="ad-tabs">
             <button type="button" class="ad-tab" data-utab="directory">User Directory</button>
             <button type="button" class="ad-tab is-active" data-utab="rbac">Roles &amp; RBAC Matrix</button>
+            <button type="button" class="ad-tab" data-utab="activity-review">Activity Review</button>
           </div>
           <div class="ad-grid-2">
             ${roles.map((r) => {
@@ -194,18 +337,19 @@
 
       const rows = users.map((u) => `
         <tr>
-          <td><b>${ctx.esc(u.fullName)}</b><div style="font-size:12px;color:var(--ad-muted)">${ctx.esc(u.email || u.userId)}</div></td>
+          <td><b>${ctx.esc(u.fullName)}</b><div style="font-size:12px;color:var(--ad-muted)">${ctx.esc(u.email || u.userId)}</div>${u.activityReviewCount ? `<span class="ad-badge is-amber" style="margin-top:5px">${u.activityReviewCount} signal(s) to review</span>` : ""}</td>
           <td><span class="ad-badge ${u.role === "super_admin" ? "is-accent" : ""}">${ctx.esc(u.role)}</span></td>
           <td style="font-family:var(--ad-mono)"><b>${u.points}</b> XP<div style="font-size:11px;color:var(--ad-muted)">${u.streakDays}d streak</div></td>
           <td style="font-family:var(--ad-mono)">${u.topicsCompleted} topics</td>
-          <td>${u.isRestricted ? `<span class="ad-badge is-red">Restricted</span>` : `<span class="ad-badge is-green">Active</span>`}</td>
+          <td>${u.isRestricted ? `<span class="ad-badge is-red">Restricted</span><div style="font-size:10px;color:var(--ad-muted);margin-top:4px">${u.restrictedUntil ? `Until ${ctx.esc(u.restrictedUntil.slice(0, 16).replace("T", " "))}` : "Permanent"}</div>` : `<span class="ad-badge is-green">Active</span>`}</td>
           <td style="font:500 12px var(--ad-mono);color:var(--ad-muted)">${ctx.esc((u.lastActiveAt || "").slice(0, 10))}</td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap">
               <button type="button" class="ad-btn is-sm" data-uact="${ctx.esc(u.userId)}">Activity</button>
               ${ctx.hasPerm("users:xp") ? `<button type="button" class="ad-btn is-sm" data-uxp="${ctx.esc(u.userId)}" data-uname="${ctx.esc(u.fullName)}">XP</button>` : ""}
               ${ctx.hasPerm("users:roles") ? `<button type="button" class="ad-btn is-sm" data-urole="${ctx.esc(u.userId)}" data-cur="${ctx.esc(u.role)}">Role</button>` : ""}
-              ${ctx.hasPerm("users:restrict") ? `<button type="button" class="ad-btn is-sm ${u.isRestricted ? "" : "is-danger"}" data-urestrict="${ctx.esc(u.userId)}" data-cur="${u.isRestricted ? "1" : "0"}">${u.isRestricted ? "Restore" : "Restrict"}</button>` : ""}
+              ${ctx.hasPerm("users:restrict") && (u.role !== "super_admin" || actor.isSuperAdmin) ? `<button type="button" class="ad-btn is-sm ${u.isRestricted ? "" : "is-danger"}" data-urestrict="${ctx.esc(u.userId)}" data-cur="${u.isRestricted ? "1" : "0"}" data-uname="${ctx.esc(u.fullName)}" data-uemail="${ctx.esc(u.email)}" data-uuntil="${ctx.esc(u.restrictedUntil || "")}">${u.isRestricted ? "Restore" : "Restrict"}</button>` : ""}
+              ${ctx.hasPerm("users:restrict") && (u.role !== "super_admin" || actor.isSuperAdmin) ? `<button type="button" class="ad-btn is-sm" data-password-reset="${ctx.esc(u.userId)}" data-uname="${ctx.esc(u.fullName)}" data-uemail="${ctx.esc(u.email)}">Send reset link</button>` : ""}
             </div>
           </td>
         </tr>
@@ -215,6 +359,7 @@
         <div class="ad-tabs">
           <button type="button" class="ad-tab is-active" data-utab="directory">User Directory (${data.total || 0})</button>
           ${ctx.hasPerm("users:roles") ? `<button type="button" class="ad-tab" data-utab="rbac">Roles &amp; RBAC Matrix</button>` : ""}
+          <button type="button" class="ad-tab" data-utab="activity-review">Activity Review</button>
         </div>
         <div class="ad-card">
           <div class="ad-toolbar">
@@ -266,13 +411,31 @@
       host.querySelector("#adUserNext").addEventListener("click", () => { if (userState.page < totalPages) { userState.page++; draw(); } });
 
       host.querySelectorAll("[data-uact]").forEach((b) => b.addEventListener("click", async () => {
-        const res = await ctx.api(`/api/v1/admin/users/${b.dataset.uact}/activity`);
+        try { await openUserActivity(b.dataset.uact); } catch (error) { ctx.toast(error.data?.error || error.message, "error"); }
+      }));
+
+      host.querySelectorAll("[data-password-reset]").forEach((button) => button.addEventListener("click", () => {
         ctx.openModal(
-          `<h3 style="margin:0">Activity · ${ctx.esc(res.user.full_name || res.user.email)}</h3>` +
-          `<div style="font-size:13px;color:var(--ad-muted)">Quizzes: ${(res.quizAttempts || []).length} · Check-ins: ${(res.checkins || []).length} · Notes: ${(res.notes || []).length}</div>` +
-          `<pre class="ad-pre">${ctx.esc(JSON.stringify({ quizAttempts: res.quizAttempts, checkins: res.checkins, adminHistory: res.adminHistory }, null, 2))}</pre>` +
-          `<div style="display:flex;justify-content:flex-end"><button type="button" class="ad-btn" id="mClose">Close</button></div>`,
-          (box, close) => box.querySelector("#mClose").addEventListener("click", close)
+          `<h3 style="margin:0">Send password reset link</h3>` +
+          `<p style="margin:0;color:var(--ad-muted);font-size:13px">Send a secure password reset email to <strong>${ctx.esc(button.dataset.uemail)}</strong>. No password is shown to or set by an administrator.</p>` +
+          `<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="ad-btn" id="resetCancel">Cancel</button><button type="button" class="ad-btn is-primary" id="resetConfirm">Send reset email</button></div>`,
+          (box, close) => {
+            box.querySelector("#resetCancel").addEventListener("click", close);
+            box.querySelector("#resetConfirm").addEventListener("click", async () => {
+              const confirmButton = box.querySelector("#resetConfirm");
+              confirmButton.disabled = true;
+              confirmButton.textContent = "Sending…";
+              try {
+                await ctx.api(`/api/v1/admin/users/${button.dataset.passwordReset}/password-reset`, { method: "POST" });
+                close();
+                ctx.toast("Password reset email sent");
+              } catch (error) {
+                confirmButton.disabled = false;
+                confirmButton.textContent = "Send reset email";
+                ctx.toast(error.data?.error || error.message, "error");
+              }
+            });
+          }
         );
       }));
 
@@ -315,19 +478,26 @@
 
       host.querySelectorAll("[data-urestrict]").forEach((b) => b.addEventListener("click", async () => {
         const currentlyRestricted = b.dataset.cur === "1";
+        if (!currentlyRestricted) {
+          openRestrictionDialog({
+            userId: b.dataset.urestrict,
+            fullName: b.dataset.uname,
+            email: b.dataset.uemail,
+          }, draw);
+          return;
+        }
         const ok = await ctx.confirmDialog({
-          title: currentlyRestricted ? "Restore User Access?" : "Restrict User Account?",
-          message: currentlyRestricted ? "This user will regain write access to notes, quizzes, and check-ins." : "This blocks the user from submitting quizzes, check-ins, notes, or admin actions.",
-          confirmLabel: currentlyRestricted ? "Restore Access" : "Restrict Account",
-          danger: !currentlyRestricted,
+          title: "Restore user access?",
+          message: "This user will regain access to the learning and submission features.",
+          confirmLabel: "Restore access",
         });
         if (!ok) return;
         try {
           await ctx.api(`/api/v1/admin/users/${b.dataset.urestrict}`, {
             method: "PATCH",
-            body: { isRestricted: !currentlyRestricted, restrictedReason: currentlyRestricted ? null : "Restricted via Super Admin Studio" },
+            body: { isRestricted: false },
           });
-          ctx.toast(currentlyRestricted ? "Access restored" : "Account restricted");
+          ctx.toast("Access restored");
           draw();
         } catch (e) { ctx.toast(e.data?.error || e.message, "error"); }
       }));

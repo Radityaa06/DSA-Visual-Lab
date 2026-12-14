@@ -36,13 +36,15 @@
         instructions: "Use Step, Play/Pause, and custom array inputs to trace complexity in real time.",
         exampleInputs: ["5, 1, 4, 2, 8", "9, 7, 5, 3, 1"],
         defaultValues: { array: [5, 1, 4, 2, 8], speed: 1 },
-        stepExplanations: ["Initialize pointers and state", "Compare elements and trace transitions"],
-        walkthrough: ["Show definition", "Run sample trace", "Inspect Big-O"],
         speedPresets: [0.5, 1, 1.5, 2],
         isEnabled: true,
         isVisible: true,
         status: "published"
       };
+      const defaultArray = Array.isArray(activeCfg.defaultValues?.array)
+        ? activeCfg.defaultValues.array.join(", ")
+        : "5, 1, 4, 2, 8";
+      const defaultSpeed = Number(activeCfg.defaultValues?.speed || 1);
 
       host.innerHTML = `
         <div class="ad-card" style="padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
@@ -78,12 +80,11 @@
           </div>
 
           <div class="ad-card">
-            <h3 style="margin-bottom:10px">Inputs, Defaults &amp; Step Walkthroughs</h3>
+            <h3 style="margin-bottom:10px">Examples &amp; Default Inputs</h3>
             <div style="display:flex;flex-direction:column;gap:10px">
               <div class="ad-field"><label>Example Input Presets (one per line)</label><textarea class="ad-textarea" name="exampleInputs" rows="3" ${canWrite ? "" : "disabled"}>${ctx.esc((activeCfg.exampleInputs || []).join("\n"))}</textarea></div>
-              <div class="ad-field"><label>Default Values JSON</label><textarea class="ad-textarea" name="defaultValuesJson" rows="3" style="font-family:var(--ad-mono);font-size:12px" ${canWrite ? "" : "disabled"}>${ctx.esc(JSON.stringify(activeCfg.defaultValues || {}, null, 2))}</textarea></div>
-              <div class="ad-field"><label>Step Explanations (one per line)</label><textarea class="ad-textarea" name="stepExplanations" rows="3" ${canWrite ? "" : "disabled"}>${ctx.esc((activeCfg.stepExplanations || []).join("\n"))}</textarea></div>
-              <div class="ad-field"><label>Concept Flow Walkthrough Steps (one per line)</label><textarea class="ad-textarea" name="walkthrough" rows="2" ${canWrite ? "" : "disabled"}>${ctx.esc((activeCfg.walkthrough || []).join("\n"))}</textarea></div>
+              <div class="ad-field"><label>Default Numbers (comma separated)</label><input class="ad-input" name="defaultArray" value="${ctx.esc(defaultArray)}" ${canWrite ? "" : "disabled"}><small>Use 2–12 whole numbers.</small></div>
+              <div class="ad-field"><label>Default Playback Speed</label><input class="ad-input" name="defaultSpeed" type="number" min="0.1" max="4" step="0.1" value="${ctx.esc(defaultSpeed)}" ${canWrite ? "" : "disabled"}></div>
               ${canWrite ? `<button type="submit" class="ad-btn is-primary">Save Visualizer Config</button>` : ""}
             </div>
           </div>
@@ -95,26 +96,54 @@
       host.querySelector("#vzForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        let defaultValues = {};
-        try { defaultValues = JSON.parse(String(fd.get("defaultValuesJson") || "{}")); } catch { ctx.toast("Default Values must be valid JSON.", "error"); return; }
-        await ctx.api(`/api/v1/admin/visualizers/${encodeURIComponent(vState.subjectCode)}/${encodeURIComponent(vState.topicKey)}`, {
-          method: "PUT",
-          body: {
-            title: fd.get("title"),
-            description: fd.get("description"),
-            instructions: fd.get("instructions"),
-            exampleInputs: String(fd.get("exampleInputs") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-            defaultValues,
-            stepExplanations: String(fd.get("stepExplanations") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-            walkthrough: String(fd.get("walkthrough") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-            speedPresets: String(fd.get("speedPresets") || "0.5,1,1.5,2").split(",").map((n) => Number(n.trim())).filter((n) => n > 0),
-            isEnabled: fd.get("isEnabled") === "on",
-            isVisible: fd.get("isVisible") === "on",
-            status: fd.get("status"),
-          }
-        });
-        ctx.toast("Visualizer configuration saved & versioned.");
-        await loadAndRender();
+        const arrayParts = String(fd.get("defaultArray") || "").split(",").map((value) => value.trim());
+        const defaultArray = arrayParts.map(Number);
+        const speedParts = String(fd.get("speedPresets") || "0.5,1,1.5,2").split(",").map((value) => Number(value.trim()));
+        const defaultSpeed = Number(fd.get("defaultSpeed"));
+        if (
+          arrayParts.length < 2 ||
+          arrayParts.length > 12 ||
+          arrayParts.some((value, index) => !value || !Number.isSafeInteger(defaultArray[index]))
+        ) {
+          ctx.toast("Default numbers must contain 2–12 whole numbers.", "error");
+          return;
+        }
+        if (
+          !speedParts.length ||
+          speedParts.some((value) => !Number.isFinite(value) || value <= 0 || value > 4)
+        ) {
+          ctx.toast("Playback speeds must be numbers greater than 0 and no greater than 4.", "error");
+          return;
+        }
+        if (!Number.isFinite(defaultSpeed) || !speedParts.includes(defaultSpeed)) {
+          ctx.toast("Choose a default speed included in the playback speed presets.", "error");
+          return;
+        }
+        const defaultValues = {
+          ...activeCfg.defaultValues,
+          array: defaultArray,
+          speed: defaultSpeed,
+        };
+        try {
+          await ctx.api(`/api/v1/admin/visualizers/${encodeURIComponent(vState.subjectCode)}/${encodeURIComponent(vState.topicKey)}`, {
+            method: "PUT",
+            body: {
+              title: fd.get("title"),
+              description: fd.get("description"),
+              instructions: fd.get("instructions"),
+              exampleInputs: String(fd.get("exampleInputs") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+              defaultValues,
+              speedPresets: speedParts,
+              isEnabled: fd.get("isEnabled") === "on",
+              isVisible: fd.get("isVisible") === "on",
+              status: fd.get("status"),
+            }
+          });
+          ctx.toast("Visualizer configuration saved & versioned.");
+          await loadAndRender();
+        } catch (error) {
+          ctx.toast(error instanceof Error ? error.message : "Visualizer configuration could not be saved.", "error");
+        }
       });
     }
 

@@ -7,6 +7,25 @@
     "start": "node backend/server.js --serve-frontend",
     "start:backend": "node backend/server.js",
     "start:frontend": "npx --yes serve frontend -l 3000",
+    "dev:web": "vite --config web/vite.config.mts",
+    "build:web": "tsc --noEmit -p web/tsconfig.json && vite build --config web/vite.config.mts",
+    "typecheck:web": "tsc --noEmit -p web/tsconfig.json",
     "test": "npm --prefix backend test"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
   }
 }

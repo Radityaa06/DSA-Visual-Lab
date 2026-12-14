@@ -577,7 +577,7 @@ body[data-theme="dark"] .tabs button.active {
  border-color: #2eb87d !important;
 }
 
-/* ── Concept Flow Banner & Notes Shell ── */
+/* ── Notes Shell ── */
 .tl-notes-bar {
  background: var(--glass) !important;
  border: 1px solid var(--glass-border) !important;
@@ -770,8 +770,26 @@ body.tl-mobile-shell.tl-in-lesson main > .topic-actions {
  display: grid;
  place-items: center;
 }
+.tl-mtop-auth {
+ min-width: 62px;
+ height: 38px;
+ padding: 0 10px;
+ border-radius: 12px;
+ background: var(--navy);
+ color: #ffffff;
+ font-size: 12px;
+ font-weight: 750;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ text-decoration: none;
+}
 body[data-theme="dark"] .tl-mtop-theme {
  background: var(--accent);
+}
+body[data-theme="dark"] .tl-mtop-auth {
+ background: var(--accent);
+ color: #ffffff;
 }
 
 /* ── Unified Screen Building Blocks ── */
@@ -1181,7 +1199,7 @@ body[data-theme="dark"] .m-row-badge {
  font-weight: 800;
 }
 
-/* ── Studio (Visualizer / Concept Flow / Labs) ── */
+/* ── Studio (Visualizer / Labs) ── */
 .m-studio-switcher {
  display: grid;
  grid-template-columns: repeat(3, minmax(0, 1fr));

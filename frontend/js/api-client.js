@@ -17,7 +17,7 @@
  }
  function getSupabase(){
   if(!window.__tracelabSupabaseClient&&window.supabase?.createClient){
-   try{window.__tracelabSupabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(_e){}
+   try{window.__tracelabSupabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}})}catch(_e){}
   }
   return window.__tracelabSupabaseClient||null;
  }

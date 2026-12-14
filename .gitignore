@@ -3,3 +3,12 @@ workers/.DS_Store
 backend/data/user-state.json
 backend/data/*.tmp
 node_modules/
+.wrangler/
+/web/dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+backend/workers/tracelab/.dev.vars
+backend/workers/tracelab/.dev.vars.*
+!backend/workers/tracelab/.dev.vars.example
