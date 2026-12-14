@@ -1,3 +1,4 @@
+img[src*="tracelab-mark.svg"]{content:url("../assets/tracelab-mark.svg?brand=2")!important}
 /* TraceLab Super Admin Studio · Enterprise SaaS Design System */
 :root,
 html[data-admin-theme="light"] {
