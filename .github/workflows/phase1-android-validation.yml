@@ -8,6 +8,7 @@ on:
       - "android/**"
       - ".github/workflows/phase1-android-validation.yml"
       - ".github/scripts/phase1-emulator-check.sh"
+      - ".github/scripts/phase5-web-assets-check.mjs"
 
 permissions:
   contents: read
@@ -60,6 +61,11 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+
+      - name: Validate responsive layouts and offline asset bundle (Phase 5)
+        run: |
+          set -euo pipefail
+          node .github/scripts/phase5-web-assets-check.mjs
 
       - name: Run tests and build version 1.2.19
         working-directory: android
