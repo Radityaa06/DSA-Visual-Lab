@@ -33,7 +33,7 @@
   modal.innerHTML =
    '<section class="tl-access-dialog" role="dialog" aria-modal="true" aria-labelledby="tlAccessTitle" aria-describedby="tlAccessCopy" tabindex="-1">' +
    '<button class="tl-access-close" type="button" aria-label="Close notice">×</button>' +
-   '<div class="tl-access-mark"><img src="assets/tracelab-mark.svg?v=9" alt=""></div>' +
+   '<div class="tl-access-mark"><img src="assets/tracelab-mark.svg?v=10" alt=""></div>' +
    '<div class="tl-access-kicker">TRACELAB SIGN IN</div>' +
    '<h2 id="tlAccessTitle">Welcome to TraceLab Studio.</h2>' +
    '<p class="tl-access-copy" id="tlAccessCopy">Sign in to earn daily check-in XP, sync progress &amp; pinned topics across devices, receive live exam alerts, and collaborate on notes.</p>' +

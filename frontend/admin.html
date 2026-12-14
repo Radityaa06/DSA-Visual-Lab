@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en" data-admin-theme="dark">
 <head>
+ <script src="js/canonical-host.js"></script>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="theme-color" content="#0b1220">
  <meta name="robots" content="noindex,nofollow">
  <title>TraceLab Admin Studio · Website &amp; Android</title>
- <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
+ <link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=10">
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
@@ -23,11 +24,11 @@
   <aside class="ad-sidebar" aria-label="Super Admin navigation">
    <div class="ad-side-head">
     <a class="ad-brand" href="#command-centre">
-     <img src="assets/tracelab-mark.svg?v=9" alt="">
+     <img src="assets/tracelab-mark.svg?v=10" alt="">
      <span><b>TraceLab</b><small>Website &amp; Android Admin</small></span>
     </a>
    </div>
-   <div class="ad-side-scroll" id="adSidebarNav"></div>
+   <div class="ad-side-search"><input class="ad-input" id="adNavSearch" type="search" placeholder="Find a setting or tool…" aria-label="Search admin navigation"></div><div class="ad-side-scroll" id="adSidebarNav"></div>
    <div class="ad-side-foot">
     <span id="adActorEmail">Signing in…</span>
     <button type="button" class="ad-btn is-sm" id="adThemeBtn" title="Toggle light/dark admin theme">◐</button>
@@ -61,7 +62,7 @@
  <section class="ad-gate" id="adAuthGate">
   <div class="ad-gate-visual">
    <div class="ad-gate-brand">
-    <img src="assets/tracelab-mark.svg?v=9" alt="">
+    <img src="assets/tracelab-mark.svg?v=10" alt="">
     <span><b>TraceLab</b><small>CONTROL CENTER</small></span>
    </div>
    <div class="ad-gate-visual-copy">
@@ -95,7 +96,7 @@
      <label for="adPasswordInput">Password</label>
      <button type="button" class="ad-text-btn" id="adForgotPwBtn">Forgot / Set password?</button>
     </div>
-    <input class="ad-input" id="adPasswordInput" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    <input class="ad-input" id="adPasswordInput" name="admin-secret" type="password" placeholder="Enter your password" autocomplete="new-password" required>
    </div>
    <button type="submit" class="ad-btn is-primary ad-gate-submit" id="adEmailSubmitBtn">Sign in to TraceLab Admin <span aria-hidden="true">→</span></button>
   </form>
@@ -140,5 +141,7 @@
  <script src="js/admin/modules-p3.js" defer></script>
  <script src="js/admin/modules-p4.js" defer></script>
  <script src="js/admin/modules-p5.js" defer></script>
+ <script src="js/admin/modules-p6.js" defer></script>
+ <script src="js/admin/control-centre-pro.js" defer></script>
 </body>
 </html>

@@ -21,6 +21,17 @@
   }
   return window.__tracelabSupabaseClient||null;
  }
+ function cleanAuthCallbackUrl(){
+  try{
+   const url=new URL(window.location.href);
+   const keys=["code","state","access_token","refresh_token","expires_in","expires_at","token_type","type","provider_token","provider_refresh_token"];
+   let changed=false;
+   for(const key of keys){if(url.searchParams.has(key)){url.searchParams.delete(key);changed=true;}}
+   const hash=new URLSearchParams(url.hash.replace(/^#/,""));
+   if(keys.some(key=>hash.has(key))){url.hash="";changed=true;}
+   if(changed)window.history.replaceState(window.history.state,document.title,url.pathname+url.search+url.hash);
+  }catch(_e){}
+ }
  const state={baseUrl:resolveBaseUrl(),connected:false,info:null,authenticated:false,ready:false,profile:null,user:null,lastError:null};
  let healthPromise=null,bootstrapPromise=null;
  async function authHeaders(){
@@ -105,7 +116,12 @@
   return bootstrapPromise;
  }
  const sb=getSupabase();
- if(sb)sb.auth.onAuthStateChange((event,session)=>{state.authenticated=!!session?.access_token;state.user=session?.user||null;if(!session)state.profile=null;if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT","TOKEN_REFRESHED"].includes(event))Promise.resolve().then(bootstrap)});
+ if(sb)sb.auth.onAuthStateChange((event,session)=>{
+  state.authenticated=!!session?.access_token;state.user=session?.user||null;
+  if(!session)state.profile=null;
+  if(["INITIAL_SESSION","SIGNED_IN","PASSWORD_RECOVERY","TOKEN_REFRESHED"].includes(event))cleanAuthCallbackUrl();
+  if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT","TOKEN_REFRESHED"].includes(event))Promise.resolve().then(bootstrap);
+ });
  async function getSession(){const sb=getSupabase();if(!sb)return null;try{const{data}=await sb.auth.getSession();return data?.session||null}catch(_e){return null}}
  window.TraceLabAPI={state,getSupabase,getSession,syncMe:getProfile,getClientId,checkHealth,request,apiFetch,syncState,loadState,getProfile,getNotifications,markNotificationRead,getSettings,searchRemote,bootstrap};
  window.addEventListener("tracelab:app-ready",bootstrap);

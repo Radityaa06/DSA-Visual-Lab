@@ -51,13 +51,15 @@
       }));
 
     host.innerHTML = `
+      <section class="ad-overview-hero"><div><span class="ad-overview-eyebrow">TRACELAB · ADMINISTRATION</span><h2>Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}.</h2><p>Your platform at a glance. Review activity, manage learning content, and handle operational issues from one place.</p></div><div class="ad-overview-actions"><button type="button" class="ad-btn is-primary" data-jump="curriculum">Manage courses</button><button type="button" class="ad-btn" data-jump="users">Manage users</button></div></section>
+      <div class="ad-section-heading"><div><h3>Platform overview</h3><p>Live figures from your TraceLab database</p></div><span class="ad-live-status"><i></i> Connected</span></div>
       <div class="ad-kpi-grid">
-        <div class="ad-kpi"><span>Total Registered Users</span><strong>${k.totalUsers ?? 0}</strong><small>DAU ${k.dau ?? 0} · WAU ${k.wau ?? 0} · MAU ${k.mau ?? 0}</small></div>
-        <div class="ad-kpi"><span>Total Student XP</span><strong>${Number(k.totalStudentXp || 0).toLocaleString()}</strong><small>${k.totalTopicCompletions ?? 0} completed topics</small></div>
-        <div class="ad-kpi"><span>Published Curriculum</span><strong>${k.publishedCourses ?? 7}</strong><small>${k.totalUnits ?? 42} units · ${k.totalTopics ?? 471} topics</small></div>
-        <div class="ad-kpi"><span>Notes &amp; Moderation</span><strong>${k.totalNotes ?? 0}</strong><small>${k.pendingModeration ?? 0} pending review</small></div>
-        <div class="ad-kpi"><span>Quizzes &amp; Attempts</span><strong>${k.totalQuizzes ?? 0}</strong><small>${k.totalQuizAttempts ?? 0} completed attempts</small></div>
-        <div class="ad-kpi"><span>Daily &amp; Prompts</span><strong>${(k.totalDailyProblems ?? 0) + (k.totalDailyGems ?? 0)}</strong><small>${k.totalPrompts ?? 0} prompts · ${k.activeNotifications ?? 0} active alerts</small></div>
+        <div class="ad-kpi"><span>Total registered users</span><strong>${k.totalUsers ?? 0}</strong><small>DAU ${k.dau ?? 0} · WAU ${k.wau ?? 0} · MAU ${k.mau ?? 0}</small></div>
+        <div class="ad-kpi"><span>Student experience points</span><strong>${Number(k.totalStudentXp || 0).toLocaleString()}</strong><small>${k.totalTopicCompletions ?? 0} completed topics</small></div>
+        <div class="ad-kpi"><span>Published courses</span><strong>${k.publishedCourses ?? 7}</strong><small>${k.totalUnits ?? 42} units · ${k.totalTopics ?? 471} topics</small></div>
+        <div class="ad-kpi"><span>Notes and moderation</span><strong>${k.totalNotes ?? 0}</strong><small>${k.pendingModeration ?? 0} pending review</small></div>
+        <div class="ad-kpi"><span>Quizzes and attempts</span><strong>${k.totalQuizzes ?? 0}</strong><small>${k.totalQuizAttempts ?? 0} completed attempts</small></div>
+        <div class="ad-kpi"><span>Daily learning and prompts</span><strong>${(k.totalDailyProblems ?? 0) + (k.totalDailyGems ?? 0)}</strong><small>${k.totalPrompts ?? 0} prompts · ${k.activeNotifications ?? 0} active alerts</small></div>
       </div>
 
       ${alerts.length ? `<div class="ad-card" style="padding:14px 18px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><strong style="font-size:13px">Action Alerts:</strong>${alerts.map((al) => `<span class="ad-badge ${al.kind}">${ctx.esc(al.msg)}</span>`).join("")}</div></div>` : ""}
@@ -138,6 +140,34 @@
     host.querySelectorAll("[data-jump]").forEach((b) => {
       b.addEventListener("click", () => ctx.navigate(b.dataset.jump));
     });
+
+    if (ctx.hasPerm("notes:moderate")) {
+      host.insertAdjacentHTML("beforeend", '<section class="ad-card" style="margin-top:14px"><div class="ad-card-head"><div><h3>Community Discussion Moderation</h3><small style="color:var(--ad-muted)">Student discussions awaiting review or flagged by users.</small></div><button type="button" class="ad-btn is-sm" id="ccCommunityRefresh">Refresh Queue</button></div><div id="ccCommunityQueue" style="margin-top:10px"></div></section>');
+      const loadCommunityQueue = async () => {
+        const target = host.querySelector("#ccCommunityQueue");
+        target.textContent = "Loading moderation queue…";
+        try {
+          const result = await ctx.api("/api/v1/admin/community/moderation");
+          const items = result.discussions || [];
+          target.innerHTML = items.length ? items.map((item) =>
+            '<article style="padding:12px 0;border-bottom:1px solid var(--ad-line)"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + ctx.esc(item.title) + '</b><small>' + ctx.esc(item.subject_code) + ' · ' + ctx.esc(item.status) + ' · ' + Number(item.report_count || 0) + ' reports</small></div><p style="font-size:12px;color:var(--ad-muted);white-space:pre-wrap">' + ctx.esc(item.body) + '</p><div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" class="ad-btn is-sm is-primary" data-cc-mod-id="' + ctx.esc(item.id) + '" data-cc-mod-status="approved">Approve</button><button type="button" class="ad-btn is-sm" data-cc-mod-id="' + ctx.esc(item.id) + '" data-cc-mod-status="rejected">Reject</button><button type="button" class="ad-btn is-sm is-danger" data-cc-mod-id="' + ctx.esc(item.id) + '" data-cc-mod-status="hidden">Hide</button></div></article>'
+          ).join("") : '<p style="font-size:12px;color:var(--ad-muted)">No posts currently need moderation.</p>';
+          target.querySelectorAll("[data-cc-mod-id]").forEach((button) => button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+              await ctx.api("/api/v1/admin/community/discussions/" + encodeURIComponent(button.dataset.ccModId), { method: "PATCH", body: { status: button.dataset.ccModStatus } });
+              ctx.toast("Discussion " + button.dataset.ccModStatus + ".");
+              await loadCommunityQueue();
+            } catch (err) {
+              ctx.toast("Moderation failed: " + err.message, "error");
+              button.disabled = false;
+            }
+          }));
+        } catch (err) { target.textContent = "Moderation queue unavailable: " + err.message; }
+      };
+      host.querySelector("#ccCommunityRefresh").addEventListener("click", loadCommunityQueue);
+      await loadCommunityQueue();
+    }
   });
 
   // ── 11. User & Access Management (+ Role Permissions) ───────────────

@@ -1,4 +1,4 @@
-const CACHE = "tracelab-offline-v2";
+const CACHE = "tracelab-offline-v3";
 const CORE = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const CORE = [
   "./css/tracelab-ui.css",
   "./css/daylight-studio.css",
   "./css/mobile-redesign.css",
+  "./css/tracelab-refresh.css",
   "./js/courses-catalog.js",
   "./js/api-client.js",
   "./js/access-control.js?v=2",
@@ -28,7 +29,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("tracelab-offline-") && key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", (event) => {
@@ -40,6 +41,8 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
       }
       return response;
-    }).catch(() => caches.match("./index.html")))
+    }).catch(() => event.request.mode === "navigate"
+      ? caches.match("./index.html").then((response) => response || Response.error())
+      : Response.error()))
   );
 });

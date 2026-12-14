@@ -12,14 +12,28 @@
  }
  let mode = "signin";
  let recoveryMode = false;
+ const CANONICAL_ORIGIN = "https://tracelab.jyothiradithya6675.workers.dev";
  const redirectUrl = () => {
   try {
    const next = new URLSearchParams(window.location.search).get("next") || "";
    if (next && /^[a-zA-Z0-9_./-]+$/.test(next) && !next.startsWith("//") && !next.includes("..")) {
-    return new URL(next, window.location.href).toString();
+    return new URL(next, CANONICAL_ORIGIN + "/").toString();
    }
   } catch (_e) {}
-  return new URL("index.html", window.location.href).toString();
+  return new URL("index.html", CANONICAL_ORIGIN + "/").toString();
+ };
+ const cleanAuthCallbackUrl = () => {
+  try {
+   const url = new URL(window.location.href);
+   const authKeys = ["code", "state", "access_token", "refresh_token", "expires_in", "expires_at", "token_type", "type", "provider_token", "provider_refresh_token"];
+   let changed = false;
+   for (const key of authKeys) {
+    if (url.searchParams.has(key)) { url.searchParams.delete(key); changed = true; }
+   }
+   const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+   if ([...authKeys].some((key) => hash.has(key))) { url.hash = ""; changed = true; }
+   if (changed) window.history.replaceState(window.history.state, document.title, url.pathname + url.search + url.hash);
+  } catch (_e) {}
  };
  function showMessage(message, kind = "") {
   const box = $("authMessage");
@@ -62,9 +76,12 @@
   $("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
  });
  $("authTheme")?.addEventListener("click", () => {
-  document.documentElement.dataset.theme = "light";
-  document.body.dataset.theme = "light";
-  try { localStorage.setItem("dsa-visual-lab-theme", "light"); } catch (_e) {}
+  const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  document.body.dataset.theme = next;
+  document.documentElement.style.colorScheme = next;
+  try { localStorage.setItem("dsa-visual-lab-theme", next); } catch (_e) {}
  });
  $("googleSignIn").addEventListener("click", async () => {
   clearMessage(); setBusy(true, "Connecting…");
@@ -102,16 +119,18 @@
   event.preventDefault(); clearMessage();
   const email = $("email").value.trim();
   const password = $("password").value;
-  if (!email || !password) { showMessage("Enter your email address and password.", "error"); return; }
+  if ((!recoveryMode && !email) || !password) { showMessage(recoveryMode ? "Enter your new password." : "Enter your email address and password.", "error"); return; }
   if (recoveryMode) {
-   if (password.length < 6) { showMessage("Use a password with at least 6 characters.", "error"); return; }
+   if (password.length < 8) { showMessage("Use a password with at least 8 characters.", "error"); return; }
+   if (password !== $("confirmPassword").value) { showMessage("The passwords do not match.", "error"); return; }
    setBusy(true, "Updating…");
    try {
     const { error } = await client.auth.updateUser({ password });
     if (error) throw error;
-    showMessage("Password updated. You can now continue to TraceLab.", "success");
-    recoveryMode = false; mode = "signin"; $("confirmField").hidden = true; $("signInMeta").hidden = false;
-    setTimeout(() => window.location.assign(redirectUrl()), 900);
+    recoveryMode = false; mode = "signin";
+    try { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); } catch (_e) {}
+    showMessage("Password updated successfully. Opening the requested portal…", "success");
+    setTimeout(() => window.location.assign(redirectUrl()), 700);
    } catch (error) { showMessage(error.message || "Could not update your password.", "error"); }
    finally { setBusy(false); }
    return;
@@ -141,6 +160,15 @@
  });
  async function init() {
   const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+  const recovery = params.get("recovery") === "1" || hashParams.get("type") === "recovery";
+  let session = null;
+  try {
+   const { data, error } = await client.auth.getSession();
+   if (error) throw error;
+   session = data?.session || null;
+   cleanAuthCallbackUrl();
+  } catch (_e) {}
   const nextTarget = params.get("next") || "";
   if (/admin/i.test(nextTarget)) {
    const eb = document.querySelector(".auth-eyebrow");
@@ -148,7 +176,6 @@
    if ($("authTitle")) $("authTitle").textContent = "Administrator Sign-In";
    if ($("authSubtitle")) $("authSubtitle").textContent = "Sign in with your authorized admin account to enter TraceLab Super Admin Studio.";
   }
-  const recovery = params.get("recovery") === "1";
   if (params.get("mode") === "signup" && !recovery) setMode("signup");
   if (recovery) {
    recoveryMode = true; mode = "signin";
@@ -156,15 +183,24 @@
    $("authTitle").textContent = "Choose a new password";
    $("authSubtitle").textContent = "Create a new password for your TraceLab account.";
    $("signInMeta").hidden = true; $("googleSignIn").hidden = true; $("githubSignIn").hidden = true;
-   $("confirmField").hidden = true;
+   const emailField = $("email")?.closest(".auth-field");
+   if (emailField) emailField.hidden = true;
+   $("email").required = false;
+   $("confirmField").hidden = false;
+   $("confirmPassword").required = true;
+   $("confirmPassword").value = "";
+   $("confirmPassword").autocomplete = "new-password";
+   $("confirmPassword").placeholder = "Confirm your new password";
    $("submitAuth").querySelector("span").textContent = "Update password";
    $("password").autocomplete = "new-password";
    $("password").placeholder = "New password";
-   showMessage("Enter a new password below.", "success");
+   showMessage("Enter and confirm your new password below. Do not close this page until the password is updated.", "success");
    return;
   }
-  const { data } = await client.auth.getSession();
-  if (data.session) window.location.replace(redirectUrl());
+  if (session) {
+   const target = redirectUrl();
+   if (new URL(target).pathname !== window.location.pathname) window.location.replace(target);
+  }
  }
  init();
 })();

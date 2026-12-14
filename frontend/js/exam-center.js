@@ -81,7 +81,6 @@
 
    let tabBody = "";
    if (activeTab === "schedule") {
-    let lbHtml = '<div class="muted" style="font-size:12.5px">Loading leaderboard…</div>';
     const plannerCards = examDates.map((ex) => {
      const days = Math.max(0, Math.ceil((Date.parse(ex.date) - Date.now()) / 86400000));
      const topics = ["Core definitions", "Worked examples", "PYQ-style dry runs", "Weak-topic revision", "Timed mock"];
@@ -90,11 +89,7 @@
     }).join("");
     tabBody =
      `<div class="tl-exam-cards">${examCardsHtml}</div>` +
-     `<div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">Daily Exam Plan</h3><p class="muted">A five-day preparation sprint generated from the next exam countdown.</p></div>${plannerCards}</div>` +
-     `<div class="card" style="margin-top:4px">` +
-     `<h3>Top Scholars Leaderboard (D1 XP)</h3>` +
-     `<div id="tlExamLeaderboard">${lbHtml}</div>` +
-     `</div>`;
+     `<div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">Daily Exam Plan</h3><p class="muted">A five-day preparation sprint generated from the next exam countdown.</p></div>${plannerCards}</div>`;
    } else if (activeTab === "simulator") {
     if (!simState) {
      tabBody =
@@ -185,7 +180,7 @@
     `<div class="tl-studio-hero"><div><span class="tl-section-kicker">EXAM PREPARATION SUITE</span><h1>Exam Center &amp; Timed Mocks</h1><p class="muted" style="margin:0">MCQ bank: ${allQs.length} questions across 7 courses. Earn XP for every timed mock you complete.</p></div>` +
     `<div class="row"><button type="button" id="exBackHomeBtn">⌂ Overview</button></div></div>` +
     `<nav class="tabs" style="margin-bottom:0">` +
-    `<button type="button" class="tab ${activeTab === "schedule" ? "active" : ""}" data-ex-tab="schedule">Countdown &amp; Leaderboard</button>` +
+    `<button type="button" class="tab ${activeTab === "schedule" ? "active" : ""}" data-ex-tab="schedule">Exam Schedule &amp; Plan</button>` +
     `<button type="button" class="tab ${activeTab === "simulator" ? "active" : ""}" data-ex-tab="simulator">Timed Exam &amp; MCQ Quiz</button>` +
     `<button type="button" class="tab ${activeTab === "revision" ? "active" : ""}" data-ex-tab="revision">Weak Topics</button>` +
     `<button type="button" class="tab ${activeTab === "cheatsheet" ? "active" : ""}" data-ex-tab="cheatsheet">Rapid Formula Sheets</button>` +
@@ -197,36 +192,61 @@
 
    if (activeTab === "revision") {
     const revisionEl = document.getElementById("tlRevisionList");
-    window.TraceLabAPI?.request("/api/v1/quizzes/revision")
+    window.TraceLabAPI?.apiFetch("/api/v1/quizzes/revision")
      .then((res) => {
       const list = res?.questions || [];
       if (!revisionEl) return;
       revisionEl.innerHTML = list.length
        ? list.map((q, i) => `<div class="card"><span class="pill">${esc(q.subjectCode)} · Missed ${q.wrongCount}x</span><h3 style="margin-top:8px">${esc(q.question)}</h3><div class="tl-quiz-options">${q.options.map((opt, oi) => `<button type="button" class="tl-quiz-opt" data-revision-answer="${i}-${oi}"><span>${String.fromCharCode(65 + oi)}.</span><span>${esc(opt)}</span></button>`).join("")}</div></div>`).join("")
        : '<p class="muted">No weak questions are due. Keep practicing!</p>';
+      revisionEl.querySelectorAll("[data-revision-answer]").forEach((button) => {
+       button.addEventListener("click", async () => {
+        const [questionIndex, selectedIndex] = button.dataset.revisionAnswer.split("-").map(Number);
+        const question = list[questionIndex];
+        const card = button.closest(".card");
+        if (!question || !Number.isInteger(selectedIndex) || !card) return;
+        const answerButtons = card.querySelectorAll("[data-revision-answer]");
+        answerButtons.forEach((answerButton) => { answerButton.disabled = true; });
+        try {
+         const response = await window.TraceLabAPI?.apiFetch("/api/v1/quizzes/attempt", {
+          method: "POST",
+          body: JSON.stringify({
+           subjectCode: question.subjectCode,
+           answers: [{ questionId: question.id, selectedIndex }],
+          }),
+         });
+         const result = response?.results?.[0];
+         if (!result) throw new Error("The server did not return a graded answer.");
+         const correctButton = card.querySelector(`[data-revision-answer="${questionIndex}-${result.correctIndex}"]`);
+         correctButton?.classList.add("is-correct");
+         if (!result.correct) button.classList.add("is-wrong");
+         const feedback = document.createElement("p");
+         feedback.className = "muted";
+         feedback.dataset.revisionFeedback = "";
+         feedback.setAttribute("aria-live", "polite");
+         feedback.style.marginTop = "12px";
+         feedback.textContent = result.correct
+          ? `Correct — mastered.${Number(response.pointsEarned) > 0 ? ` +${Number(response.pointsEarned)} XP.` : ""}`
+          : `Not quite. Correct answer: ${result.correctAnswer || "unavailable"}${result.explanation ? ` — ${result.explanation}` : ""}`;
+         card.append(feedback);
+         window.TraceLabAPI?.bootstrap?.();
+        } catch (error) {
+         answerButtons.forEach((answerButton) => { answerButton.disabled = false; });
+         let feedback = card.querySelector("[data-revision-feedback]");
+         if (!feedback) {
+          feedback = document.createElement("p");
+          feedback.className = "muted";
+          feedback.dataset.revisionFeedback = "";
+          feedback.setAttribute("aria-live", "polite");
+          card.append(feedback);
+         }
+         feedback.textContent = `Could not submit your answer: ${error?.message || "server unavailable"}`;
+        }
+       });
+      });
      })
      .catch(() => {
       if (revisionEl) revisionEl.innerHTML = '<p class="muted">Sign in to load your weak-topic revision queue.</p>';
-     });
-   }
-
-   if (activeTab === "schedule") {
-    const lbEl = document.getElementById("tlExamLeaderboard");
-    window.TraceLabAPI?.request("/api/v1/leaderboard")
-     .then((res) => {
-      const list = res?.leaderboard || [];
-      if (!lbEl) return;
-      if (!list.length) {
-       lbEl.innerHTML = '<p class="muted" style="margin:0">Sign in &amp; finish quizzes or daily check-ins to claim #1 on the D1 leaderboard!</p>';
-       return;
-      }
-      lbEl.innerHTML =
-       `<table class="tl-admin-table"><thead><tr><th>#</th><th>Scholar</th><th>XP Points</th><th>Streak</th></tr></thead><tbody>` +
-       list.map((r, i) => `<tr><td><b>#${i + 1}</b></td><td>${esc(r.full_name || "Scholar")}</td><td><strong>${Number(r.points || 0)}</strong></td><td>${Number(r.streak_days || 0)}d</td></tr>`).join("") +
-       `</tbody></table>`;
-     })
-     .catch(() => {
-      if (lbEl) lbEl.innerHTML = '<p class="muted" style="margin:0">Leaderboard updates automatically once signed in on Cloudflare Workers.</p>';
      });
    }
 

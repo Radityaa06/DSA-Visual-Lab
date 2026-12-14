@@ -1,0 +1,253 @@
+/* TraceLab Android — unified mobile design system */
+:root {
+ --font-ui: Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+ --font-display: Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+ --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace !important;
+ --app-ease: cubic-bezier(.2,.75,.25,1);
+}
+body.tl-mobile-shell, body.tl-mobile-shell * {
+ font-family: var(--font-ui) !important;
+ font-synthesis: none;
+}
+body.tl-mobile-shell h1,
+body.tl-mobile-shell h2,
+body.tl-mobile-shell h3,
+body.tl-mobile-shell .m-viz-card b,
+body.tl-mobile-shell .m-unit-meta h3,
+body.tl-mobile-shell .m-progress-course-name,
+body.tl-mobile-shell .m-progress-resume b {
+ font-family: var(--font-display) !important;
+ letter-spacing: -.025em;
+}
+body.tl-mobile-shell {
+ -webkit-font-smoothing: antialiased;
+ text-rendering: optimizeLegibility;
+}
+body.tl-mobile-shell #content {
+ min-height: calc(100dvh - 150px);
+}
+body.tl-mobile-shell .m-screen {
+ gap: 16px;
+ padding-bottom: 18px;
+}
+body.tl-mobile-shell .m-screen-enter {
+ animation: tlScreenEnter 360ms var(--app-ease) both;
+}
+@keyframes tlScreenEnter {
+ from { opacity: 0; transform: translateY(13px) scale(.992); }
+ to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tlCardRise {
+ from { opacity: 0; transform: translateY(12px); }
+ to { opacity: 1; transform: translateY(0); }
+}
+body.tl-mobile-shell .m-screen > * {
+ animation: tlCardRise 420ms var(--app-ease) both;
+}
+body.tl-mobile-shell .m-screen > *:nth-child(2) { animation-delay: 35ms; }
+body.tl-mobile-shell .m-screen > *:nth-child(3) { animation-delay: 70ms; }
+body.tl-mobile-shell .m-screen > *:nth-child(4) { animation-delay: 105ms; }
+body.tl-mobile-shell .m-screen > *:nth-child(5) { animation-delay: 140ms; }
+body.tl-mobile-shell .m-screen button {
+ -webkit-tap-highlight-color: transparent;
+}
+body.tl-mobile-shell .m-screen button:active {
+ transform: scale(.985);
+}
+body.tl-mobile-shell .tl-home-hero,
+body.tl-mobile-shell .m-progress-overview {
+ position: relative;
+ overflow: hidden;
+}
+body.tl-mobile-shell .m-continue-hero {
+ padding: 22px 19px 18px !important;
+ border-radius: 25px !important;
+ background:
+  radial-gradient(circle at 90% 4%, rgba(120,137,255,.32), transparent 35%),
+  linear-gradient(145deg,#17213e 0%,#243b67 62%,#28566a 100%) !important;
+ box-shadow: 0 16px 34px rgba(19,31,62,.18) !important;
+}
+body.tl-mobile-shell .m-continue-hero::after {
+ content: "";
+ position: absolute;
+ width: 180px; height: 180px;
+ right: -100px; bottom: -115px;
+ border: 1px solid rgba(255,255,255,.15);
+ border-radius: 50%;
+ box-shadow: 0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);
+ pointer-events: none;
+}
+body.tl-mobile-shell .m-continue-hero h1 {
+ max-width: 100%;
+ font-size: clamp(22px,6vw,29px) !important;
+ line-height: 1.12 !important;
+ letter-spacing: -.04em !important;
+}
+body.tl-mobile-shell .m-continue-hero p {
+ font-size: 13px !important;
+ line-height: 1.55 !important;
+ max-width: 34ch;
+}
+body.tl-mobile-shell .m-quick-stats {
+ gap: 9px !important;
+}
+body.tl-mobile-shell .m-stat-btn {
+ min-width: 0;
+ border-radius: 17px !important;
+ padding: 13px 10px !important;
+}
+.m-app-overview { display:grid; gap:12px; }
+.m-overview-heading { display:flex; align-items:end; justify-content:space-between; gap:10px; }
+.m-overview-heading h2 { margin:4px 0 0; font-size:19px; line-height:1.15; color:var(--ink); }
+.m-overview-count { flex:0 0 auto; padding:6px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent-strong); font-size:10px; font-weight:800; }
+.m-overview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.m-overview-tile {
+ display:grid; align-content:start; justify-items:start; gap:7px;
+ min-height:132px; padding:14px !important; text-align:left;
+ border:1px solid var(--glass-border) !important; border-radius:19px !important;
+ background:var(--glass) !important; color:var(--ink) !important;
+ box-shadow:var(--shadow) !important; transition:transform 180ms var(--app-ease),box-shadow 180ms ease,border-color 180ms ease;
+}
+.m-overview-tile:active { transform:scale(.975); }
+.m-overview-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:12px; background:var(--accent-soft); color:var(--accent-strong); font-size:18px; font-weight:800; }
+.m-overview-tile b { font-size:13px; line-height:1.2; font-weight:800; }
+.m-overview-tile small { color:var(--muted); font-size:10.5px; line-height:1.35; }
+.m-overview-tile i { margin-top:auto; color:var(--accent-strong); font-size:10px; font-style:normal; font-weight:800; }
+.m-overview-tile.is-studio .m-overview-icon { background:rgba(99,102,241,.12);color:#6669df; }
+.m-overview-tile.is-flow .m-overview-icon { background:rgba(16,155,130,.12);color:#0b927c; }
+.m-overview-tile.is-notes .m-overview-icon { background:rgba(245,158,11,.13);color:#b77908; }
+.m-overview-tile.is-progress .m-overview-icon { background:rgba(14,165,233,.12);color:#0284c7; }
+body.tl-mobile-shell #tracelab-mobile-app-nav {
+ grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+ padding:6px !important;
+ height:68px !important;
+ border-radius:22px !important;
+ background:rgba(20,27,51,.96) !important;
+ backdrop-filter:blur(18px) !important;
+ -webkit-backdrop-filter:blur(18px) !important;
+}
+body.tl-mobile-shell #tracelab-mobile-app-nav button {
+ position:relative;
+ overflow:hidden;
+ gap:4px !important;
+ border-radius:16px !important;
+ transition:background 220ms var(--app-ease),color 220ms ease,transform 220ms var(--app-ease) !important;
+}
+body.tl-mobile-shell #tracelab-mobile-app-nav button span {
+ font-size:18px !important;
+ transition:transform 220ms var(--app-ease);
+}
+body.tl-mobile-shell #tracelab-mobile-app-nav button small {
+ font-size:10px !important;
+ letter-spacing:.01em;
+}
+body.tl-mobile-shell #tracelab-mobile-app-nav button.is-active {
+ background:linear-gradient(145deg,#ff8065,#f35e45) !important;
+ box-shadow:0 7px 17px rgba(243,94,69,.3) !important;
+ transform:translateY(-2px);
+}
+body.tl-mobile-shell #tracelab-mobile-app-nav button.is-active span {
+ transform:translateY(-1px) scale(1.08);
+}
+body.tl-mobile-shell header.top {
+ border-radius:0 0 20px 20px !important;
+ padding-top:env(safe-area-inset-top) !important;
+}
+body.tl-mobile-shell .tl-mtop-copy strong { font-size:15px !important; font-weight:800 !important; }
+body.tl-mobile-shell .tl-mtop-copy small { font-size:10px !important; letter-spacing:.02em; }
+body.tl-mobile-shell .m-course-pills,
+body.tl-mobile-shell .m-studio-switcher,
+body.tl-mobile-shell .tl-notes-pills { scrollbar-width:none; }
+body.tl-mobile-shell .m-course-pills::-webkit-scrollbar,
+body.tl-mobile-shell .m-studio-switcher::-webkit-scrollbar,
+body.tl-mobile-shell .tl-notes-pills::-webkit-scrollbar { display:none; }
+body.tl-mobile-shell .m-unit-card,
+body.tl-mobile-shell .m-topic-row,
+body.tl-mobile-shell .m-viz-card,
+body.tl-mobile-shell .m-section-card,
+body.tl-mobile-shell .m-progress-course,
+body.tl-mobile-shell .tl-notes-bar,
+body.tl-mobile-shell .tl-focus-card {
+ border-radius:18px !important;
+}
+body.tl-mobile-shell .m-topic-row { min-height:58px; }
+body.tl-mobile-shell .m-row-copy b { font-size:13px !important; line-height:1.35 !important; }
+body.tl-mobile-shell .m-viz-grid { gap:10px; }
+body.tl-mobile-shell .m-viz-card { min-height:112px; padding:14px !important; }
+body.tl-mobile-shell .m-viz-card b { font-size:13px !important; line-height:1.3 !important; }
+body.tl-mobile-shell .m-studio-hero { padding:20px !important; }
+body.tl-mobile-shell .m-notes-screen { gap:13px; }
+body.tl-mobile-shell .tl-notes-bar { display:grid; gap:12px; padding:14px !important; }
+body.tl-mobile-shell .tl-notes-left { min-width:0; }
+body.tl-mobile-shell .tl-notes-pills { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:7px; padding-bottom:3px; }
+body.tl-mobile-shell .tl-notes-pills button { flex:0 0 auto; }
+body.tl-mobile-shell .tl-notes-frame {
+ width:100%; min-height:58vh; border:1px solid var(--line) !important;
+ border-radius:18px !important; background:var(--glass) !important;
+}
+body.tl-mobile-shell .m-progress-overview { border-radius:22px !important; }
+body.tl-mobile-shell .m-progress-overview h1 { font-size:21px !important; line-height:1.12 !important; }
+body.tl-mobile-shell .m-progress-metrics > div { min-width:0; padding:12px 9px; }
+body.tl-mobile-shell .m-progress-metrics strong { font-size:19px; }
+body.tl-mobile-shell #tracelab-intro {
+ display:grid; place-items:center;
+ padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)) !important;
+ background:
+  radial-gradient(circle at 15% 15%,rgba(255,128,101,.24),transparent 35%),
+  radial-gradient(circle at 90% 85%,rgba(87,111,230,.25),transparent 40%),
+  linear-gradient(145deg,#101a35,#1e3157 58%,#142a3b) !important;
+}
+body.tl-mobile-shell #tracelab-intro .intro-shell {
+ width:min(100%,440px) !important;
+ display:grid !important;
+ grid-template-columns:1fr !important;
+ gap:0 !important;
+ padding:0 !important;
+ overflow:hidden;
+ border-radius:28px !important;
+ background:#fff !important;
+ box-shadow:0 28px 70px rgba(0,0,0,.34) !important;
+ animation:tlSplashCardIn 700ms var(--app-ease) both;
+}
+body.tl-mobile-shell #tracelab-intro .intro-visual {
+ min-height:250px !important;
+ display:grid;
+ place-items:center;
+ background:
+  radial-gradient(circle at 50% 48%,rgba(255,255,255,.2),transparent 35%),
+  linear-gradient(135deg,#ff7056,#f2a45c 54%,#596ce8) !important;
+}
+body.tl-mobile-shell #tracelab-intro .intro-orbit { animation:tlOrbitFloat 5s ease-in-out infinite; }
+body.tl-mobile-shell #tracelab-intro .intro-ring { animation:tlRingSpin 18s linear infinite; }
+body.tl-mobile-shell #tracelab-intro .intro-ring.r2 { animation-direction:reverse; }
+body.tl-mobile-shell #tracelab-intro .intro-core { animation:tlCorePulse 2.8s ease-in-out infinite; }
+body.tl-mobile-shell #tracelab-intro .intro-float { animation:tlFloatBadge 4s ease-in-out infinite; }
+body.tl-mobile-shell #tracelab-intro .intro-float.f2 { animation-delay:-1.2s; }
+body.tl-mobile-shell #tracelab-intro .intro-float.f3 { animation-delay:-2.4s; }
+body.tl-mobile-shell #tracelab-intro .intro-copy { padding:22px 22px 20px !important; text-align:left; }
+body.tl-mobile-shell #tracelab-intro .intro-name { font-size:34px !important; letter-spacing:-.055em !important; }
+body.tl-mobile-shell #tracelab-intro .intro-tag { font-size:13px !important; line-height:1.55 !important; }
+body.tl-mobile-shell #tracelab-intro .intro-status { font-size:10px !important; }
+body.tl-mobile-shell #tracelab-intro .intro-credit { font-size:10px !important; }
+body.tl-mobile-shell #tracelab-intro .intro-track span { animation:tlSplashLoad 1.5s ease-in-out infinite; }
+@keyframes tlSplashCardIn { from { opacity:0; transform:translateY(22px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes tlOrbitFloat { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-9px) rotate(3deg); } }
+@keyframes tlRingSpin { to { transform:rotate(360deg); } }
+@keyframes tlCorePulse { 0%,100% { transform:scale(1); box-shadow:0 12px 28px rgba(23,28,54,.25); } 50% { transform:scale(1.055); box-shadow:0 16px 36px rgba(23,28,54,.38); } }
+@keyframes tlFloatBadge { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@keyframes tlSplashLoad { 0% { transform:scaleX(.22); transform-origin:left; } 50% { transform:scaleX(1); transform-origin:left; } 100% { transform:scaleX(.22); transform-origin:right; } }
+@media (max-width:380px) {
+ .m-overview-tile { min-height:126px; padding:12px !important; }
+ .m-overview-tile small { font-size:10px; }
+ body.tl-mobile-shell #tracelab-intro .intro-visual { min-height:220px !important; }
+ body.tl-mobile-shell #tracelab-intro .intro-copy { padding:19px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+ body.tl-mobile-shell .m-screen-enter,
+ body.tl-mobile-shell .m-screen > *,
+ body.tl-mobile-shell #tracelab-intro .intro-shell,
+ body.tl-mobile-shell #tracelab-intro .intro-orbit,
+ body.tl-mobile-shell #tracelab-intro .intro-ring,
+ body.tl-mobile-shell #tracelab-intro .intro-core,
+ body.tl-mobile-shell #tracelab-intro .intro-float { animation:none !important; }
+}

@@ -2,20 +2,28 @@ package com.tracelab.app
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
 data class AppReleaseInfo(
   val version: String,
   val notes: String,
-  val apkUrl: String,
-  val assetName: String,
 )
 
 object AppUpdater {
-  private const val LATEST_RELEASE_API =
-    "https://api.github.com/repos/Radityaa06/DSA-Visual-Lab/releases/latest"
+  const val LATEST_RELEASE_PAGE =
+    "https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest"
+
+  internal fun releaseTagFromUrl(url: URL): String? {
+    if (url.protocol != "https" || !url.host.equals("github.com", ignoreCase = true)) return null
+    val prefix = "/Radityaa06/DSA-Visual-Lab/releases/tag/"
+    val tag = url.path.removePrefix(prefix)
+    if (tag == url.path || !tag.matches(Regex("v?\\d+(?:\\.\\d+)*(?:[-+][A-Za-z0-9.-]+)?"))) {
+      return null
+    }
+    return tag
+  }
 
   internal fun normalizeVersionParts(version: String): List<Int> {
     val clean = version.trim().removePrefix("v").removePrefix("V").substringBefore("-")
@@ -39,49 +47,28 @@ object AppUpdater {
 
   suspend fun checkForUpdate(currentVersion: String = BuildConfig.VERSION_NAME): AppReleaseInfo? =
     withContext(Dispatchers.IO) {
-      runCatching {
-        val conn = (URL(LATEST_RELEASE_API).openConnection() as HttpURLConnection).apply {
-          connectTimeout = 8000
-          readTimeout = 8000
-          requestMethod = "GET"
-          setRequestProperty("Accept", "application/vnd.github+json")
-          setRequestProperty("User-Agent", "TraceLab-Android/$currentVersion")
+      val connection = (URL(LATEST_RELEASE_PAGE).openConnection() as HttpURLConnection).apply {
+        connectTimeout = 10000
+        readTimeout = 10000
+        requestMethod = "HEAD"
+        instanceFollowRedirects = true
+        setRequestProperty("User-Agent", "TraceLab-Android/$currentVersion")
+      }
+      try {
+        val responseCode = connection.responseCode
+        if (responseCode !in 200..299) {
+          throw IOException("GitHub release check returned HTTP $responseCode.")
         }
-        try {
-          if (conn.responseCode !in 200..299) return@runCatching null
-          val body = conn.inputStream.bufferedReader().use { it.readText() }
-          val json = JSONObject(body)
-          if (json.optBoolean("draft", false)) return@runCatching null
+        val tag = releaseTagFromUrl(connection.url)
+          ?: throw IOException("GitHub did not redirect to a valid TraceLab release.")
+        if (!isNewerVersion(tag, currentVersion)) return@withContext null
 
-          val tag = json.optString("tag_name", "").trim()
-          if (tag.isEmpty() || !isNewerVersion(tag, currentVersion)) return@runCatching null
-
-          val assets = json.optJSONArray("assets") ?: return@runCatching null
-          var apkUrl = ""
-          var apkName = ""
-          for (i in 0 until assets.length()) {
-            val asset = assets.optJSONObject(i) ?: continue
-            val name = asset.optString("name", "")
-            val url = asset.optString("browser_download_url", "")
-            if (name.endsWith(".apk", ignoreCase = true) && url.isNotEmpty()) {
-              apkUrl = url
-              apkName = name
-              if (name.equals("TraceLab-Android.apk", ignoreCase = true)) break
-            }
-          }
-          if (apkUrl.isEmpty()) return@runCatching null
-
-          AppReleaseInfo(
-            version = tag.removePrefix("v").removePrefix("V"),
-            notes = json.optString("body", "A newer TraceLab app update is ready to install.")
-              .trim()
-              .ifEmpty { "A newer TraceLab app update is ready to install." },
-            apkUrl = apkUrl,
-            assetName = apkName,
-          )
-        } finally {
-          conn.disconnect()
-        }
-      }.getOrNull()
+        AppReleaseInfo(
+          version = tag.removePrefix("v").removePrefix("V"),
+          notes = "A newer TraceLab update is ready. Download it from the official GitHub release page.",
+        )
+      } finally {
+        connection.disconnect()
+      }
     }
 }

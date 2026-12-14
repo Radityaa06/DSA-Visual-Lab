@@ -11,7 +11,8 @@ import {
 import { handlePublicPhase2, handleAdminPhase2 } from "./src/admin-cms.js";
 import { handlePublicPhase3, handleAdminPhase3 } from "./src/admin-pages.js";
 import { handlePublicPhase4, handleAdminPhase4, getCompilerAiConfig, logCompilerAiUsage } from "./src/admin-learning.js";
-import { handlePublicPhase5, handleAdminPhase5 } from "./src/admin-platform.js";
+import { handlePublicPhase5, handleAdminPhase5, runDueScheduledPublications } from "./src/admin-platform.js";
+import { handlePublicPhase6, handleAdminPhase6, ensurePhase6Schema } from "./src/admin-intelligence.js";
 import { handlePublicApiV2 } from "./src/course-api-v2.js";
 import { handleUserApiV2 } from "./src/user-api-v2.js";
 
@@ -48,7 +49,12 @@ const DEFAULT_EXAM_DATES = [
 
 const DEFAULT_WEBSITE_CONFIG = {
   maintenanceMode: false,
-  maintenanceMessage: "TraceLab Web Studio is undergoing quick scheduled maintenance. Please check back shortly.",
+  maintenanceMessage: "TraceLab is undergoing scheduled maintenance. Please check back shortly.",
+  maintenanceStartsAt: "",
+  maintenanceEndsAt: "",
+  readOnlyMode: false,
+  readOnlyMessage: "TraceLab is temporarily read-only while we apply a platform update.",
+  signupDisabled: false,
   heroBadge: "BRIGHT DAYLIGHT CS STUDIO · OPEN TO STUDENTS",
   heroTitle: "",
   heroSubtitle: "Master 7 core Computer Science courses through visual traces, timed exam mocks, live compilation + AI tutoring, and collaborative notes.",
@@ -63,11 +69,30 @@ const DEFAULT_WEBSITE_CONFIG = {
     collabNotes: true,
     walkthrough: true,
   },
+  featureModes: {
+    overview: "on",
+    conceptFlow: "on",
+    studyNotes: "on",
+    exams: "on",
+    compiler: "on",
+    daily: "on",
+    interview: "on",
+    promptVault: "on",
+    labs: "on",
+  },
+  featureMessages: {},
+  courseModes: {
+    CSE205: "on", CSE202: "on", CSE310: "on", CSE326: "on",
+    INT108: "on", INT306: "on", CSE101: "on",
+  },
+  courseMessages: {},
 };
 
 const DEFAULT_ANDROID_CONFIG = {
   maintenanceMode: false,
   maintenanceMessage: "TraceLab Mobile is updating. Please check for an updated APK release shortly.",
+  maintenanceStartsAt: "",
+  maintenanceEndsAt: "",
   bannerText: "",
   welcomeTagline: "471 topics in vibrant visual clarity. Study anywhere with live Admin sync.",
   latestVersionCode: 20,
@@ -97,7 +122,7 @@ const topics = courses.flatMap((course) =>
   )
 );
 
-let schemaPromise = null;
+let schemaReady = false;
 
 function corsHeaders(request) {
   const origin = (request.headers.get("origin") || "").trim();
@@ -121,7 +146,7 @@ function corsHeaders(request) {
   return {
     ...(allowedOrigin ? { "access-control-allow-origin": allowedOrigin } : {}),
     "access-control-allow-methods": "GET, PUT, POST, PATCH, DELETE, OPTIONS",
-    "access-control-allow-headers": "content-type, authorization, x-admin-passcode",
+    "access-control-allow-headers": "content-type, authorization",
     "access-control-max-age": "86400",
     "vary": "Origin",
   };
@@ -143,8 +168,8 @@ function json(data, status = 200, request = null, extra = {}) {
 
 async function ensureSchema(db) {
   if (!db) return;
-  if (schemaPromise) return schemaPromise;
-  schemaPromise = (async () => {
+  if (schemaReady) return;
+  {
     const stmts = [
       `CREATE TABLE IF NOT EXISTS user_state (user_id TEXT PRIMARY KEY NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY NOT NULL, email TEXT, full_name TEXT, avatar_url TEXT, role TEXT NOT NULL DEFAULT 'student', points INTEGER NOT NULL DEFAULT 0, streak_days INTEGER NOT NULL DEFAULT 0, last_checkin_date TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
@@ -188,11 +213,8 @@ async function ensureSchema(db) {
         )
         .run();
     }
-  })().catch((err) => {
-    schemaPromise = null;
-    throw err;
-  });
-  return schemaPromise;
+  }
+  schemaReady = true;
 }
 
 async function identity(request) {
@@ -339,10 +361,24 @@ async function getPlatformSettings(db) {
   try {
     if (map.has("websiteConfig")) {
       const parsed = JSON.parse(map.get("websiteConfig"));
+      const featureModes = { ...DEFAULT_WEBSITE_CONFIG.featureModes, ...(parsed?.featureModes || {}) };
+      const legacyModeKeys = {
+        exams: "exams", compiler: "compiler", daily: "daily", interview: "interview",
+        promptVault: "vault", conceptFlow: "walkthrough", studyNotes: "collabNotes",
+      };
+      for (const [modeKey, legacyKey] of Object.entries(legacyModeKeys)) {
+        if (!parsed?.featureModes || parsed.featureModes[modeKey] === undefined) {
+          if (parsed?.featureFlags?.[legacyKey] === false) featureModes[modeKey] = "off";
+        }
+      }
       websiteConfig = {
         ...DEFAULT_WEBSITE_CONFIG,
         ...parsed,
         featureFlags: { ...DEFAULT_WEBSITE_CONFIG.featureFlags, ...(parsed?.featureFlags || {}) },
+        featureModes,
+        featureMessages: { ...(parsed?.featureMessages || {}) },
+        courseModes: { ...DEFAULT_WEBSITE_CONFIG.courseModes, ...(parsed?.courseModes || {}) },
+        courseMessages: { ...(parsed?.courseMessages || {}) },
       };
     }
   } catch {}
@@ -368,6 +404,46 @@ async function getPlatformSettings(db) {
   return { semesters, examDates, banner, websiteConfig, androidConfig };
 }
 
+function normalizedAccessMode(value) {
+  return ["on", "locked", "off"].includes(String(value || "").toLowerCase())
+    ? String(value).toLowerCase()
+    : "on";
+}
+
+function isMaintenanceActive(config = {}, now = Date.now()) {
+  if (config.maintenanceMode === true) return true;
+  const start = config.maintenanceStartsAt ? Date.parse(config.maintenanceStartsAt) : NaN;
+  const end = config.maintenanceEndsAt ? Date.parse(config.maintenanceEndsAt) : NaN;
+  return Number.isFinite(start) && now >= start && (!Number.isFinite(end) || now < end);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function publicFeatureForPath(path) {
+  if (path.startsWith("/v1/exam-sets") || path.startsWith("/v1/quizzes") || path.startsWith("/v1/exams")) return "exams";
+  if (path.startsWith("/v1/compiler-ai") || path.startsWith("/v1/compiler") || path.startsWith("/v1/ai-assist")) return "compiler";
+  if (path.startsWith("/v1/checkin") || path.startsWith("/v1/daily-problem") || path.startsWith("/v1/daily-gem")) return "daily";
+  if (path.startsWith("/v1/interview-questions")) return "interview";
+  if (path.startsWith("/v1/prompts")) return "promptVault";
+  if (path.startsWith("/v1/visualizers")) return "labs";
+  if (path.startsWith("/v1/cms/pages") || path.startsWith("/v1/topic-content") || path.startsWith("/v1/notes")) return "studyNotes";
+  return null;
+}
+
+function accessModeResponse(mode, label, message, request, json) {
+  if (mode === "off") return json({ error: "feature_unavailable", feature: label }, 404, request);
+  if (mode === "locked") return json({
+    error: "feature_locked",
+    feature: label,
+    message: message || "This section is temporarily locked by TraceLab administrators.",
+  }, 423, request);
+  return null;
+}
+
 async function readBody(request) {
   const text = await request.text();
   if (text.length > 1024 * 1024) throw new Error("payload_too_large");
@@ -375,6 +451,32 @@ async function readBody(request) {
     return text ? JSON.parse(text) : {};
   } catch {
     throw new Error("invalid_json");
+  }
+
+  const PUBLIC_COMPILERS = new Set([
+    "gcc-head_c",
+    "g++-head",
+    "clang-head",
+    "python-3.12.0",
+    "python-head",
+    "java-jdk-21",
+    "nodejs-head",
+  ]);
+
+  const publicApiRateLimits = new Map();
+
+  function consumePublicRateLimit(request, key, limit, windowMs) {
+    const identityKey = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown";
+    const bucketKey = `${key}:${identityKey}`;
+    const now = Date.now();
+    const state = publicApiRateLimits.get(bucketKey);
+    if (!state || state.resetAt <= now) {
+      publicApiRateLimits.set(bucketKey, { count: 1, resetAt: now + windowMs });
+      return { allowed: true, remaining: limit - 1, resetAt: now + windowMs };
+    }
+    if (state.count >= limit) return { allowed: false, remaining: 0, resetAt: state.resetAt };
+    state.count += 1;
+    return { allowed: true, remaining: limit - state.count, resetAt: state.resetAt };
   }
 }
 
@@ -415,13 +517,58 @@ async function handleApi(request, env, url) {
     );
   }
 
+  // Enforce platform controls before early public APIs and phase handlers.
+  const isAdminApi = path.startsWith("/v1/admin/");
+  const isPublicConfigApi = path === "/v1/settings" || path === "/v1/remote-config" || path === "/v1/me";
+  if (!isAdminApi && !isPublicConfigApi && env.DB) {
+    await ensureSchema(env.DB);
+    const platform = await getPlatformSettings(env.DB);
+    const website = platform.websiteConfig || DEFAULT_WEBSITE_CONFIG;
+    if (isMaintenanceActive(website)) {
+      return json({ error: "maintenance_mode", message: website.maintenanceMessage || "TraceLab is undergoing scheduled maintenance." }, 503, request, { "retry-after": "300" });
+    }
+    if (website.readOnlyMode && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+      return json({ error: "platform_read_only", message: website.readOnlyMessage || "TraceLab is temporarily read-only." }, 423, request);
+    }
+    const feature = publicFeatureForPath(path);
+    if (feature) {
+      let mode = normalizedAccessMode(website.featureModes?.[feature]);
+      const legacyFlag = feature === "promptVault" ? website.featureFlags?.vault :
+        feature === "conceptFlow" ? website.featureFlags?.walkthrough :
+        feature === "studyNotes" ? website.featureFlags?.collabNotes : website.featureFlags?.[feature];
+      if (legacyFlag === false && !website.featureModes?.[feature]) mode = "off";
+      const blocked = accessModeResponse(mode, feature, website.featureMessages?.[feature], request, json);
+      if (blocked) return blocked;
+    }
+    const subjectMatchForAccess = path.match(/^\/v1\/subjects\/([A-Za-z0-9_-]+)$/);
+    const contentCourseMatch = path.match(/^\/v1\/(?:topic-content|notes|courses)\/([A-Za-z0-9_-]+)/);
+    const requestedCourse = (
+      subjectMatchForAccess?.[1] ||
+      contentCourseMatch?.[1] ||
+      url.searchParams.get("course") ||
+      url.searchParams.get("subject") ||
+      url.searchParams.get("subjectCode") ||
+      ""
+    ).toUpperCase();
+    if (requestedCourse && byCode.has(requestedCourse)) {
+      const courseMode = normalizedAccessMode(website.courseModes?.[requestedCourse]);
+      const blocked = accessModeResponse(courseMode, requestedCourse, website.courseMessages?.[requestedCourse], request, json);
+      if (blocked) return blocked;
+    }
+  }
+
   if (request.method === "GET" && path === "/v1/subjects") {
-    const subjects = courses.map((course) => ({
-      subjectCode: course.subjectCode,
-      displayName: course.displayName,
-      unitCount: course.unitCount,
-      topicCount: course.topicCount,
-    }));
+    const settings = env.DB ? await getPlatformSettings(env.DB) : { websiteConfig: DEFAULT_WEBSITE_CONFIG };
+    const modes = settings.websiteConfig?.courseModes || {};
+    const subjects = courses
+      .filter((course) => normalizedAccessMode(modes[course.subjectCode]) !== "off")
+      .map((course) => ({
+        subjectCode: course.subjectCode,
+        displayName: course.displayName,
+        unitCount: course.unitCount,
+        topicCount: course.topicCount,
+        accessMode: normalizedAccessMode(modes[course.subjectCode]),
+      }));
     return json({ subjects, count: subjects.length }, 200, request);
   }
 
@@ -435,7 +582,10 @@ async function handleApi(request, env, url) {
     const query = (url.searchParams.get("q") || "").trim().toLowerCase();
     const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
     if (!query) return json({ query: "", results: [], count: 0 }, 200, request);
+    const settings = env.DB ? await getPlatformSettings(env.DB) : { websiteConfig: DEFAULT_WEBSITE_CONFIG };
+    const modes = settings.websiteConfig?.courseModes || {};
     const results = topics
+      .filter((item) => normalizedAccessMode(modes[item.subjectCode]) !== "off")
       .filter(
         (item) =>
           item.topicName.toLowerCase().includes(query) ||
@@ -471,6 +621,9 @@ async function handleApi(request, env, url) {
   const pub5 = await handlePublicPhase5(request, env, path, { json });
   if (pub5) return pub5;
 
+  const pub6 = await handlePublicPhase6(request, env, path, { json, identity, ensureUserProfile, readBody });
+  if (pub6) return pub6;
+
   // Public platform configuration (semesters, exam dates, global banner, website + android configs)
   if (request.method === "GET" && (path === "/v1/settings" || path === "/v1/remote-config")) {
     const settings = await getPlatformSettings(env.DB);
@@ -486,7 +639,10 @@ async function handleApi(request, env, url) {
       return json({
         target: "android",
         banner: settings.banner,
-        androidConfig: settings.androidConfig,
+        androidConfig: {
+          ...settings.androidConfig,
+          maintenanceMode: isMaintenanceActive(settings.androidConfig),
+        },
         examDates: settings.examDates,
         notifications: notifsRows.results || [],
       }, 200, request);
@@ -679,6 +835,9 @@ async function handleApi(request, env, url) {
       defaultAndroidConfig: DEFAULT_ANDROID_CONFIG,
     });
     if (p5) return p5;
+
+    const p6 = await handleAdminPhase6(request, env, url, path, actor, { json, readBody });
+    if (p6) return p6;
 
     if (request.method === "GET" && path === "/v1/admin/overview") {
       const [usersCnt, notifCnt, notesCnt, quizCnt, probCnt, gemsCnt, promptCnt, usersRows, notifRows, settings] =
@@ -1517,6 +1676,10 @@ async function handleApi(request, env, url) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    if (!env?.DB) return;
+    ctx.waitUntil(runDueScheduledPublications(env.DB).catch(() => ({ processed: 0, failed: 1 })));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/") || url.pathname === "/health" || url.pathname.startsWith("/v1/")) {
@@ -1524,6 +1687,43 @@ export default {
         return new Response(null, { status: 204, headers: corsHeaders(request) });
       }
       return handleApi(request, env, url);
+    }
+
+    const acceptsHtml = request.method === "GET" &&
+      (request.mode === "navigate" || (request.headers.get("accept") || "").includes("text/html"));
+    const path = url.pathname || "/";
+    const safeAdminAndAuthRoutes = new Set([
+      "/admin.html", "/login.html", "/account.html", "/reset-password.html",
+      "/password-reset.html", "/auth/callback.html",
+    ]);
+    if (acceptsHtml && !safeAdminAndAuthRoutes.has(path) && env?.DB) {
+      await ensureSchema(env.DB);
+      const platform = await getPlatformSettings(env.DB);
+      const website = platform.websiteConfig || DEFAULT_WEBSITE_CONFIG;
+      if (isMaintenanceActive(website)) {
+        const message = escapeHtml(website.maintenanceMessage || "TraceLab is undergoing scheduled maintenance.");
+        const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceLab · Maintenance</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f3f5fb;color:#172033;font:16px/1.6 Inter,system-ui,sans-serif}.card{max-width:560px;width:100%;padding:38px;border:1px solid #e2e7f0;border-radius:24px;background:#fff;box-shadow:0 24px 70px #18244514}.mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#eef2ff;color:#5145df;font-weight:900;font-size:22px}.eyebrow{margin:24px 0 8px;color:#5145df;font-size:11px;font-weight:800;letter-spacing:.14em}.card h1{margin:0 0 8px;font-size:32px;letter-spacing:-.04em}.card p{margin:0;color:#667085}.foot{margin-top:26px;padding-top:18px;border-top:1px solid #edf0f5;color:#98a2b3;font-size:12px}</style><main class="card"><div class="mark">T</div><div class="eyebrow">TRACELAB · SCHEDULED MAINTENANCE</div><h1>We’ll be back shortly.</h1><p>${message}</p><div class="foot">Your learning progress remains saved. Administrator access is still available.</div></main></html>`;
+        return new Response(page, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "300" } });
+      }
+      const notesPath = path.startsWith("/notes/");
+      const notesMode = normalizedAccessMode(website.featureModes?.studyNotes);
+      if (notesPath && notesMode !== "on") {
+        const status = notesMode === "off" ? 404 : 423;
+        const noteMessage = escapeHtml(website.featureMessages?.studyNotes || "Study Notes are temporarily locked.");
+        return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceLab · Study Notes</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f6fb;color:#172033;font:16px system-ui"><main style="max-width:520px;padding:36px;border:1px solid #e1e6ef;border-radius:20px;background:#fff"><small style="color:#5b55df;font-weight:800;letter-spacing:.12em">TRACELAB · STUDY NOTES</small><h1>Study Notes ${notesMode === "off" ? "unavailable" : "temporarily locked"}</h1><p>${noteMessage}</p><a href="/">Return to TraceLab</a></main></body></html>`, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      }
+      const noteCourseCode = notesPath
+        ? [...byCode.keys()].find((code) => new RegExp("^/notes/" + code + "(?:[-./]|$)", "i").test(path)) || ""
+        : "";
+      const courseCode = (url.searchParams.get("course") || noteCourseCode || "").toUpperCase();
+      if (courseCode && website.courseModes?.[courseCode]) {
+        const courseMode = normalizedAccessMode(website.courseModes[courseCode]);
+        if (courseMode !== "on") {
+          const status = courseMode === "off" ? 404 : 423;
+          const courseMessage = escapeHtml(website.courseMessages?.[courseCode] || `${courseCode} is temporarily locked by TraceLab administrators.`);
+          return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceLab · Course Access</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f6fb;color:#172033;font:16px system-ui"><main style="max-width:520px;padding:36px;border:1px solid #e1e6ef;border-radius:20px;background:#fff"><small style="color:#5b55df;font-weight:800;letter-spacing:.12em">TRACELAB · COURSE ACCESS</small><h1>${courseMode === "off" ? "Course unavailable" : "Course temporarily locked"}</h1><p>${courseMessage}</p><a href="browse.html">Return to course browser</a></main></body></html>`, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+        }
+      }
     }
     return env.ASSETS.fetch(request);
   },

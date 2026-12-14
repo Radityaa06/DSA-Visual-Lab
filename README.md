@@ -7,13 +7,15 @@ TraceLab is a computer science learning workspace for 7 subjects (`CSE205`, `CSE
 - `frontend/` — Existing static production UI (`index.html`, `css/`, `js/`, `assets/`, `notes/`), currently served by the TraceLab Cloudflare Worker.
 - `web/` — New React + TypeScript + Material UI client. This is the first stage of a feature-by-feature migration; the existing deployment remains active until the replacement reaches feature parity.
 - `backend/` — Standalone REST API (`server.js`, `data/courses.json`, `migrations/001_schema.sql`, `test/server.test.mjs`) and Cloudflare Worker (`workers/course-api/worker.js` + `wrangler.toml`).
-- `android/` — Standalone Kotlin/Jetpack Compose Android app (`com.tracelab.app`) with its own independent bundled UI (`android/app/src/main/assets/www/`), native Print/PDF bridge, and automatic GitHub Release OTA updates (website edits do not affect Android, and Android edits do not affect the website).
+- `android/` — Standalone Kotlin/Jetpack Compose Android app (`com.tracelab.app`) with its own independent bundled UI (`android/app/src/main/assets/www/`), native Print/PDF bridge, and in-app GitHub Release updates (website edits do not affect Android, and Android edits do not affect the website).
 
 ## Android App Download
 
 - **Android Phone Direct Install APK (Android 7–16 / Android 13+ compatible):** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest/download/TraceLab-Android.apk
 - **Latest Release Page:** https://github.com/Radityaa06/DSA-Visual-Lab/releases/latest
 - **Direct Raw Mirror (if release assets are throttled):** https://raw.githubusercontent.com/Radityaa06/DSA-Visual-Lab/main/android/release/TraceLab-Android.apk
+
+The app checks for a newer release when it opens. Select **Open official release** to visit the GitHub release page in your browser, download the APK, and install it through Android's normal package installer. TraceLab does not request permission to install packages or silently install updates.
 
 ## Running Locally
 

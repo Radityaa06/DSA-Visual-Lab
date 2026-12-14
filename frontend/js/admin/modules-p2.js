@@ -106,7 +106,8 @@
             ${canWrite ? `
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="ad-btn is-sm" id="curDupBtn">Duplicate</button>
-                <button class="ad-btn is-sm ${c.isArchived ? "is-primary" : "is-danger"}" id="curArchBtn">${c.isArchived ? "Restore Course" : "Archive"}</button>
+                <button class="ad-btn is-sm" id="curLockBtn">${c.status === "published" ? "Lock course" : "Unlock course"}</button>
+                <button class="ad-btn is-sm ${c.isArchived ? "is-primary" : "is-danger"}" id="curArchBtn">${c.isArchived ? "Restore to catalog" : "Remove from catalog"}</button>
               </div>
             ` : ""}
           </div>
@@ -121,10 +122,10 @@
                 </select>
               </div>
               <div class="ad-field"><label>Short Tag</label><input class="ad-input" name="tag" value="${ctx.esc(c.tag)}" ${canWrite ? "" : "disabled"}></div>
-              <div class="ad-field"><label>Status</label>
+              <div class="ad-field"><label>Student access</label>
                 <select class="ad-select" name="status" ${canWrite ? "" : "disabled"}>
-                  <option value="published" ${c.status === "published" ? "selected" : ""}>Published</option>
-                  <option value="draft" ${c.status === "draft" ? "selected" : ""}>Draft (Hidden)</option>
+                  <option value="published" ${c.status === "published" ? "selected" : ""}>Unlocked · Visible to students</option>
+                  <option value="draft" ${c.status === "draft" ? "selected" : ""}>Locked · Hidden from students</option>
                 </select>
               </div>
             </div>
@@ -299,6 +300,21 @@
           }
         });
         ctx.toast("Course details saved.");
+        await loadAndRender();
+      });
+
+      host.querySelector("#curLockBtn")?.addEventListener("click", async () => {
+        const nextStatus = selected.status === "published" ? "draft" : "published";
+        const locking = nextStatus === "draft";
+        const ok = await ctx.confirmDialog({
+          title: locking ? `Lock ${selected.subjectCode}?` : `Unlock ${selected.subjectCode}?`,
+          message: locking ? "Students will no longer see or open this course. Its syllabus, notes, and progress records will be preserved." : "This course will become visible to students again.",
+          confirmLabel: locking ? "Lock course" : "Unlock course",
+          danger: locking
+        });
+        if (!ok) return;
+        await ctx.api(`/api/v1/admin/courses/${encodeURIComponent(selected.id)}`, { method: "PATCH", body: { status: nextStatus } });
+        ctx.toast(locking ? "Course locked. Existing data preserved." : "Course unlocked and visible.");
         await loadAndRender();
       });
 

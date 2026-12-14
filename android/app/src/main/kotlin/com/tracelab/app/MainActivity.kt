@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -22,27 +23,39 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import com.tracelab.app.ui.theme.TraceLabTheme
 import org.json.JSONObject
+import java.io.IOException
 
 private const val APP_HOST = "appassets.androidplatform.net"
 private const val APP_ENTRY_URL = "https://$APP_HOST/assets/www/index.html"
@@ -125,7 +138,7 @@ class MainActivity : ComponentActivity() {
         TraceLabWebAppScreen(
           activity = this,
           onWebViewReady = { wv -> webViewRef = wv },
-          onShowCustomView = { view, callback ->
+          showCustomView = { view, callback ->
             customViewCallback?.onCustomViewHidden()
             customViewCallback = callback
             val container = FrameLayout(this).apply {
@@ -141,7 +154,7 @@ class MainActivity : ComponentActivity() {
             customViewContainer = container
             (window.decorView as? ViewGroup)?.addView(container)
           },
-          onHideCustomView = {
+          hideCustomView = {
             customViewContainer?.let { container ->
               (window.decorView as? ViewGroup)?.removeView(container)
             }
@@ -203,16 +216,19 @@ class MainActivity : ComponentActivity() {
 fun TraceLabWebAppScreen(
   activity: MainActivity,
   onWebViewReady: (WebView) -> Unit,
-  onShowCustomView: (View, WebChromeClient.CustomViewCallback) -> Unit,
-  onHideCustomView: () -> Unit,
+  showCustomView: (View, WebChromeClient.CustomViewCallback) -> Unit,
+  hideCustomView: () -> Unit,
 ) {
   val context = LocalContext.current
   var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+  val snackbarHostState = remember { SnackbarHostState() }
 
   LaunchedEffect(Unit) {
-    val latest = AppUpdater.checkForUpdate()
-    if (latest != null) {
-      availableUpdate = latest
+    try {
+      availableUpdate = AppUpdater.checkForUpdate()
+    } catch (exception: IOException) {
+      Log.w("TraceLabAppUpdater", "Couldn't check for a newer app release.", exception)
+      snackbarHostState.showSnackbar("Couldn't check for app updates. Check your connection.")
     }
   }
 
@@ -290,12 +306,12 @@ fun TraceLabWebAppScreen(
           webChromeClient = object : WebChromeClient() {
             override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
               if (view != null && callback != null) {
-                onShowCustomView(view, callback)
+                showCustomView(view, callback)
               }
             }
 
             override fun onHideCustomView() {
-              onHideCustomView()
+              hideCustomView()
             }
           }
 
@@ -304,6 +320,12 @@ fun TraceLabWebAppScreen(
         }
       },
     )
+    SnackbarHost(
+      hostState = snackbarHostState,
+      modifier = Modifier
+        .align(Alignment.BottomCenter)
+        .padding(16.dp),
+    )
   }
 
   val pending = availableUpdate
@@ -311,22 +333,26 @@ fun TraceLabWebAppScreen(
     AlertDialog(
       onDismissRequest = { availableUpdate = null },
       title = { Text("Update Available · v${pending.version}") },
-      text = { Text(pending.notes) },
+      text = {
+        Text(
+          "${pending.notes}\n\nFor a safer installation flow, TraceLab opens its official GitHub release page. Download the APK there and let Android handle installation.",
+        )
+      },
       confirmButton = {
         TextButton(
           onClick = {
-            runCatching {
+            val opened = runCatching {
               context.startActivity(
-                Intent(
-                  Intent.ACTION_VIEW,
-                  android.net.Uri.parse(pending.apkUrl),
-                ),
+                Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdater.LATEST_RELEASE_PAGE)),
               )
+            }.isSuccess
+            if (!opened) {
+              Log.w("TraceLabAppUpdater", "Couldn't open the official release page.")
             }
             availableUpdate = null
           },
         ) {
-          Text("Download Update")
+          Text("Open official release")
         }
       },
       dismissButton = {

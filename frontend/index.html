@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceLab — CSE205 DSA Learning Lab</title>
+<html lang="en" data-theme="light"><head><script src="js/canonical-host.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>TraceLab — CSE205 DSA Learning Lab</title>
+<script>(function(){try{var hash=new URLSearchParams((location.hash||"").replace(/^#/,""));if(hash.get("type")==="recovery"){var target=new URL("login.html?recovery=1&next=admin.html",location.href);target.hash=location.hash;location.replace(target.toString());}}catch(_e){}})();</script>
 <script>(function(){try{var p=new URLSearchParams(location.search),ref=document.referrer||"",internal=ref&&ref.indexOf(location.origin)===0&&/\/(browse|login|account|admin|notes)/.test(ref);if(!p.has("course")&&!p.has("sem")&&!p.has("unit")&&!p.has("topic")&&!p.has("home")&&!p.has("tab")&&!internal&&sessionStorage.getItem("tracelab-sem-selected")!=="1"){location.replace("browse.html");}else{sessionStorage.setItem("tracelab-sem-selected","1");}}catch(_e){}})();</script>
 <meta name="description" content="TraceLab — Learn, visualize and practice Data Structures and Algorithms.">
 <meta name="theme-color" content="#0a84ff">
@@ -7,14 +8,14 @@
 <meta name="apple-mobile-web-app-title" content="TraceLab">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=9">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=7">
-<link rel="shortcut icon" href="assets/favicon-48.png?v=7">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=7">
+<link rel="icon" type="image/svg+xml" href="assets/tracelab-favicon.svg?v=10">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=8">
+<link rel="shortcut icon" href="assets/favicon-48.png?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=8">
 <meta property="og:site_name" content="TraceLab">
 <meta property="og:title" content="TraceLab — CSE205 DSA Learning Lab">
 <meta property="og:description" content="Learn, visualize and practice Data Structures and Algorithms.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <meta name="tracelab-api-base" content="">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/api-client.js"></script>
@@ -23,9 +24,12 @@
 <link rel="stylesheet" href="css/tracelab-platform.css">
 <link rel="stylesheet" href="css/daylight-studio.css">
 <link rel="stylesheet" href="css/mobile-redesign.css">
+<link rel="stylesheet" href="css/tracelab-refresh.css">
 <meta name="google-adsense-account" content="ca-pub-3803346161015494">
+<link rel="stylesheet" href="css/campus-connect-inspired.css?v=1">
+<link rel="stylesheet" href="css/tracelab-professional.css?v=1">
 </head><body data-theme="light">
-<script>try{localStorage.setItem("dsa-visual-lab-theme","light");}catch(_e){}document.documentElement.dataset.theme="light";document.body.dataset.theme="light";</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}");var t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
 <div id="tracelab-intro" role="status" aria-label="TraceLab is starting">
  <div class="intro-shell">
   <div class="intro-visual" aria-hidden="true">
@@ -34,7 +38,7 @@
    <div class="intro-orbit">
     <div class="intro-ring"><span class="intro-node n1"></span><span class="intro-node n2"></span></div>
     <div class="intro-ring r2"><span class="intro-node n3"></span></div>
-    <div class="intro-core"><img src="assets/tracelab-mark.svg?v=9" alt="" width="64" height="64"></div>
+    <div class="intro-core"><img src="assets/tracelab-mark.svg?v=10" alt="" width="64" height="64"></div>
    </div>
    <div class="intro-float f1">Liquid Glass UI</div>
    <div class="intro-float f2">7 CSE Courses</div>
@@ -57,9 +61,9 @@
 
 <a href="#content" class="skip-link">Skip to study content</a><header class="top lgl-host"><div class="lgl-glass-pane" aria-hidden="true"></div>
  <div class="tl-header-top">
-  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard"><img class="brand-mark" src="assets/tracelab-mark.svg?v=9" alt="" width="38" height="38"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel">CSE205 · Data Structures &amp; Algorithms</small></span></div>
-  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false"><span class="subject-switch-label">COURSE</span><strong id="subjectSwitchCode">CSE205</strong><span aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
-  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search 471 topics, algorithms, notes…" aria-label="Search syllabus topics"></label>
+  <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Course Dashboard" aria-label="TraceLab home"><img class="brand-mark" src="assets/tracelab-mark.svg?v=10" alt="" width="38" height="38"><span class="brand-copy"><strong>TraceLab</strong><small id="brandSubjectLabel" class="tl-sr-only">CSE205 · Data Structures &amp; Algorithms</small></span></div><span class="tl-brand-divider" aria-hidden="true">/</span>
+  <div class="subject-switch-wrap"><button type="button" id="subjectSwitch" class="subject-switch" aria-haspopup="true" aria-expanded="false" aria-label="Choose course"><span class="subject-switch-label">Course:</span><strong id="subjectSwitchCode">CSE205</strong><span class="subject-switch-title" id="subjectSwitchTitle">Data Structures &amp; Algorithms</span><span class="subject-switch-tag">Core Course</span><span class="subject-switch-chevron" aria-hidden="true">⌄</span></button><div id="subjectMenu" class="subject-menu" hidden><button type="button" data-subject="CSE205"><strong>CSE205</strong><span>Data Structures &amp; Algorithms</span></button><button type="button" data-subject="CSE202"><strong>CSE202</strong><span>Object Oriented Programming</span></button><button type="button" data-subject="CSE310"><strong>CSE310</strong><span>Programming in Java</span></button><button type="button" data-subject="CSE326"><strong>CSE326</strong><span>Internet Programming</span></button><button type="button" data-subject="INT108"><strong>INT108</strong><span>Python Programming</span></button><button type="button" data-subject="INT306"><strong>INT306</strong><span>Database Management Systems</span></button><button type="button" data-subject="CSE101"><strong>CSE101</strong><span>Computer Programming</span></button></div></div>
+  <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" class="search" placeholder="Search 471 topics, algorithms, notes, code…" aria-label="Search syllabus topics"><span class="search-shortcut" aria-hidden="true">⌘ K</span></label>
   <div class="topActions">
    <button type="button" id="headerFocusTimer" class="header-focus-timer" hidden title="Study Focus Timer — click to pause or resume"></button>
    <span id="pointsPill" class="tl-points-pill" hidden title="Earned study XP & streak">0 pts</span>
@@ -68,22 +72,44 @@
    </div>
    <a id="adminPortalBtn" class="ghost-pill tl-admin-portal-link" href="admin.html" hidden style="border-color:rgba(79,70,229,.35);color:#4f46e5;font-weight:700" title="Open the secure website and Android admin control center">Manage Website &amp; App ↗</a>
    <a id="accountBtn" class="ghost-pill tl-account-nav-link" href="account.html" title="Sign in or manage account" aria-label="Account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><span>Sign in</span></a>
+   <button type="button" id="labs" class="tl-labs-icon-btn" title="Lab Practicals" aria-label="Lab Practicals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 8.6A2.2 2.2 0 0 0 6.7 21h10.6a2.2 2.2 0 0 0 1.9-3.4L14 9V3M8.2 15h7.6"/></svg></button>
   </div>
  </div>
  <nav class="tl-header-nav" aria-label="Main education navigation">
-  <div class="tl-header-links">
-   <button type="button" id="homeBtn" class="tl-nav-tab is-active">Overview</button>
+  <div class="tl-header-links" role="group" aria-label="Workspace">
+   <button type="button" id="homeBtn" class="tl-nav-tab is-active" aria-current="page">Overview</button>
    <a class="tl-nav-tab" href="browse.html">Browse</a>
-   <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">Study Notes</a>
-   <button type="button" id="examCenterBtn" class="tl-nav-tab">Exam Center</button>
-   <button type="button" id="compilerSwitch" class="tl-nav-tab">Compiler + AI</button>
-   <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily">Daily &amp; Gems</button>
-   <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview">Interview Prep</button>
-   <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault">Prompt Vault</button>
+   <button type="button" id="walkthroughBtn" class="tl-nav-tab">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/><path d="M9.5 6.5h3a2 2 0 0 1 2 2v6"/></svg>
+    Concept Flow
+   </button>
+   <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg>
+    Study Notes
+   </a>
+   <button type="button" id="examCenterBtn" class="tl-nav-tab">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 14.5 5l3.1-.1.8 3 2.3 2-1.1 2.9.7 3-2.7 1.6-1.2 2.9-3.1-.5-2.7 1.5-2.5-1.9-3.1.1-.8-3-2.3-2 1.1-2.9-.7-3 2.7-1.6 1.2-2.9 3.1.5z"/><path d="m8.7 12.1 2.1 2.1 4.6-4.7"/></svg>
+    Exam Center
+   </button>
+   <button type="button" id="compilerSwitch" class="tl-nav-tab">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m8 9-2.5 3L8 15M12 15h4M14 8l-2 8"/></svg>
+    Compiler + AI
+   </button>
+   <button type="button" id="railDailyBtn" class="tl-nav-tab" data-hub-open="daily">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 9.5h17M8 13h3M8 16.5h5"/></svg>
+    Daily &amp; Gems
+   </button>
+   <button type="button" id="railInterviewBtn" class="tl-nav-tab" data-hub-open="interview">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12h18M10 12v2h4v-2"/></svg>
+    Interview Prep
+   </button>
+   <button type="button" id="railVaultBtn" class="tl-nav-tab" data-hub-open="vault">
+    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+    Prompt Vault
+   </button>
   </div>
-  <div class="tl-header-meta">
-   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-track"><i id="topProgressFill"></i></span></div>
-   <button type="button" id="labs" class="primary tl-labs-btn">Lab Practicals</button>
+  <div class="tl-header-meta" hidden aria-hidden="true">
+   <div class="top-progress" aria-label="Course completion"><strong id="topPct">0%</strong><span class="top-progress-label">Course Progress</span><span class="top-progress-track" aria-hidden="true"><i id="topProgressFill"></i></span></div>
   </div>
  </nav>
 </header>
@@ -203,13 +229,26 @@ try{courseMapCollapsed=localStorage.getItem(COURSE_MAP_STORAGE_KEY)==="true"}cat
 setCourseMapCollapsed(courseMapCollapsed,false);
 $("#courseMapReopen").addEventListener("click",()=>setCourseMapCollapsed(false));
 const THEME_STORAGE_KEY="dsa-visual-lab-theme";
-function applyTheme(_theme,persist=true){
- document.documentElement.dataset.theme="light";
- document.body.dataset.theme="light";
- document.documentElement.style.colorScheme="light";
- if(persist){try{localStorage.setItem(THEME_STORAGE_KEY,"light")}catch(_e){}}
+function getPreferredTheme(){
+ try{
+  const prefs=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}");
+  if(["light","dark","system"].includes(prefs.theme))return prefs.theme;
+  const saved=localStorage.getItem(THEME_STORAGE_KEY);
+  if(["light","dark","system"].includes(saved))return saved;
+ }catch(_e){}
+ return "system";
 }
-applyTheme("light",false);
+function applyTheme(theme=getPreferredTheme(),persist=true){
+ const selected=["light","dark","system"].includes(theme)?theme:"system";
+ const prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+ const resolved=selected==="system"?(prefersDark?"dark":"light"):selected;
+ document.documentElement.dataset.theme=resolved;
+ document.body.dataset.theme=resolved;
+ document.documentElement.style.colorScheme=resolved;
+ if(persist){try{localStorage.setItem(THEME_STORAGE_KEY,resolved)}catch(_e){}}
+}
+applyTheme(getPreferredTheme(),false);
+window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(getPreferredTheme()==="system")applyTheme("system",false)});
 function build(a0,name){let A=a0.slice(),s=[],cmp=0,sw=0;function put(line,msg,mark=[],done=[]){s.push({a:A.slice(),line,msg,mark,done,cmp,sw})}put(0,"Initial state is captured.");if(name==="Bubble sort"||name==="Insertion sort"||name==="Selection sort"){if(name==="Bubble sort"){for(let i=0;i<A.length;i++){for(let j=0;j<A.length-i-1;j++){cmp++;put(2,`Compare ${A[j]} and ${A[j+1]}.`,[j,j+1]);if(A[j]>A[j+1]){[A[j],A[j+1]]=[A[j+1],A[j]];sw++;put(4,"Swap adjacent values.",[j,j+1])}}put(6,"One value is now fixed.",[],[A.length-i-1])}}else if(name==="Insertion sort"){for(let i=1;i<A.length;i++){let k=A[i],j=i-1;put(1,`Select key ${k}.`,[i]);while(j>=0){cmp++;put(3,`Compare ${k} with ${A[j]}.`,[j,i]);if(A[j]>k){A[j+1]=A[j];sw++;put(4,"Shift larger value right.",[j,j+1]);j--}else break}A[j+1]=k;put(6,"Insert key into sorted prefix.",[j+1])}}else{for(let i=0;i<A.length-1;i++){let m=i;for(let j=i+1;j<A.length;j++){cmp++;put(2,`Compare ${A[m]} and ${A[j]}.`,[m,j]);if(A[j]<A[m])m=j}if(m!==i){[A[i],A[m]]=[A[m],A[i]];sw++;put(4,"Move minimum into place.",[i,m])}put(6,"Fix this position.",[],[i])}}}else if(name==="Linear search"||name==="Binary search"){if(name==="Binary search")A.sort((x,y)=>x-y);let l=0,r=A.length-1;while(l<=r){let m=name==="Binary search"?Math.floor((l+r)/2):l;cmp++;put(2,`Inspect index ${m}, value ${A[m]}.`,[l,m,r]);if(A[m]===key){put(4,`Found ${key} at index ${m}.`,[m],[m]);break}if(name==="Binary search"){if(A[m]<key)l=m+1;else r=m-1}else l++}}put(99,"Trace complete.",[],A.map((_,i)=>i));return s}
 function stop(){if(timer)clearInterval(timer);timer=null;if(window.__dsaTimelineStop){window.__dsaTimelineStop();window.__dsaTimelineStop=null}if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();}function go(n){idx=Math.max(0,Math.min(steps.length-1,n));content()}
 function visual(c){
@@ -1813,12 +1852,18 @@ function videoView(c){
   return h?[h,String(m).padStart(2,"0"),String(sec).padStart(2,"0")].join(":"):[String(m).padStart(2,"0"),String(sec).padStart(2,"0")].join(":");
  };
  const youtubeUrl=v=>"https://www.youtube.com/watch?v="+encodeURIComponent(v.id)+"&t="+toSeconds(v.start)+"s";
+ const isStandaloneApp=window.TraceLabAndroid?.isStandaloneApp?.()===true;
  const runtime={player:null,timer:null,token:window.__topicVideoToken,completed:false,ready:false,scrubbing:false,start:0,end:0,duration:0,speed:1,loop:false,muted:false,theater:false};
  window.__topicVideoRuntime=runtime;
  const showError=message=>{
   const loading=$("#topicVideoLoading"),error=$("#topicVideoError");
   if(loading){loading.hidden=true;loading.style.display="none";}
-  if(error){error.hidden=false;error.innerHTML='<div class="video-error-mark">!</div><strong>Video unavailable in the embedded player</strong><p>'+esc(message)+'</p><a href="'+youtubeUrl(list[active])+'" target="_blank" rel="noopener noreferrer">Open this exact segment on YouTube ↗</a>';}
+  if(error){
+   error.hidden=false;
+   error.innerHTML='<div class="video-error-mark">!</div><strong>Video unavailable in the embedded player</strong><p>'+esc(message)+'</p><a href="'+youtubeUrl(list[active])+'" target="_blank" rel="noopener noreferrer">Open this exact segment on YouTube ↗</a>';
+   const fallbackLink=error.querySelector("a");
+   if(isStandaloneApp&&fallbackLink){fallbackLink.target="_self";fallbackLink.rel="noopener";}
+  }
  };
  const setStatus=(message,live=false)=>{
   const node=$("#topicPlaybackStatus");
@@ -1873,6 +1918,8 @@ function videoView(c){
   const sourceWindow=v.start+" → "+v.end;
   const speedBtns=[0.75,1,1.25,1.5,2].map(r=>'<button type="button" class="video-speed-btn '+(runtime.speed===r?'is-active':'')+'" data-video-speed="'+r+'">'+r+'x</button>').join("");
   c.innerHTML='<div class="topic-video-page'+(runtime.theater?' is-theater':'')+'" id="topicVideoPage"><section class="topic-video-main"><div class="topic-video-heading"><div><span class="video-eyebrow">VIDEO CLARIFICATION · '+activeSubjectCode+'</span><h2>'+esc(cur.name)+'</h2><p>Clipped to exact syllabus timestamps with custom speed, loop, and timestamp pins.</p></div><div class="video-header-actions"><button type="button" class="video-theater-btn'+(runtime.theater?' is-active':'')+'" id="topicTheaterToggle">⤢ Theater</button><span class="video-count">'+(active+1)+' / '+list.length+'</span></div></div><div class="video-exam-strip"><span class="video-exam-strip-label">🔒 Privacy embed (youtube-nocookie) · Zero TraceLab ads</span><div class="video-exam-actions"><button type="button" data-exam-tab="Learn">Exam Summary</button><button type="button" data-exam-tab="Visualize">Visual</button><button type="button" data-exam-tab="Code">Code</button><button type="button" data-exam-tab="Practice">Practice Qs</button></div></div><div class="video-player-frame bounded-player" id="topicPlayerFrame"><div id="topicVideoHost"></div><div class="bounded-player-loading" id="topicVideoLoading"><span class="bounded-spinner"></span><strong>Preparing topic segment</strong><small>'+esc(v.start)+' — '+esc(v.end)+'</small></div><div class="bounded-player-error" id="topicVideoError" hidden></div></div><div class="bounded-controls"><div class="bounded-control-top"><button type="button" class="bounded-play" id="topicSegmentPlay" disabled>▶ Play segment</button><button type="button" class="bounded-skip" id="topicSegmentBack" disabled>−10s</button><button type="button" class="bounded-skip" id="topicSegmentForward" disabled>+10s</button><button type="button" class="bounded-restart" id="topicSegmentRestart" disabled>↻ Restart</button><span class="bounded-status" id="topicPlaybackStatus">LOADING CLIP</span></div><div class="bounded-seek-wrap"><div class="bounded-seek-labels"><span>CLIP POSITION</span><strong><span id="topicSegmentElapsed">00:00</span> <i>/</i> <span id="topicSegmentDuration">'+clock(duration)+'</span></strong></div><div class="bounded-seek-track"><div class="bounded-seek-fill" id="topicSegmentFill"></div><span class="bounded-seek-thumb" id="topicSegmentThumb"></span><input id="topicSegmentSeek" type="range" min="0" max="'+duration+'" step="0.25" value="0" aria-label="Seek within this topic video segment" disabled></div><div class="bounded-window-labels"><span>START · '+esc(v.start)+'</span><span>STOP · '+esc(v.end)+'</span></div></div><div class="bounded-settings-bar"><div class="video-speed-group" aria-label="Playback speed"><span class="video-speed-label">SPEED</span>'+speedBtns+'</div><div class="video-tool-group"><button type="button" class="video-mini-btn'+(runtime.loop?' is-active':'')+'" id="topicSegmentLoop" title="Loop topic segment">⟲ Loop</button><button type="button" class="video-mini-btn" id="topicSegmentMute" title="Mute or unmute">🔊 Mute</button><label class="bounded-volume">VOL <input id="topicSegmentVolume" type="range" min="0" max="100" value="85" disabled></label><button type="button" class="video-mini-btn" id="topicSegmentFullscreen" title="Fullscreen video">⛶ Fullscreen</button></div></div><div class="bounded-source-window"><span>SOURCE VIDEO WINDOW</span><code>'+esc(sourceWindow)+'</code><span class="bounded-clip-length">'+clock(duration)+' selected</span></div></div><div class="video-stamps-card"><div class="video-stamps-head"><span class="video-eyebrow">BOOKMARKED TIMESTAMPS</span><button type="button" class="video-mini-btn" id="topicPinStampBtn">+ Save Timestamp</button></div><div class="video-stamps-list" id="topicVideoStamps"></div></div><div class="video-player-meta"><div><span class="video-eyebrow">SELECTED LESSON</span><h3>'+esc(v.title)+'</h3><p>'+esc(v.channel)+' · '+(v.basis==="full lesson"?"Dedicated lesson":"Published chapter range")+'</p></div><a class="video-youtube-fallback" href="'+youtubeUrl(v)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><div class="video-focus"><span class="video-focus-mark">i</span><p>'+esc(v.focus)+'</p></div><div class="bounded-note">The original source video may be longer, but this player isolates the selected topic window. YouTube seeks to nearby keyframes when scrubbing.</div></section><aside class="topic-video-sidebar"><div class="topic-video-sidebar-head"><div><span class="video-eyebrow">CURATED FOR THIS TOPIC</span><h3>Choose a lesson</h3></div><span class="video-count">'+list.length+' VIDEO'+(list.length===1?"":"S")+'</span></div><div class="topic-video-options">'+list.map((item,i)=>'<button type="button" class="topic-video-option '+(i===active?"active":"")+'" data-video-index="'+i+'"><span class="video-option-index">'+String(i+1).padStart(2,"0")+'</span><span class="video-option-content"><strong>'+esc(item.title)+'</strong><small>'+esc(item.channel)+'</small><span class="video-option-range">'+esc(item.start)+' — '+esc(item.end)+'</span><em>'+esc(item.focus)+'</em></span><span class="video-option-play">'+(i===active?"NOW":"▶")+'</span></button>').join("")+'</div><div class="video-shortcuts-hint">CONTROLS · Speed 0.75x–2x · Loop segment · Timestamp pins saved locally per topic</div><div class="video-sidebar-note">Each lesson is clipped to its marked start and stop times. If the creator disables embedding, use the YouTube fallback link.</div></aside></div>';
+  const youtubeFallback=c.querySelector(".video-youtube-fallback");
+  if(isStandaloneApp&&youtubeFallback){youtubeFallback.target="_self";youtubeFallback.rel="noopener";}
 
   renderStamps();
   c.querySelectorAll("[data-exam-tab]").forEach(btn=>btn.addEventListener("click",()=>{stop();tab=btn.dataset.examTab;render();}));
@@ -1970,7 +2017,7 @@ function videoView(c){
    runtime.player=new YT.Player("topicVideoHost",{
     host:"https://www.youtube-nocookie.com",
     width:640,height:360,videoId:v.id,
-    playerVars:{autoplay:0,controls:0,disablekb:1,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,fs:1,enablejsapi:1,origin:window.location.origin},
+    playerVars:{autoplay:0,controls:0,disablekb:1,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,fs:1,enablejsapi:1,origin:window.location.origin,widget_referrer:isStandaloneApp?"https://com.tracelab.app/":window.location.origin},
     events:{
      onReady:event=>{
       if(runtime.token!==window.__topicVideoToken)return;
@@ -2358,12 +2405,12 @@ function switchSubject(code){
  try{done=new Set(JSON.parse(localStorage.getItem("tracelab-progress-"+code)||"[]"));}catch(_e){done=new Set();}
  cur=topics[0];tab="Learn";steps=[];idx=0;a=[5,1,4,2,8];delay=650;key=4;
  activeSubjectTitle=code==="CSE101"?"Computer Programming":code==="INT306"?"Database Management Systems":code==="INT108"?"Python Programming":code==="CSE326"?"Internet Programming":code==="CSE310"?"Programming in Java":code==="CSE202"?"Object Oriented Programming":"Data Structures & Algorithms";
- $("#subjectSwitchCode").textContent=code;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
+ $("#subjectSwitchCode").textContent=code;$("#subjectSwitchTitle").textContent=activeSubjectTitle;$("#brandSubjectLabel").textContent=code+" · "+activeSubjectTitle;$("#subjectMenu").querySelectorAll("[data-subject]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.subject===code)));
  $("#subjectMenu").hidden=true;$("#subjectSwitch").setAttribute("aria-expanded","false");$("#search").value="";
  $("#labs").onclick=()=>{stop();tab="Visualize";labView($("#content"));$("#title").textContent="Lab Practicals";$("#desc").textContent=activeSubjectCode+" practical experiments and sample programs.";$("#tabs").innerHTML="";$("#topicState").textContent="";};
  render();
 }
-function subjectRender(){originalRender();$("#crumb").textContent=activeSubjectCode+" / "+units[cur.i][0];$("#brandSubjectLabel").textContent=activeSubjectCode+" · "+activeSubjectTitle;$("#subjectSwitchCode").textContent=activeSubjectCode;}
+function subjectRender(){originalRender();$("#crumb").textContent=activeSubjectCode+" / "+units[cur.i][0];$("#brandSubjectLabel").textContent=activeSubjectCode+" · "+activeSubjectTitle;$("#subjectSwitchCode").textContent=activeSubjectCode;$("#subjectSwitchTitle").textContent=activeSubjectTitle;}
 render=subjectRender;
 $("#subjectSwitch").addEventListener("click",()=>{const menu=$("#subjectMenu"),open=menu.hidden;menu.hidden=!open;$("#subjectSwitch").setAttribute("aria-expanded",String(open));});
 $("#subjectMenu").addEventListener("click",e=>{const b=e.target.closest("[data-subject]");if(b)switchSubject(b.dataset.subject);});
@@ -3604,11 +3651,6 @@ html:`<!doctype html>
   </main>
   <footer><small>HTML5 example</small></footer>
 </body>
-<script>
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
-}
-<\/script>
 </html>`,
 form:`<form id="registration" action="#" method="post">
   <label for="name">Full name</label>
@@ -5248,7 +5290,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   else{try{const raw=localStorage.getItem("tracelab-progress-"+code);if(raw)count=JSON.parse(raw).length;}catch(_e){}}
   return {total,count,pct:total?Math.round(count/total*100):0};
  }
- let showNotes=false,showCustomStudio="";
+ let showWalkthrough=false,showNotes=false,showCustomStudio="";
  let semestersList=[
   {id:"sem-1",label:"Semester 1",subtitle:"CSE101 · Core Foundations & Procedural C",courses:["CSE101"]},
   {id:"sem-2",label:"Semester 2",subtitle:"CSE202, CSE326, INT108 · OOP, Python & Web",courses:["CSE202","CSE326","INT108"]},
@@ -5257,10 +5299,11 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  let activeSemester=(()=>{try{return localStorage.getItem("tracelab-active-semester")||"all";}catch(_e){return "all";}})();
  const NOTES_FILES={ALL:"notes/index.html",CSE205:"notes/CSE205-data-structures-algorithms.html",CSE202:"notes/CSE202-object-oriented-programming.html",CSE310:"notes/CSE310-programming-in-java.html",CSE326:"notes/CSE326-internet-programming.html",INT108:"notes/INT108-python-programming.html",INT306:"notes/INT306-database-management-systems.html",CSE101:"notes/CSE101-computer-programming.html"};
  function syncHomeButtonState(){
-  const inOverview=!!(showCourseHome&&!showNotes&&!showCustomStudio);
-  const showCourseMap=!showNotes&&!showCustomStudio;
-  const hb=document.getElementById("homeBtn"),nb=document.getElementById("notesBtn"),eb=document.getElementById("examCenterBtn"),cp=document.getElementById("compilerSwitch"),dl=document.getElementById("railDailyBtn"),iq=document.getElementById("railInterviewBtn"),vt=document.getElementById("railVaultBtn"),lb=document.getElementById("labs");
+  const inOverview=!!(showCourseHome&&!showWalkthrough&&!showNotes&&!showCustomStudio);
+  const showCourseMap=!showWalkthrough&&!showNotes&&!showCustomStudio;
+  const hb=document.getElementById("homeBtn"),wb=document.getElementById("walkthroughBtn"),nb=document.getElementById("notesBtn"),eb=document.getElementById("examCenterBtn"),cp=document.getElementById("compilerSwitch"),dl=document.getElementById("railDailyBtn"),iq=document.getElementById("railInterviewBtn"),vt=document.getElementById("railVaultBtn"),lb=document.getElementById("labs");
   if(hb)hb.classList.toggle("is-active",inOverview);
+  if(wb)wb.classList.toggle("is-active",showWalkthrough);
   if(nb)nb.classList.toggle("is-active",showNotes);
   if(eb)eb.classList.toggle("is-active",showCustomStudio==="exam");
   if(cp)cp.classList.toggle("is-active",showCustomStudio==="compiler");
@@ -5268,6 +5311,12 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(iq)iq.classList.toggle("is-active",showCustomStudio==="interview");
   if(vt)vt.classList.toggle("is-active",showCustomStudio==="vault");
   if(lb)lb.classList.toggle("is-active",showCustomStudio==="labs");
+  [[hb,inOverview],[wb,showWalkthrough],[nb,showNotes],[eb,showCustomStudio==="exam"],[cp,showCustomStudio==="compiler"],[dl,showCustomStudio==="daily"],[iq,showCustomStudio==="interview"],[vt,showCustomStudio==="vault"]].forEach(([el,active])=>{
+   if(!el)return;
+   if(active)el.setAttribute("aria-current","page");
+   else el.removeAttribute("aria-current");
+  });
+  document.body.classList.toggle("is-walkthrough-mode",showWalkthrough);
   document.body.classList.toggle("is-custom-studio",!!showCustomStudio);
   document.body.classList.toggle("is-notes-mode",showNotes);
   document.body.classList.toggle("is-non-overview",!showCourseMap);
@@ -5286,7 +5335,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(sideSel&&typeof activeSubjectCode==="string")sideSel.value=activeSubjectCode;
  }
  window.__tracelabEnterStudioMode=function(mode,crumbTxt,titleTxt,descTxt){
-  stop();showCourseHome=false;showNotes=false;showCustomStudio=mode||"studio";
+  stop();showCourseHome=false;showWalkthrough=false;showNotes=false;showCustomStudio=mode||"studio";
   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   document.body.classList.remove("mobile-map-open");
   syncMainChrome(false);syncHomeButtonState();
@@ -5298,7 +5347,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  };
  function openNotesView(targetCode){
   stop();
-  showCourseHome=false;showNotes=true;showCustomStudio="";
+  showCourseHome=false;showWalkthrough=false;showNotes=true;showCustomStudio="";
   document.body.classList.remove("mobile-map-open");
   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   syncMainChrome(false);syncHomeButtonState();
@@ -5328,7 +5377,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  function openTopic(i,j,targetTab="Learn"){
   const next=topics.find(x=>x.i===i&&x.j===j)||topics[0];
   if(!next)return;
-  showCourseHome=false;showNotes=false;showCustomStudio="";
+  showCourseHome=false;showWalkthrough=false;showNotes=false;showCustomStudio="";
   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
   syncMainChrome(true);
   cur=next;tab=targetTab;steps=[];idx=0;
@@ -5341,6 +5390,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(code&&code!==activeSubjectCode&&valid.includes(code))originalSwitch(code);
   $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
   $("#subjectSwitchCode").textContent=activeSubjectCode;
+  $("#subjectSwitchTitle").textContent=titleFor();
   openTopic(i,j,targetTab);
  }
  function getResumeTarget(){
@@ -5359,7 +5409,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   return list;
  }
   function showHome(){
-   showNotes=false;showCustomStudio="";
+   showWalkthrough=false;showNotes=false;showCustomStudio="";
    if(window.TraceLabExamCenter)window.TraceLabExamCenter.stop?.();
    if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
    sidebar();
@@ -5435,8 +5485,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
     +'</svg>';
    let streakDays=0;
    try { streakDays=Number(JSON.parse(localStorage.getItem("tracelab-checkin-history")||"{}").streakDays||0); } catch (_e) {}
-   const nextExam=null;
-   const dashboardCard=`<div class="tl-dash-panel" style="margin-top:14px"><div class="tl-dash-panel"><span class="tl-section-kicker">TODAY AT A GLANCE</span><div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="card"><b>Resume lesson</b><p class="muted">${escapeHtml(resumeTarget?(resumeTarget.topicName||resumeTarget.name):"Start with the first topic")}</p></div><div class="card"><b>Study streak</b><p class="muted">${streakDays} day(s)</p></div><div class="card"><b>Next exam</b><p class="muted">${nextExam?escapeHtml(nextExam.title+" · "+nextExam.date):"No upcoming exam"}</p></div><div class="card"><b>Today's problem</b><p class="muted">Open Daily &amp; Gems for the daily challenge</p></div></div></div></div>`;
+   const dashboardCard=`<div class="tl-dash-panel" style="margin-top:14px"><div class="tl-dash-panel"><span class="tl-section-kicker">TODAY AT A GLANCE</span><div class="tl-home-units" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="card"><b>Resume lesson</b><p class="muted">${escapeHtml(resumeTarget?(resumeTarget.topicName||resumeTarget.name):"Start with the first topic")}</p></div><div class="card"><b>Study streak</b><p class="muted">${streakDays} day(s)</p></div><div class="card"><b>Next exam</b><p class="muted">Review countdowns and timed mocks in Exam Center</p></div><div class="card"><b>Today's problem</b><p class="muted">Open Daily &amp; Gems for the daily challenge</p></div></div></div></div>`;
    const homeMarkup='<section id="tlCourseHome" class="tl-course-home">'
     +'<div class="tl-top-bento">'
     +'<div class="tl-home-hero">'
@@ -5523,6 +5572,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(showCourseHome){showHome();return;}
   topicRender();
   window.dispatchEvent(new CustomEvent("tracelab:topic-rendered",{detail:{code:activeSubjectCode,unitIndex:cur?.i||0,topicIndex:cur?.j||0,unitTitle:units?.[cur?.i]?.[0]||"",topicName:cur?.name||"",tab}}));
+  window.addEventListener("tracelab:tracker-ready",()=>window.dispatchEvent(new CustomEvent("tracelab:topic-rendered",{detail:{code:activeSubjectCode,unitIndex:cur?.i||0,topicIndex:cur?.j||0,unitTitle:units?.[cur?.i]?.[0]||"",topicName:cur?.name||"",tab}})),{once:true});
  };
  const originalSwitch=baseSwitch;
  switchSubject=function(code){
@@ -5537,6 +5587,99 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  window.__tracelabOpenTopicIndex=(idx,targetTab="Learn")=>{const t=topics[idx]||topics[0];if(t)openTopic(t.i,t.j,targetTab);};
  window.__tracelabOpenLearn=()=>{openTopic(cur?.i||0,cur?.j||0,"Learn");};
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"auto"});};
+
+ const FEATURE_TARGETS = {
+  conceptFlow:["#walkthroughBtn"],
+  studyNotes:["#notesBtn","#mobileNotesBtn"],
+  exams:["#examCenterBtn",'[data-hub-open="exam"]'],
+  compiler:["#compilerSwitch",'[data-hub-open="compiler"]'],
+  daily:["#railDailyBtn",'[data-hub-open="daily"]'],
+  interview:["#railInterviewBtn",'[data-hub-open="interview"]'],
+  promptVault:["#railVaultBtn",'[data-hub-open="vault"]'],
+  labs:["#labs"]
+ };
+ const HUB_FEATURE = {exam:"exams",compiler:"compiler",daily:"daily",interview:"interview",vault:"promptVault"};
+ window.__tracelabFeatureModes = {};
+ window.__tracelabCourseModes = {};
+ function showAccessLock(title,message,unavailable){
+  const main=document.querySelector("main");
+  if(!main)return;
+  syncMainChrome(false);
+  main.innerHTML='<section class="tl-access-lock"><div class="tl-access-lock-mark">'+(unavailable?'×':'⌑')+'</div><small>TRACELAB · ACCESS CONTROL</small><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(message)+'</p><button type="button" id="tlAccessBackBtn" class="primary">Return to Overview</button></section>';
+  document.getElementById("tlAccessBackBtn")?.addEventListener("click",()=>window.__tracelabGoHome());
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function applyOperationsAccess(config){
+  const modes=config?.featureModes||{};
+  const messages=config?.featureMessages||{};
+  window.__tracelabFeatureModes=modes;
+  window.__tracelabCourseModes=config?.courseModes||{};
+  Object.entries(FEATURE_TARGETS).forEach(([key,selectors])=>{
+   let mode=modes[key]||"on";
+   const legacy=config?.featureFlags||{};
+   const legacyKey=key==="promptVault"?"vault":key==="conceptFlow"?"walkthrough":key==="studyNotes"?"collabNotes":key;
+   if(!modes[key]&&legacy[legacyKey]===false)mode="off";
+   selectors.forEach(selector=>document.querySelectorAll(selector).forEach(el=>{
+    el.hidden=mode==="off";
+    el.classList.toggle("is-feature-locked",mode==="locked");
+    if(mode==="locked"){
+     el.setAttribute("aria-disabled","true");
+     el.title=messages[key]||"Temporarily locked by TraceLab administrators";
+    }else{
+     el.removeAttribute("aria-disabled");
+     if(mode==="on")el.removeAttribute("title");
+    }
+   }));
+   if(mode==="off"&&config?.featureFlags)config.featureFlags[legacyKey]=false;
+  });
+  Object.entries(window.__tracelabCourseModes).forEach(([code,mode])=>{
+   const status=["on","locked","off"].includes(mode)?mode:"on";
+   document.querySelectorAll('#subjectMenu [data-subject="'+code+'"]').forEach(el=>{
+    el.hidden=status==="off";
+    el.classList.toggle("is-feature-locked",status==="locked");
+    el.title=config?.courseMessages?.[code]||"Course access controlled by TraceLab";
+   });
+   document.querySelectorAll('#sidebarCourseSelect option[value="'+code+'"]').forEach(el=>{
+    el.hidden=status==="off";
+    el.disabled=status==="off";
+   });
+   document.querySelectorAll('[data-home-subject="'+code+'"]').forEach(el=>{
+    el.hidden=status==="off";
+    el.classList.toggle("is-feature-locked",status==="locked");
+   });
+  });
+ }
+ document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a,[data-hub-open],[data-home-subject],[data-subject]");
+  if(!t)return;
+  let feature=null,course=null;
+  if(t.id==="walkthroughBtn")feature="conceptFlow";
+  else if(t.id==="notesBtn"||t.id==="mobileNotesBtn")feature="studyNotes";
+  else if(t.id==="examCenterBtn")feature="exams";
+  else if(t.id==="compilerSwitch")feature="compiler";
+  else if(t.id==="railDailyBtn")feature="daily";
+  else if(t.id==="railInterviewBtn")feature="interview";
+  else if(t.id==="railVaultBtn")feature="promptVault";
+  else if(t.id==="labs")feature="labs";
+  else if(t.dataset.hubOpen)feature=HUB_FEATURE[t.dataset.hubOpen]||null;
+  if(t.dataset.homeSubject)course=t.dataset.homeSubject.toUpperCase();
+  if(t.dataset.subject)course=t.dataset.subject.toUpperCase();
+  if(!course && !feature && t.id!=="tlAccessBackBtn" && t.closest("#appLayout") && activeSubjectCode)course=activeSubjectCode;
+  const featureMode=feature?(window.__tracelabFeatureModes?.[feature]||"on"):"on";
+  const courseMode=course?(window.__tracelabCourseModes?.[course]||"on"):"on";
+  const mode=featureMode!=="on"?featureMode:courseMode;
+  if(mode==="on")return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(mode==="locked"){
+   const msg=feature
+    ? (window.__tracelabWebsiteConfig?.featureMessages?.[feature]||"This section is temporarily locked by TraceLab administrators.")
+    : (window.__tracelabWebsiteConfig?.courseMessages?.[course]||course+" is temporarily locked by TraceLab administrators.");
+   showAccessLock(feature?"Section temporarily locked":"Course temporarily locked",msg,false);
+  }else{
+   showAccessLock(feature?"Section unavailable":"Course unavailable","This item is currently disabled by TraceLab administrators.",true);
+  }
+ },true);
  document.addEventListener("click",e=>{
   if(e.target.closest("#notesBtn")||e.target.closest("#mobileNotesBtn")){
    e.preventDefault();
@@ -5557,8 +5700,15 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   if(e.target.closest("#railVaultBtn")){
    window.TraceLabPromptVault?.open();
   }
+  if(e.target.closest("#walkthroughBtn")){
+   showCourseHome=false;showWalkthrough=true;showNotes=false;showCustomStudio="";
+   document.body.classList.remove("mobile-map-open");
+   syncMainChrome(false);syncHomeButtonState();
+   if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.open(activeSubjectCode);
+   window.scrollTo({top:0,behavior:"auto"});
+  }
   if(e.target.closest("#labs")){
-   showCourseHome=false;showNotes=false;showCustomStudio="labs";
+   showCourseHome=false;showWalkthrough=false;showNotes=false;showCustomStudio="labs";
    if(window.TraceLabWalkthrough)window.TraceLabWalkthrough.stop();
    syncMainChrome(false);
    syncHomeButtonState();
@@ -5572,16 +5722,18 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   }
  },true);
  const tree=document.getElementById("tree");
- if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;showNotes=false;showCustomStudio="";syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
+ if(tree)tree.addEventListener("click",e=>{if(e.target.closest("button.topic")){showCourseHome=false;showWalkthrough=false;showNotes=false;showCustomStudio="";syncMainChrome(true);syncHomeButtonState();syncFocusUI();}},true);
  window.TraceLabAPI?.request("/api/v1/remote-config?target=website").then(s=>{
   if(!s)return;
   if(Array.isArray(s.semesters)&&s.semesters.length)semestersList=s.semesters;
   if(s.websiteConfig){
    window.__tracelabWebsiteConfig=s.websiteConfig;
+   applyOperationsAccess(s.websiteConfig);
    const ff=s.websiteConfig.featureFlags||{};
-   const exBtn=document.getElementById("examCenterBtn"),cpBtn=document.getElementById("compilerSwitch"),notesBtn=document.getElementById("notesBtn"),labsBtn=document.getElementById("labs"),dlBtn=document.getElementById("railDailyBtn"),iqBtn=document.getElementById("railInterviewBtn"),vtBtn=document.getElementById("railVaultBtn");
+   const exBtn=document.getElementById("examCenterBtn"),cpBtn=document.getElementById("compilerSwitch"),wtBtn=document.getElementById("walkthroughBtn"),notesBtn=document.getElementById("notesBtn"),labsBtn=document.getElementById("labs"),dlBtn=document.getElementById("railDailyBtn"),iqBtn=document.getElementById("railInterviewBtn"),vtBtn=document.getElementById("railVaultBtn");
    if(exBtn&&ff.exams===false)exBtn.hidden=true;
    if(cpBtn&&ff.compiler===false)cpBtn.hidden=true;
+   if(wtBtn&&ff.walkthrough===false)wtBtn.hidden=true;
    if(notesBtn&&ff.notes===false)notesBtn.hidden=true;
    if(labsBtn&&ff.labs===false)labsBtn.hidden=true;
    if(dlBtn&&ff.daily===false)dlBtn.hidden=true;
@@ -5589,12 +5741,27 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
    if(vtBtn&&ff.vault===false)vtBtn.hidden=true;
   }
   if(showCourseHome)showHome();
+  applyOperationsAccess(s.websiteConfig);
+  const currentCourseMode=s.websiteConfig.courseModes?.[activeSubjectCode]||"on";
+  if(currentCourseMode!=="on" && !showCourseHome){
+   showAccessLock(currentCourseMode==="off"?"Course unavailable":"Course temporarily locked",
+    s.websiteConfig.courseMessages?.[activeSubjectCode]||activeSubjectCode+" is temporarily locked by TraceLab administrators.",
+    currentCourseMode==="off");
+  }
  });
  const sidebarCourseSel=document.getElementById("sidebarCourseSelect");
  if(sidebarCourseSel){
   sidebarCourseSel.addEventListener("change",()=>{
    const nextCode=sidebarCourseSel.value;
    if(!valid.includes(nextCode))return;
+   const mode=window.__tracelabCourseModes?.[nextCode]||"on";
+   if(mode!=="on"){
+    sidebarCourseSel.value=activeSubjectCode;
+    showAccessLock(mode==="off"?"Course unavailable":"Course temporarily locked",
+     window.__tracelabWebsiteConfig?.courseMessages?.[nextCode]||nextCode+" is temporarily locked by TraceLab administrators.",
+     mode==="off");
+    return;
+   }
    if(showCourseHome)switchSubject(nextCode);
    else openSubjectTopic(nextCode,0,0,"Learn");
   });
@@ -5611,6 +5778,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  if(initialCode&&initialCode!==activeSubjectCode)originalSwitch(initialCode);
  $("#brandSubjectLabel").textContent=activeSubjectCode+" · "+titleFor();
  $("#subjectSwitchCode").textContent=activeSubjectCode;
+ $("#subjectSwitchTitle").textContent=titleFor();
  if(sidebarCourseSel)sidebarCourseSel.value=activeSubjectCode;
  if(Number.isInteger(qUnit)&&qUnit>=0){
   openTopic(qUnit,Number.isInteger(qTopic)&&qTopic>=0?qTopic:0,qTab);
@@ -5633,7 +5801,8 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   done=new Set(mergedProgress[activeSubjectCode]||[]);
   if(typeof render==="function")render();
  });
- window.dispatchEvent(new Event("tracelab:app-ready"));
+ window.__tracelabAppReady=true;
+ window.addEventListener("DOMContentLoaded",()=>window.dispatchEvent(new Event("tracelab:app-ready")),{once:true});
 })();
 </script>
 <div id="tracelab-mobile-map-backdrop" aria-hidden="true"></div>
@@ -5657,9 +5826,10 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  <button type="button" data-mobile-action="home" class="is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
  <button type="button" data-mobile-action="learn" aria-controls="courseMapSidebar" aria-expanded="false"><span aria-hidden="true">▤</span><small>Learn</small></button>
  <button type="button" data-mobile-action="practice"><span aria-hidden="true">⌘</span><small>Practice</small></button>
- <a href="account.html" class="tl-mobile-account-link" aria-label="Me: account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Me</small></a>
+ <a href="account.html" class="tl-mobile-account-link" data-mobile-action="me" aria-label="Me: account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Me</small></a>
 </nav>
 <script src="js/access-control.js?v=2" defer></script>
+<script src="js/walkthrough-studio.js" defer></script>
 <script src="js/exam-center.js" defer></script>
 <script src="js/notes-collab.js" defer></script>
 <script src="js/compiler-ai.js" defer></script>
@@ -5668,5 +5838,15 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
 <script src="js/prompt-vault.js" defer></script>
 <script src="js/mobile-nav.js?v=4" defer></script>
 <script src="js/cms-runtime.js" defer></script>
+<script src="js/learning-tracker.js" defer></script>
 <script src="js/liquidgl-init.js" defer></script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("sw.js").catch((error) => {
+   console.error("TraceLab service worker registration failed:", error);
+  });
+ });
+}
+</script>
 </body></html>

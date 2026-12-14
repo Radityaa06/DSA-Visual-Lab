@@ -69,8 +69,15 @@
  function syncDockAndBody() {
   document.body.classList.toggle("tl-in-lesson", state.inLesson);
   document.body.classList.remove("mobile-map-open");
+  const navTabs = ["home", "courses", "studio", "notes", "progress"];
+  nav.dataset.activeTab = state.inLesson ? "lesson" : state.tab;
+  nav.style.setProperty("--nav-index", String(Math.max(0, navTabs.indexOf(state.tab))));
+  document.body.dataset.mobileTab = state.inLesson ? "lesson" : state.tab;
   nav.querySelectorAll("[data-tab]").forEach((btn) => {
-   btn.classList.toggle("is-active", !state.inLesson && btn.dataset.tab === state.tab);
+   const active = !state.inLesson && btn.dataset.tab === state.tab;
+   btn.classList.toggle("is-active", active);
+   if (active) btn.setAttribute("aria-current", "page");
+   else btn.removeAttribute("aria-current");
   });
   syncThemeButton();
   syncTimerPill();
@@ -197,6 +204,20 @@
      </button>
     </div>
 
+    <section class="m-app-overview" aria-label="Explore TraceLab">
+     <div class="m-overview-heading">
+      <div><span class="m-kicker">YOUR LEARNING WORKSPACE</span><h2>Everything you need to learn</h2></div>
+      <span class="m-overview-count">7 subjects</span>
+     </div>
+     <div class="m-overview-grid">
+      <button type="button" class="m-overview-tile is-courses" data-overview-go="courses"><span class="m-overview-icon">▦</span><b>Course library</b><small>Browse all subjects & topics</small><i>Explore →</i></button>
+      <button type="button" class="m-overview-tile is-studio" data-overview-go="studio"><span class="m-overview-icon">⌘</span><b>Visual Studio</b><small>Watch algorithms execute</small><i>Open studio →</i></button>
+      <button type="button" class="m-overview-tile is-flow" data-overview-flow="1"><span class="m-overview-icon">✧</span><b>Concept Flow</b><small>Learn with guided steps</small><i>Explore flows →</i></button>
+      <button type="button" class="m-overview-tile is-notes" data-overview-go="notes"><span class="m-overview-icon">▤</span><b>Study notes</b><small>Notes, PDFs & focus timer</small><i>Open notes →</i></button>
+      <button type="button" class="m-overview-tile is-progress" data-overview-go="progress"><span class="m-overview-icon">◔</span><b>My progress</b><small>Track your learning streak</small><i>View progress →</i></button>
+     </div>
+    </section>
+
     <div class="m-section-card">
      <div class="m-section-head">
       <div>
@@ -218,6 +239,13 @@
    </section>
   `;
 
+  host.querySelectorAll("[data-overview-go]").forEach((btn) => {
+   btn.addEventListener("click", () => renderScreen(btn.dataset.overviewGo));
+  });
+  host.querySelector("[data-overview-flow]")?.addEventListener("click", () => {
+   state.studioMode = "flow";
+   renderScreen("studio");
+  });
   host.querySelector("#mContinueBtn")?.addEventListener("click", () => {
    openLessonFrom("home", resumeCode, resumeI, resumeJ, "Learn");
   });
@@ -613,14 +641,102 @@
   syncTimerPill();
  }
 
+
+ function renderProgress() {
+  const host = api.ensureContentHost();
+  if (!host) return;
+  api.enterShellMode("progress");
+  setTopbar("My Progress", "Your learning journey across TraceLab", false);
+
+  const pins = api.getBookmarks() || [];
+  const resume = api.getResumeTarget();
+  let totalDone = 0, totalTopics = 0;
+  const rows = api.catalog.map(([code, title, getUnits]) => {
+   const units = getUnits();
+   const p = api.savedProgressFor(code, units);
+   totalDone += p.count;
+   totalTopics += p.total;
+   return { code, title, units, ...p };
+  });
+  const overall = totalTopics ? Math.round(totalDone / totalTopics * 100) : 0;
+  const courseCards = rows.map((r) => `
+   <button type="button" class="m-progress-course" data-progress-course="${esc(r.code)}">
+    <span class="m-progress-course-top"><b>${esc(r.code)}</b><strong>${r.pct}%</strong></span>
+    <span class="m-progress-course-name">${esc(r.title)}</span>
+    <span class="m-progress-track"><i style="width:${r.pct}%"></i></span>
+    <small>${r.count} of ${r.total} topics completed · ${r.units.length} units</small>
+   </button>`).join("");
+  const pinsHtml = pins.length ? pins.map((p, idx) => `
+   <button type="button" class="m-progress-pin" data-progress-pin="${idx}">
+    <span>★ ${esc(p.code)}</span><b>${esc(p.name)}</b><i>Open lesson →</i>
+   </button>`).join("") : '<p class="m-progress-empty">Your saved topics will appear here. Pin a lesson to keep it close for revision.</p>';
+
+  host.innerHTML = `
+   <section class="m-screen m-progress-screen">
+    <div class="m-progress-overview">
+     <div class="m-progress-overview-copy">
+      <span class="m-kicker">YOUR STUDY OVERVIEW</span>
+      <h1>Small steps. Real progress.</h1>
+      <p>Track completed topics across all seven TraceLab subjects and jump back into your learning.</p>
+     </div>
+     <div class="m-progress-ring" style="--progress:${overall}%"><strong>${overall}%</strong><small>OVERALL</small></div>
+    </div>
+    <div class="m-progress-metrics">
+     <div><strong>${totalDone}</strong><span>Topics completed</span></div>
+     <div><strong>${totalTopics-totalDone}</strong><span>Topics remaining</span></div>
+     <div><strong>${rows.length}</strong><span>Subjects available</span></div>
+    </div>
+    ${resume ? `<button type="button" class="m-progress-resume" id="mProgressResume"><span class="m-kicker">PICK UP WHERE YOU LEFT OFF</span><b>${esc(resume.name)}</b><small>${esc(resume.code)} · Unit ${resume.i+1}</small><strong>Continue learning →</strong></button>` : ""}
+    <div class="m-section-head"><div><span class="m-kicker">SUBJECT BREAKDOWN</span><h2>Progress by course</h2></div></div>
+    <div class="m-progress-course-list">${courseCards}</div>
+    <div class="m-section-card">
+     <div class="m-section-head"><div><span class="m-kicker">REVISION SHORTLIST</span><h2>Saved topics (${pins.length})</h2></div>${pins.length ? '<button type="button" class="m-text-btn" id="mProgressClearPins">Clear</button>' : ""}</div>
+     <div class="m-progress-pins">${pinsHtml}</div>
+    </div>
+   </section>
+  `;
+
+  host.querySelectorAll("[data-progress-course]").forEach((btn) => btn.addEventListener("click", () => {
+   api.switchCourseOnly(btn.dataset.progressCourse);
+   state.expandedUnits = new Set([0]);
+   state.courseSearch = "";
+   renderScreen("courses");
+  }));
+  host.querySelectorAll("[data-progress-pin]").forEach((btn) => btn.addEventListener("click", () => {
+   const p = pins[Number(btn.dataset.progressPin)];
+   if (p) openLessonFrom("progress", p.code, p.i, p.j, "Learn");
+  }));
+  host.querySelector("#mProgressClearPins")?.addEventListener("click", () => {
+   api.saveBookmarks([]);
+   renderProgress();
+  });
+  host.querySelector("#mProgressResume")?.addEventListener("click", () => {
+   if (resume) openLessonFrom("progress", resume.code, resume.i, resume.j, "Learn");
+  });
+ }
+
  function renderScreen(tabName) {
-  state.tab = tabName || "home";
+  const navTabs = ["home", "courses", "studio", "notes", "progress"];
+  const previousTab = state.tab || "home";
+  const nextTab = tabName || "home";
+  const direction = navTabs.indexOf(nextTab) >= navTabs.indexOf(previousTab) ? "next" : "prev";
+  state.tab = nextTab;
   state.inLesson = false;
   syncDockAndBody();
   if (state.tab === "home") renderHome();
   else if (state.tab === "courses") renderCourses();
   else if (state.tab === "studio") renderStudio();
   else if (state.tab === "notes") renderNotes();
+  else if (state.tab === "progress") renderProgress();
+  const screen = document.querySelector("#content .m-screen");
+  if (screen) {
+   screen.dataset.screen = state.tab;
+   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    screen.classList.remove("m-screen-enter", "tl-screen-next", "tl-screen-prev");
+    void screen.offsetWidth;
+    screen.classList.add("m-screen-enter", direction === "next" ? "tl-screen-next" : "tl-screen-prev");
+   }
+  }
   window.scrollTo({ top: 0, behavior: "auto" });
  }
 

@@ -34,6 +34,69 @@ function isSafeSvg(bytesOrText) {
   return true;
 }
 
+
+export async function runDueScheduledPublications(db, limit = 50) {
+  if (!db) return { processed: 0, failed: 0, skipped: 0 };
+  await ensurePhase2Schema(db);
+  await ensurePhase3Schema(db);
+  await ensurePhase5Schema(db);
+  const now = new Date().toISOString();
+  const due = await db.prepare("SELECT * FROM scheduled_publications WHERE status='pending' AND scheduled_for<=? ORDER BY scheduled_for ASC LIMIT ?").bind(now, Math.max(1, Math.min(100, limit))).all();
+  let processed = 0, failed = 0, skipped = 0;
+  const systemActor = { userId: "system:scheduler", email: "scheduler@tracelab.internal", role: "system", isAdmin: true };
+  for (const item of due.results || []) {
+    const claim = await db.prepare("UPDATE scheduled_publications SET status='processing',last_attempt_at=?,attempts=COALESCE(attempts,0)+1 WHERE id=? AND status='pending'").bind(now, item.id).run();
+    if (claim?.meta && Number(claim.meta.changes) === 0) { skipped++; continue; }
+    try {
+      const payload = safeParse(item.payload_json, null);
+      if (!payload || typeof payload !== "object") throw new Error("Scheduled payload is invalid JSON.");
+      if (item.resource_type === "topic_content") {
+        const parts = String(item.resource_id || "").split("::");
+        const subjectCode = String(parts.shift() || "").toUpperCase();
+        const topicKey = parts.join("::");
+        const doc = payload.document || payload.snapshot;
+        if (!/^[A-Z0-9_-]{2,16}$/.test(subjectCode) || !topicKey || !doc || typeof doc !== "object") throw new Error("Topic publication requires subject::topic and document snapshot.");
+        const existing = await db.prepare("SELECT id,topic_id FROM topic_content WHERE subject_code=? AND topic_key=?").bind(subjectCode, topicKey).first();
+        const id = existing?.id || ("tc_" + subjectCode.toLowerCase() + "_" + topicKey.replace(/[^a-zA-Z0-9_-]/g, "_"));
+        const stamp = new Date().toISOString();
+        const serialized = JSON.stringify(doc);
+        await db.prepare("INSERT INTO topic_content (id,topic_id,subject_code,topic_key,title,draft_json,published_json,draft_status,published_at,updated_by) VALUES (?,?,?,?,?,?,?,'published',?,?) ON CONFLICT(subject_code,topic_key) DO UPDATE SET title=excluded.title,draft_json=excluded.draft_json,published_json=excluded.published_json,draft_status='published',published_at=excluded.published_at,updated_at=excluded.published_at,updated_by=excluded.updated_by")
+          .bind(id, existing?.topic_id || null, subjectCode, topicKey, String(doc.title || "").slice(0, 180), serialized, serialized, stamp, "system:scheduler").run();
+        await createRevision(db, systemActor, { resourceType: "topic_content", resourceId: subjectCode + "::" + topicKey, status: "published", snapshot: doc, summary: "Scheduled publication" });
+        await recordAuditLog(db, systemActor, { action: "scheduled.topic.publish", resourceType: "topic_content", resourceId: subjectCode + "::" + topicKey });
+      } else if (item.resource_type === "cms_page") {
+        const slug = String(item.resource_id || "");
+        const snapshot = payload.snapshot || payload;
+        const meta = snapshot.meta || {};
+        const sections = Array.isArray(snapshot.sections) ? snapshot.sections : [];
+        if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug) || !snapshot || typeof snapshot !== "object") throw new Error("Page publication requires valid slug and snapshot.");
+        const page = await db.prepare("SELECT id FROM cms_pages WHERE slug=?").bind(slug).first();
+        if (!page) throw new Error("CMS page does not exist.");
+        const stamp = new Date().toISOString();
+        await db.prepare("UPDATE cms_pages SET published_json=?,status='published',published_at=?,updated_at=?,updated_by='system:scheduler' WHERE slug=?").bind(JSON.stringify(meta), stamp, stamp, slug).run();
+        for (const section of sections) {
+          if (!section?.id) continue;
+          await db.prepare("UPDATE cms_sections SET published_json=?,status='published',is_visible=?,updated_at=?,updated_by='system:scheduler' WHERE id=? AND page_slug=?")
+            .bind(JSON.stringify(section.props || {}), section.isVisible === false ? 0 : 1, stamp, String(section.id), slug).run();
+        }
+        await createRevision(db, systemActor, { resourceType: "cms_page", resourceId: slug, status: "published", snapshot, summary: "Scheduled page publication" });
+        await recordAuditLog(db, systemActor, { action: "scheduled.page.publish", resourceType: "cms_page", resourceId: slug });
+      } else {
+        throw new Error("Unsupported scheduled resource type.");
+      }
+      await db.prepare("UPDATE scheduled_publications SET status='executed',published_at=?,last_error=NULL WHERE id=? AND status='processing'").bind(new Date().toISOString(), item.id).run();
+      processed++;
+    } catch (error) {
+      const attempt = Number(item.attempts || 0) + 1;
+      const nextStatus = attempt >= 5 ? "failed" : "pending";
+      await db.prepare("UPDATE scheduled_publications SET status=?,last_error=? WHERE id=? AND status='processing'")
+        .bind(nextStatus, String(error?.message || "scheduled_publish_failed").slice(0, 500), item.id).run();
+      failed++;
+    }
+  }
+  return { processed, failed, skipped };
+}
+
 const p5SchemaDone = new WeakSet();
 
 export async function ensurePhase5Schema(db) {
@@ -57,6 +120,12 @@ export async function ensurePhase5Schema(db) {
   ).run().catch(() => {});
   await db.prepare(`CREATE INDEX IF NOT EXISTS idx_media_folder ON media_assets(folder, created_at DESC)`).run().catch(() => {});
 
+  const scheduleAlters = [
+    "ALTER TABLE scheduled_publications ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE scheduled_publications ADD COLUMN last_error TEXT",
+    "ALTER TABLE scheduled_publications ADD COLUMN last_attempt_at TEXT"
+  ];
+  for (const sql of scheduleAlters) await db.prepare(sql).run().catch(() => {});
   const notifAlters = [
     `ALTER TABLE notifications ADD COLUMN priority TEXT DEFAULT 'normal'`,
     `ALTER TABLE notifications ADD COLUMN scheduled_for TEXT`,
@@ -373,7 +442,7 @@ export async function handleAdminPhase5(request, env, url, path, actor, helpers)
       counts[t.name] = Number(row?.c || 0);
     }
     const latencyMs = Date.now() - t0;
-    const schedPending = (await db.prepare(`SELECT * FROM scheduled_publications WHERE status = 'pending' ORDER BY publish_at ASC LIMIT 30`).all().catch(() => ({ results: [] }))).results || [];
+    const schedPending = (await db.prepare(`SELECT * FROM scheduled_publications WHERE status IN ('pending','failed','processing') ORDER BY scheduled_for ASC LIMIT 30`).all().catch(() => ({ results: [] }))).results || [];
     const s = await getPlatformSettings(db);
 
     return json({
@@ -462,18 +531,43 @@ export async function handleAdminPhase5(request, env, url, path, actor, helpers)
     return json({ ok: true, restoredCounts }, 200, request);
   }
 
+  if (path === "/v1/admin/scheduled" && request.method === "GET") {
+    const blocked = deny("db:health");
+    if (blocked) return blocked;
+    const queue = await db.prepare("SELECT id,resource_type,resource_id,scheduled_for,status,attempts,last_error,created_at,published_at FROM scheduled_publications ORDER BY scheduled_for DESC LIMIT 100").all();
+    return json({ items: queue.results || [] }, 200, request);
+  }
+
+  if (path === "/v1/admin/scheduled" && request.method === "POST") {
+    const body = await readBody(request);
+    const resourceType = String(body.resourceType || "");
+    const resourceId = String(body.resourceId || "").trim().slice(0, 180);
+    const requestedTime = Date.parse(body.scheduledFor || "");
+    if (!Number.isFinite(requestedTime)) return json({ error: "invalid_scheduled_time" }, 400, request);
+    const scheduledFor = new Date(requestedTime).toISOString();
+    const payload = body.payload;
+    const permission = resourceType === "topic_content" ? "notes:edit" : resourceType === "cms_page" ? "pages:edit" : "";
+    if (!permission) return json({ error: "unsupported_scheduled_resource" }, 400, request);
+    const blocked = deny(permission);
+    if (blocked) return blocked;
+    if (!resourceId || !payload || typeof payload !== "object" || Array.isArray(payload)) return json({ error: "invalid_scheduled_payload" }, 400, request);
+    if (requestedTime <= Date.now() || requestedTime > Date.now() + 366 * 86400000) return json({ error: "scheduled_time_out_of_range" }, 400, request);
+    if (JSON.stringify(payload).length > 120000) return json({ error: "scheduled_payload_too_large" }, 413, request);
+    if (resourceType === "topic_content" && (!/^[A-Z0-9_-]{2,16}::.+/.test(resourceId) || !(payload.document || payload.snapshot))) return json({ error: "invalid_topic_publication" }, 400, request);
+    if (resourceType === "cms_page" && (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(resourceId) || !(payload.snapshot || payload).meta)) return json({ error: "invalid_page_publication" }, 400, request);
+    const id = "sch_" + crypto.randomUUID().slice(0, 16);
+    await db.prepare("INSERT INTO scheduled_publications (id,resource_type,resource_id,payload_json,scheduled_for,status,created_by,created_at,attempts) VALUES (?,?,?,?,?,'pending',?,?,0)")
+      .bind(id, resourceType, resourceId, JSON.stringify(payload), scheduledFor, actor.email || actor.userId, new Date().toISOString()).run();
+    await recordAuditLog(db, actor, { action: "scheduled.create", resourceType: "scheduled_publication", resourceId: id, status: "scheduled", newValue: { resourceType, resourceId, scheduledFor } });
+    return json({ ok: true, id, scheduledFor }, 201, request);
+  }
+
   if (path === "/v1/admin/scheduled/run" && request.method === "POST") {
     const blocked = deny("db:health");
     if (blocked) return blocked;
-    const now = new Date().toISOString();
-    const due = (await db.prepare(`SELECT * FROM scheduled_publications WHERE status = 'pending' AND publish_at <= ?`).bind(now).all().catch(() => ({ results: [] }))).results || [];
-    let processed = 0;
-    for (const item of due) {
-      await db.prepare(`UPDATE scheduled_publications SET status = 'executed' WHERE id = ?`).bind(item.id).run();
-      processed++;
-    }
-    await recordAuditLog(db, actor, { action: "scheduled.process", resourceType: "scheduled_publication", resourceId: "queue", newValue: { processed } });
-    return json({ ok: true, processed }, 200, request);
+    const result = await runDueScheduledPublications(db);
+    await recordAuditLog(db, actor, { action: "scheduled.process", resourceType: "scheduled_publication", resourceId: "queue", newValue: result });
+    return json({ ok: true, ...result }, 200, request);
   }
 
   return null;

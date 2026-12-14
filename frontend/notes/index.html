@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head>
+<head><script src="../js/canonical-host.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TraceLab · Study Notes Library</title>
-<link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=9">
+<link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../assets/liquidGL.js" defer></script>
-<script>try{localStorage.setItem("dsa-visual-lab-theme","light")}catch(_e){}document.documentElement.dataset.theme="light";</script>
+
 <style id="tracelab-notes-liquidgl-ui">
 :root,
 [data-theme="light"] {
@@ -160,13 +160,14 @@ main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
  .notes-hero, .notes-card { background: #fff !important; border: 1px solid #bbb !important; box-shadow: none !important; backdrop-filter: none !important; }
 }
 </style>
-<style id="tl-notes-daylight-override">html[data-theme="light"],body[data-theme="light"]{font-size:16.5px !important;line-height:1.7 !important;background:#f5f7fb !important;color:#0f172a !important;}html[data-theme="dark"] #theme,html[data-theme="dark"] .theme-btn,html[data-theme="dark"] [data-theme-toggle]{display:none !important;}#theme,.theme-btn,[data-theme-toggle]{display:none !important;}</style><style>.unit-print{display:none!important}</style><style>main{overflow:visible!important}body{overflow-y:auto!important}</style></head>
+<style id="tl-notes-daylight-override">html[data-theme="light"],body[data-theme="light"]{font-size:16.5px !important;line-height:1.7 !important;background:#f5f7fb !important;color:#0f172a !important;}html[data-theme="dark"] #theme,html[data-theme="dark"] .theme-btn,html[data-theme="dark"] [data-theme-toggle]{display:none !important;}#theme,.theme-btn,[data-theme-toggle]{display:none !important;}</style><style>.unit-print{display:none!important}</style><style>main{overflow:visible!important}body{overflow-y:auto!important}</style><link rel="stylesheet" href="../css/campus-connect-inspired.css?v=1">
+</head>
 <body data-theme="light">
-<script>try{if(localStorage.getItem("dsa-visual-lab-theme")==="dark")document.body.dataset.theme="dark"}catch(_e){}</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
 <header class="notes-top lgl-host"><!-- TraceLab shared study header -->
  <div class="lgl-glass-pane" aria-hidden="true"></div>
  <a class="notes-brand" href="../index.html" title="Return to TraceLab Dashboard">
-  <img src="../assets/tracelab-mark.svg?v=9" alt="" width="34" height="34">
+  <img src="../assets/tracelab-mark.svg?v=10" alt="" width="34" height="34">
   <div><b>TRACELAB</b><span>Study Notes Library</span></div>
  </a>
  <nav>
@@ -262,5 +263,6 @@ main { width: min(1160px, calc(100% - 28px)); margin: 22px auto 76px; }
  },{once:true});
 })();
 </script>
+<script src="../js/student-mobile-nav.js?v=1" defer></script>
 </body>
 </html>
