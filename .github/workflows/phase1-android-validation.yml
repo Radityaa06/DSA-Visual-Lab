@@ -83,11 +83,14 @@ jobs:
           test "$("$APKANALYZER" manifest version-code "$BASE")" = "18"
           "$APKSIGNER" verify --verbose "$BASE"
           "$APKSIGNER" verify --verbose "$APK"
-          "$APKSIGNER" verify --print-certs "$BASE" | grep "Signer #1 certificate SHA-256 digest:" | sed 's/.*: //' > "$RUNNER_TEMP/base-cert.txt"
-          "$APKSIGNER" verify --print-certs "$APK" | grep "Signer #1 certificate SHA-256 digest:" | sed 's/.*: //' > "$RUNNER_TEMP/new-cert.txt"
+          # apksigner prints the certificate digest under v2/v3 signer blocks;
+          # it does not use the "Signer #1 ..." label on this build-tools version.
+          "$APKSIGNER" verify --print-certs "$BASE" | grep -m1 -E "certificate SHA-256 digest:" | sed 's/.*: //' > "$RUNNER_TEMP/base-cert.txt"
+          "$APKSIGNER" verify --print-certs "$APK" | grep -m1 -E "certificate SHA-256 digest:" | sed 's/.*: //' > "$RUNNER_TEMP/new-cert.txt"
+          test -s "$RUNNER_TEMP/base-cert.txt"
+          test -s "$RUNNER_TEMP/new-cert.txt"
           echo "Baseline v1.2.18 certificate SHA-256: $(cat "$RUNNER_TEMP/base-cert.txt")"
           echo "New v1.2.19 certificate SHA-256: $(cat "$RUNNER_TEMP/new-cert.txt")"
-          keytool -list -v -keystore "$TRACELAB_KEYSTORE_FILE" -storepass "$TRACELAB_KEYSTORE_PASS" -alias "$TRACELAB_KEY_ALIAS" | grep -E "SHA256:"
           diff -u "$RUNNER_TEMP/base-cert.txt" "$RUNNER_TEMP/new-cert.txt"
           echo "Package ID, versionCode 19, and release signing certificate match v1.2.18."
 
