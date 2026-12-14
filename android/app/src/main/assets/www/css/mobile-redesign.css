@@ -118,7 +118,7 @@ body.tl-mobile-shell .m-stat-btn {
 .m-overview-tile.is-notes .m-overview-icon { background:rgba(245,158,11,.13);color:#b77908; }
 .m-overview-tile.is-progress .m-overview-icon { background:rgba(14,165,233,.12);color:#0284c7; }
 body.tl-mobile-shell #tracelab-mobile-app-nav {
- grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+ grid-template-columns:repeat(3,minmax(0,1fr)) !important;
  padding:6px !important;
  height:68px !important;
  border-radius:22px !important;
