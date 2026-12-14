@@ -192,6 +192,20 @@
      </button>
     </div>
 
+    <section class="m-app-overview" aria-label="Explore TraceLab">
+     <div class="m-overview-heading">
+      <div><span class="m-kicker">YOUR LEARNING WORKSPACE</span><h2>Everything you need to learn</h2></div>
+      <span class="m-overview-count">7 subjects</span>
+     </div>
+     <div class="m-overview-grid">
+      <button type="button" class="m-overview-tile is-courses" data-overview-go="courses"><span class="m-overview-icon">▦</span><b>Course library</b><small>Browse all subjects & topics</small><i>Explore →</i></button>
+      <button type="button" class="m-overview-tile is-studio" data-overview-go="studio"><span class="m-overview-icon">⌘</span><b>Visual Studio</b><small>Watch algorithms execute</small><i>Open studio →</i></button>
+      <button type="button" class="m-overview-tile is-flow" data-overview-flow="1"><span class="m-overview-icon">✧</span><b>Concept Flow</b><small>Learn with guided steps</small><i>Explore flows →</i></button>
+      <button type="button" class="m-overview-tile is-notes" data-overview-go="notes"><span class="m-overview-icon">▤</span><b>Study notes</b><small>Notes, PDFs & focus timer</small><i>Open notes →</i></button>
+      <button type="button" class="m-overview-tile is-progress" data-overview-go="progress"><span class="m-overview-icon">◔</span><b>My progress</b><small>Track your learning streak</small><i>View progress →</i></button>
+     </div>
+    </section>
+
     <div class="m-section-card">
      <div class="m-section-head">
       <div>
@@ -213,6 +227,13 @@
    </section>
   `;
 
+  host.querySelectorAll("[data-overview-go]").forEach((btn) => {
+   btn.addEventListener("click", () => renderScreen(btn.dataset.overviewGo));
+  });
+  host.querySelector("[data-overview-flow]")?.addEventListener("click", () => {
+   state.studioMode = "flow";
+   renderScreen("studio");
+  });
   host.querySelector("#mContinueBtn")?.addEventListener("click", () => {
    openLessonFrom("home", resumeCode, resumeI, resumeJ, "Learn");
   });
@@ -703,6 +724,12 @@
   else if (state.tab === "studio") renderStudio();
   else if (state.tab === "notes") renderNotes();
   else if (state.tab === "progress") renderProgress();
+  const screen = document.querySelector("#content .m-screen");
+  if (screen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+   screen.classList.remove("m-screen-enter");
+   void screen.offsetWidth;
+   screen.classList.add("m-screen-enter");
+  }
   window.scrollTo({ top: 0, behavior: "auto" });
  }
 
