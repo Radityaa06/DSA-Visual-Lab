@@ -18,12 +18,12 @@ android {
   val keystorePath = System.getenv("TRACELAB_KEYSTORE_FILE")
     ?: "${System.getProperty("user.home")}/.android/tracelab-release.keystore"
   val keystoreFile = file(keystorePath)
-  val keystorePass = System.getenv("TRACELAB_KEYSTORE_PASS") ?: "TraceLabRel2026!"
-  val keyAliasName = System.getenv("TRACELAB_KEY_ALIAS") ?: "tracelab"
-  val keyPassValue = System.getenv("TRACELAB_KEY_PASS") ?: keystorePass
+  val keystorePass = System.getenv("TRACELAB_KEYSTORE_PASS") ?: ""
+  val keyAliasName = System.getenv("TRACELAB_KEY_ALIAS") ?: ""
+  val keyPassValue = System.getenv("TRACELAB_KEY_PASS") ?: ""
 
   signingConfigs {
-    if (keystoreFile.exists()) {
+    if (keystoreFile.exists() && keystorePass.isNotBlank() && keyAliasName.isNotBlank() && keyPassValue.isNotBlank()) {
       create("release") {
         storeFile = keystoreFile
         storePassword = keystorePass
@@ -40,7 +40,7 @@ android {
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+      signingConfig = signingConfigs.findByName("release")
     }
   }
   compileOptions {
