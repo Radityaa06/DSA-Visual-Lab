@@ -97,6 +97,7 @@ jobs:
             await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
             await page.waitForSelector("#tracelab-mobile-app-nav [data-tab='today']");
             await page.waitForSelector("#content .m-screen", { timeout: 30000 });
+            await page.waitForSelector("#tracelab-intro", { state: "detached", timeout: 10000 });
             const tabs = await page.locator("#tracelab-mobile-app-nav [data-tab]").evaluateAll(buttons => buttons.map(button => button.querySelector("small")?.textContent.trim()));
             assert.equal(tabs.length, 3, "Dock must contain exactly three destinations");
             assert.deepEqual(tabs, ["Today", "Path", "Jump"]);
