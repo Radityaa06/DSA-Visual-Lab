@@ -311,7 +311,7 @@ fun TraceLabWebAppScreen(
               )
             }.isSuccess
             if (!opened) {
-              snackbarHostState.currentSnackbarData?.dismiss()
+              Log.w("TraceLabAppUpdater", "Couldn't open the official release page.")
             }
             availableUpdate = null
           },
