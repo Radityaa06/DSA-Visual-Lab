@@ -1147,7 +1147,7 @@ body.tl-mobile-shell #tracelab-mobile-app-nav {
   height:69px!important;
   padding:6px!important;
   display:grid!important;
-  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:3px!important;
   border-radius:23px!important;
   background:rgba(17,31,57,.78)!important;
@@ -1165,7 +1165,7 @@ body.tl-mobile-shell #tracelab-mobile-app-nav::before {
   top:6px;
   bottom:6px;
   left:6px;
-  width:calc((100% - 12px)/5);
+  width:calc((100% - 12px)/3);
   border-radius:17px;
   background:linear-gradient(145deg,rgba(160,169,255,.38),rgba(73,187,207,.24));
   border:1px solid rgba(255,255,255,.22);
