@@ -2,7 +2,7 @@
  "use strict";
 
  const CACHE_KEY = "tracelab-android-remote-config-v1";
- const APP_VERSION_CODE = 20;
+ const APP_VERSION_CODE = 29;
 
  function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
