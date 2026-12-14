@@ -22,14 +22,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Decode release keystore
+      - name: Decode and require release keystore
         env:
           KEYSTORE_B64: ${{ secrets.TRACELAB_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.TRACELAB_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.TRACELAB_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.TRACELAB_KEY_PASS }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tracelab-release.keystore"
-            echo "TRACELAB_KEYSTORE_FILE=$RUNNER_TEMP/tracelab-release.keystore" >> "$GITHUB_ENV"
-          fi
+          test -n "$KEYSTORE_B64" || { echo "::error::TRACELAB_KEYSTORE_BASE64 is required; refusing to build a debug-signed release."; exit 1; }
+          test -n "$KEYSTORE_PASS" || { echo "::error::TRACELAB_KEYSTORE_PASS is required."; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::TRACELAB_KEY_ALIAS is required."; exit 1; }
+          test -n "$KEY_PASS" || { echo "::error::TRACELAB_KEY_PASS is required."; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tracelab-release.keystore"
+          test -s "$RUNNER_TEMP/tracelab-release.keystore" || { echo "::error::Release keystore is empty or invalid."; exit 1; }
+          echo "TRACELAB_KEYSTORE_FILE=$RUNNER_TEMP/tracelab-release.keystore" >> "$GITHUB_ENV"
 
       - name: Run unit tests & build signed release APK
         working-directory: android
@@ -37,24 +43,16 @@ jobs:
           TRACELAB_KEYSTORE_PASS: ${{ secrets.TRACELAB_KEYSTORE_PASS }}
           TRACELAB_KEY_ALIAS: ${{ secrets.TRACELAB_KEY_ALIAS }}
           TRACELAB_KEY_PASS: ${{ secrets.TRACELAB_KEY_PASS }}
+          TRACELAB_KEYSTORE_FILE: ${{ runner.temp }}/tracelab-release.keystore
           TRACELAB_VERSION_CODE: ${{ github.run_number }}
           TRACELAB_VERSION_NAME: 1.2.${{ github.run_number }}
         run: |
           export TRACELAB_VERSION_CODE=$(( ${GITHUB_RUN_NUMBER:-1} + 10 ))
           ./gradlew testDebugUnitTest assembleRelease --no-daemon
-          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)"
           OUT_APK="app/build/outputs/apk/release/app-release.apk"
-          if [ -n "$APKSIGNER" ] && [ -n "${TRACELAB_KEYSTORE_FILE:-}" ] && [ -f "$TRACELAB_KEYSTORE_FILE" ]; then
-            "$APKSIGNER" sign \
-              --ks "$TRACELAB_KEYSTORE_FILE" \
-              --ks-pass "env:TRACELAB_KEYSTORE_PASS" \
-              --ks-key-alias "${TRACELAB_KEY_ALIAS:-tracelab}" \
-              --key-pass "env:TRACELAB_KEY_PASS" \
-              --v1-signing-enabled true \
-              --v2-signing-enabled true \
-              --v3-signing-enabled true \
-              "$OUT_APK"
-          fi
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER" || { echo "::error::apksigner was not found."; exit 1; }
+          "$APKSIGNER" verify --verbose --print-certs "$OUT_APK"
           mkdir -p "$RUNNER_TEMP/apk"
           cp "$OUT_APK" "$RUNNER_TEMP/apk/TraceLab-Android-v1.2.${{ github.run_number }}.apk"
           cp "$OUT_APK" "$RUNNER_TEMP/apk/TraceLab-Android.apk"
