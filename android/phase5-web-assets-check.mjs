@@ -30,7 +30,6 @@ for (const [label, token] of [
 ]) {
   assert.ok(css.includes(token), `Responsive/theme regression: missing ${label}`);
 }
-  assert.match(css, pattern, `Responsive/theme regression: missing ${label}`);
 }
 
 // The app must expose the three-destination dock and full-screen lesson state.
