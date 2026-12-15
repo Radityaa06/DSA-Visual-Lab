@@ -29,6 +29,7 @@ const supabaseUrl =
 const supabaseKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ||
   "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy";
+const authRedirectUrl = "https://tracelab.jyothiradithya6675.workers.dev/";
 const configurationMessage =
   !supabaseUrl || !supabaseKey
     ? "Sign-in is not configured for this site. Contact an administrator."
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: authRedirectUrl,
       },
     });
     if (authError) throw authError;
@@ -163,7 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = requireClient();
     const { error: authError } = await client.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: authRedirectUrl },
     });
     if (authError) throw authError;
   }, [requireClient]);
@@ -172,7 +173,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = requireClient();
     const { error: authError } = await client.auth.signInWithOAuth({
       provider: "github",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: authRedirectUrl },
     });
     if (authError) throw authError;
   }, [requireClient]);
