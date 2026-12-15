@@ -318,6 +318,23 @@ export default function App() {
   const canAccessAdminPortal = Boolean(
     auth.user && auth.profile && auth.profile.role !== "student",
   );
+  const selectedTopicCompleted = Boolean(
+    selectedCourse &&
+    selectedTopic &&
+    auth.learningState?.progress[selectedCourse.subjectCode]?.includes(
+      selectedTopic.topic.topicKey,
+    ),
+  );
+  const selectedTopicBookmarked = Boolean(
+    selectedCourse &&
+    selectedTopic &&
+    auth.learningState?.bookmarks.some(
+      (bookmark) =>
+        bookmark.code === selectedCourse.subjectCode &&
+        bookmark.i === selectedTopic.unitIndex &&
+        bookmark.j === selectedTopic.topic.topicIndex,
+    ),
+  );
   useEffect(() => {
     const available =
       activeView === "exam" ? featureFlags.exams
@@ -1121,6 +1138,7 @@ export default function App() {
       </Dialog>
 
       <Dialog
+        className={selectedTopic ? "topic-detail-dialog" : undefined}
         open={selectedCourse !== null}
         onClose={() => {
           setSelectedCourse(null);
@@ -1132,42 +1150,57 @@ export default function App() {
       >
         {selectedCourse && (
           <>
-            <DialogTitle sx={{ pb: 1 }}>
+            <DialogTitle
+              className={selectedTopic ? "topic-detail-title" : undefined}
+              sx={{ pb: 1 }}
+            >
               {selectedTopic ? (
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                <Box className="topic-detail-header">
                   <Button
-                    size="small"
+                    className="topic-detail-back"
+                    size="medium"
                     startIcon={<ArrowBackRounded />}
                     onClick={() => {
                       setSelectedTopic(null);
                       setLearningFeedback(null);
                     }}
                   >
-                    Syllabus
+                    Back to syllabus
                   </Button>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="h3" component="div">{selectedTopic.topic.title}</Typography>
-                    <Typography variant="caption" color="text.secondary">
+                  <Box className="topic-detail-heading">
+                    <Typography className="eyebrow">TOPIC GUIDE</Typography>
+                    <Typography variant="h2" component="h2" className="topic-detail-name">
+                      {selectedTopic.topic.title}
+                    </Typography>
+                    <Typography className="topic-detail-unit" color="text.secondary">
                       {selectedTopic.unitTitle}
                     </Typography>
+                    <Chip
+                      className="topic-detail-chip"
+                      label={`${selectedCourse.subjectCode} · ${selectedTopic.topic.difficulty || "Topic"}`}
+                      variant="outlined"
+                      size="small"
+                    />
                   </Box>
-                </Stack>
+                </Box>
               ) : (
                 selectedCourse.displayName
               )}
             </DialogTitle>
-            <DialogContent dividers sx={{ maxHeight: "65vh" }}>
+            <DialogContent
+              className={selectedTopic ? "topic-detail-body" : undefined}
+              dividers
+              sx={{ maxHeight: "65vh" }}
+            >
               <Stack spacing={2} sx={{ pt: 1 }}>
                 {selectedTopic ? (
                   <>
-                    <Chip
-                      label={`${selectedCourse.subjectCode} · ${selectedTopic.topic.difficulty || "Topic"}`}
-                      variant="outlined"
-                      sx={{ alignSelf: "flex-start" }}
-                    />
-                    <Typography color="text.secondary">
-                      Open this topic in the Basic or Advanced notes without leaving the updated TraceLab workspace.
-                    </Typography>
+                    <Box className="topic-detail-lead">
+                      <Typography className="eyebrow">CHOOSE YOUR NEXT STEP</Typography>
+                      <Typography color="text.secondary">
+                        Study this concept, or save it to your learning list.
+                      </Typography>
+                    </Box>
                     {learningFeedback && (
                       <Alert severity={auth.user ? "error" : "info"}>{learningFeedback}</Alert>
                     )}
@@ -1176,84 +1209,94 @@ export default function App() {
                         {auth.error || "Loading your learning state…"}
                       </Alert>
                     )}
-                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+                    <Box className="topic-action-grid">
                       {featureFlags.notes && (
                         <Button
-                          variant="outlined"
+                          className="topic-action-button topic-action-notes"
+                          variant="contained"
+                          fullWidth
+                          startIcon={<AutoStoriesOutlined />}
                           onClick={() => openTopicNotes(selectedCourse.subjectCode, selectedTopic)}
                         >
-                          Open in Notes
+                          <Box component="span" className="topic-action-copy">
+                            <Typography component="span" className="topic-action-title">
+                              Open in Notes
+                            </Typography>
+                            <Typography component="span" className="topic-action-description">
+                              Choose the Basic or Advanced study track
+                            </Typography>
+                          </Box>
                         </Button>
                       )}
-                      <Button
-                        variant={
-                          auth.learningState?.progress[selectedCourse.subjectCode]?.includes(
-                            selectedTopic.topic.topicKey,
-                          )
-                            ? "outlined"
-                            : "contained"
-                        }
-                        startIcon={
-                          auth.learningState?.progress[selectedCourse.subjectCode]?.includes(
-                            selectedTopic.topic.topicKey,
-                          )
-                            ? <CheckCircleRounded />
-                            : <CheckCircleOutlineRounded />
-                        }
-                        disabled={learningBusy || auth.loading || (!!auth.user && !auth.learningState)}
-                        onClick={() => {
-                          if (!auth.user) {
-                            setLearningFeedback("Sign in to save your learning progress.");
-                            setAuthFeedback(null);
-                            setAuthDialogOpen(true);
-                            return;
+                      <Box className="topic-personal-actions">
+                        <Button
+                          className="topic-action-button topic-action-secondary"
+                          variant="outlined"
+                          fullWidth
+                          startIcon={
+                            selectedTopicCompleted
+                              ? <CheckCircleRounded />
+                              : <CheckCircleOutlineRounded />
                           }
-                          void toggleTopicComplete(selectedTopic);
-                        }}
-                      >
-                        {auth.user
-                          ? auth.learningState?.progress[selectedCourse.subjectCode]?.includes(
-                              selectedTopic.topic.topicKey,
-                            )
-                            ? "Mark as not complete"
-                            : "Mark complete"
-                          : "Sign in to track"}
-                      </Button>
-                      <Button
-                        variant="outlined"
-                        startIcon={
-                          auth.learningState?.bookmarks.some(
-                            (bookmark) =>
-                              bookmark.code === selectedCourse.subjectCode &&
-                              bookmark.i === selectedTopic.unitIndex &&
-                              bookmark.j === selectedTopic.topic.topicIndex,
-                          )
-                            ? <BookmarkRounded />
-                            : <BookmarkBorderRounded />
-                        }
-                        disabled={learningBusy || auth.loading || (!!auth.user && !auth.learningState)}
-                        onClick={() => {
-                          if (!auth.user) {
-                            setLearningFeedback("Sign in to bookmark this topic.");
-                            setAuthFeedback(null);
-                            setAuthDialogOpen(true);
-                            return;
+                          disabled={learningBusy || auth.loading || (!!auth.user && !auth.learningState)}
+                          onClick={() => {
+                            if (!auth.user) {
+                              setLearningFeedback("Sign in to save your learning progress.");
+                              setAuthFeedback(null);
+                              setAuthDialogOpen(true);
+                              return;
+                            }
+                            void toggleTopicComplete(selectedTopic);
+                          }}
+                        >
+                          <Box component="span" className="topic-action-copy">
+                            <Typography component="span" className="topic-action-title">
+                              {auth.user
+                                ? selectedTopicCompleted
+                                  ? "Mark as not complete"
+                                  : "Mark complete"
+                                : "Sign in to track"}
+                            </Typography>
+                            <Typography component="span" className="topic-action-description">
+                              Save your progress in My learning
+                            </Typography>
+                          </Box>
+                        </Button>
+                        <Button
+                          className="topic-action-button topic-action-secondary"
+                          variant="outlined"
+                          fullWidth
+                          startIcon={
+                            selectedTopicBookmarked
+                              ? <BookmarkRounded />
+                              : <BookmarkBorderRounded />
                           }
-                          void toggleTopicBookmark(selectedTopic);
-                        }}
-                      >
-                        {auth.learningState?.bookmarks.some(
-                          (bookmark) =>
-                            bookmark.code === selectedCourse.subjectCode &&
-                            bookmark.i === selectedTopic.unitIndex &&
-                            bookmark.j === selectedTopic.topic.topicIndex,
-                        )
-                          ? "Remove bookmark"
-                          : auth.user
-                            ? "Bookmark topic"
-                            : "Sign in to bookmark"}
-                      </Button>
-                    </Stack>
+                          disabled={learningBusy || auth.loading || (!!auth.user && !auth.learningState)}
+                          onClick={() => {
+                            if (!auth.user) {
+                              setLearningFeedback("Sign in to bookmark this topic.");
+                              setAuthFeedback(null);
+                              setAuthDialogOpen(true);
+                              return;
+                            }
+                            void toggleTopicBookmark(selectedTopic);
+                          }}
+                        >
+                          <Box component="span" className="topic-action-copy">
+                            <Typography component="span" className="topic-action-title">
+                              {auth.user
+                                ? selectedTopicBookmarked
+                                  ? "Remove bookmark"
+                                  : "Bookmark topic"
+                                : "Sign in to bookmark"}
+                            </Typography>
+                            <Typography component="span" className="topic-action-description">
+                              Keep this topic close at hand
+                            </Typography>
+                          </Box>
+                        </Button>
+                      </Box>
+                    </Box>
                     {learningBusy && <LinearProgress aria-label="Saving learning state" />}
                   </>
                 ) : (
@@ -1331,16 +1374,6 @@ export default function App() {
               </Stack>
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
-              {selectedTopic && (
-                <Button
-                  onClick={() => {
-                    setSelectedTopic(null);
-                    setLearningFeedback(null);
-                  }}
-                >
-                  Back to syllabus
-                </Button>
-              )}
               <Button
                 onClick={() => {
                   setSelectedCourse(null);
