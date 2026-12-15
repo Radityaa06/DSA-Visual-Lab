@@ -31,6 +31,7 @@ import {
 } from "@mui/material";
 import AutoStoriesOutlined from "@mui/icons-material/AutoStoriesOutlined";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import BookmarkBorderRounded from "@mui/icons-material/BookmarkBorderRounded";
 import BookmarkRounded from "@mui/icons-material/BookmarkRounded";
 import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
@@ -1373,7 +1374,21 @@ export default function App() {
                 )}
               </Stack>
             </DialogContent>
-            <DialogActions sx={{ px: 3, pb: 2 }}>
+            <DialogActions
+              sx={{
+                px: 3,
+                pb: 2,
+                justifyContent: selectedTopic ? "space-between" : "flex-end",
+              }}
+            >
+              {selectedTopic && featureFlags.notes && (
+                <Button
+                  endIcon={<ArrowForwardRounded />}
+                  onClick={() => openTopicNotes(selectedCourse.subjectCode, selectedTopic)}
+                >
+                  Skip to topic
+                </Button>
+              )}
               <Button
                 onClick={() => {
                   setSelectedCourse(null);
