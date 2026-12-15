@@ -1,4 +1,4 @@
-const CACHE = "tracelab-offline-v4";
+const CACHE = "tracelab-offline-v5";
 const CORE = [
   "./",
   "./index.html",
@@ -16,7 +16,7 @@ const CORE = [
   "./css/mobile-redesign.css",
   "./css/tracelab-refresh.css",
   "./css/campus-connect-inspired.css?v=1",
-  "./css/tracelab-professional.css?v=1",
+  "./css/tracelab-professional.css?v=3",
   "./js/courses-catalog.js",
   "./js/api-client.js",
   "./js/access-control.js?v=2",
