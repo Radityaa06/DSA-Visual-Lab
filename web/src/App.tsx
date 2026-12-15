@@ -516,7 +516,7 @@ export default function App() {
       select
       fullWidth
       size="medium"
-      label="Current subject"
+      label="Choose a course"
       value={courseMapExpandedCode || ""}
       disabled={loadState !== "ready" || courses.length === 0}
       slotProps={{
@@ -580,9 +580,12 @@ export default function App() {
     return (
     <Box className="course-map" aria-label="Course map">
       <Box className="course-map-heading">
-        <Typography className="rail-label">COURSE MAP</Typography>
+        <Typography className="rail-label">COURSE MAP · UNITS & TOPICS</Typography>
         <Typography variant="caption" color="text.secondary">
-          {course ? `${course.subjectCode} · ${course.displayName}` : "Choose a subject to begin"}
+          {course ? `${course.subjectCode} · ${course.displayName}` : "Select a course to view its units"}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          Open a unit to browse its topics.
         </Typography>
       </Box>
       <Box className="course-map-list">
@@ -790,9 +793,13 @@ export default function App() {
               variant="contained"
               startIcon={<AutoStoriesOutlined />}
               sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
-              onClick={() => document.getElementById("course-library")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() => {
+                const course = courses.find((item) => item.subjectCode === courseMapExpandedCode);
+                if (course) setSelectedCourse(course);
+                else document.getElementById("course-library")?.scrollIntoView({ behavior: "smooth" });
+              }}
             >
-              Explore courses
+              Browse units & topics
             </Button>
           </Box>
 
@@ -827,7 +834,7 @@ export default function App() {
               <Typography className="eyebrow">THE LIBRARY</Typography>
               <Typography variant="h2">Choose a course</Typography>
               <Typography color="text.secondary">
-                Search by course code or subject to find your next lesson.
+                Select a course to open its full unit map and topics.
               </Typography>
             </Box>
             <TextField
@@ -877,7 +884,7 @@ export default function App() {
                   <CardActionArea
                     className="course-card-action"
                     onClick={() => setSelectedCourse(course)}
-                    aria-label={`View ${course.subjectCode} ${course.displayName}`}
+                    aria-label={`View units and topics for ${course.subjectCode} ${course.displayName}`}
                   >
                     <Box className={`course-art course-art-${index % 4}`} aria-hidden="true">
                       <Typography className="course-art-code">{course.subjectCode}</Typography>
@@ -929,7 +936,7 @@ export default function App() {
                           <Typography variant="caption">Sign in to track progress</Typography>
                         )}
                       </Box>
-                      <Typography className="course-open">View course details <span aria-hidden="true">→</span></Typography>
+                      <Typography className="course-open">View units & topics <span aria-hidden="true">→</span></Typography>
                     </Box>
                   </CardActionArea>
                 </Card>
@@ -1258,7 +1265,7 @@ export default function App() {
                   sx={{ alignSelf: "flex-start" }}
                 />
                 <Typography color="text.secondary">
-                  Explore the syllabus by unit. Choose a topic to see what the course covers.
+                  Course map: open a unit below, then choose a topic to continue.
                 </Typography>
                 {detailState === "loading" && (
                   <Box className="loading-state" role="status" aria-label="Loading course details">
