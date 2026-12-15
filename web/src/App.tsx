@@ -119,6 +119,7 @@ export default function App() {
     subjectCode: string;
     unitIndex: number;
     topicKey: string;
+    topicTitle: string;
   } | null>(null);
   const [courseMapExpandedCode, setCourseMapExpandedCode] = useState<string | null>(null);
   const [courseMapInitialized, setCourseMapInitialized] = useState(false);
@@ -405,6 +406,7 @@ export default function App() {
       subjectCode: courseCode,
       unitIndex: selected.unitIndex,
       topicKey: selected.topic.topicKey,
+      topicTitle: selected.topic.title,
     });
     setSelectedCourse(null);
     setSelectedTopic(null);
@@ -1073,6 +1075,7 @@ export default function App() {
               initialSubjectCode={notesTarget?.subjectCode}
               initialUnitIndex={notesTarget?.unitIndex}
               initialTopicKey={notesTarget?.topicKey}
+              initialTopicTitle={notesTarget?.topicTitle}
             />
           )}
           {activeView === "exam" && featureFlags.exams && (

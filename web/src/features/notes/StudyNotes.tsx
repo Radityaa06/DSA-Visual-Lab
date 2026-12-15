@@ -169,6 +169,7 @@ interface StudyNotesProps {
   initialSubjectCode?: string;
   initialUnitIndex?: number;
   initialTopicKey?: string;
+  initialTopicTitle?: string;
 }
 
 export default function StudyNotes({
@@ -176,6 +177,7 @@ export default function StudyNotes({
   initialSubjectCode,
   initialUnitIndex,
   initialTopicKey,
+  initialTopicTitle,
 }: StudyNotesProps) {
   const defaultCourse = courses.find((course) => course.subjectCode === initialSubjectCode)
     || courses.find((course) => course.subjectCode === "CSE205")
@@ -184,6 +186,7 @@ export default function StudyNotes({
   const [track, setTrack] = useState<Track | null>(null);
   const [details, setDetails] = useState<CourseDetails | null>(null);
   const [unitIndex, setUnitIndex] = useState<number | "">("");
+  const [focusedTopicKey, setFocusedTopicKey] = useState(initialTopicKey || "");
   const [detailState, setDetailState] = useState<LoadState>("loading");
   const [notesState, setNotesState] = useState<LoadState>("loading");
   const [error, setError] = useState("");
@@ -192,6 +195,10 @@ export default function StudyNotes({
   useEffect(() => {
     if (!subjectCode && defaultCourse) setSubjectCode(defaultCourse.subjectCode);
   }, [defaultCourse, subjectCode]);
+
+  useEffect(() => {
+    setFocusedTopicKey(initialTopicKey || "");
+  }, [initialSubjectCode, initialUnitIndex, initialTopicKey]);
 
   useEffect(() => {
     if (!subjectCode || !track) return;
@@ -220,6 +227,10 @@ export default function StudyNotes({
   const selectedUnit = useMemo(
     () => details?.units.find((unit) => unit.unitIndex === unitIndex) || null,
     [details, unitIndex],
+  );
+  const focusedTopic = useMemo(
+    () => selectedUnit?.topics.find((topic) => topic.topicKey === focusedTopicKey) || null,
+    [focusedTopicKey, selectedUnit],
   );
 
   useEffect(() => {
@@ -250,13 +261,18 @@ export default function StudyNotes({
 
   const documents = useMemo(
     () => track
-      ? topicNotes.map((item) => trackDocument(item, track)).filter((doc): doc is NoteDocument => doc !== null)
+      ? topicNotes
+        .filter((item) => !focusedTopicKey || item.notes.topicKey === focusedTopicKey)
+        .map((item) => trackDocument(item, track))
+        .filter((doc): doc is NoteDocument => doc !== null)
       : [],
-    [topicNotes, track],
+    [focusedTopicKey, topicNotes, track],
   );
   const wordCount = useMemo(() => countDocumentWords(documents), [documents]);
   const target = TRACK_TARGETS[track || "basic"];
-  const coverage = `${documents.length} of ${selectedUnit?.topics.length || 0} topics`;
+  const coverage = focusedTopicKey
+    ? "Selected topic"
+    : `${documents.length} of ${selectedUnit?.topics.length || 0} topics`;
   const progress = Math.min(100, Math.round((wordCount / target.minWords) * 100));
   const targetMet = wordCount >= target.minWords && (target.maxWords === undefined || wordCount <= target.maxWords);
   const targetStatus = targetMet
@@ -270,12 +286,18 @@ export default function StudyNotes({
       <Box className="study-notes-root notes-level-picker">
         <Box className="welcome-row">
           <Box>
-            <Typography className="eyebrow">STUDY NOTES · CHOOSE YOUR DEPTH</Typography>
+            <Typography className="eyebrow">
+              {focusedTopicKey ? "STUDY NOTES · TOPIC" : "STUDY NOTES · CHOOSE YOUR DEPTH"}
+            </Typography>
             <Typography component="h1" variant="h1" className="page-title">
-              How deeply would you like to study?
+              {focusedTopicKey
+                ? initialTopicTitle || "Choose a study track"
+                : "How deeply would you like to study?"}
             </Typography>
             <Typography color="text.secondary" className="page-intro">
-              Start with a clear foundation or explore the concepts in depth.
+              {focusedTopicKey
+                ? "Choose a track to open notes for this topic only."
+                : "Start with a clear foundation or explore the concepts in depth."}
             </Typography>
           </Box>
         </Box>
@@ -284,13 +306,13 @@ export default function StudyNotes({
             {
               id: "basic" as const,
               title: "Basic notes",
-              length: "5–6 pages per unit",
+              length: focusedTopicKey ? "For this topic" : "5–6 pages per unit",
               description: "Core ideas, simple explanations, key terms, and worked examples.",
             },
             {
               id: "advanced" as const,
               title: "Advanced notes",
-              length: "15+ pages per unit",
+              length: focusedTopicKey ? "For this topic" : "15+ pages per unit",
               description: "In-depth concepts, detailed derivations, complexity, and extended examples.",
             },
           ]).map((option, index) => (
@@ -319,17 +341,29 @@ export default function StudyNotes({
     <Box className={`study-notes-root notes-section-enter notes-section-${track}`} key={track}>
       <Box className="welcome-row">
         <Box>
-          <Typography className="eyebrow">STUDY NOTES · UNIT BOOKS</Typography>
+          <Typography className="eyebrow">
+            {focusedTopicKey ? "STUDY NOTES · TOPIC" : "STUDY NOTES · UNIT BOOKS"}
+          </Typography>
           <Typography component="h1" variant="h1" className="page-title">
-            {track === "basic" ? "Basic notes" : "Advanced notes"}
+            {focusedTopic?.title || (track === "basic" ? "Basic notes" : "Advanced notes")}
           </Typography>
           <Typography color="text.secondary" className="page-intro">
-            {track === "basic"
-              ? "Build a clear foundation with concise explanations and worked examples."
-              : "Go deeper with extended concepts, derivations, and detailed examples."}
+            {focusedTopicKey
+              ? `${target.label} notes for this topic.`
+              : track === "basic"
+                ? "Build a clear foundation with concise explanations and worked examples."
+                : "Go deeper with extended concepts, derivations, and detailed examples."}
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+          {focusedTopicKey && (
+            <Button
+              variant="outlined"
+              onClick={() => setFocusedTopicKey("")}
+            >
+              All topics in unit
+            </Button>
+          )}
           <Button
             variant="outlined"
             startIcon={<ArrowBackRounded />}
@@ -344,7 +378,7 @@ export default function StudyNotes({
             onClick={() => window.print()}
             className="study-notes-controls"
           >
-            Print unit
+            {focusedTopicKey ? "Print topic" : "Print unit"}
           </Button>
         </Stack>
       </Box>
@@ -357,7 +391,10 @@ export default function StudyNotes({
               labelId="notes-course-label"
               value={subjectCode}
               label="Course"
-              onChange={(event) => setSubjectCode(event.target.value)}
+              onChange={(event) => {
+                setFocusedTopicKey("");
+                setSubjectCode(event.target.value);
+              }}
             >
               {courses.map((course) => (
                 <MenuItem key={course.subjectCode} value={course.subjectCode}>
@@ -372,7 +409,10 @@ export default function StudyNotes({
               labelId="notes-unit-label"
               value={unitIndex}
               label="Unit"
-              onChange={(event) => setUnitIndex(Number(event.target.value))}
+              onChange={(event) => {
+                setFocusedTopicKey("");
+                setUnitIndex(Number(event.target.value));
+              }}
             >
               {details?.units.map((unit) => (
                 <MenuItem key={unit.unitIndex} value={unit.unitIndex}>
@@ -390,38 +430,67 @@ export default function StudyNotes({
       {detailState === "error" && <Alert severity="error">{error}</Alert>}
       {detailState === "ready" && selectedUnit && (
         <Box className="study-notes-print-root">
-          <Paper className="study-notes-progress" elevation={0} sx={{ p: 2, mb: 2 }}>
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ justifyContent: "space-between" }}>
-              <Box>
-                <Typography className="eyebrow">{details?.subjectCode} · {selectedUnit.title}</Typography>
-                <Typography variant="h2">{target.label} unit book</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {coverage} · {wordCount.toLocaleString()} words · approximately {(wordCount / 450).toFixed(1)} A4 pages
-                </Typography>
-              </Box>
-              <Chip
-                color={targetMet ? "success" : "warning"}
-                label={targetStatus}
-                sx={{ alignSelf: { sm: "center" } }}
-              />
-            </Stack>
-            <LinearProgress variant="determinate" value={progress} sx={{ mt: 1.5 }} />
-            <Typography variant="caption" color="text.secondary">
-              Target: {target.maxWords ? "2,250–2,700" : "at least 6,750"} words. Page estimate uses 450 words per page; actual print pagination varies.
-            </Typography>
-          </Paper>
+          {!focusedTopicKey ? (
+            <Paper className="study-notes-progress" elevation={0} sx={{ p: 2, mb: 2 }}>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ justifyContent: "space-between" }}>
+                <Box>
+                  <Typography className="eyebrow">{details?.subjectCode} · {selectedUnit.title}</Typography>
+                  <Typography variant="h2">{target.label} unit book</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {coverage} · {wordCount.toLocaleString()} words · approximately {(wordCount / 450).toFixed(1)} A4 pages
+                  </Typography>
+                </Box>
+                <Chip
+                  color={targetMet ? "success" : "warning"}
+                  label={targetStatus}
+                  sx={{ alignSelf: { sm: "center" } }}
+                />
+              </Stack>
+              <LinearProgress variant="determinate" value={progress} sx={{ mt: 1.5 }} />
+              <Typography variant="caption" color="text.secondary">
+                Target: {target.maxWords ? "2,250–2,700" : "at least 6,750"} words. Page estimate uses 450 words per page; actual print pagination varies.
+              </Typography>
+            </Paper>
+          ) : (
+            <Paper className="study-notes-progress" elevation={0} sx={{ p: 2, mb: 2 }}>
+              <Typography className="eyebrow">
+                {details?.subjectCode} · {selectedUnit.title}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {target.label} topic notes
+              </Typography>
+            </Paper>
+          )}
 
           {notesState === "loading" && (
-            <Box className="loading-state" role="status"><CircularProgress size={24} /><Typography>Loading published unit notes…</Typography></Box>
+            <Box className="loading-state" role="status">
+              <CircularProgress size={24} />
+              <Typography>Loading published {focusedTopicKey ? "topic" : "unit"} notes…</Typography>
+            </Box>
           )}
           {notesState === "error" && <Alert severity="error">{error}</Alert>}
-          {notesState === "ready" && documents.length === 0 && (
+          {notesState === "ready" && focusedTopicKey && !focusedTopic && (
+            <Alert severity="error">
+              This topic is not available in the selected unit. Choose a different unit or return to all topics.
+            </Alert>
+          )}
+          {notesState === "ready" && focusedTopicKey && focusedTopic && documents.length === 0 && (
+            <Alert severity="info">
+              No published {track === "basic" ? "Basic" : "Advanced"} notes are available for {focusedTopic.title} yet.
+            </Alert>
+          )}
+          {notesState === "ready" && !focusedTopicKey && documents.length === 0 && (
             <Alert severity="info">
               No published {track === "basic" ? "Basic" : "Advanced"} notes are available for this unit yet.
               {track === "advanced" && " Advanced material is never substituted with Basic notes."}
             </Alert>
           )}
-          {notesState === "ready" && documents.length > 0 && (
+          {notesState === "ready" && focusedTopicKey && focusedTopic && documents.length > 0 && (
+            <Paper className="study-notes-topic" elevation={0} sx={{ p: 2 }}>
+              <NoteArticle document={documents[0]} />
+            </Paper>
+          )}
+          {notesState === "ready" && !focusedTopicKey && documents.length > 0 && (
             <Stack spacing={1} className="study-notes-book">
               {topicNotes.map((item) => {
                 const document = trackDocument(item, track);
