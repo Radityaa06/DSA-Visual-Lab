@@ -1159,8 +1159,7 @@ export default function App() {
                       sx={{ alignSelf: "flex-start" }}
                     />
                     <Typography color="text.secondary">
-                      Use this topic as a study checkpoint. The migrated curriculum currently provides
-                      syllabus details; lesson content for this topic has not been added yet.
+                      Track your progress here, or open the full interactive lesson in the existing TraceLab lesson viewer.
                     </Typography>
                     {learningFeedback && (
                       <Alert severity={auth.user ? "error" : "info"}>{learningFeedback}</Alert>
@@ -1171,6 +1170,13 @@ export default function App() {
                       </Alert>
                     )}
                     <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+                      <Button
+                        component="a"
+                        href={`/classic.html?course=${encodeURIComponent(selectedCourse.subjectCode)}&unit=${selectedTopic.unitIndex}&topic=${selectedTopic.topic.topicIndex}&tab=Learn`}
+                        variant="outlined"
+                      >
+                        Open full lesson
+                      </Button>
                       <Button
                         variant={
                           auth.learningState?.progress[selectedCourse.subjectCode]?.includes(

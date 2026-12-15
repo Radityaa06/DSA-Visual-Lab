@@ -37,18 +37,17 @@ npm run start:backend
 npm run start:frontend
 ```
 
-### New React/MUI Client (Migration)
+### Student Website
 ```bash
-# Terminal 1: API on http://127.0.0.1:4000
-npm run start:backend
-
-# Terminal 2: React client on http://127.0.0.1:5173 (proxies /api and /v1)
+# Local React development client on http://127.0.0.1:5173
 npm run dev:web
 ```
 
-Run `npm run build:web` to typecheck and create a production build in `web/dist/`. The first migrated screen is the searchable course library and syllabus explorer, backed by `GET /api/v2/courses` and `GET /api/v2/courses/:code`. The Cloudflare Worker reads published curriculum from D1; the local Node server provides a development adapter from `backend/data/courses.json`. Existing v1 routes remain available to the legacy client during migration.
+The React + TypeScript + Material UI student workspace is served at `/` in production. Run `npm run build:web` to typecheck and build its assets into `frontend/react/`; the Worker serves that app at the root while keeping administrator and API routes in place. GitHub Pages and Cloudflare Pages workflows build the same client before publishing. The previous full-featured static lesson viewer remains available at `/classic.html` while lesson content is migrated.
 
-The React syllabus now supports topic checkpoints, bookmarking, and per-course completion indicators for signed-in users through the v2 learning-state API. The current published catalog contains syllabus metadata only; full lesson content is still part of the migration backlog.
+The React course library and syllabus are backed by `GET /api/v2/courses` and `GET /api/v2/courses/:code`. The Cloudflare Worker reads published curriculum from D1; the local Node server provides a development adapter from `backend/data/courses.json`. Existing v1 routes remain available to the legacy lesson viewer.
+
+The React syllabus supports topic checkpoints, bookmarking, and per-course completion indicators for signed-in users through the v2 learning-state API. Topic dialogs link to the full legacy interactive lesson while lesson content is migrated.
 
 The **My Learning** workspace brings saved topics, completion totals, points, streaks, and per-course progress into one dashboard. These account-backed panels require sign-in; the catalog remains browsable without an account.
 
@@ -70,7 +69,7 @@ Enable Google and GitHub under **Supabase Dashboard → Authentication → Sign 
 
 ### Migration Status
 
-The React migration currently includes the course library/syllabus, cross-course topic search, Supabase account integration, topic completion/bookmarks, the My Learning dashboard, the Exam Center, the Daily Learning hub, Compiler & AI, Visualizer Lab, and a unit-level Study Notes reader with Basic/Advanced tracks, print support, and transparent word/page estimates. Published topic-note documents can provide `studyTracks.basic` and `studyTracks.advanced`; the reader aggregates these per unit and does not substitute Basic material for missing Advanced notes. The requested note-length targets still require original authored content (Basic: 2,250–2,700 words/unit; Advanced: at least 6,750 words/unit). Feature parity is not complete: remaining work includes full lesson/video content, authoring and review of the dual-track notes, collaborative notes, admin/CMS workflows, account settings/notifications, and native Compose Android screens. The legacy website and Android app remain active until these areas and rollout compatibility are verified.
+The student website now opens on the React workspace, which includes the course library/syllabus, cross-course topic search, Supabase account integration, topic completion/bookmarks, My Learning, Exam Center, Daily Learning, Compiler & AI, Visualizer Lab, and Study Notes. The full legacy topic lessons remain available at `/classic.html`; React lesson content, dual-track note authoring, collaborative notes, complete account/notification settings, and native Compose Android screens remain migration work.
 
 ## Backend API Endpoints
 

@@ -1725,6 +1725,17 @@ export default {
         }
       }
     }
+    if (path === "/classic.html" || path === "/index.html") {
+      const legacyUrl = new URL(request.url);
+      legacyUrl.pathname = "/";
+      legacyUrl.searchParams.set("legacy", "1");
+      return env.ASSETS.fetch(new Request(legacyUrl, request));
+    }
+    if (path === "/" && url.searchParams.get("legacy") !== "1") {
+      const studentUrl = new URL(request.url);
+      studentUrl.pathname = "/react/";
+      return env.ASSETS.fetch(new Request(studentUrl, request));
+    }
     return env.ASSETS.fetch(request);
   },
 };

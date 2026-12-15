@@ -1,0 +1,40 @@
+name: Deploy TraceLab Worker
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "backend/workers/tracelab/**"
+      - "backend/migrations/**"
+      - "frontend/**"
+      - "web/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-cloudflare-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install, build, and test
+        run: |
+          npm ci
+          npm run build:web
+          npm test
+          node --check backend/workers/tracelab/worker.js
+      - name: Deploy production Worker and static assets
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: backend/workers/tracelab
+          wranglerVersion: "4.173.1"
+          command: deploy --config wrangler.toml

@@ -5,6 +5,7 @@ backend/data/*.tmp
 node_modules/
 .wrangler/
 /web/dist/
+/frontend/react/
 *.tsbuildinfo
 .env
 .env.*

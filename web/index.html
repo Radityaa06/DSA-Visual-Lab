@@ -2,6 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (() => {
+        const aliases = new Set(["tracelab-app.pages.dev", "tracelab-seven.vercel.app"]);
+        if (!aliases.has(location.hostname.toLowerCase())) return;
+        const target = new URL(location.href);
+        target.protocol = "https:";
+        target.host = "tracelab.jyothiradithya6675.workers.dev";
+        location.replace(target.toString());
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f7fb" />
     <meta

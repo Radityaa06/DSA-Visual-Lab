@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: "web",
+    base: mode === "production" ? "/react/" : "/",
     plugins: [react()],
     server: {
       host: "127.0.0.1",
@@ -21,7 +22,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      outDir: "dist",
+      outDir: "../frontend/react",
       emptyOutDir: true,
     },
   };

@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - "frontend/**"
+      - "web/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/deploy-cloudflare-pages.yml"
   workflow_dispatch:
 
@@ -24,8 +27,18 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install dependencies and build student app
+        run: |
+          npm ci
+          npm run build:web
+
       - name: Run tests
         run: npm test
+
+      - name: Publish React student app at site root
+        run: |
+          cp frontend/index.html frontend/classic.html
+          cp frontend/react/index.html frontend/index.html
 
       - name: Ensure Cloudflare Pages project exists
         env:

@@ -263,6 +263,41 @@ test("Admin can publish website maintenance mode without changing Android config
   assert.equal(settings.androidConfig.maintenanceMode, false);
 });
 
+test("Worker serves the React student app at root and keeps full legacy lessons accessible", { skip: !DatabaseSync }, async () => {
+  const { db } = makeTestHarness();
+  const forwardedPaths = [];
+  const env = {
+    DB: db,
+    ASSETS: {
+      fetch: async (request) => {
+        const url = new URL(request.url);
+        forwardedPaths.push(url.pathname + url.search);
+        return new Response(url.pathname + url.search);
+      },
+    },
+  };
+  const rootResponse = await tracelabWorker.fetch(new Request("https://tracelab.test/?home=1", {
+    headers: { accept: "text/html" },
+  }), env);
+  assert.equal(await rootResponse.text(), "/react/?home=1");
+
+  const lessonResponse = await tracelabWorker.fetch(new Request(
+    "https://tracelab.test/classic.html?course=CSE205&unit=0&topic=0&tab=Learn",
+    { headers: { accept: "text/html" } },
+  ), env);
+  assert.equal(await lessonResponse.text(), "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1");
+  const legacyIndexResponse = await tracelabWorker.fetch(new Request(
+    "https://tracelab.test/index.html?course=CSE205&unit=0&topic=0&tab=Learn",
+    { headers: { accept: "text/html" } },
+  ), env);
+  assert.equal(await legacyIndexResponse.text(), "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1");
+  assert.deepEqual(forwardedPaths, [
+    "/react/?home=1",
+    "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1",
+    "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1",
+  ]);
+});
+
 test("API v2 course catalog reads published D1 curriculum with a stable envelope", { skip: !DatabaseSync }, async () => {
   const { dispatch, rawDb, db } = makeTestHarness();
 

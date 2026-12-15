@@ -6,7 +6,9 @@ on:
     paths:
       - "frontend/**"
       - "backend/**"
+      - "web/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -31,8 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: npm ci
       - name: Run backend tests & syntax checks
         run: |
+          npm run build:web
           npm test
           node --check backend/server.js
           node --check frontend/js/api-client.js
@@ -49,8 +53,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Build and stage the student app
+        run: |
+          npm ci
+          npm run build:web
+          cp frontend/index.html frontend/classic.html
+          cp frontend/react/index.html frontend/index.html
       - name: Upload frontend artifact
         uses: actions/upload-pages-artifact@v3
         with:
