@@ -79,10 +79,6 @@
   <div class="tl-header-links" role="group" aria-label="Workspace">
    <button type="button" id="homeBtn" class="tl-nav-tab is-active" aria-current="page">Overview</button>
    <a class="tl-nav-tab" href="browse.html">Browse</a>
-   <button type="button" id="walkthroughBtn" class="tl-nav-tab">
-    <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/><path d="M9.5 6.5h3a2 2 0 0 1 2 2v6"/></svg>
-    Concept Flow
-   </button>
    <a id="notesBtn" class="tl-nav-tab" href="notes/index.html">
     <svg class="tl-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg>
     Study Notes
@@ -5589,7 +5585,6 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  window.__tracelabGoHome=()=>{stop();showCourseHome=true;render();window.scrollTo({top:0,behavior:"auto"});};
 
  const FEATURE_TARGETS = {
-  conceptFlow:["#walkthroughBtn"],
   studyNotes:["#notesBtn","#mobileNotesBtn"],
   exams:["#examCenterBtn",'[data-hub-open="exam"]'],
   compiler:["#compilerSwitch",'[data-hub-open="compiler"]'],
@@ -5617,7 +5612,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   Object.entries(FEATURE_TARGETS).forEach(([key,selectors])=>{
    let mode=modes[key]||"on";
    const legacy=config?.featureFlags||{};
-   const legacyKey=key==="promptVault"?"vault":key==="conceptFlow"?"walkthrough":key==="studyNotes"?"collabNotes":key;
+   const legacyKey=key==="promptVault"?"vault":key==="studyNotes"?"collabNotes":key;
    if(!modes[key]&&legacy[legacyKey]===false)mode="off";
    selectors.forEach(selector=>document.querySelectorAll(selector).forEach(el=>{
     el.hidden=mode==="off";
@@ -5653,8 +5648,7 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
   const t=e.target.closest("button,a,[data-hub-open],[data-home-subject],[data-subject]");
   if(!t)return;
   let feature=null,course=null;
-  if(t.id==="walkthroughBtn")feature="conceptFlow";
-  else if(t.id==="notesBtn"||t.id==="mobileNotesBtn")feature="studyNotes";
+  if(t.id==="notesBtn"||t.id==="mobileNotesBtn")feature="studyNotes";
   else if(t.id==="examCenterBtn")feature="exams";
   else if(t.id==="compilerSwitch")feature="compiler";
   else if(t.id==="railDailyBtn")feature="daily";
@@ -5829,7 +5823,6 @@ videoView=function(host){if(activeSubjectCode==="CSE101"&&!CSE101_VIDEOS[cur.nam
  <a href="account.html" class="tl-mobile-account-link" data-mobile-action="me" aria-label="Me: account and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"></path></svg><small>Me</small></a>
 </nav>
 <script src="js/access-control.js?v=2" defer></script>
-<script src="js/walkthrough-studio.js" defer></script>
 <script src="js/exam-center.js" defer></script>
 <script src="js/notes-collab.js" defer></script>
 <script src="js/compiler-ai.js" defer></script>

@@ -36,7 +36,6 @@ import BookmarkRounded from "@mui/icons-material/BookmarkRounded";
 import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
 import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
-import LocalFireDepartmentRounded from "@mui/icons-material/LocalFireDepartmentRounded";
 import TerminalRounded from "@mui/icons-material/TerminalRounded";
 import AutoGraphRounded from "@mui/icons-material/AutoGraphRounded";
 import MenuBookOutlined from "@mui/icons-material/MenuBookOutlined";
@@ -69,13 +68,12 @@ import type {
 } from "./api/account";
 import { useAuth } from "./auth/AuthContext";
 import ExamCenter from "./features/exam/ExamCenter";
-import DailyLearningHub from "./features/daily/DailyLearningHub";
 import CompilerStudio from "./features/compiler/CompilerStudio";
 import VisualizerLab from "./features/visualizer/VisualizerLab";
 import StudyNotes from "./features/notes/StudyNotes";
 
 type LoadState = "loading" | "ready" | "error";
-type WorkspaceView = "library" | "learning" | "exam" | "daily" | "compiler" | "visualizer" | "notes";
+type WorkspaceView = "library" | "learning" | "exam" | "compiler" | "visualizer" | "notes";
 const QUICK_OVERVIEW_STORAGE_KEY = "tracelab.quick-overview.seen.v1";
 
 interface SelectedTopic {
@@ -116,6 +114,11 @@ export default function App() {
   const [topicSearchResults, setTopicSearchResults] = useState<TopicSearchResult[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<CourseSummary | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<SelectedTopic | null>(null);
+  const [notesTarget, setNotesTarget] = useState<{
+    subjectCode: string;
+    unitIndex: number;
+    topicKey: string;
+  } | null>(null);
   const [courseMapExpandedCode, setCourseMapExpandedCode] = useState<string | null>(null);
   const [courseMapInitialized, setCourseMapInitialized] = useState(false);
   const [courseMapDetails, setCourseMapDetails] = useState<Record<string, CourseDetails>>({});
@@ -315,18 +318,15 @@ export default function App() {
   const canAccessAdminPortal = Boolean(
     auth.user && auth.profile && auth.profile.role !== "student",
   );
-  const dailyHubEnabled = featureFlags.daily || featureFlags.interview || featureFlags.vault;
-
   useEffect(() => {
     const available =
       activeView === "exam" ? featureFlags.exams
-        : activeView === "daily" ? dailyHubEnabled
-          : activeView === "compiler" ? featureFlags.compiler
-            : activeView === "visualizer" ? featureFlags.labs
-              : activeView === "notes" ? featureFlags.notes
-                : true;
+        : activeView === "compiler" ? featureFlags.compiler
+          : activeView === "visualizer" ? featureFlags.labs
+            : activeView === "notes" ? featureFlags.notes
+              : true;
     if (!available) setActiveView("library");
-  }, [activeView, dailyHubEnabled, featureFlags]);
+  }, [activeView, featureFlags]);
 
   const saveLearningState = async (patch: LearningStatePatch) => {
     if (!auth.user) {
@@ -380,6 +380,18 @@ export default function App() {
         )
       : [...auth.learningState.bookmarks, reference];
     await saveLearningState({ bookmarks });
+  };
+
+  const openTopicNotes = (courseCode: string, selected: SelectedTopic) => {
+    setNotesTarget({
+      subjectCode: courseCode,
+      unitIndex: selected.unitIndex,
+      topicKey: selected.topic.topicKey,
+    });
+    setSelectedCourse(null);
+    setSelectedTopic(null);
+    setLearningFeedback(null);
+    setActiveView("notes");
   };
 
   const openTopicReference = (reference: TopicReference, unitTitle?: string) => {
@@ -698,11 +710,6 @@ export default function App() {
                 Exam center
               </Button>
             )}
-            {dailyHubEnabled && (
-              <Button size="small" className={workspaceNavClass("daily")} aria-current={activeView === "daily" ? "page" : undefined} startIcon={<LocalFireDepartmentRounded fontSize="small" />} onClick={() => setActiveView("daily")}>
-                Daily
-              </Button>
-            )}
             {featureFlags.compiler && (
               <Button size="small" className={workspaceNavClass("compiler")} aria-current={activeView === "compiler" ? "page" : undefined} startIcon={<TerminalRounded fontSize="small" />} onClick={() => setActiveView("compiler")}>
                 Code
@@ -714,7 +721,7 @@ export default function App() {
               </Button>
             )}
             {featureFlags.notes && (
-              <Button size="small" className={workspaceNavClass("notes")} aria-current={activeView === "notes" ? "page" : undefined} startIcon={<AutoStoriesOutlined fontSize="small" />} onClick={() => setActiveView("notes")}>
+              <Button size="small" className={workspaceNavClass("notes")} aria-current={activeView === "notes" ? "page" : undefined} startIcon={<AutoStoriesOutlined fontSize="small" />} onClick={() => { setNotesTarget(null); setActiveView("notes"); }}>
                 Notes
               </Button>
             )}
@@ -1018,20 +1025,6 @@ export default function App() {
               onOpenTopic={openTopicReference}
             />
           )}
-          {activeView === "daily" && dailyHubEnabled && (
-            <DailyLearningHub
-              accessToken={auth.session?.access_token || null}
-              signedIn={Boolean(auth.user)}
-              authLoading={auth.loading}
-              points={auth.profile?.points || 0}
-              streakDays={auth.profile?.streakDays || 0}
-              dailyEnabled={featureFlags.daily}
-              interviewEnabled={featureFlags.interview}
-              vaultEnabled={featureFlags.vault}
-              onSignIn={openSignIn}
-              onAccountRefresh={auth.refreshAccount}
-            />
-          )}
           {activeView === "compiler" && featureFlags.compiler && (
             <CompilerStudio
               accessToken={auth.session?.access_token || null}
@@ -1049,7 +1042,14 @@ export default function App() {
               }
             />
           )}
-          {activeView === "notes" && featureFlags.notes && <StudyNotes courses={courses} />}
+          {activeView === "notes" && featureFlags.notes && (
+            <StudyNotes
+              courses={courses}
+              initialSubjectCode={notesTarget?.subjectCode}
+              initialUnitIndex={notesTarget?.unitIndex}
+              initialTopicKey={notesTarget?.topicKey}
+            />
+          )}
           {activeView === "exam" && featureFlags.exams && (
             <ExamCenter
               accessToken={auth.session?.access_token || null}
@@ -1159,7 +1159,7 @@ export default function App() {
                       sx={{ alignSelf: "flex-start" }}
                     />
                     <Typography color="text.secondary">
-                      Track your progress here, or open the full interactive lesson in the existing TraceLab lesson viewer.
+                      Open this topic in the Basic or Advanced notes without leaving the updated TraceLab workspace.
                     </Typography>
                     {learningFeedback && (
                       <Alert severity={auth.user ? "error" : "info"}>{learningFeedback}</Alert>
@@ -1170,13 +1170,14 @@ export default function App() {
                       </Alert>
                     )}
                     <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-                      <Button
-                        component="a"
-                        href={`/classic.html?course=${encodeURIComponent(selectedCourse.subjectCode)}&unit=${selectedTopic.unitIndex}&topic=${selectedTopic.topic.topicIndex}&tab=Learn`}
-                        variant="outlined"
-                      >
-                        Open full lesson
-                      </Button>
+                      {featureFlags.notes && (
+                        <Button
+                          variant="outlined"
+                          onClick={() => openTopicNotes(selectedCourse.subjectCode, selectedTopic)}
+                        >
+                          Open in Notes
+                        </Button>
+                      )}
                       <Button
                         variant={
                           auth.learningState?.progress[selectedCourse.subjectCode]?.includes(

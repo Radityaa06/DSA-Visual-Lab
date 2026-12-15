@@ -1022,7 +1022,6 @@
 }
 @media (max-width: 380px) {
   .tl-browse-top-actions .tl-browse-auth-btn#browseAuthBtn { display: none; }
-  .tl-browse-top-actions .tl-browse-auth-btn[href="learning-hub.html"] { display: none; }
   .tl-subject-grid { grid-template-columns: 1fr !important; }
   .tl-subject-card { min-height: 140px; }
 }

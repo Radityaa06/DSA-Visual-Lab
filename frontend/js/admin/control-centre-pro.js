@@ -4,7 +4,7 @@
   const A = window.TraceLabAdmin;
   if (!A) return;
   const F = [
-    ["conceptFlow","Concept Flow","Algorithm explanations"],["studyNotes","Study Notes","Notes and reading pages"],
+    ["studyNotes","Study Notes","Notes and reading pages"],
     ["exams","Exam Centre","Mocks and question banks"],["compiler","Compiler + AI","Code execution and AI"],
     ["daily","Daily Learning","Check-ins and rewards"],["interview","Interview Prep","Placement questions"],
     ["promptVault","Prompt Vault","Reusable prompts"],["labs","Visualizer & Labs","Interactive labs"]
@@ -63,7 +63,7 @@
         F.forEach(f=>{fm[f[0]]=mode(fd.get("f_"+f[0]));fmsg[f[0]]=String(fd.get("fm_"+f[0])||"").trim().slice(0,240);});
         C.forEach(c=>{cm[c[0]]=mode(fd.get("c_"+c[0]));cmsg[c[0]]=String(fd.get("cm_"+c[0])||"").trim().slice(0,240);});
         const payload={};
-        if(cw)payload.websiteConfig={...w,maintenanceMode:wm,maintenanceStartsAt:ws,maintenanceEndsAt:we,maintenanceMessage:String(fd.get("wmess")||"").trim().slice(0,500),readOnlyMode:ro,readOnlyMessage:String(fd.get("romess")||"").trim().slice(0,500),featureModes:fm,featureMessages:fmsg,courseModes:cm,courseMessages:cmsg,featureFlags:{...(w.featureFlags||{}),exams:fm.exams!=="off",compiler:fm.compiler!=="off",daily:fm.daily!=="off",interview:fm.interview!=="off",vault:fm.promptVault!=="off",walkthrough:fm.conceptFlow!=="off",collabNotes:fm.studyNotes!=="off"}};
+        if(cw)payload.websiteConfig={...w,maintenanceMode:wm,maintenanceStartsAt:ws,maintenanceEndsAt:we,maintenanceMessage:String(fd.get("wmess")||"").trim().slice(0,500),readOnlyMode:ro,readOnlyMessage:String(fd.get("romess")||"").trim().slice(0,500),featureModes:fm,featureMessages:fmsg,courseModes:cm,courseMessages:cmsg,featureFlags:{...(w.featureFlags||{}),exams:fm.exams!=="off",compiler:fm.compiler!=="off",daily:fm.daily!=="off",interview:fm.interview!=="off",vault:fm.promptVault!=="off",collabNotes:fm.studyNotes!=="off"}};
         if(ca)payload.androidConfig={...a,maintenanceMode:am,maintenanceStartsAt:as,maintenanceEndsAt:ae,maintenanceMessage:String(fd.get("amess")||"").trim().slice(0,500)};
         if((cw&&((w.maintenanceMode&&!wm)||(w.readOnlyMode&&!ro)))||(ca&&a.maintenanceMode&&!am)){
           if(!await ctx.confirmDialog({title:"Restore normal service?",message:"This turns off selected active safety locks. Section and course restrictions remain unchanged.",confirmLabel:"Restore service"}))return;

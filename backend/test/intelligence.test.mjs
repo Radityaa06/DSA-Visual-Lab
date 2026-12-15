@@ -39,13 +39,15 @@ test("flashcard extraction uses published note questions and a summary without d
   assert.match(cards[2].prompt, /Summarize:/);
 });
 
-test("new browser scripts and existing admin module parse without syntax errors", () => {
+test("remaining browser scripts and existing admin module parse without syntax errors", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const frontend = path.resolve(here, "../../frontend");
-  for (const file of ["js/learning-hub.js", "js/learning-tracker.js", "js/admin/modules-p5.js", "js/admin/modules-p1.js"]) {
+  for (const file of ["js/learning-tracker.js", "js/admin/modules-p5.js", "js/admin/modules-p1.js"]) {
     const source = fs.readFileSync(path.join(frontend, file), "utf8");
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }), file);
   }
+  assert.equal(fs.existsSync(path.join(frontend, "learning-hub.html")), false);
+  assert.equal(fs.existsSync(path.join(frontend, "js/walkthrough-studio.js")), false);
 });
 
 test("YouTube embeds set a referrer policy and Android fullscreen delegates to the host", () => {
@@ -109,7 +111,7 @@ test("Browse home inline scripts and the redesigned home controls parse cleanly"
 });
 
 
-test("student dashboard header retains existing controls and the new course identity layout", () => {
+test("student dashboard header keeps supported controls and omits Concept Flow", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const frontend = path.resolve(here, "../../frontend");
   const html = fs.readFileSync(path.join(frontend, "index.html"), "utf8");
@@ -119,13 +121,24 @@ test("student dashboard header retains existing controls and the new course iden
   assert.doesNotThrow(() => new vm.Script(scripts.at(-1)[1], { filename: "student-dashboard-header-inline.js" }));
   for (const id of [
     "brandHome", "subjectSwitch", "subjectSwitchCode", "subjectSwitchTitle", "subjectMenu",
-    "search", "notifBellBtn", "adminPortalBtn", "accountBtn", "homeBtn", "walkthroughBtn",
+    "search", "notifBellBtn", "adminPortalBtn", "accountBtn", "homeBtn",
     "notesBtn", "examCenterBtn", "compilerSwitch", "railDailyBtn", "railInterviewBtn",
     "railVaultBtn", "topPct", "topProgressFill", "labs"
   ]) assert.ok(html.includes('id="' + id + '"'), "missing existing header control: " + id);
+  assert.doesNotMatch(html, /id="walkthroughBtn"|js\/walkthrough-studio\.js/);
+  assert.doesNotMatch(html, /learning-hub\.html/);
   assert.match(html, /tl-brand-divider/);
   assert.match(html, /tl-nav-icon/);
   assert.match(html, /Course Progress/);
   assert.match(css, /Student dashboard header refresh/);
   assert.match(css, /@media \(max-width: 680px\)/);
+});
+
+test("React topic selection stays in the new workspace instead of opening the legacy page", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const root = path.resolve(here, "../..");
+  const app = fs.readFileSync(path.join(root, "web/src/App.tsx"), "utf8");
+  assert.match(app, /Open in Notes/);
+  assert.doesNotMatch(app, /classic\.html/);
+  assert.doesNotMatch(app, /DailyLearningHub|dailyHubEnabled/);
 });

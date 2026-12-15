@@ -164,9 +164,23 @@ function trackDocument(notes: TopicNotes, track: Track) {
   return documentForTrack(notes.notes, track);
 }
 
-export default function StudyNotes({ courses }: { courses: CourseSummary[] }) {
-  const defaultCourse = courses.find((course) => course.subjectCode === "CSE205") || courses[0];
-  const [subjectCode, setSubjectCode] = useState(defaultCourse?.subjectCode || "");
+interface StudyNotesProps {
+  courses: CourseSummary[];
+  initialSubjectCode?: string;
+  initialUnitIndex?: number;
+  initialTopicKey?: string;
+}
+
+export default function StudyNotes({
+  courses,
+  initialSubjectCode,
+  initialUnitIndex,
+  initialTopicKey,
+}: StudyNotesProps) {
+  const defaultCourse = courses.find((course) => course.subjectCode === initialSubjectCode)
+    || courses.find((course) => course.subjectCode === "CSE205")
+    || courses[0];
+  const [subjectCode, setSubjectCode] = useState(initialSubjectCode || defaultCourse?.subjectCode || "");
   const [track, setTrack] = useState<Track | null>(null);
   const [details, setDetails] = useState<CourseDetails | null>(null);
   const [unitIndex, setUnitIndex] = useState<number | "">("");
@@ -189,7 +203,10 @@ export default function StudyNotes({ courses }: { courses: CourseSummary[] }) {
     fetchCourseDetails(subjectCode, controller.signal)
       .then((course) => {
         setDetails(course);
-        setUnitIndex(course.units[0]?.unitIndex ?? "");
+        const preferredUnit = initialSubjectCode === subjectCode
+          ? course.units.find((unit) => unit.unitIndex === initialUnitIndex)
+          : undefined;
+        setUnitIndex(preferredUnit?.unitIndex ?? course.units[0]?.unitIndex ?? "");
         setDetailState("ready");
       })
       .catch((cause: unknown) => {
@@ -409,7 +426,15 @@ export default function StudyNotes({ courses }: { courses: CourseSummary[] }) {
               {topicNotes.map((item) => {
                 const document = trackDocument(item, track);
                 return (
-                  <Accordion key={item.notes.topicKey} className="study-notes-topic" defaultExpanded={false}>
+                  <Accordion
+                    key={item.notes.topicKey}
+                    className="study-notes-topic"
+                    defaultExpanded={
+                      initialSubjectCode === subjectCode
+                      && initialUnitIndex === unitIndex
+                      && item.notes.topicKey === initialTopicKey
+                    }
+                  >
                     <AccordionSummary expandIcon={<ExpandMoreRounded />}>
                       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                         <Typography sx={{ fontWeight: 650 }}>{item.topicTitle}</Typography>

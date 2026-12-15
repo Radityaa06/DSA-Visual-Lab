@@ -5,7 +5,6 @@
   if (!Admin) return;
 
   const FEATURES = [
-    ["conceptFlow", "Concept Flow", "Interactive algorithm explanations"],
     ["studyNotes", "Study Notes", "Published course notes and reading pages"],
     ["exams", "Exam Center", "Mock tests, question banks and exam sets"],
     ["compiler", "Compiler + AI", "Code execution and AI assistance"],
@@ -162,7 +161,6 @@
             daily: nextFeatureModes.daily !== "off",
             interview: nextFeatureModes.interview !== "off",
             vault: nextFeatureModes.promptVault !== "off",
-            walkthrough: nextFeatureModes.conceptFlow !== "off",
             collabNotes: nextFeatureModes.studyNotes !== "off"
           }
         };

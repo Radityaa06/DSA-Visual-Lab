@@ -67,11 +67,9 @@ const DEFAULT_WEBSITE_CONFIG = {
     interview: true,
     vault: true,
     collabNotes: true,
-    walkthrough: true,
   },
   featureModes: {
     overview: "on",
-    conceptFlow: "on",
     studyNotes: "on",
     exams: "on",
     compiler: "on",
@@ -362,19 +360,22 @@ async function getPlatformSettings(db) {
     if (map.has("websiteConfig")) {
       const parsed = JSON.parse(map.get("websiteConfig"));
       const featureModes = { ...DEFAULT_WEBSITE_CONFIG.featureModes, ...(parsed?.featureModes || {}) };
+      delete featureModes.conceptFlow;
       const legacyModeKeys = {
         exams: "exams", compiler: "compiler", daily: "daily", interview: "interview",
-        promptVault: "vault", conceptFlow: "walkthrough", studyNotes: "collabNotes",
+        promptVault: "vault", studyNotes: "collabNotes",
       };
       for (const [modeKey, legacyKey] of Object.entries(legacyModeKeys)) {
         if (!parsed?.featureModes || parsed.featureModes[modeKey] === undefined) {
           if (parsed?.featureFlags?.[legacyKey] === false) featureModes[modeKey] = "off";
         }
       }
+      const featureFlags = { ...DEFAULT_WEBSITE_CONFIG.featureFlags, ...(parsed?.featureFlags || {}) };
+      delete featureFlags.walkthrough;
       websiteConfig = {
         ...DEFAULT_WEBSITE_CONFIG,
         ...parsed,
-        featureFlags: { ...DEFAULT_WEBSITE_CONFIG.featureFlags, ...(parsed?.featureFlags || {}) },
+        featureFlags,
         featureModes,
         featureMessages: { ...(parsed?.featureMessages || {}) },
         courseModes: { ...DEFAULT_WEBSITE_CONFIG.courseModes, ...(parsed?.courseModes || {}) },
@@ -534,7 +535,6 @@ async function handleApi(request, env, url) {
     if (feature) {
       let mode = normalizedAccessMode(website.featureModes?.[feature]);
       const legacyFlag = feature === "promptVault" ? website.featureFlags?.vault :
-        feature === "conceptFlow" ? website.featureFlags?.walkthrough :
         feature === "studyNotes" ? website.featureFlags?.collabNotes : website.featureFlags?.[feature];
       if (legacyFlag === false && !website.featureModes?.[feature]) mode = "off";
       const blocked = accessModeResponse(mode, feature, website.featureMessages?.[feature], request, json);
