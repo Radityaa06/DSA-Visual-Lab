@@ -58,12 +58,11 @@ jobs:
           node-version: "22"
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Build and stage the student app
+      - name: Build the site and preserve the legacy alias
         run: |
           npm ci
           npm run build:web
           cp frontend/index.html frontend/classic.html
-          cp frontend/react/index.html frontend/index.html
       - name: Upload frontend artifact
         uses: actions/upload-pages-artifact@v3
         with:

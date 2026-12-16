@@ -35,10 +35,9 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Publish React student app at site root
+      - name: Preserve the legacy lesson alias
         run: |
           cp frontend/index.html frontend/classic.html
-          cp frontend/react/index.html frontend/index.html
 
       - name: Ensure Cloudflare Pages project exists
         env:
