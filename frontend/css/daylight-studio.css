@@ -76,7 +76,7 @@ body[data-theme="dark"]::before {
   box-shadow: var(--shadow-sm) !important;
 }
 
-#theme, .auth-theme { display: none !important; }
+#theme, .auth-theme, #notesThemeToggle { display: none !important; }
 
 /* ── Typography Scale ──────────────────────────────────────────────── */
 h1, .tl-home-hero h1 {
@@ -1984,7 +1984,7 @@ input.search { width:100% !important; min-width:0 !important; font-size:16px !im
   stroke-linecap:round !important;
   stroke-linejoin:round !important;
 }
-.tl-header-meta { display:none !important; }
+.tl-header-meta { display:flex !important; align-items:center !important; }
 
 @media (max-width: 1450px) {
   .tl-header-top {

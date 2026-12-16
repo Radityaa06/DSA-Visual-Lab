@@ -42,12 +42,29 @@ test("flashcard extraction uses published note questions and a summary without d
 test("remaining browser scripts and existing admin module parse without syntax errors", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const frontend = path.resolve(here, "../../frontend");
-  for (const file of ["js/learning-tracker.js", "js/admin/modules-p5.js", "js/admin/modules-p1.js"]) {
+  for (const file of ["js/learning-tracker.js", "js/walkthrough-studio.js", "js/admin/modules-p5.js", "js/admin/modules-p1.js"]) {
     const source = fs.readFileSync(path.join(frontend, file), "utf8");
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }), file);
   }
   assert.equal(fs.existsSync(path.join(frontend, "learning-hub.html")), false);
-  assert.equal(fs.existsSync(path.join(frontend, "js/walkthrough-studio.js")), false);
+  assert.equal(fs.existsSync(path.join(frontend, "js/walkthrough-studio.js")), true);
+});
+
+test("legacy API client uses the current local origin for the Vite Worker proxy", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const source = fs.readFileSync(path.resolve(here, "../../frontend/js/api-client.js"), "utf8");
+  const window = {
+    location: { hostname: "127.0.0.1", origin: "http://127.0.0.1:5173", port: "5173" },
+    addEventListener: () => {},
+  };
+
+  new vm.Script(source, { filename: "api-client.js" }).runInNewContext({
+    window,
+    document: { querySelector: () => null },
+    localStorage: { getItem: () => null, setItem: () => {} },
+  });
+
+  assert.equal(window.TraceLabAPI.state.baseUrl, "http://127.0.0.1:5173");
 });
 
 test("YouTube embeds set a referrer policy and Android fullscreen delegates to the host", () => {
@@ -111,7 +128,7 @@ test("Browse home inline scripts and the redesigned home controls parse cleanly"
 });
 
 
-test("student dashboard header keeps supported controls and omits Concept Flow", () => {
+test("student dashboard restores the screenshot-era workspace header and Concept Flow", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const frontend = path.resolve(here, "../../frontend");
   const html = fs.readFileSync(path.join(frontend, "index.html"), "utf8");
@@ -119,17 +136,22 @@ test("student dashboard header keeps supported controls and omits Concept Flow",
   const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length > 0, "student dashboard inline scripts should exist");
   assert.doesNotThrow(() => new vm.Script(scripts.at(-1)[1], { filename: "student-dashboard-header-inline.js" }));
+  const headerLinks = html.match(/<div class="tl-header-links"[\s\S]*?<\/div>/);
+  assert.ok(headerLinks, "student dashboard navigation should exist");
+  assert.doesNotMatch(headerLinks[0], /href="browse\.html">Browse<\/a>/);
+  assert.match(headerLinks[0], /id="walkthroughBtn"[^>]*>Concept Flow/);
   for (const id of [
     "brandHome", "subjectSwitch", "subjectSwitchCode", "subjectSwitchTitle", "subjectMenu",
     "search", "notifBellBtn", "adminPortalBtn", "accountBtn", "homeBtn",
-    "notesBtn", "examCenterBtn", "compilerSwitch", "railDailyBtn", "railInterviewBtn",
+    "walkthroughBtn", "notesBtn", "examCenterBtn", "compilerSwitch", "railDailyBtn", "railInterviewBtn",
     "railVaultBtn", "topPct", "topProgressFill", "labs"
   ]) assert.ok(html.includes('id="' + id + '"'), "missing existing header control: " + id);
-  assert.doesNotMatch(html, /id="walkthroughBtn"|js\/walkthrough-studio\.js/);
+  assert.match(html, /js\/walkthrough-studio\.js/);
+  assert.doesNotMatch(html, /<div class="tl-header-meta" hidden/);
   assert.doesNotMatch(html, /learning-hub\.html/);
-  assert.match(html, /tl-brand-divider/);
-  assert.match(html, /tl-nav-icon/);
-  assert.match(html, /Course Progress/);
+  assert.match(html, /<small id="brandSubjectLabel">/);
+  assert.match(html, /class="primary tl-labs-btn">Lab Practicals/);
+  assert.match(html, /class="top-progress"/);
   assert.match(css, /Student dashboard header refresh/);
   assert.match(css, /@media \(max-width: 680px\)/);
 });
@@ -141,4 +163,60 @@ test("React topic selection stays in the new workspace instead of opening the le
   assert.match(app, /Open in Notes/);
   assert.doesNotMatch(app, /classic\.html/);
   assert.doesNotMatch(app, /DailyLearningHub|dailyHubEnabled/);
+});
+
+test("CSE326 callback topic has relevant code, visual, pseudocode, practice, and grouping", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const root = path.resolve(here, "../..");
+  const html = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8");
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, "backend/data/courses.json"), "utf8"));
+  const cse326 = catalog.courses.find((course) => course.subjectCode === "CSE326");
+  assert.ok(
+    cse326?.units.some(
+      (unit) => unit.unitIndex === 4 && unit.topics.includes("Callback Functions"),
+    ),
+    "Callback Functions should be reachable in the CSE326 course map",
+  );
+  const codeFunction = html.match(/function c326CodeForTopic\(\)\{([\s\S]*?)\n\}\nfunction c326Learn/);
+  assert.ok(codeFunction, "CSE326 topic code selector should exist");
+
+  const example = new vm.Script(
+    `function c326CodeForTopic(){${codeFunction[1]}\n}\nc326CodeForTopic()`,
+    { filename: "c326-code-for-topic.js" },
+  ).runInNewContext({
+    cur: { name: "Callback Functions" },
+    CSE326_CODE: { js: "function average(values) { return values.length; }" },
+  });
+  assert.match(example, /addEventListener\("click"/);
+  assert.doesNotMatch(example, /average/);
+
+  const listeners = {};
+  const status = { textContent: "" };
+  const button = { addEventListener: (event, callback) => { listeners[event] = callback; } };
+  new vm.Script(example).runInNewContext({
+    document: { querySelector: (selector) => selector === "#show-topic" ? button : status },
+  });
+  listeners.click();
+  assert.equal(status.textContent, "The callback ran after the click event.");
+  assert.match(html, /Pass the callback to addEventListener/);
+  assert.match(html, /Event callback flow/);
+  assert.match(html, /why is it passed to another function/i);
+  assert.match(html, /document\.title="TraceLab — "\+activeSubjectCode\+" "\+activeSubjectTitle/);
+
+  const groupNameFunction = html.match(/function groupName\(unitIndex,name\)\{([\s\S]*?)\n\}\nconst expandedCourseGroups/);
+  assert.ok(groupNameFunction, "course topic grouping should exist");
+  const groupName = new vm.Script(
+    `function groupName(unitIndex,name){${groupNameFunction[1]}\n}\ngroupName`,
+    { filename: "course-topic-group.js" },
+  ).runInNewContext({ activeSubjectCode: "CSE326" });
+  assert.equal(groupName(4, "Callback Functions"), "Course topics");
+});
+
+test("video clarification exits loading state if the embedded player never becomes ready", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const root = path.resolve(here, "../..");
+  const html = fs.readFileSync(path.join(root, "frontend/index.html"), "utf8");
+  assert.match(html, /runtime\.readyTimer=setTimeout\(\(\)=>\{\s*if\(runtime\.token===window\.__topicVideoToken&&!runtime\.ready\)\s*\{\s*showError\(/);
+  assert.match(html, /if\(old\.readyTimer\)clearTimeout\(old\.readyTimer\)/);
+  assert.match(html, /EMBED UNAVAILABLE · USE YOUTUBE LINK/);
 });

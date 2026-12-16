@@ -198,10 +198,8 @@ window.TraceLabAdmin = (() => {
     document.getElementById("adNavSearch")?.addEventListener("input", renderSidebar);
     document.getElementById("adSideBackdrop")?.addEventListener("click", () => document.body.classList.remove("ad-sidebar-open"));
     document.getElementById("adThemeBtn")?.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-admin-theme") === "dark" ? "dark" : "light";
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-admin-theme", next);
-      try { localStorage.setItem("tracelab-admin-theme", next); } catch {}
+      document.documentElement.setAttribute("data-admin-theme", "light");
+      try { localStorage.setItem("tracelab-admin-theme", "light"); } catch {}
     });
     document.getElementById("adModalBackdrop")?.addEventListener("click", (e) => {
       if (e.target.id === "adModalBackdrop") closeModal();

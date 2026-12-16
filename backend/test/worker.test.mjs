@@ -263,7 +263,7 @@ test("Admin can publish website maintenance mode without changing Android config
   assert.equal(settings.androidConfig.maintenanceMode, false);
 });
 
-test("Worker serves the React student app at root and keeps full legacy lessons accessible", { skip: !DatabaseSync }, async () => {
+test("Worker serves the original full website at root and keeps legacy lesson URLs accessible", { skip: !DatabaseSync }, async () => {
   const { db } = makeTestHarness();
   const forwardedPaths = [];
   const env = {
@@ -279,7 +279,7 @@ test("Worker serves the React student app at root and keeps full legacy lessons 
   const rootResponse = await tracelabWorker.fetch(new Request("https://tracelab.test/?home=1", {
     headers: { accept: "text/html" },
   }), env);
-  assert.equal(await rootResponse.text(), "/react/?home=1");
+  assert.equal(await rootResponse.text(), "/?home=1");
 
   const lessonResponse = await tracelabWorker.fetch(new Request(
     "https://tracelab.test/classic.html?course=CSE205&unit=0&topic=0&tab=Learn",
@@ -292,7 +292,7 @@ test("Worker serves the React student app at root and keeps full legacy lessons 
   ), env);
   assert.equal(await legacyIndexResponse.text(), "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1");
   assert.deepEqual(forwardedPaths, [
-    "/react/?home=1",
+    "/?home=1",
     "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1",
     "/?course=CSE205&unit=0&topic=0&tab=Learn&legacy=1",
   ]);

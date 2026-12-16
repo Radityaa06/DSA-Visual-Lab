@@ -2,7 +2,7 @@
  "use strict";
  const $ = (id) => document.getElementById(id);
  const PREF = "tracelab-account-preferences-v1";
- const defaults = { theme: "system", reduceMotion: false, focusPreset: 25 };
+ const defaults = { theme: "light", reduceMotion: false, focusPreset: 25 };
  const client = window.TraceLabAPI?.getSupabase?.() || window.supabase?.createClient(
   "https://lwzujhuudtdjhccqgtik.supabase.co",
   "sb_publishable_lweMy-MyUON0v-Yo36lZ3A_1vWFXYdy",
@@ -10,6 +10,7 @@
  );
  let user = null, prefs = { ...defaults };
  try { prefs = { ...defaults, ...JSON.parse(localStorage.getItem(PREF) || "{}") }; } catch {}
+ prefs.theme = "light";
  function msg(message, isError = false) {
   const el = $("accountFeedback");
   if (!el) return;
@@ -17,19 +18,21 @@
   el.className = "tl-account-feedback" + (isError ? " is-error" : "");
   el.hidden = false;
  }
- function savePrefs() { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch {} }
- function applyTheme(value) {
-  const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-  const resolved = value === "system" ? (systemDark ? "dark" : "light") : value;
-  document.documentElement.dataset.theme = resolved;
-  document.body.dataset.theme = resolved;
-  try { localStorage.setItem("dsa-visual-lab-theme", resolved); } catch {}
+ function savePrefs() { prefs.theme = "light"; try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch {} }
+ function applyTheme() {
+  document.documentElement.dataset.theme = "light";
+  document.body.dataset.theme = "light";
+  document.documentElement.style.colorScheme = "light";
+  try { localStorage.setItem("dsa-visual-lab-theme", "light"); } catch {}
  }
  function applyPrefs() {
-  $("themePreference").value = ["system","light","dark"].includes(prefs.theme) ? prefs.theme : "system";
+  prefs.theme = "light";
+  savePrefs();
+  $("themePreference").value = "light";
+  $("themePreference").disabled = true;
   $("reduceMotion").checked = !!prefs.reduceMotion;
   $("focusPreset").value = String(prefs.focusPreset || 25);
-  applyTheme(prefs.theme);
+  applyTheme();
   document.documentElement.dataset.reduceMotion = String(!!prefs.reduceMotion);
  }
  function providerList() {
@@ -144,8 +147,9 @@
   finally { button.disabled = false; }
  });
  $("themePreference").addEventListener("change", event => {
-  prefs.theme = event.target.value;
-  savePrefs(); applyTheme(prefs.theme); msg("Theme preference saved on this device.");
+  event.target.value = "light";
+  prefs.theme = "light";
+  savePrefs(); applyTheme();
  });
  $("reduceMotion").addEventListener("change", event => {
   prefs.reduceMotion = event.target.checked;
@@ -186,6 +190,5 @@
   applyPrefs(); msg("Local preferences reset.");
  });
  document.querySelectorAll("[data-scroll]").forEach(button => button.addEventListener("click", () => $(button.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "center" })));
- window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (prefs.theme === "system") applyTheme("system"); });
  init();
 })();

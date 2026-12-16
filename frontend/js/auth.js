@@ -76,12 +76,10 @@
   $("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
  });
  $("authTheme")?.addEventListener("click", () => {
-  const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-  const next = current === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  document.body.dataset.theme = next;
-  document.documentElement.style.colorScheme = next;
-  try { localStorage.setItem("dsa-visual-lab-theme", next); } catch (_e) {}
+  document.documentElement.dataset.theme = "light";
+  document.body.dataset.theme = "light";
+  document.documentElement.style.colorScheme = "light";
+  try { localStorage.setItem("dsa-visual-lab-theme", "light"); } catch (_e) {}
  });
  $("googleSignIn").addEventListener("click", async () => {
   clearMessage(); setBusy(true, "Connecting…");

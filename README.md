@@ -39,11 +39,14 @@ npm run start:frontend
 
 ### Student Website
 ```bash
-# Local React development client on http://127.0.0.1:5173
+# Terminal 1: original full website + Worker API on http://127.0.0.1:8787
+npx wrangler dev --config backend/workers/tracelab/wrangler.toml --port 8787
+
+# Optional Terminal 2: React migration preview on http://127.0.0.1:5173
 npm run dev:web
 ```
 
-The React + TypeScript + Material UI student workspace is served at `/` in production. Run `npm run build:web` to typecheck and build its assets into `frontend/react/`; the Worker serves that app at the root while keeping administrator and API routes in place. GitHub Pages and Cloudflare Pages workflows build the same client before publishing. The previous full-featured static lesson viewer remains available at `/classic.html` while lesson content is migrated.
+The existing full-featured static website is served at `/` by the Worker; `/classic.html` remains an alias for its lesson view. The React + TypeScript + Material UI workspace is an optional migration preview at port 5173. Run `npm run build:web` to typecheck and build its assets into `frontend/react/`; the Worker can serve those assets under `/react/` without replacing the existing website.
 
 The React course library and syllabus are backed by `GET /api/v2/courses` and `GET /api/v2/courses/:code`. The Cloudflare Worker reads published curriculum from D1; the local Node server provides a development adapter from `backend/data/courses.json`. Existing v1 routes remain available to the legacy lesson viewer.
 
@@ -69,7 +72,7 @@ Enable Google and GitHub under **Supabase Dashboard → Authentication → Sign 
 
 ### Migration Status
 
-The student website now opens on the React workspace, which includes the course library/syllabus, cross-course topic search, Supabase account integration, topic completion/bookmarks, My Learning, Exam Center, Daily Learning, Compiler & AI, Visualizer Lab, and Study Notes. The full legacy topic lessons remain available at `/classic.html`; React lesson content, dual-track note authoring, collaborative notes, complete account/notification settings, and native Compose Android screens remain migration work.
+The production website remains the full-featured static TraceLab experience. The React migration preview includes a course library/syllabus, cross-course topic search, Supabase account integration, topic completion/bookmarks, My Learning, Exam Center, Daily Learning, Compiler & AI, Visualizer Lab, and Study Notes, but it does not yet replace the complete website. React lesson content, dual-track note authoring, collaborative notes, complete account/notification settings, and native Compose Android screens remain migration work.
 
 ## Backend API Endpoints
 

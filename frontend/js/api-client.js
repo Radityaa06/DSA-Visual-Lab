@@ -11,7 +11,7 @@
   const meta=document.querySelector('meta[name="tracelab-api-base"]'),metaUrl=meta?(meta.getAttribute("content")||"").trim():"";
   if(metaUrl)return metaUrl.replace(/\/+$/,"");
   const host=window.location?.hostname||"";
-  if(host==="localhost"||host==="127.0.0.1")return window.location.port==="4000"||window.location.port==="8787"||window.location.port==="18923"?window.location.origin:"http://"+host+":4000";
+  if(host==="localhost"||host==="127.0.0.1")return window.location.origin;
   if(host.endsWith(".github.io")||host.endsWith(".pages.dev")||!host.endsWith(".workers.dev"))return WORKER_ORIGIN;
   return window.location.origin;
  }

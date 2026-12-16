@@ -15,16 +15,16 @@
  color-scheme:light!important
 }
 html[data-theme="dark"],body[data-theme="dark"]{
- --bg:#0d1420!important;--glass:#151f2e!important;--glass-strong:#1a2738!important;--glass-subtle:#121c2a!important;
- --panel:#151f2e!important;--surface-2:#1c2939!important;--soft:#202e40!important;
- --ink:#edf2f8!important;--text:#edf2f8!important;--muted:#9aa8b8!important;
- --line:#29384a!important;--line-strong:#405269!important;--glass-border:#29384a!important;
- --glass-highlight:none!important;--accent:#6d91ff!important;--accent-strong:#91aaff!important;
- --accent-soft:rgba(109,145,255,.14)!important;--blue:#6d91ff!important;--green:#4ac3a1!important;
- --amber:#e5b65f!important;--red:#ff8791!important;--navy:#0a111b!important;
- --shadow:0 8px 28px rgba(0,0,0,.22)!important;--shadow-sm:0 3px 12px rgba(0,0,0,.18)!important;
- --shadow-xs:0 1px 4px rgba(0,0,0,.15)!important;--shadow-md:0 10px 30px rgba(0,0,0,.26)!important;
- --shadow-float:0 18px 46px rgba(0,0,0,.34)!important;color-scheme:dark!important
+ --bg:#f5f6f8!important;--glass:#fff!important;--glass-strong:#fff!important;--glass-subtle:#f8fafc!important;
+ --panel:#fff!important;--surface-2:#f0f2f5!important;--soft:#eef1f5!important;
+ --ink:#17202e!important;--text:#17202e!important;--muted:#697586!important;
+ --line:#e3e7ed!important;--line-strong:#cbd3dd!important;--glass-border:#e3e7ed!important;
+ --glass-highlight:none!important;--accent:#315efb!important;--accent-strong:#244bd6!important;
+ --accent-soft:rgba(49,94,251,.09)!important;--blue:#315efb!important;--green:#16856b!important;
+ --amber:#b7791f!important;--red:#c44752!important;--navy:#111c2e!important;
+ --shadow:0 6px 24px rgba(20,32,50,.055)!important;--shadow-sm:0 2px 10px rgba(20,32,50,.045)!important;
+ --shadow-xs:0 1px 3px rgba(20,32,50,.04)!important;--shadow-md:0 8px 26px rgba(20,32,50,.07)!important;
+ --shadow-float:0 16px 42px rgba(20,32,50,.10)!important;color-scheme:light!important
 }
 html,body{background:var(--bg)!important}
 body{font-family:var(--font-ui)!important;letter-spacing:-.012em!important}
@@ -70,7 +70,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{
 /* Browse / semester explorer — professional surface system */
 .tl-browse-page{background:var(--bg)!important;color:var(--ink)!important}
 .tl-browse-header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--line)!important;box-shadow:0 2px 14px rgba(20,32,50,.04)!important;backdrop-filter:blur(16px)!important}
-html[data-theme="dark"] .tl-browse-header,body[data-theme="dark"] .tl-browse-header{background:rgba(17,27,42,.94)!important}
+html[data-theme="dark"] .tl-browse-header,body[data-theme="dark"] .tl-browse-header{background:rgba(255,255,255,.94)!important}
 .tl-browse-header-inner{max-width:1320px!important;min-height:76px!important}
 .tl-browse-brand strong{font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:-.04em!important;color:var(--ink)!important}
 .tl-browse-brand small{letter-spacing:.12em!important;color:var(--muted)!important}

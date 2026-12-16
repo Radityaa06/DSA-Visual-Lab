@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script src="../js/canonical-host.js"></script><script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(_e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="../js/canonical-host.js"></script><script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme="light";document.documentElement.style.colorScheme="light";localStorage.setItem("dsa-visual-lab-theme","light");var accountPreferences=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}");accountPreferences.theme="light";localStorage.setItem("tracelab-account-preferences-v1",JSON.stringify(accountPreferences));}catch(_e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CSE310 · Programming in Java | TraceLab Notes</title>
 <link rel="icon" type="image/svg+xml" href="../assets/tracelab-favicon.svg?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -204,7 +204,7 @@ body.document-page main > section[data-unit-active="true"] { display: block !imp
  main { margin: 0; max-width: none; }
  body.document-page main > section[data-unit-active="true"] { border: 0 !important; padding: 0 !important; }
 }
-</style><style id="tl-notes-daylight-override">html[data-theme="light"],body[data-theme="light"]{font-size:16.5px !important;line-height:1.7 !important;background:#f5f7fb !important;color:#0f172a !important;}html[data-theme="dark"] #theme,html[data-theme="dark"] .theme-btn,html[data-theme="dark"] [data-theme-toggle]{display:none !important;}#theme,.theme-btn,[data-theme-toggle]{display:none !important;}</style><style>.unit-print{display:none!important}</style><style>main{overflow:visible!important}body{overflow-y:auto!important}</style></head><body><script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.dataset.theme=d?"dark":"light";}catch(_e){}})();</script>
+</style><style id="tl-notes-daylight-override">html[data-theme="light"],body[data-theme="light"]{font-size:16.5px !important;line-height:1.7 !important;background:#f5f7fb !important;color:#0f172a !important;}html[data-theme="dark"] #theme,html[data-theme="dark"] .theme-btn,html[data-theme="dark"] [data-theme-toggle]{display:none !important;}#theme,.theme-btn,[data-theme-toggle],#notesThemeToggle{display:none !important;}</style><style>.unit-print{display:none!important}</style><style>main{overflow:visible!important}body{overflow-y:auto!important}</style></head><body><script>(function(){try{var p=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}"),t=p.theme||localStorage.getItem("dsa-visual-lab-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.dataset.theme="light";localStorage.setItem("dsa-visual-lab-theme","light");var accountPreferences=JSON.parse(localStorage.getItem("tracelab-account-preferences-v1")||"{}");accountPreferences.theme="light";localStorage.setItem("tracelab-account-preferences-v1",JSON.stringify(accountPreferences));}catch(_e){}})();</script>
 <header class="notes-top lgl-host"><!-- TraceLab shared study header --><div class="lgl-glass-pane" aria-hidden="true"></div><a class="notes-brand" href="./index.html" title="Return to Study Notes"><img src="../assets/tracelab-mark.svg?v=10" alt="" width="34" height="34"><div class="notes-brand-copy"><b>TRACELAB</b><span>CSE310 · PROGRAMMING IN JAVA · DETAILED NOTES</span></div></a><nav><a class="btn" href="../browse.html">Browse</a><nav><a class="btn" href="./index.html" aria-label="Return to Study Notes">← Study Notes</a><button type="button" id="notesThemeToggle" aria-label="Toggle dark mode">☾ Dark</button><button type="button" onclick="printAllNotes()">Print / PDF</button></nav></header>
 <main>
 <div class="hero"><div class="eyebrow">OFFICIAL SYLLABUS-ALIGNED NOTES</div><h1>Programming in Java</h1><p class="muted">CSE310 · Six theory units · L:3 T:0 P:2 · 4 Credits</p><div class="meta"><span class="pill">Unit-by-unit coverage</span><span class="pill">Concepts + examples</span><span class="pill">Exam revision</span></div><p>These notes follow the six units and topic headings in the supplied CSE310 syllabus. Explanations and examples are teaching material; they do not change or add official syllabus headings.</p></div>
@@ -505,7 +505,7 @@ items.forEach(button=>button.addEventListener('click',()=>openUnit(button.datase
   refreshTimer=setTimeout(()=>{try{if(typeof r.captureSnapshot==="function")r.captureSnapshot();r.lenses.forEach(l=>{try{l.updateMetrics()}catch(_e){}});if(typeof r.render==="function")r.render()}catch(_e){}},80);
  }
  function apply(t,persist=true){
-  const next=t==="dark"?"dark":"light";
+  const next="light";
   root.setAttribute("data-theme",next);
   body.setAttribute("data-theme",next);
   root.style.colorScheme=next;
@@ -514,7 +514,7 @@ items.forEach(button=>button.addEventListener('click',()=>openUnit(button.datase
   syncGlass();
  }
  let saved="light";
- try{if(localStorage.getItem(KEY)==="dark")saved="dark"}catch(_e){}
+ try{localStorage.setItem(KEY,saved)}catch(_e){}
  apply(saved,false);
  if(btn)btn.addEventListener("click",()=>apply(root.getAttribute("data-theme")==="dark"?"light":"dark"));
  window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue)apply(e.newValue,false);});

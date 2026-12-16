@@ -1731,11 +1731,6 @@ export default {
       legacyUrl.searchParams.set("legacy", "1");
       return env.ASSETS.fetch(new Request(legacyUrl, request));
     }
-    if (path === "/" && url.searchParams.get("legacy") !== "1") {
-      const studentUrl = new URL(request.url);
-      studentUrl.pathname = "/react/";
-      return env.ASSETS.fetch(new Request(studentUrl, request));
-    }
     return env.ASSETS.fetch(request);
   },
 };
